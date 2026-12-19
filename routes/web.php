@@ -99,9 +99,7 @@ Route::middleware(['auth', 'verified', 'onboarded'])->group(function () {
     // ============================================================
     // Enhancement: Financial Calendar
     // ============================================================
-    Route::get('calendar', function () {
-        return \Inertia\Inertia::render('Calendar');
-    })->name('calendar');
+    Route::get('calendar', \App\Http\Controllers\CalendarController::class)->name('calendar');
 
     // ============================================================
     // Enhancement: Data Import

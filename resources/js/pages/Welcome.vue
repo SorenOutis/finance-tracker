@@ -22,13 +22,13 @@ import {
     Menu,
     X,
 } from 'lucide-vue-next';
-import { onMounted, ref, computed } from 'vue';
+import { onMounted, onBeforeUnmount, ref, computed } from 'vue';
 import { useAppearance } from '@/composables/useAppearance';
 import { useSmoothScroll } from '@/composables/useSmoothScroll';
 import { dashboard, login, register, home, pricing } from '@/routes';
 import { absoluteUrl } from '@/utils/url';
 
-const { appearance, updateAppearance } = useAppearance();
+const { resolvedAppearance, updateAppearance } = useAppearance();
 useSmoothScroll();
 
 // JSON-LD structured data
@@ -41,10 +41,14 @@ const ldWebsite = computed(() =>
         '@type': 'WebSite',
         name: 'Finance Tracker',
         url: siteUrl.value,
-        description: 'Master your wealth journey with a minimalist finance dashboard. Track assets, analyze spending, set intelligent budgets, and achieve your financial goals.',
+        description:
+            'Master your wealth journey with a minimalist finance dashboard. Track assets, analyze spending, set intelligent budgets, and achieve your financial goals.',
         potentialAction: {
             '@type': 'SearchAction',
-            target: { '@type': 'EntryPoint', urlTemplate: siteUrl.value + '?q={search_term_string}' },
+            target: {
+                '@type': 'EntryPoint',
+                urlTemplate: siteUrl.value + '?q={search_term_string}',
+            },
             'query-input': 'required name=search_term_string',
         },
     }),
@@ -65,13 +69,19 @@ const ldBreadcrumb = computed(() =>
         '@context': 'https://schema.org',
         '@type': 'BreadcrumbList',
         itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: siteUrl.value },
+            {
+                '@type': 'ListItem',
+                position: 1,
+                name: 'Home',
+                item: siteUrl.value,
+            },
         ],
     }),
 );
 
 // Check if user is authenticated
-const isAuthenticated = ref(false);
+const page = usePage();
+const isAuthenticated = computed(() => !!(page.props.auth as any)?.user);
 
 // Mobile menu
 const mobileMenuOpen = ref(false);
@@ -176,7 +186,7 @@ const testimonials = [
         rating: 5,
     },
     {
-        quote: 'I\'ve tried dozens of finance apps, but this one stands out. The budget tracking and goal setting features are exactly what I needed to get my savings on track.',
+        quote: "I've tried dozens of finance apps, but this one stands out. The budget tracking and goal setting features are exactly what I needed to get my savings on track.",
         name: 'Marcus Tan',
         role: 'Software Engineer',
         rating: 5,
@@ -205,7 +215,7 @@ const setStatValueRef = (el: HTMLElement | null, index: number) => {
 };
 
 const toggleTheme = (event: MouseEvent) => {
-    const newTheme = appearance.value === 'dark' ? 'light' : 'dark';
+    const newTheme = resolvedAppearance.value === 'dark' ? 'light' : 'dark';
 
     if (!document.startViewTransition) {
         updateAppearance(newTheme);
@@ -232,9 +242,7 @@ const toggleTheme = (event: MouseEvent) => {
         document.documentElement.animate(
             {
                 clipPath:
-                    newTheme === 'dark'
-                        ? [...clipPath].reverse()
-                        : clipPath,
+                    newTheme === 'dark' ? [...clipPath].reverse() : clipPath,
             },
             {
                 duration: 500,
@@ -257,10 +265,29 @@ withDefaults(
     },
 );
 
+const handleHeroMouseMove = (e: MouseEvent) => {
+    if (!document.querySelector('.hero-glow-1')) return;
+
+    const { clientX, clientY } = e;
+    const xPos = (clientX / window.innerWidth - 0.5) * 30;
+    const yPos = (clientY / window.innerHeight - 0.5) * 30;
+
+    gsap.to('.hero-glow-1', {
+        x: xPos * 1.2,
+        y: yPos * 1.2,
+        duration: 2,
+        ease: 'power2.out',
+    });
+    gsap.to('.hero-glow-2', {
+        x: xPos * -0.8,
+        y: yPos * -0.8,
+        duration: 2.5,
+        ease: 'power2.out',
+    });
+};
+
 onMounted(() => {
-    isAuthenticated.value = !!(
-        window as any
-    ).__inertia_page_props?.auth?.user;
+    gsap.registerPlugin(ScrollTrigger);
 
     // ============================
     // Hero Entrance Animations
@@ -355,24 +382,7 @@ onMounted(() => {
     });
 
     // Parallax background effect for hero
-    window.addEventListener('mousemove', (e) => {
-        const { clientX, clientY } = e;
-        const xPos = (clientX / window.innerWidth - 0.5) * 30;
-        const yPos = (clientY / window.innerHeight - 0.5) * 30;
-
-        gsap.to('.hero-glow-1', {
-            x: xPos * 1.2,
-            y: yPos * 1.2,
-            duration: 2,
-            ease: 'power2.out',
-        });
-        gsap.to('.hero-glow-2', {
-            x: xPos * -0.8,
-            y: yPos * -0.8,
-            duration: 2.5,
-            ease: 'power2.out',
-        });
-    });
+    window.addEventListener('mousemove', handleHeroMouseMove);
 
     // ============================
     // Features Section Animations
@@ -535,20 +545,41 @@ onMounted(() => {
     // Refresh ScrollTrigger to recalculate positions
     ScrollTrigger.refresh();
 });
+
+onBeforeUnmount(() => {
+    window.removeEventListener('mousemove', handleHeroMouseMove);
+    ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
+    gsap.killTweensOf('.mockup-card');
+});
 </script>
 
 <template>
     <Head title="Finance Tracker — Master Your Wealth">
-        <meta name="description" content="A minimalist finance tracker dashboard. Track your assets, analyze spending, set budgets, and secure your financial future with pure clarity. Start free." />
-        <meta name="keywords" content="finance tracker, personal finance, budgeting app, expense tracker, wealth management, financial dashboard" />
+        <meta
+            name="description"
+            content="A minimalist finance tracker dashboard. Track your assets, analyze spending, set budgets, and secure your financial future with pure clarity. Start free."
+        />
+        <meta
+            name="keywords"
+            content="finance tracker, personal finance, budgeting app, expense tracker, wealth management, financial dashboard"
+        />
         <link rel="canonical" :href="absoluteUrl('/', appUrl)" />
 
         <!-- Open Graph -->
-        <meta property="og:title" content="Finance Tracker — Master Your Wealth" />
-        <meta property="og:description" content="Master your wealth journey with a minimalist finance dashboard. Track assets, analyze spending, set intelligent budgets, and achieve your financial goals." />
+        <meta
+            property="og:title"
+            content="Finance Tracker — Master Your Wealth"
+        />
+        <meta
+            property="og:description"
+            content="Master your wealth journey with a minimalist finance dashboard. Track assets, analyze spending, set intelligent budgets, and achieve your financial goals."
+        />
         <meta property="og:type" content="website" />
         <meta property="og:url" :content="absoluteUrl('/', appUrl)" />
-        <meta property="og:image" :content="absoluteUrl('/apple-touch-icon.png', appUrl)" />
+        <meta
+            property="og:image"
+            :content="absoluteUrl('/apple-touch-icon.png', appUrl)"
+        />
         <meta property="og:image:width" content="166" />
         <meta property="og:image:height" content="166" />
         <meta property="og:image:alt" content="Finance Tracker Logo" />
@@ -557,9 +588,18 @@ onMounted(() => {
 
         <!-- Twitter Card -->
         <meta name="twitter:card" content="summary" />
-        <meta name="twitter:title" content="Finance Tracker — Master Your Wealth" />
-        <meta name="twitter:description" content="Track assets, analyze spending, and secure your financial future with minimalist clarity. Start your journey free." />
-        <meta name="twitter:image" :content="absoluteUrl('/apple-touch-icon.png', appUrl)" />
+        <meta
+            name="twitter:title"
+            content="Finance Tracker — Master Your Wealth"
+        />
+        <meta
+            name="twitter:description"
+            content="Track assets, analyze spending, and secure your financial future with minimalist clarity. Start your journey free."
+        />
+        <meta
+            name="twitter:image"
+            :content="absoluteUrl('/apple-touch-icon.png', appUrl)"
+        />
 
         <!-- JSON-LD Structured Data -->
         <script type="application/ld+json" v-html="ldWebsite"></script>
@@ -567,75 +607,72 @@ onMounted(() => {
         <script type="application/ld+json" v-html="ldBreadcrumb"></script>
     </Head>
 
-    <div class="min-h-screen flex flex-col bg-background overflow-x-hidden">
+    <div class="flex min-h-screen flex-col overflow-x-hidden bg-background">
         <!-- ============ DYNAMIC BACKGROUND ============ -->
-        <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+        <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
             <div
-                class="hero-glow-1 absolute -top-[15%] -left-[10%] w-[50%] h-[50%] bg-primary/8 rounded-full blur-[150px]"
+                class="hero-glow-1 absolute -top-[15%] -left-[10%] h-[50%] w-[50%] rounded-full bg-primary/8 blur-[150px]"
             ></div>
             <div
-                class="hero-glow-2 absolute top-[30%] -right-[5%] w-[40%] h-[40%] bg-blue-500/6 rounded-full blur-[130px]"
+                class="hero-glow-2 absolute top-[30%] -right-[5%] h-[40%] w-[40%] rounded-full bg-blue-500/6 blur-[130px]"
             ></div>
             <div
-                class="absolute bottom-[20%] left-[10%] w-[30%] h-[30%] bg-purple-500/5 rounded-full blur-[120px]"
+                class="absolute bottom-[20%] left-[10%] h-[30%] w-[30%] rounded-full bg-purple-500/5 blur-[120px]"
             ></div>
             <div
-                class="absolute top-[60%] right-[20%] w-[20%] h-[20%] bg-emerald-500/4 rounded-full blur-[100px]"
+                class="absolute top-[60%] right-[20%] h-[20%] w-[20%] rounded-full bg-emerald-500/4 blur-[100px]"
             ></div>
         </div>
 
         <!-- ============ HEADER ============ -->
         <header
-            class="hero-header fixed top-0 left-0 right-0 z-50 border-b border-border/10 bg-background/70 backdrop-blur-xl supports-[backdrop-filter]:bg-background/60"
+            class="hero-header fixed top-0 right-0 left-0 z-50 border-b border-border/10 bg-background/70 backdrop-blur-xl supports-[backdrop-filter]:bg-background/60"
         >
             <div
-                class="flex items-center justify-between w-full max-w-7xl mx-auto px-4 sm:px-8 h-16 sm:h-20"
+                class="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-4 sm:h-20 sm:px-8"
             >
-                <Link
-                    :href="home()"
-                    class="flex items-center gap-2.5 group"
-                >
+                <Link :href="home()" class="group flex items-center gap-2.5">
                     <div
-                        class="w-9 h-9 rounded-xl bg-primary flex items-center justify-center shadow-lg shadow-primary/20 group-hover:shadow-primary/30 transition-shadow"
+                        class="flex h-9 w-9 items-center justify-center rounded-xl bg-primary shadow-lg shadow-primary/20 transition-shadow group-hover:shadow-primary/30"
                     >
                         <ArrowUpRight
-                            class="text-primary-foreground size-4.5"
+                            class="size-4.5 text-primary-foreground"
                         />
                     </div>
                     <span
-                        class="text-lg font-black font-display tracking-tight text-foreground"
+                        class="font-display text-lg font-black tracking-tight text-foreground"
                     >
                         Finance Tracker
                     </span>
                 </Link>
 
                 <!-- Desktop nav -->
-                <nav class="hidden md:flex items-center gap-2">
+                <nav class="hidden items-center gap-2 md:flex">
                     <a
                         href="#features"
-                        class="px-4 py-2 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors rounded-xl hover:bg-card/50"
+                        class="rounded-xl px-4 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-card/50 hover:text-foreground"
                     >
                         Features
                     </a>
                     <a
                         href="#how-it-works"
-                        class="px-4 py-2 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors rounded-xl hover:bg-card/50"
+                        class="rounded-xl px-4 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-card/50 hover:text-foreground"
                     >
                         How It Works
                     </a>
                     <a
                         href="#testimonials"
-                        class="px-4 py-2 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors rounded-xl hover:bg-card/50"
+                        class="rounded-xl px-4 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-card/50 hover:text-foreground"
                     >
                         Testimonials
                     </a>
                     <Link
                         :href="pricing()"
-                        class="px-4 py-2 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors rounded-xl hover:bg-card/50"
+                        class="rounded-xl px-4 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-card/50 hover:text-foreground"
                     >
                         Pricing
                     </Link>
-                    <div class="w-px h-6 bg-border/40 mx-2"></div>
+                    <div class="mx-2 h-6 w-px bg-border/40"></div>
                     <template v-if="isAuthenticated">
                         <Link
                             :href="dashboard()"
@@ -661,27 +698,33 @@ onMounted(() => {
                     </template>
                     <button
                         @click="toggleTheme"
-                        class="ml-1 inline-flex items-center justify-center rounded-full p-2.5 text-sm font-medium transition-colors hover:bg-card/50 text-foreground border border-border/30 bg-card/20"
-                        :aria-label="`Switch to ${appearance === 'dark' ? 'light' : 'dark'} mode`"
+                        class="ml-1 inline-flex items-center justify-center rounded-full border border-border/30 bg-card/20 p-2.5 text-sm font-medium text-foreground transition-colors hover:bg-card/50"
+                        :aria-label="`Switch to ${resolvedAppearance === 'dark' ? 'light' : 'dark'} mode`"
                     >
-                        <Sun v-if="appearance === 'dark'" class="h-4 w-4" />
+                        <Sun
+                            v-if="resolvedAppearance === 'dark'"
+                            class="h-4 w-4"
+                        />
                         <Moon v-else class="h-4 w-4" />
                     </button>
                 </nav>
 
                 <!-- Mobile menu button -->
-                <div class="flex md:hidden items-center gap-2">
+                <div class="flex items-center gap-2 md:hidden">
                     <button
                         @click="toggleTheme"
-                        class="inline-flex items-center justify-center rounded-full p-2 text-sm font-medium transition-colors hover:bg-card/50 text-foreground border border-border/30 bg-card/20"
-                        :aria-label="`Switch to ${appearance === 'dark' ? 'light' : 'dark'} mode`"
+                        class="inline-flex items-center justify-center rounded-full border border-border/30 bg-card/20 p-2 text-sm font-medium text-foreground transition-colors hover:bg-card/50"
+                        :aria-label="`Switch to ${resolvedAppearance === 'dark' ? 'light' : 'dark'} mode`"
                     >
-                        <Sun v-if="appearance === 'dark'" class="h-4 w-4" />
+                        <Sun
+                            v-if="resolvedAppearance === 'dark'"
+                            class="h-4 w-4"
+                        />
                         <Moon v-else class="h-4 w-4" />
                     </button>
                     <button
                         @click="mobileMenuOpen = !mobileMenuOpen"
-                        class="inline-flex items-center justify-center rounded-full p-2 text-sm font-medium transition-colors hover:bg-card/50 text-foreground border border-border/30 bg-card/20"
+                        class="inline-flex items-center justify-center rounded-full border border-border/30 bg-card/20 p-2 text-sm font-medium text-foreground transition-colors hover:bg-card/50"
                         aria-label="Toggle menu"
                     >
                         <Menu v-if="!mobileMenuOpen" class="h-5 w-5" />
@@ -701,43 +744,43 @@ onMounted(() => {
             >
                 <div
                     v-if="mobileMenuOpen"
-                    class="md:hidden border-t border-border/10 bg-background/95 backdrop-blur-xl"
+                    class="border-t border-border/10 bg-background/95 backdrop-blur-xl md:hidden"
                 >
-                    <div class="px-4 py-4 space-y-2">
+                    <div class="space-y-2 px-4 py-4">
                         <a
                             href="#features"
                             @click="mobileMenuOpen = false"
-                            class="block px-4 py-3 text-sm font-semibold text-foreground hover:bg-card/50 rounded-xl transition-colors"
+                            class="block rounded-xl px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-card/50"
                         >
                             Features
                         </a>
                         <a
                             href="#how-it-works"
                             @click="mobileMenuOpen = false"
-                            class="block px-4 py-3 text-sm font-semibold text-foreground hover:bg-card/50 rounded-xl transition-colors"
+                            class="block rounded-xl px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-card/50"
                         >
                             How It Works
                         </a>
                         <a
                             href="#testimonials"
                             @click="mobileMenuOpen = false"
-                            class="block px-4 py-3 text-sm font-semibold text-foreground hover:bg-card/50 rounded-xl transition-colors"
+                            class="block rounded-xl px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-card/50"
                         >
                             Testimonials
                         </a>
                         <Link
                             :href="pricing()"
                             @click="mobileMenuOpen = false"
-                            class="block px-4 py-3 text-sm font-semibold text-foreground hover:bg-card/50 rounded-xl transition-colors"
+                            class="block rounded-xl px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-card/50"
                         >
                             Pricing
                         </Link>
-                        <div class="pt-2 space-y-2">
+                        <div class="space-y-2 pt-2">
                             <template v-if="!isAuthenticated">
                                 <Link
                                     :href="login()"
                                     @click="mobileMenuOpen = false"
-                                    class="block w-full text-center px-5 py-3 text-sm font-bold text-muted-foreground border border-border/40 rounded-xl hover:bg-card/50 transition-colors"
+                                    class="block w-full rounded-xl border border-border/40 px-5 py-3 text-center text-sm font-bold text-muted-foreground transition-colors hover:bg-card/50"
                                 >
                                     Log in
                                 </Link>
@@ -745,7 +788,7 @@ onMounted(() => {
                                     v-if="canRegister"
                                     :href="register()"
                                     @click="mobileMenuOpen = false"
-                                    class="block w-full text-center px-5 py-3 text-sm font-bold text-primary-foreground bg-primary rounded-xl hover:shadow-lg hover:shadow-primary/20 transition-all"
+                                    class="block w-full rounded-xl bg-primary px-5 py-3 text-center text-sm font-bold text-primary-foreground transition-all hover:shadow-lg hover:shadow-primary/20"
                                 >
                                     Sign Up Free
                                 </Link>
@@ -754,7 +797,7 @@ onMounted(() => {
                                 <Link
                                     :href="dashboard()"
                                     @click="mobileMenuOpen = false"
-                                    class="block w-full text-center px-5 py-3 text-sm font-bold text-primary-foreground bg-primary rounded-xl hover:shadow-lg hover:shadow-primary/20 transition-all"
+                                    class="block w-full rounded-xl bg-primary px-5 py-3 text-center text-sm font-bold text-primary-foreground transition-all hover:shadow-lg hover:shadow-primary/20"
                                 >
                                     Dashboard
                                 </Link>
@@ -771,19 +814,19 @@ onMounted(() => {
         <!-- ============ HERO SECTION ============ -->
         <section
             ref="heroRef"
-            class="relative min-h-[calc(100vh-5rem)] flex items-center py-16 sm:py-20 md:py-24"
+            class="relative flex min-h-[calc(100vh-5rem)] items-center py-16 sm:py-20 md:py-24"
         >
             <div
-                class="w-full max-w-7xl mx-auto px-4 sm:px-8 grid lg:grid-cols-2 gap-12 lg:gap-16 items-center"
+                class="mx-auto grid w-full max-w-7xl items-center gap-12 px-4 sm:px-8 lg:grid-cols-2 lg:gap-16"
             >
                 <!-- Left: Hero text -->
-                <div class="space-y-8 max-w-xl">
+                <div class="max-w-xl space-y-8">
                     <!-- Badge -->
                     <div
-                        class="hero-badge inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-border/30 bg-card/40 text-muted-foreground text-[10px] font-bold uppercase tracking-[0.1em] font-sans backdrop-blur-md"
+                        class="hero-badge inline-flex items-center gap-2 rounded-full border border-border/30 bg-card/40 px-3.5 py-1.5 font-sans text-[10px] font-bold tracking-[0.1em] text-muted-foreground uppercase backdrop-blur-md"
                     >
                         <span
-                            class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"
+                            class="h-1.5 w-1.5 animate-pulse rounded-full bg-primary"
                         ></span>
                         Personal Finance Intelligence
                     </div>
@@ -791,7 +834,7 @@ onMounted(() => {
                     <!-- Title -->
                     <div class="hero-title space-y-2">
                         <h1
-                            class="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-black font-display tracking-tight leading-[0.92] text-foreground"
+                            class="font-display text-4xl leading-[0.92] font-black tracking-tight text-foreground sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl"
                         >
                             <span class="block">Master your</span>
                             <span class="block text-primary italic"
@@ -803,11 +846,11 @@ onMounted(() => {
 
                     <!-- Description -->
                     <p
-                        class="hero-description text-base sm:text-lg md:text-xl text-muted-foreground/80 font-medium leading-relaxed max-w-md font-sans"
+                        class="hero-description max-w-md font-sans text-base leading-relaxed font-medium text-muted-foreground/80 sm:text-lg md:text-xl"
                     >
-                        A minimalist dashboard for the modern era. Track
-                        assets, analyze spending, and secure your financial
-                        future with pure clarity.
+                        A minimalist dashboard for the modern era. Track assets,
+                        analyze spending, and secure your financial future with
+                        pure clarity.
                     </p>
 
                     <!-- CTA Buttons -->
@@ -816,21 +859,21 @@ onMounted(() => {
                             <Link
                                 v-if="canRegister"
                                 :href="register()"
-                                class="group relative inline-flex items-center justify-center rounded-2xl bg-primary px-7 sm:px-9 py-4 text-sm font-bold text-primary-foreground transition-all hover:shadow-2xl hover:shadow-primary/25 active:scale-[0.97] overflow-hidden"
+                                class="group relative inline-flex items-center justify-center overflow-hidden rounded-2xl bg-primary px-7 py-4 text-sm font-bold text-primary-foreground transition-all hover:shadow-2xl hover:shadow-primary/25 active:scale-[0.97] sm:px-9"
                             >
                                 <span
-                                    class="absolute inset-0 bg-white/10 translate-y-full group-hover:translate-y-0 transition-transform duration-300"
+                                    class="absolute inset-0 translate-y-full bg-white/10 transition-transform duration-300 group-hover:translate-y-0"
                                 ></span>
                                 <span class="relative flex items-center">
                                     Get Started Free
                                     <ArrowRight
-                                        class="ml-2 size-4 group-hover:translate-x-1 transition-transform"
+                                        class="ml-2 size-4 transition-transform group-hover:translate-x-1"
                                     />
                                 </span>
                             </Link>
                             <Link
                                 :href="login()"
-                                class="inline-flex items-center justify-center rounded-2xl border border-border/60 bg-card/30 px-7 sm:px-9 py-4 text-sm font-bold transition-all hover:bg-card/50 active:scale-[0.97] backdrop-blur-sm"
+                                class="inline-flex items-center justify-center rounded-2xl border border-border/60 bg-card/30 px-7 py-4 text-sm font-bold backdrop-blur-sm transition-all hover:bg-card/50 active:scale-[0.97] sm:px-9"
                             >
                                 Sign In
                             </Link>
@@ -838,15 +881,15 @@ onMounted(() => {
                         <template v-else>
                             <Link
                                 :href="dashboard()"
-                                class="group relative inline-flex items-center justify-center rounded-2xl bg-primary px-7 sm:px-9 py-4 text-sm font-bold text-primary-foreground transition-all hover:shadow-2xl hover:shadow-primary/25 active:scale-[0.97] overflow-hidden"
+                                class="group relative inline-flex items-center justify-center overflow-hidden rounded-2xl bg-primary px-7 py-4 text-sm font-bold text-primary-foreground transition-all hover:shadow-2xl hover:shadow-primary/25 active:scale-[0.97] sm:px-9"
                             >
                                 <span
-                                    class="absolute inset-0 bg-white/10 translate-y-full group-hover:translate-y-0 transition-transform duration-300"
+                                    class="absolute inset-0 translate-y-full bg-white/10 transition-transform duration-300 group-hover:translate-y-0"
                                 ></span>
                                 <span class="relative flex items-center">
                                     Open Dashboard
                                     <ArrowRight
-                                        class="ml-2 size-4 group-hover:translate-x-1 transition-transform"
+                                        class="ml-2 size-4 transition-transform group-hover:translate-x-1"
                                     />
                                 </span>
                             </Link>
@@ -855,7 +898,7 @@ onMounted(() => {
 
                     <!-- Trust indicators -->
                     <div
-                        class="hero-stats flex items-center gap-6 sm:gap-8 pt-4 border-t border-border/20"
+                        class="hero-stats flex items-center gap-6 border-t border-border/20 pt-4 sm:gap-8"
                     >
                         <div
                             v-for="stat in [
@@ -867,12 +910,12 @@ onMounted(() => {
                             class="space-y-1"
                         >
                             <p
-                                class="text-xl sm:text-2xl font-black font-display text-foreground"
+                                class="font-display text-xl font-black text-foreground sm:text-2xl"
                             >
                                 {{ stat.value }}
                             </p>
                             <p
-                                class="text-[9px] sm:text-[10px] uppercase font-bold text-muted-foreground tracking-wider"
+                                class="text-[9px] font-bold tracking-wider text-muted-foreground uppercase sm:text-[10px]"
                             >
                                 {{ stat.label }}
                             </p>
@@ -882,46 +925,46 @@ onMounted(() => {
 
                 <!-- Right: Dashboard mockup cards -->
                 <div
-                    class="relative w-full flex flex-col gap-5 sm:gap-6 lg:pl-8 select-none"
+                    class="relative flex w-full flex-col gap-5 select-none sm:gap-6 lg:pl-8"
                 >
                     <!-- Card 1: Net Worth -->
                     <div
-                        class="mockup-card self-end lg:mr-12 w-full max-w-[280px] sm:max-w-[300px] p-5 sm:p-6 rounded-[28px] sm:rounded-[32px] border border-border/40 bg-card/40 backdrop-blur-md shadow-2xl"
+                        class="mockup-card w-full max-w-[280px] self-end rounded-[28px] border border-border/40 bg-card/40 p-5 shadow-2xl backdrop-blur-md sm:max-w-[300px] sm:rounded-[32px] sm:p-6 lg:mr-12"
                     >
-                        <div class="flex items-center justify-between mb-4">
+                        <div class="mb-4 flex items-center justify-between">
                             <p
-                                class="text-[9px] sm:text-[10px] font-bold tracking-widest uppercase text-muted-foreground/80"
+                                class="text-[9px] font-bold tracking-widest text-muted-foreground/80 uppercase sm:text-[10px]"
                             >
                                 Net Worth
                             </p>
                             <div
-                                class="size-7 sm:size-8 rounded-full bg-[--fin-gain]/10 flex items-center justify-center"
+                                class="flex size-7 items-center justify-center rounded-full bg-fin-gain/10 sm:size-8"
                             >
                                 <ArrowUpRight
-                                    class="size-3.5 sm:size-4 text-[--fin-gain]"
+                                    class="size-3.5 text-fin-gain sm:size-4"
                                 />
                             </div>
                         </div>
                         <div class="space-y-1">
                             <p
-                                class="text-3xl sm:text-4xl font-black font-display tracking-tight text-foreground"
+                                class="font-display text-3xl font-black tracking-tight text-foreground sm:text-4xl"
                             >
                                 ₱245,600
                             </p>
                             <p
-                                class="text-[10px] sm:text-[11px] font-bold text-[--fin-gain]"
+                                class="text-[10px] font-bold text-fin-gain sm:text-[11px]"
                             >
                                 +₱12,400 this month
                             </p>
                         </div>
-                        <div class="mt-5 sm:mt-6 flex gap-1">
+                        <div class="mt-5 flex gap-1 sm:mt-6">
                             <div
                                 v-for="i in 5"
                                 :key="i"
-                                class="flex-1 h-2.5 sm:h-3 rounded-full bg-muted/20 overflow-hidden"
+                                class="h-2.5 flex-1 overflow-hidden rounded-full bg-muted/20 sm:h-3"
                             >
                                 <div
-                                    class="h-full bg-primary/40 rounded-full"
+                                    class="h-full rounded-full bg-primary/40"
                                     :style="{
                                         width:
                                             [40, 70, 50, 90, 60][i - 1] + '%',
@@ -933,35 +976,41 @@ onMounted(() => {
 
                     <!-- Card 2: Budget -->
                     <div
-                        class="mockup-card self-start lg:ml-6 w-full max-w-[240px] sm:max-w-[260px] p-4 sm:p-5 rounded-[28px] sm:rounded-[32px] border border-border/40 bg-card/40 backdrop-blur-md shadow-2xl"
+                        class="mockup-card w-full max-w-[240px] self-start rounded-[28px] border border-border/40 bg-card/40 p-4 shadow-2xl backdrop-blur-md sm:max-w-[260px] sm:rounded-[32px] sm:p-5 lg:ml-6"
                     >
-                        <div class="flex items-center justify-between mb-3 sm:mb-4">
+                        <div
+                            class="mb-3 flex items-center justify-between sm:mb-4"
+                        >
                             <div class="flex items-center gap-1.5">
-                                <Target class="h-3.5 sm:h-4 w-3.5 sm:w-4 text-primary" />
+                                <Target
+                                    class="h-3.5 w-3.5 text-primary sm:h-4 sm:w-4"
+                                />
                                 <p
-                                    class="text-[9px] sm:text-[10px] font-bold tracking-widest uppercase text-muted-foreground"
+                                    class="text-[9px] font-bold tracking-widest text-muted-foreground uppercase sm:text-[10px]"
                                 >
                                     Budget
                                 </p>
                             </div>
                             <span
-                                class="text-[9px] sm:text-[10px] font-black px-2 py-0.5 rounded-full bg-[--fin-gain]/12 text-[--fin-gain]"
+                                class="rounded-full bg-fin-gain/12 px-2 py-0.5 text-[9px] font-black text-fin-gain sm:text-[10px]"
                                 >65%</span
                             >
                         </div>
                         <div
-                            class="w-full h-2.5 sm:h-3 rounded-full bg-muted/30 overflow-hidden my-3 sm:my-4"
+                            class="my-3 h-2.5 w-full overflow-hidden rounded-full bg-muted/30 sm:my-4 sm:h-3"
                         >
                             <div
                                 class="h-full rounded-full bg-primary"
                                 style="width: 65%"
                             ></div>
                         </div>
-                        <div class="flex justify-between text-[10px] sm:text-[11px] font-mono">
-                            <span class="text-muted-foreground font-bold"
+                        <div
+                            class="flex justify-between font-mono text-[10px] sm:text-[11px]"
+                        >
+                            <span class="font-bold text-muted-foreground"
                                 >₱13,000</span
                             >
-                            <span class="text-foreground font-black"
+                            <span class="font-black text-foreground"
                                 >₱20,000</span
                             >
                         </div>
@@ -969,14 +1018,16 @@ onMounted(() => {
 
                     <!-- Card 3: Recent Expense -->
                     <div
-                        class="mockup-card self-end lg:mr-6 w-full max-w-[240px] sm:max-w-[260px] p-4 sm:p-5 rounded-[28px] sm:rounded-[32px] border border-border/40 bg-card/40 backdrop-blur-md shadow-2xl"
+                        class="mockup-card w-full max-w-[240px] self-end rounded-[28px] border border-border/40 bg-card/40 p-4 shadow-2xl backdrop-blur-md sm:max-w-[260px] sm:rounded-[32px] sm:p-5 lg:mr-6"
                     >
-                        <div class="flex items-center gap-2.5 sm:gap-3 mb-3 sm:mb-4">
+                        <div
+                            class="mb-3 flex items-center gap-2.5 sm:mb-4 sm:gap-3"
+                        >
                             <div
-                                class="size-8 sm:size-10 rounded-[12px] sm:rounded-[14px] bg-[--fin-loss]/10 flex items-center justify-center"
+                                class="flex size-8 items-center justify-center rounded-[12px] bg-fin-loss/10 sm:size-10 sm:rounded-[14px]"
                             >
                                 <svg
-                                    class="h-4 sm:h-5 w-4 sm:w-5 text-[--fin-loss]"
+                                    class="h-4 w-4 text-fin-loss sm:h-5 sm:w-5"
                                     xmlns="http://www.w3.org/2000/svg"
                                     viewBox="0 0 24 24"
                                     fill="none"
@@ -985,20 +1036,18 @@ onMounted(() => {
                                     stroke-linecap="round"
                                     stroke-linejoin="round"
                                 >
-                                    <path
-                                        d="m7 17 10-10"
-                                    />
+                                    <path d="m7 17 10-10" />
                                     <path d="M17 17V7H7" />
                                 </svg>
                             </div>
                             <div>
                                 <p
-                                    class="text-[9px] sm:text-[10px] font-bold tracking-widest uppercase text-muted-foreground"
+                                    class="text-[9px] font-bold tracking-widest text-muted-foreground uppercase sm:text-[10px]"
                                 >
                                     Latest Spend
                                 </p>
                                 <p
-                                    class="text-xs sm:text-sm font-bold text-foreground"
+                                    class="text-xs font-bold text-foreground sm:text-sm"
                                 >
                                     Coffee & Dining
                                 </p>
@@ -1006,12 +1055,12 @@ onMounted(() => {
                         </div>
                         <div class="flex items-end justify-between">
                             <p
-                                class="text-xl sm:text-2xl font-black font-display text-[--fin-loss]"
+                                class="font-display text-xl font-black text-fin-loss sm:text-2xl"
                             >
                                 -₱850.00
                             </p>
                             <span
-                                class="text-[9px] sm:text-[10px] font-bold text-muted-foreground mb-0.5 sm:mb-1"
+                                class="mb-0.5 text-[9px] font-bold text-muted-foreground sm:mb-1 sm:text-[10px]"
                                 >Today, 2:45 PM</span
                             >
                         </div>
@@ -1026,22 +1075,26 @@ onMounted(() => {
             ref="featuresRef"
             class="relative py-20 sm:py-28 md:py-36"
         >
-            <div class="w-full max-w-7xl mx-auto px-4 sm:px-8">
+            <div class="mx-auto w-full max-w-7xl px-4 sm:px-8">
                 <!-- Section heading -->
-                <div class="features-heading text-center max-w-2xl mx-auto mb-14 sm:mb-20">
+                <div
+                    class="features-heading mx-auto mb-14 max-w-2xl text-center sm:mb-20"
+                >
                     <div
-                        class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-border/30 bg-card/40 text-muted-foreground text-[10px] font-bold uppercase tracking-[0.1em] backdrop-blur-md mb-6"
+                        class="mb-6 inline-flex items-center gap-2 rounded-full border border-border/30 bg-card/40 px-3 py-1.5 text-[10px] font-bold tracking-[0.1em] text-muted-foreground uppercase backdrop-blur-md"
                     >
                         Everything You Need
                     </div>
                     <h2
-                        class="text-3xl sm:text-4xl md:text-5xl font-black font-display tracking-tight text-foreground mb-4"
+                        class="font-display mb-4 text-3xl font-black tracking-tight text-foreground sm:text-4xl md:text-5xl"
                     >
                         Powerful features for
-                        <span class="text-primary italic">financial clarity</span>
+                        <span class="text-primary italic"
+                            >financial clarity</span
+                        >
                     </h2>
                     <p
-                        class="text-sm sm:text-base text-muted-foreground/80 font-medium max-w-lg mx-auto"
+                        class="mx-auto max-w-lg text-sm font-medium text-muted-foreground/80 sm:text-base"
                     >
                         From tracking every peso to visualizing your financial
                         future — we've got you covered.
@@ -1049,22 +1102,24 @@ onMounted(() => {
                 </div>
 
                 <!-- Feature cards grid -->
-                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 lg:gap-6">
+                <div
+                    class="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 lg:gap-6"
+                >
                     <div
                         v-for="feature in features"
                         :key="feature.title"
-                        class="feature-card group relative p-6 sm:p-8 rounded-2xl sm:rounded-3xl border border-border/30 bg-card/30 backdrop-blur-sm transition-all duration-300 hover:border-border/60 hover:bg-card/50 hover:shadow-xl hover:-translate-y-1"
+                        class="feature-card group relative rounded-2xl border border-border/30 bg-card/30 p-6 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-border/60 hover:bg-card/50 hover:shadow-xl sm:rounded-3xl sm:p-8"
                     >
                         <!-- Gradient background -->
                         <div
-                            class="absolute inset-0 rounded-2xl sm:rounded-3xl bg-gradient-to-br opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                            class="absolute inset-0 rounded-2xl bg-gradient-to-br opacity-0 transition-opacity duration-500 group-hover:opacity-100 sm:rounded-3xl"
                             :class="feature.gradient"
                         ></div>
 
                         <div class="relative z-10 space-y-4 sm:space-y-5">
                             <!-- Icon -->
                             <div
-                                class="size-11 sm:size-12 rounded-2xl border flex items-center justify-center transition-all duration-300 group-hover:scale-110 group-hover:shadow-lg"
+                                class="flex size-11 items-center justify-center rounded-2xl border transition-all duration-300 group-hover:scale-110 group-hover:shadow-lg sm:size-12"
                                 :class="[
                                     feature.borderColor,
                                     feature.iconColor,
@@ -1080,12 +1135,12 @@ onMounted(() => {
                             <!-- Content -->
                             <div class="space-y-2 sm:space-y-3">
                                 <h3
-                                    class="text-base sm:text-lg font-bold font-display text-foreground"
+                                    class="font-display text-base font-bold text-foreground sm:text-lg"
                                 >
                                     {{ feature.title }}
                                 </h3>
                                 <p
-                                    class="text-xs sm:text-sm text-muted-foreground/80 leading-relaxed"
+                                    class="text-xs leading-relaxed text-muted-foreground/80 sm:text-sm"
                                 >
                                     {{ feature.description }}
                                 </p>
@@ -1093,7 +1148,7 @@ onMounted(() => {
 
                             <!-- Hover indicator -->
                             <div
-                                class="flex items-center gap-1.5 text-[11px] font-bold opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                                class="flex items-center gap-1.5 text-[11px] font-bold opacity-0 transition-opacity duration-300 group-hover:opacity-100"
                                 :class="feature.iconColor"
                             >
                                 <span>Learn more</span>
@@ -1106,10 +1161,7 @@ onMounted(() => {
         </section>
 
         <!-- ============ STATS SECTION ============ -->
-        <section
-            ref="statsRef"
-            class="relative py-20 sm:py-28 md:py-36"
-        >
+        <section ref="statsRef" class="relative py-20 sm:py-28 md:py-36">
             <div
                 class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-border/40 to-transparent"
             ></div>
@@ -1117,19 +1169,17 @@ onMounted(() => {
                 class="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-border/40 to-transparent"
             ></div>
 
-            <div
-                class="w-full max-w-7xl mx-auto px-4 sm:px-8 text-center"
-            >
+            <div class="mx-auto w-full max-w-7xl px-4 text-center sm:px-8">
                 <!-- Label -->
                 <div
-                    class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-border/30 bg-card/40 text-muted-foreground text-[10px] font-bold uppercase tracking-[0.1em] backdrop-blur-md mb-8"
+                    class="mb-8 inline-flex items-center gap-2 rounded-full border border-border/30 bg-card/40 px-3 py-1.5 text-[10px] font-bold tracking-[0.1em] text-muted-foreground uppercase backdrop-blur-md"
                 >
                     By the Numbers
                 </div>
 
                 <!-- Stats grid -->
                 <div
-                    class="grid grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-12 lg:gap-16 max-w-4xl mx-auto"
+                    class="mx-auto grid max-w-4xl grid-cols-2 gap-8 sm:gap-12 lg:grid-cols-4 lg:gap-16"
                 >
                     <div
                         v-for="(stat, index) in stats"
@@ -1138,12 +1188,12 @@ onMounted(() => {
                     >
                         <p
                             :ref="(el: any) => setStatValueRef(el, index)"
-                            class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black font-display tracking-tight text-foreground tabular-nums"
+                            class="font-display text-3xl font-black tracking-tight text-foreground tabular-nums sm:text-4xl md:text-5xl lg:text-6xl"
                         >
                             0{{ stat.suffix }}
                         </p>
                         <p
-                            class="text-[10px] sm:text-[11px] uppercase font-bold text-muted-foreground tracking-wider"
+                            class="text-[10px] font-bold tracking-wider text-muted-foreground uppercase sm:text-[11px]"
                         >
                             {{ stat.label }}
                         </p>
@@ -1158,36 +1208,38 @@ onMounted(() => {
             ref="howItWorksRef"
             class="relative py-20 sm:py-28 md:py-36"
         >
-            <div class="w-full max-w-7xl mx-auto px-4 sm:px-8">
+            <div class="mx-auto w-full max-w-7xl px-4 sm:px-8">
                 <!-- Section heading -->
-                <div class="steps-heading text-center max-w-2xl mx-auto mb-14 sm:mb-20">
+                <div
+                    class="steps-heading mx-auto mb-14 max-w-2xl text-center sm:mb-20"
+                >
                     <div
-                        class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-border/30 bg-card/40 text-muted-foreground text-[10px] font-bold uppercase tracking-[0.1em] backdrop-blur-md mb-6"
+                        class="mb-6 inline-flex items-center gap-2 rounded-full border border-border/30 bg-card/40 px-3 py-1.5 text-[10px] font-bold tracking-[0.1em] text-muted-foreground uppercase backdrop-blur-md"
                     >
                         Simple Process
                     </div>
                     <h2
-                        class="text-3xl sm:text-4xl md:text-5xl font-black font-display tracking-tight text-foreground mb-4"
+                        class="font-display mb-4 text-3xl font-black tracking-tight text-foreground sm:text-4xl md:text-5xl"
                     >
                         Start in
                         <span class="text-primary italic">three</span>
                         simple steps
                     </h2>
                     <p
-                        class="text-sm sm:text-base text-muted-foreground/80 font-medium max-w-lg mx-auto"
+                        class="mx-auto max-w-lg text-sm font-medium text-muted-foreground/80 sm:text-base"
                     >
-                        No complicated setup. No credit card required. Just
-                        pure financial clarity.
+                        No complicated setup. No credit card required. Just pure
+                        financial clarity.
                     </p>
                 </div>
 
                 <!-- Steps -->
                 <div
-                    class="grid md:grid-cols-3 gap-8 sm:gap-10 max-w-5xl mx-auto relative"
+                    class="relative mx-auto grid max-w-5xl gap-8 sm:gap-10 md:grid-cols-3"
                 >
                     <!-- Connecting line (desktop) -->
                     <div
-                        class="hidden md:block absolute top-20 left-[16.66%] right-[16.66%] h-px bg-gradient-to-r from-primary/40 via-border/40 to-primary/40"
+                        class="absolute top-20 right-[16.66%] left-[16.66%] hidden h-px bg-gradient-to-r from-primary/40 via-border/40 to-primary/40 md:block"
                     ></div>
 
                     <div
@@ -1197,28 +1249,28 @@ onMounted(() => {
                     >
                         <!-- Step number circle -->
                         <div
-                            class="relative z-10 size-14 sm:size-16 rounded-full border-2 border-primary/20 bg-card/40 backdrop-blur-sm flex items-center justify-center mb-5 sm:mb-6 shadow-lg shadow-primary/5"
+                            class="relative z-10 mb-5 flex size-14 items-center justify-center rounded-full border-2 border-primary/20 bg-card/40 shadow-lg shadow-primary/5 backdrop-blur-sm sm:mb-6 sm:size-16"
                         >
                             <component
                                 :is="step.icon"
-                                class="size-5 sm:size-6 text-primary"
+                                class="size-5 text-primary sm:size-6"
                             />
                         </div>
 
                         <!-- Content -->
-                        <div class="space-y-2 sm:space-y-3 max-w-xs">
+                        <div class="max-w-xs space-y-2 sm:space-y-3">
                             <p
-                                class="text-[11px] font-bold text-primary/60 tracking-[0.15em] uppercase"
+                                class="text-[11px] font-bold tracking-[0.15em] text-primary/60 uppercase"
                             >
                                 Step {{ step.number }}
                             </p>
                             <h3
-                                class="text-lg sm:text-xl font-bold font-display text-foreground"
+                                class="font-display text-lg font-bold text-foreground sm:text-xl"
                             >
                                 {{ step.title }}
                             </h3>
                             <p
-                                class="text-xs sm:text-sm text-muted-foreground/70 leading-relaxed"
+                                class="text-xs leading-relaxed text-muted-foreground/70 sm:text-sm"
                             >
                                 {{ step.description }}
                             </p>
@@ -1227,7 +1279,7 @@ onMounted(() => {
                         <!-- Arrow connector (mobile) -->
                         <div
                             v-if="index < steps.length - 1"
-                            class="md:hidden flex items-center justify-center mt-6 sm:mt-8"
+                            class="mt-6 flex items-center justify-center sm:mt-8 md:hidden"
                         >
                             <svg
                                 class="size-5 text-muted-foreground/30"
@@ -1255,25 +1307,25 @@ onMounted(() => {
                 class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-border/40 to-transparent"
             ></div>
 
-            <div class="w-full max-w-7xl mx-auto px-4 sm:px-8">
+            <div class="mx-auto w-full max-w-7xl px-4 sm:px-8">
                 <!-- Section heading -->
                 <div
-                    class="testimonials-heading text-center max-w-2xl mx-auto mb-14 sm:mb-20"
+                    class="testimonials-heading mx-auto mb-14 max-w-2xl text-center sm:mb-20"
                 >
                     <div
-                        class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-border/30 bg-card/40 text-muted-foreground text-[10px] font-bold uppercase tracking-[0.1em] backdrop-blur-md mb-6"
+                        class="mb-6 inline-flex items-center gap-2 rounded-full border border-border/30 bg-card/40 px-3 py-1.5 text-[10px] font-bold tracking-[0.1em] text-muted-foreground uppercase backdrop-blur-md"
                     >
                         Testimonials
                     </div>
                     <h2
-                        class="text-3xl sm:text-4xl md:text-5xl font-black font-display tracking-tight text-foreground mb-4"
+                        class="font-display mb-4 text-3xl font-black tracking-tight text-foreground sm:text-4xl md:text-5xl"
                     >
                         Loved by
                         <span class="text-primary italic">users</span>
                         like you
                     </h2>
                     <p
-                        class="text-sm sm:text-base text-muted-foreground/80 font-medium max-w-lg mx-auto"
+                        class="mx-auto max-w-lg text-sm font-medium text-muted-foreground/80 sm:text-base"
                     >
                         Hear from people who've transformed their financial
                         habits.
@@ -1282,30 +1334,30 @@ onMounted(() => {
 
                 <!-- Testimonials grid -->
                 <div
-                    class="grid md:grid-cols-3 gap-5 sm:gap-6 max-w-5xl mx-auto"
+                    class="mx-auto grid max-w-5xl gap-5 sm:gap-6 md:grid-cols-3"
                 >
                     <div
                         v-for="(testimonial, index) in testimonials"
                         :key="index"
-                        class="testimonial-card group relative p-6 sm:p-8 rounded-2xl sm:rounded-3xl border border-border/30 bg-card/30 backdrop-blur-sm transition-all duration-300 hover:border-border/60 hover:bg-card/50 hover:shadow-xl hover:-translate-y-1"
+                        class="testimonial-card group relative rounded-2xl border border-border/30 bg-card/30 p-6 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-border/60 hover:bg-card/50 hover:shadow-xl sm:rounded-3xl sm:p-8"
                     >
                         <!-- Quote icon -->
                         <Quote
-                            class="size-6 sm:size-8 text-primary/15 mb-3 sm:mb-4"
+                            class="mb-3 size-6 text-primary/15 sm:mb-4 sm:size-8"
                         />
 
                         <!-- Stars -->
-                        <div class="flex gap-1 mb-3 sm:mb-4">
+                        <div class="mb-3 flex gap-1 sm:mb-4">
                             <Star
                                 v-for="i in testimonial.rating"
                                 :key="i"
-                                class="size-3.5 sm:size-4 text-amber-500 fill-amber-500"
+                                class="size-3.5 fill-amber-500 text-amber-500 sm:size-4"
                             />
                         </div>
 
                         <!-- Quote text -->
                         <p
-                            class="text-xs sm:text-sm text-muted-foreground/80 leading-relaxed mb-5 sm:mb-6"
+                            class="mb-5 text-xs leading-relaxed text-muted-foreground/80 sm:mb-6 sm:text-sm"
                         >
                             "{{ testimonial.quote }}"
                         </p>
@@ -1313,7 +1365,7 @@ onMounted(() => {
                         <!-- Author -->
                         <div class="flex items-center gap-3">
                             <div
-                                class="size-8 sm:size-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xs sm:text-sm"
+                                class="flex size-8 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary sm:size-10 sm:text-sm"
                             >
                                 {{
                                     testimonial.name
@@ -1324,12 +1376,12 @@ onMounted(() => {
                             </div>
                             <div>
                                 <p
-                                    class="text-xs sm:text-sm font-bold text-foreground"
+                                    class="text-xs font-bold text-foreground sm:text-sm"
                                 >
                                     {{ testimonial.name }}
                                 </p>
                                 <p
-                                    class="text-[10px] sm:text-[11px] text-muted-foreground/60"
+                                    class="text-[10px] text-muted-foreground/60 sm:text-[11px]"
                                 >
                                     {{ testimonial.role }}
                                 </p>
@@ -1341,42 +1393,39 @@ onMounted(() => {
         </section>
 
         <!-- ============ CTA SECTION ============ -->
-        <section
-            ref="ctaRef"
-            class="relative py-20 sm:py-28 md:py-36"
-        >
+        <section ref="ctaRef" class="relative py-20 sm:py-28 md:py-36">
             <div
                 class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-border/40 to-transparent"
             ></div>
 
             <div
-                class="cta-content w-full max-w-3xl mx-auto px-4 sm:px-8 text-center"
+                class="cta-content mx-auto w-full max-w-3xl px-4 text-center sm:px-8"
             >
                 <div
-                    class="relative rounded-3xl sm:rounded-4xl border border-border/30 bg-gradient-to-b from-card/30 to-transparent p-8 sm:p-12 md:p-16 backdrop-blur-sm overflow-hidden"
+                    class="relative overflow-hidden rounded-3xl border border-border/30 bg-gradient-to-b from-card/30 to-transparent p-8 backdrop-blur-sm sm:rounded-4xl sm:p-12 md:p-16"
                 >
                     <!-- Background glow -->
                     <div
-                        class="absolute -top-[30%] left-1/2 -translate-x-1/2 w-[60%] h-[60%] bg-primary/8 rounded-full blur-[100px] pointer-events-none"
+                        class="pointer-events-none absolute -top-[30%] left-1/2 h-[60%] w-[60%] -translate-x-1/2 rounded-full bg-primary/8 blur-[100px]"
                     ></div>
 
                     <div class="relative z-10 space-y-6 sm:space-y-8">
                         <div
-                            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-border/30 bg-card/40 text-muted-foreground text-[10px] font-bold uppercase tracking-[0.1em] backdrop-blur-md"
+                            class="inline-flex items-center gap-2 rounded-full border border-border/30 bg-card/40 px-3 py-1.5 text-[10px] font-bold tracking-[0.1em] text-muted-foreground uppercase backdrop-blur-md"
                         >
                             <CheckCheck class="size-3 text-primary" />
                             No credit card required
                         </div>
 
                         <h2
-                            class="text-3xl sm:text-4xl md:text-5xl font-black font-display tracking-tight text-foreground"
+                            class="font-display text-3xl font-black tracking-tight text-foreground sm:text-4xl md:text-5xl"
                         >
                             Ready to master your
                             <span class="text-primary italic">wealth</span>?
                         </h2>
 
                         <p
-                            class="text-sm sm:text-base text-muted-foreground/80 font-medium max-w-md mx-auto"
+                            class="mx-auto max-w-md text-sm font-medium text-muted-foreground/80 sm:text-base"
                         >
                             Join thousands of users who've taken control of
                             their financial future. Start your journey today.
@@ -1389,21 +1438,21 @@ onMounted(() => {
                                 <Link
                                     v-if="canRegister"
                                     :href="register()"
-                                    class="group relative inline-flex items-center justify-center rounded-2xl bg-primary px-8 sm:px-10 py-4 text-sm font-bold text-primary-foreground transition-all hover:shadow-2xl hover:shadow-primary/25 active:scale-[0.97] overflow-hidden"
+                                    class="group relative inline-flex items-center justify-center overflow-hidden rounded-2xl bg-primary px-8 py-4 text-sm font-bold text-primary-foreground transition-all hover:shadow-2xl hover:shadow-primary/25 active:scale-[0.97] sm:px-10"
                                 >
                                     <span
-                                        class="absolute inset-0 bg-white/10 translate-y-full group-hover:translate-y-0 transition-transform duration-300"
+                                        class="absolute inset-0 translate-y-full bg-white/10 transition-transform duration-300 group-hover:translate-y-0"
                                     ></span>
                                     <span class="relative flex items-center">
                                         Get Started Free
                                         <ArrowRight
-                                            class="ml-2 size-4 group-hover:translate-x-1 transition-transform"
+                                            class="ml-2 size-4 transition-transform group-hover:translate-x-1"
                                         />
                                     </span>
                                 </Link>
                                 <Link
                                     :href="login()"
-                                    class="inline-flex items-center justify-center rounded-2xl border border-border/60 bg-card/30 px-8 sm:px-10 py-4 text-sm font-bold transition-all hover:bg-card/50 active:scale-[0.97] backdrop-blur-sm"
+                                    class="inline-flex items-center justify-center rounded-2xl border border-border/60 bg-card/30 px-8 py-4 text-sm font-bold backdrop-blur-sm transition-all hover:bg-card/50 active:scale-[0.97] sm:px-10"
                                 >
                                     Sign In
                                 </Link>
@@ -1411,15 +1460,15 @@ onMounted(() => {
                             <template v-else>
                                 <Link
                                     :href="dashboard()"
-                                    class="group relative inline-flex items-center justify-center rounded-2xl bg-primary px-8 sm:px-10 py-4 text-sm font-bold text-primary-foreground transition-all hover:shadow-2xl hover:shadow-primary/25 active:scale-[0.97] overflow-hidden"
+                                    class="group relative inline-flex items-center justify-center overflow-hidden rounded-2xl bg-primary px-8 py-4 text-sm font-bold text-primary-foreground transition-all hover:shadow-2xl hover:shadow-primary/25 active:scale-[0.97] sm:px-10"
                                 >
                                     <span
-                                        class="absolute inset-0 bg-white/10 translate-y-full group-hover:translate-y-0 transition-transform duration-300"
+                                        class="absolute inset-0 translate-y-full bg-white/10 transition-transform duration-300 group-hover:translate-y-0"
                                     ></span>
                                     <span class="relative flex items-center">
                                         Open Dashboard
                                         <ArrowRight
-                                            class="ml-2 size-4 group-hover:translate-x-1 transition-transform"
+                                            class="ml-2 size-4 transition-transform group-hover:translate-x-1"
                                         />
                                     </span>
                                 </Link>
@@ -1431,42 +1480,42 @@ onMounted(() => {
         </section>
 
         <!-- ============ FOOTER SECTION ============ -->
-        <footer class="footer-section relative border-t border-border/20 py-12 sm:py-16">
-            <div class="w-full max-w-7xl mx-auto px-4 sm:px-8">
+        <footer
+            class="footer-section relative border-t border-border/20 py-12 sm:py-16"
+        >
+            <div class="mx-auto w-full max-w-7xl px-4 sm:px-8">
                 <div
-                    class="footer-content grid sm:grid-cols-2 md:grid-cols-4 gap-8 sm:gap-10"
+                    class="footer-content grid gap-8 sm:grid-cols-2 sm:gap-10 md:grid-cols-4"
                 >
                     <!-- Brand -->
                     <div class="space-y-3 sm:space-y-4 md:col-span-2">
-                        <div
-                            class="flex items-center gap-2.5"
-                        >
+                        <div class="flex items-center gap-2.5">
                             <div
-                                class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-primary flex items-center justify-center"
+                                class="flex h-8 w-8 items-center justify-center rounded-xl bg-primary sm:h-9 sm:w-9"
                             >
                                 <ArrowUpRight
-                                    class="text-primary-foreground size-4"
+                                    class="size-4 text-primary-foreground"
                                 />
                             </div>
                             <span
-                                class="text-base sm:text-lg font-black font-display tracking-tight text-foreground"
+                                class="font-display text-base font-black tracking-tight text-foreground sm:text-lg"
                             >
                                 Finance Tracker
                             </span>
                         </div>
                         <p
-                            class="text-xs sm:text-sm text-muted-foreground/70 max-w-sm leading-relaxed"
+                            class="max-w-sm text-xs leading-relaxed text-muted-foreground/70 sm:text-sm"
                         >
                             A minimalist approach to financial management.
-                            Track, analyze, and grow your wealth with
-                            clarity and confidence.
+                            Track, analyze, and grow your wealth with clarity
+                            and confidence.
                         </p>
                     </div>
 
                     <!-- Links -->
                     <div class="space-y-3 sm:space-y-4">
                         <p
-                            class="text-[10px] font-bold uppercase tracking-[0.15em] text-muted-foreground"
+                            class="text-[10px] font-bold tracking-[0.15em] text-muted-foreground uppercase"
                         >
                             Product
                         </p>
@@ -1474,7 +1523,7 @@ onMounted(() => {
                             <li>
                                 <a
                                     href="#features"
-                                    class="text-xs sm:text-sm text-muted-foreground/70 hover:text-foreground transition-colors font-medium"
+                                    class="text-xs font-medium text-muted-foreground/70 transition-colors hover:text-foreground sm:text-sm"
                                 >
                                     Features
                                 </a>
@@ -1482,7 +1531,7 @@ onMounted(() => {
                             <li>
                                 <a
                                     href="#how-it-works"
-                                    class="text-xs sm:text-sm text-muted-foreground/70 hover:text-foreground transition-colors font-medium"
+                                    class="text-xs font-medium text-muted-foreground/70 transition-colors hover:text-foreground sm:text-sm"
                                 >
                                     How It Works
                                 </a>
@@ -1490,7 +1539,7 @@ onMounted(() => {
                             <li>
                                 <a
                                     href="#testimonials"
-                                    class="text-xs sm:text-sm text-muted-foreground/70 hover:text-foreground transition-colors font-medium"
+                                    class="text-xs font-medium text-muted-foreground/70 transition-colors hover:text-foreground sm:text-sm"
                                 >
                                     Testimonials
                                 </a>
@@ -1498,7 +1547,7 @@ onMounted(() => {
                             <li>
                                 <Link
                                     :href="pricing()"
-                                    class="text-xs sm:text-sm text-muted-foreground/70 hover:text-foreground transition-colors font-medium"
+                                    class="text-xs font-medium text-muted-foreground/70 transition-colors hover:text-foreground sm:text-sm"
                                 >
                                     Pricing
                                 </Link>
@@ -1509,7 +1558,7 @@ onMounted(() => {
                     <!-- Legal -->
                     <div class="space-y-3 sm:space-y-4">
                         <p
-                            class="text-[10px] font-bold uppercase tracking-[0.15em] text-muted-foreground"
+                            class="text-[10px] font-bold tracking-[0.15em] text-muted-foreground uppercase"
                         >
                             Legal
                         </p>
@@ -1517,7 +1566,7 @@ onMounted(() => {
                             <li>
                                 <Link
                                     :href="'/privacy'"
-                                    class="text-xs sm:text-sm text-muted-foreground/70 hover:text-foreground transition-colors font-medium"
+                                    class="text-xs font-medium text-muted-foreground/70 transition-colors hover:text-foreground sm:text-sm"
                                 >
                                     Privacy Policy
                                 </Link>
@@ -1525,7 +1574,7 @@ onMounted(() => {
                             <li>
                                 <Link
                                     :href="'/terms'"
-                                    class="text-xs sm:text-sm text-muted-foreground/70 hover:text-foreground transition-colors font-medium"
+                                    class="text-xs font-medium text-muted-foreground/70 transition-colors hover:text-foreground sm:text-sm"
                                 >
                                     Terms of Service
                                 </Link>
@@ -1536,13 +1585,13 @@ onMounted(() => {
 
                 <!-- Bottom bar -->
                 <div
-                    class="footer-content mt-10 sm:mt-14 pt-6 sm:pt-8 border-t border-border/20 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4"
+                    class="footer-content mt-10 flex flex-col items-center justify-between gap-3 border-t border-border/20 pt-6 sm:mt-14 sm:flex-row sm:gap-4 sm:pt-8"
                 >
                     <p
-                        class="text-[10px] sm:text-[11px] text-muted-foreground/50 font-medium"
+                        class="text-[10px] font-medium text-muted-foreground/50 sm:text-[11px]"
                     >
-                        &copy; {{ new Date().getFullYear() }} Finance
-                        Tracker. All rights reserved.
+                        &copy; {{ new Date().getFullYear() }} Finance Tracker.
+                        All rights reserved.
                     </p>
                     <div class="flex items-center gap-4">
                         <div

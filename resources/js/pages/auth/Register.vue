@@ -8,8 +8,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AuthLayout from '@/layouts/AuthLayout.vue';
-import { login, privacy, register, terms } from '@/routes';
+import { login, privacy, terms } from '@/routes';
 import { register as googleRegister } from '@/routes/google';
+import { store as registerStore } from '@/routes/register';
 
 const showPassword = ref(false);
 const showConfirmation = ref(false);
@@ -58,7 +59,7 @@ const showConfirmation = ref(false);
         </div>
 
         <Form
-            v-bind="register.form()"
+            v-bind="registerStore.form()"
             :reset-on-success="['password', 'password_confirmation']"
             v-slot="{ errors, processing }"
             class="grid gap-4"

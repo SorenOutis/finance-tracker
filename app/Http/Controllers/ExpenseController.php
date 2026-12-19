@@ -6,6 +6,7 @@ use App\Models\Account;
 use App\Models\Expense;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class ExpenseController extends Controller
@@ -44,17 +45,27 @@ class ExpenseController extends Controller
 
     public function store(Request $request)
     {
+        $userId = auth()->id();
+
         $validated = $request->validate([
-            'amount' => 'required|numeric|min:0',
+            'amount' => 'required|numeric|gt:0',
             'date' => 'required|date',
-            'category' => 'nullable|string',
-            'description' => 'nullable|string',
-            'account_id' => 'nullable|exists:accounts,id',
+            'category' => 'nullable|string|max:255',
+            'description' => 'nullable|string|max:1000',
+            'account_id' => [
+                'nullable',
+                Rule::exists('accounts', 'id')->where(fn ($query) => $query->where('user_id', $userId)),
+            ],
+            'receipt_photo' => 'nullable|image|max:10240',
         ]);
 
         $expense = Expense::create([
-            'user_id' => auth()->id(),
-            ...$validated,
+            'user_id' => $userId,
+            'account_id' => $validated['account_id'] ?? null,
+            'amount' => $validated['amount'],
+            'date' => $validated['date'],
+            'category' => $validated['category'] ?? null,
+            'description' => $validated['description'] ?? null,
         ]);
 
         // Handle receipt photo upload

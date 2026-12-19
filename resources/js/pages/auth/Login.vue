@@ -8,8 +8,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AuthLayout from '@/layouts/AuthLayout.vue';
-import { login, register } from '@/routes';
+import { register } from '@/routes';
 import { login as googleLogin } from '@/routes/google';
+import { store as loginStore } from '@/routes/login';
 import { request } from '@/routes/password';
 
 defineProps<{
@@ -49,7 +50,7 @@ const showPassword = ref(false);
         </div>
 
         <Form
-            v-bind="login.form()"
+            v-bind="loginStore.form()"
             :reset-on-success="['password']"
             v-slot="{ errors, processing }"
             class="grid gap-5"

@@ -21,12 +21,11 @@ class ImportController extends Controller
             'has_header' => 'nullable|boolean',
         ]);
 
-        $preview = $service->preview($request->file('file'), [
-            'date' => '',
-            'amount' => '',
-            'description' => '',
-            'category' => '',
-        ]);
+        $preview = $service->preview(
+            $request->file('file'),
+            [],
+            $request->boolean('has_header', true)
+        );
 
         // Store uploaded file to a permanent location for the import step
         $storedPath = $request->file('file')->store('imports', 'local');

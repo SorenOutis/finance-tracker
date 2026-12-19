@@ -4,7 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Account;
 use App\Models\Envelope;
+use App\Models\Expense;
+use App\Models\Income;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class EnvelopeController extends Controller
@@ -38,7 +42,10 @@ class EnvelopeController extends Controller
             'color' => 'nullable|string|max:32',
             'icon' => 'nullable|string|max:64',
             'deadline' => 'nullable|date',
-            'account_id' => 'nullable|exists:accounts,id',
+            'account_id' => [
+                'nullable',
+                Rule::exists('accounts', 'id')->where(fn ($query) => $query->where('user_id', auth()->id())),
+            ],
         ]);
 
         $validated['user_id'] = auth()->id();
@@ -62,7 +69,10 @@ class EnvelopeController extends Controller
             'color' => 'nullable|string|max:32',
             'icon' => 'nullable|string|max:64',
             'deadline' => 'nullable|date',
-            'account_id' => 'nullable|exists:accounts,id',
+            'account_id' => [
+                'nullable',
+                Rule::exists('accounts', 'id')->where(fn ($query) => $query->where('user_id', auth()->id())),
+            ],
             'is_archived' => 'nullable|boolean',
         ]);
 
@@ -90,19 +100,29 @@ class EnvelopeController extends Controller
 
         $validated = $request->validate([
             'amount' => 'required|numeric|min:0.01',
-            'from_account_id' => 'nullable|exists:accounts,id',
+            'from_account_id' => [
+                'nullable',
+                Rule::exists('accounts', 'id')->where(fn ($query) => $query->where('user_id', auth()->id())),
+            ],
         ]);
 
         $amount = (float) $validated['amount'];
+        $fromAccountId = $validated['from_account_id'] ?? null;
 
-        if ($validated['from_account_id'] ?? false) {
-            $account = Account::findOrFail($validated['from_account_id']);
-            if ($account->user_id !== auth()->id()) {
-                abort(403);
+        DB::transaction(function () use ($envelope, $amount, $fromAccountId) {
+            $envelope->increment('current_amount', $amount);
+
+            if ($fromAccountId) {
+                Expense::create([
+                    'user_id' => auth()->id(),
+                    'account_id' => $fromAccountId,
+                    'amount' => $amount,
+                    'date' => now()->toDateString(),
+                    'category' => 'Savings',
+                    'description' => 'Allocated to '.$envelope->name,
+                ]);
             }
-        }
-
-        $envelope->increment('current_amount', $amount);
+        });
 
         return redirect()->back();
     }
@@ -123,7 +143,20 @@ class EnvelopeController extends Controller
             return back()->withErrors(['amount' => 'Insufficient envelope balance.']);
         }
 
-        $envelope->decrement('current_amount', $amount);
+        DB::transaction(function () use ($envelope, $amount) {
+            $envelope->decrement('current_amount', $amount);
+
+            if ($envelope->account_id && Account::where('id', $envelope->account_id)->where('user_id', auth()->id())->exists()) {
+                Income::create([
+                    'user_id' => auth()->id(),
+                    'account_id' => $envelope->account_id,
+                    'amount' => $amount,
+                    'date' => now()->toDateString(),
+                    'category' => 'Savings',
+                    'description' => 'Withdrawn from '.$envelope->name,
+                ]);
+            }
+        });
 
         return redirect()->back();
     }

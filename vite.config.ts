@@ -5,6 +5,11 @@ import laravel from 'laravel-vite-plugin';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
+    css: {
+        postcss: {
+            plugins: [],
+        },
+    },
     plugins: [
         laravel({
             input: ['resources/js/app.ts'],

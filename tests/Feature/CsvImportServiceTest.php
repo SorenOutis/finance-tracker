@@ -219,4 +219,29 @@ class CsvImportServiceTest extends TestCase
         $this->assertEquals(0, $result['imported']);
         $this->assertEquals(0, $result['total']);
     }
+
+    public function test_preview_with_empty_mapping_returns_raw_rows(): void
+    {
+        $csv = "date,amount,description\n2026-01-15,-100,Lunch";
+        $file = UploadedFile::fake()->createWithContent('raw.csv', $csv);
+
+        $result = $this->service->preview($file);
+
+        $this->assertEquals(['date', 'amount', 'description'], $result['headers']);
+        $this->assertEquals('Lunch', $result['sample'][0]['description']);
+        $this->assertEquals(1, $result['total']);
+    }
+
+    public function test_preview_without_headers_returns_numeric_headers(): void
+    {
+        $csv = "2026-01-15,-100,Lunch\n2026-01-16,500,Refund";
+        $file = UploadedFile::fake()->createWithContent('noheader.csv', $csv);
+
+        $result = $this->service->preview($file, [], false);
+
+        $this->assertEquals(['0', '1', '2'], $result['headers']);
+        $this->assertEquals('2026-01-15', $result['sample'][0]['0']);
+        $this->assertEquals('Refund', $result['sample'][1]['2']);
+        $this->assertEquals(2, $result['total']);
+    }
 }
