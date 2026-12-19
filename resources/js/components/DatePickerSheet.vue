@@ -204,13 +204,13 @@ const close = () => emit('update:open', false);
                 <div class="flex gap-2 px-5 mt-4">
                     <button
                         @click="goToToday"
-                        class="flex-1 rounded-xl border border-border/50 bg-muted/15 py-2.5 text-[11px] font-bold text-foreground transition-all hover:bg-muted/30 active:scale-95"
+                        class="flex-1 rounded-xl border border-border/50 bg-muted/15 py-2.5 text-[11px] font-bold text-foreground transition-colors hover:bg-muted/30 active:scale-95"
                     >
                         Today
                     </button>
                     <button
                         @click="goToYesterday"
-                        class="flex-1 rounded-xl border border-border/50 bg-muted/15 py-2.5 text-[11px] font-bold text-foreground transition-all hover:bg-muted/30 active:scale-95"
+                        class="flex-1 rounded-xl border border-border/50 bg-muted/15 py-2.5 text-[11px] font-bold text-foreground transition-colors hover:bg-muted/30 active:scale-95"
                     >
                         Yesterday
                     </button>
@@ -261,7 +261,7 @@ const close = () => emit('update:open', false);
                                 v-if="day !== null"
                                 @click="selectDay(day)"
                                 :class="[
-                                    'flex h-10 w-10 items-center justify-center rounded-full text-[13px] font-semibold transition-all active:scale-90',
+                                    'flex h-10 w-10 items-center justify-center rounded-full text-[13px] font-semibold transition-colors active:scale-90',
                                     isSelected(day)
                                         ? 'bg-primary text-primary-foreground shadow-sm'
                                         : isToday(day)
@@ -285,7 +285,7 @@ const close = () => emit('update:open', false);
                     </button>
                     <button
                         @click="confirmSelection()"
-                        class="flex-1 rounded-xl bg-primary py-3 text-[12px] font-bold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:bg-primary/90 active:scale-[0.98]"
+                        class="flex-1 rounded-xl bg-primary py-3 text-[12px] font-bold text-primary-foreground shadow-lg transition-colors hover:bg-primary/90 active:scale-[0.98]"
                     >
                         Set Date
                     </button>

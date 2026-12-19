@@ -316,7 +316,7 @@ onMounted(() => {
                                 >
                             </div>
                             <h1
-                                class="font-display text-xl font-black tracking-tight text-foreground sm:text-2xl"
+                                class="font-display text-xl font-semibold tracking-tight text-foreground sm:text-2xl"
                             >
                                 Holdings &
                                 <span class="text-primary">Liabilities</span>
@@ -362,14 +362,14 @@ onMounted(() => {
                                         fill="none"
                                         :stroke="
                                             props.netWorth >= 0
-                                                ? 'oklch(0.76 0.16 162)'
-                                                : 'oklch(0.62 0.22 18)'
+                                                ? 'var(--fin-gain)'
+                                                : 'var(--fin-loss)'
                                         "
                                         stroke-width="12"
                                         stroke-linecap="round"
                                         :stroke-dasharray="ringCircumference"
                                         :stroke-dashoffset="ringDashOffset"
-                                        class="transition-all duration-1000 ease-out"
+                                        class="transition-colors duration-1000 ease-out"
                                     />
                                 </svg>
                                 <div
@@ -387,7 +387,7 @@ onMounted(() => {
                                 >
                                 <span
                                     :class="[
-                                        'font-mono text-xl font-black tracking-tighter sm:text-2xl',
+                                        'font-mono text-xl font-semibold tracking-tighter sm:text-2xl',
                                         props.netWorth >= 0
                                             ? 'text-fin-gain'
                                             : 'text-fin-loss',
@@ -414,7 +414,7 @@ onMounted(() => {
                                 showAddForm = false;
                             "
                             :class="[
-                                'flex flex-1 items-center justify-center gap-2 px-6 py-4 text-sm font-semibold transition-all duration-200',
+                                'flex flex-1 items-center justify-center gap-2 px-6 py-4 text-sm font-semibold transition-colors duration-200',
                                 activeTab === 'assets'
                                     ? 'border-b-2 border-primary bg-primary/3 text-primary'
                                     : 'text-muted-foreground hover:bg-accent/30 hover:text-foreground',
@@ -434,7 +434,7 @@ onMounted(() => {
                                 showAddForm = false;
                             "
                             :class="[
-                                'flex flex-1 items-center justify-center gap-2 px-6 py-4 text-sm font-semibold transition-all duration-200',
+                                'flex flex-1 items-center justify-center gap-2 px-6 py-4 text-sm font-semibold transition-colors duration-200',
                                 activeTab === 'liabilities'
                                     ? 'border-b-2 border-primary bg-primary/3 text-primary'
                                     : 'text-muted-foreground hover:bg-accent/30 hover:text-foreground',
@@ -462,7 +462,7 @@ onMounted(() => {
                             <button
                                 @click="showAddForm = !showAddForm"
                                 :class="[
-                                    'group flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-all duration-200',
+                                    'group flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors duration-200',
                                     showAddForm
                                         ? 'bg-muted/50 text-muted-foreground'
                                         : 'bg-primary/8 text-primary hover:bg-primary/12',
@@ -482,10 +482,10 @@ onMounted(() => {
 
                         <!-- Collapsible Add Form -->
                         <Transition
-                            enter-active-class="transition-all duration-300 ease-out"
+                            enter-active-class="transition-colors duration-300 ease-out"
                             enter-from-class="opacity-0 -translate-y-2 max-h-0"
                             enter-to-class="opacity-100 translate-y-0 max-h-96"
-                            leave-active-class="transition-all duration-200 ease-in"
+                            leave-active-class="transition-colors duration-200 ease-in"
                             leave-from-class="opacity-100 translate-y-0 max-h-96"
                             leave-to-class="opacity-0 -translate-y-2 max-h-0"
                         >
@@ -504,7 +504,7 @@ onMounted(() => {
                                             type="text"
                                             name="name"
                                             placeholder="e.g., Savings Account"
-                                            class="mt-2 w-full rounded-lg border border-border bg-card px-4 py-2.5 text-sm transition-all focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none"
+                                            class="mt-2 w-full rounded-lg border border-border bg-card px-4 py-2.5 text-sm transition-colors focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none"
                                         />
                                     </div>
 
@@ -519,7 +519,7 @@ onMounted(() => {
                                                 type="number"
                                                 name="amount"
                                                 placeholder="0.00"
-                                                class="mt-2 w-full rounded-lg border border-border bg-card px-4 py-2.5 text-sm transition-all focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none"
+                                                class="mt-2 w-full rounded-lg border border-border bg-card px-4 py-2.5 text-sm transition-colors focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none"
                                             />
                                         </div>
 
@@ -538,7 +538,7 @@ onMounted(() => {
                                                 type="text"
                                                 name="type"
                                                 placeholder="e.g., Savings, Checking"
-                                                class="mt-2 w-full rounded-lg border border-border bg-card px-4 py-2.5 text-sm transition-all focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none"
+                                                class="mt-2 w-full rounded-lg border border-border bg-card px-4 py-2.5 text-sm transition-colors focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none"
                                             />
                                         </div>
                                     </div>
@@ -546,7 +546,7 @@ onMounted(() => {
 
                                 <button
                                     @click="addAsset"
-                                    class="mt-5 w-full rounded-lg border border-primary bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-all duration-200 hover:bg-primary/90 hover:shadow-md"
+                                    class="mt-5 w-full rounded-lg border border-primary bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors duration-200 hover:bg-primary/90 hover:shadow-md"
                                 >
                                     Add Asset
                                 </button>
@@ -567,7 +567,7 @@ onMounted(() => {
                                     <button
                                         @click="toggleAsset(asset.id)"
                                         :class="[
-                                            'mt-0.5 flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-md border-2 transition-all duration-200',
+                                            'mt-0.5 flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-md border-2 transition-colors duration-200',
                                             asset.checked
                                                 ? 'border-primary bg-primary'
                                                 : 'border-border hover:border-primary/50',
@@ -581,7 +581,7 @@ onMounted(() => {
                                     <div class="flex-1">
                                         <p
                                             :class="[
-                                                'font-sans text-[13px] font-semibold transition-all',
+                                                'font-sans text-[13px] font-semibold transition-colors',
                                                 asset.checked
                                                     ? 'text-muted-foreground line-through'
                                                     : 'text-foreground',
@@ -604,7 +604,7 @@ onMounted(() => {
                                 </div>
                                 <button
                                     @click="deleteAsset(asset.id)"
-                                    class="ml-4 rounded-lg p-1.5 text-muted-foreground opacity-100 transition-all hover:bg-destructive/10 hover:text-destructive md:opacity-0 md:group-hover:opacity-100"
+                                    class="ml-4 rounded-lg p-1.5 text-muted-foreground opacity-100 transition-colors hover:bg-destructive/10 hover:text-destructive md:opacity-0 md:group-hover:opacity-100"
                                 >
                                     <Trash2 class="h-4 w-4" />
                                 </button>
@@ -642,7 +642,7 @@ onMounted(() => {
                             <button
                                 @click="showAddForm = !showAddForm"
                                 :class="[
-                                    'group flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-all duration-200',
+                                    'group flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors duration-200',
                                     showAddForm
                                         ? 'bg-muted/50 text-muted-foreground'
                                         : 'bg-primary/8 text-primary hover:bg-primary/12',
@@ -662,10 +662,10 @@ onMounted(() => {
 
                         <!-- Collapsible Add Form -->
                         <Transition
-                            enter-active-class="transition-all duration-300 ease-out"
+                            enter-active-class="transition-colors duration-300 ease-out"
                             enter-from-class="opacity-0 -translate-y-2 max-h-0"
                             enter-to-class="opacity-100 translate-y-0 max-h-96"
-                            leave-active-class="transition-all duration-200 ease-in"
+                            leave-active-class="transition-colors duration-200 ease-in"
                             leave-from-class="opacity-100 translate-y-0 max-h-96"
                             leave-to-class="opacity-0 -translate-y-2 max-h-0"
                         >
@@ -684,7 +684,7 @@ onMounted(() => {
                                             type="text"
                                             name="name"
                                             placeholder="e.g., Car Loan"
-                                            class="mt-2 w-full rounded-lg border border-border bg-card px-4 py-2.5 text-sm transition-all focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none"
+                                            class="mt-2 w-full rounded-lg border border-border bg-card px-4 py-2.5 text-sm transition-colors focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none"
                                         />
                                     </div>
 
@@ -699,7 +699,7 @@ onMounted(() => {
                                                 type="number"
                                                 name="amount"
                                                 placeholder="0.00"
-                                                class="mt-2 w-full rounded-lg border border-border bg-card px-4 py-2.5 text-sm transition-all focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none"
+                                                class="mt-2 w-full rounded-lg border border-border bg-card px-4 py-2.5 text-sm transition-colors focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none"
                                             />
                                         </div>
 
@@ -718,7 +718,7 @@ onMounted(() => {
                                                 type="text"
                                                 name="type"
                                                 placeholder="e.g., Loan, Mortgage"
-                                                class="mt-2 w-full rounded-lg border border-border bg-card px-4 py-2.5 text-sm transition-all focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none"
+                                                class="mt-2 w-full rounded-lg border border-border bg-card px-4 py-2.5 text-sm transition-colors focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none"
                                             />
                                         </div>
                                     </div>
@@ -726,7 +726,7 @@ onMounted(() => {
 
                                 <button
                                     @click="addLiability"
-                                    class="mt-5 w-full rounded-lg border border-primary bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-all duration-200 hover:bg-primary/90 hover:shadow-md"
+                                    class="mt-5 w-full rounded-lg border border-primary bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors duration-200 hover:bg-primary/90 hover:shadow-md"
                                 >
                                     Add Liability
                                 </button>
@@ -747,7 +747,7 @@ onMounted(() => {
                                     <button
                                         @click="toggleLiability(liability.id)"
                                         :class="[
-                                            'mt-0.5 flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-md border-2 transition-all duration-200',
+                                            'mt-0.5 flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-md border-2 transition-colors duration-200',
                                             liability.checked
                                                 ? 'border-primary bg-primary'
                                                 : 'border-border hover:border-primary/50',
@@ -761,7 +761,7 @@ onMounted(() => {
                                     <div class="flex-1">
                                         <p
                                             :class="[
-                                                'font-sans text-[13px] font-semibold transition-all',
+                                                'font-sans text-[13px] font-semibold transition-colors',
                                                 liability.checked
                                                     ? 'text-muted-foreground line-through'
                                                     : 'text-foreground',
@@ -786,7 +786,7 @@ onMounted(() => {
                                 </div>
                                 <button
                                     @click="deleteLiability(liability.id)"
-                                    class="ml-4 rounded-lg p-1.5 text-muted-foreground opacity-100 transition-all hover:bg-destructive/10 hover:text-destructive md:opacity-0 md:group-hover:opacity-100"
+                                    class="ml-4 rounded-lg p-1.5 text-muted-foreground opacity-100 transition-colors hover:bg-destructive/10 hover:text-destructive md:opacity-0 md:group-hover:opacity-100"
                                 >
                                     <Trash2 class="h-4 w-4" />
                                 </button>

@@ -57,17 +57,7 @@ const showAllocate = ref(false);
 const allocateEnv = ref<Envelope | null>(null);
 const editingEnv = ref<Envelope | null>(null);
 
-const colorPalette = [
-    '#6366F1',
-    '#10B981',
-    '#F59E0B',
-    '#EF4444',
-    '#8B5CF6',
-    '#EC4899',
-    '#3B82F6',
-    '#14B8A6',
-    '#F97316',
-];
+const colorPalette = ['#0f6b52', '#55605b'];
 
 const { addToast } = useToast();
 const iconMap: Record<string, any> = {
@@ -85,7 +75,7 @@ const form = useForm({
     name: '',
     target_amount: '',
     current_amount: '',
-    color: '#6366F1',
+    color: '#0f6b52',
     icon: 'PiggyBank',
     deadline: '',
     account_id: '',
@@ -103,7 +93,7 @@ const totalTarget = computed(() =>
 const openAddForm = () => {
     editingEnv.value = null;
     form.reset();
-    form.color = '#6366F1';
+    form.color = '#0f6b52';
     form.icon = 'PiggyBank';
     showForm.value = true;
 };
@@ -113,7 +103,7 @@ const openEditForm = (env: Envelope) => {
     form.name = env.name;
     form.target_amount = String(env.target_amount);
     form.current_amount = String(env.current_amount);
-    form.color = env.color || '#6366F1';
+    form.color = env.color || '#0f6b52';
     form.icon = env.icon || 'PiggyBank';
     form.deadline = env.deadline || '';
     form.account_id = env.account_id ? String(env.account_id) : '';
@@ -220,7 +210,7 @@ const getIcon = (icon: string | null) =>
                             >
                         </div>
                         <h1
-                            class="font-display text-xl font-black tracking-tight sm:text-2xl"
+                            class="font-display text-xl font-semibold tracking-tight sm:text-2xl"
                         >
                             Savings <span class="text-primary">Envelopes</span>
                         </h1>
@@ -233,7 +223,7 @@ const getIcon = (icon: string | null) =>
                     </div>
                     <button
                         @click="openAddForm"
-                        class="flex items-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-[10px] font-bold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:bg-primary/90"
+                        class="flex items-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-[10px] font-bold text-primary-foreground shadow-lg transition-colors hover:bg-primary/90"
                     >
                         <Plus class="h-3.5 w-3.5" /> New Envelope
                     </button>
@@ -241,13 +231,13 @@ const getIcon = (icon: string | null) =>
                 <div class="mt-3 flex flex-wrap gap-2">
                     <Link
                         href="/wallets"
-                        class="flex items-center gap-1 rounded-full border border-border/60 bg-muted/30 px-2.5 py-1 text-[10px] font-bold transition-all hover:bg-muted/60"
+                        class="flex items-center gap-1 rounded-full border border-border/60 bg-muted/30 px-2.5 py-1 text-[10px] font-bold transition-colors hover:bg-muted/60"
                         ><CreditCard class="h-3 w-3" /> Wallets
                         <ChevronRight class="h-2.5 w-2.5"
                     /></Link>
                     <Link
                         href="/dashboard"
-                        class="flex items-center gap-1 rounded-full border border-border/60 bg-muted/30 px-2.5 py-1 text-[10px] font-bold transition-all hover:bg-muted/60"
+                        class="flex items-center gap-1 rounded-full border border-border/60 bg-muted/30 px-2.5 py-1 text-[10px] font-bold transition-colors hover:bg-muted/60"
                         ><Target class="h-3 w-3" /> Goals
                         <ChevronRight class="h-2.5 w-2.5"
                     /></Link>
@@ -262,7 +252,7 @@ const getIcon = (icon: string | null) =>
                     >
                         Envelopes
                     </p>
-                    <p class="mt-1 text-lg font-black">
+                    <p class="mt-1 text-lg font-semibold">
                         {{ props.envelopes.length }}
                     </p>
                 </div>
@@ -272,7 +262,7 @@ const getIcon = (icon: string | null) =>
                     >
                         Saved
                     </p>
-                    <p class="mt-1 text-lg font-black text-emerald-500">
+                    <p class="mt-1 text-lg font-semibold text-primary">
                         {{ formatCurrency(totalSaved) }}
                     </p>
                 </div>
@@ -282,7 +272,7 @@ const getIcon = (icon: string | null) =>
                     >
                         Progress
                     </p>
-                    <p class="mt-1 text-lg font-black">
+                    <p class="mt-1 text-lg font-semibold">
                         {{
                             totalTarget > 0
                                 ? Math.round((totalSaved / totalTarget) * 100)
@@ -300,14 +290,14 @@ const getIcon = (icon: string | null) =>
                 <div
                     v-for="env in props.envelopes"
                     :key="env.id"
-                    class="group relative rounded-xl border border-border/20 bg-card p-4 transition-all hover:shadow-md"
+                    class="group relative rounded-xl border border-border/20 bg-card p-4 transition-colors hover:shadow-md"
                 >
                     <div class="mb-2 flex items-center justify-between">
                         <div class="flex items-center gap-2">
                             <div
                                 class="flex h-8 w-8 items-center justify-center rounded-lg text-white"
                                 :style="{
-                                    backgroundColor: env.color || '#6366F1',
+                                    backgroundColor: env.color || '#0f6b52',
                                 }"
                             >
                                 <component
@@ -334,11 +324,11 @@ const getIcon = (icon: string | null) =>
                         >
                             <button
                                 @click="openAllocate(env)"
-                                class="rounded p-1 transition-colors hover:bg-emerald-500/10"
+                                class="rounded p-1 transition-colors hover:bg-primary/10"
                                 title="Add money"
                             >
                                 <ArrowDownRight
-                                    class="h-3 w-3 text-emerald-500"
+                                    class="h-3 w-3 text-primary"
                                 />
                             </button>
                             <button
@@ -369,8 +359,8 @@ const getIcon = (icon: string | null) =>
                         </div>
                     </div>
                     <p
-                        class="font-mono text-lg font-black"
-                        :style="{ color: env.color || '#6366F1' }"
+                        class="font-mono text-lg font-semibold"
+                        :style="{ color: env.color || '#0f6b52' }"
                     >
                         {{ formatCurrency(env.current_amount) }}
                     </p>
@@ -378,7 +368,7 @@ const getIcon = (icon: string | null) =>
                         class="mt-2 h-2 overflow-hidden rounded-full bg-muted/30"
                     >
                         <div
-                            class="h-full rounded-full transition-all"
+                            class="h-full rounded-full transition-colors"
                             :style="{
                                 width:
                                     Math.min(
@@ -387,7 +377,7 @@ const getIcon = (icon: string | null) =>
                                             Math.max(1, env.target_amount)) *
                                             100,
                                     ) + '%',
-                                backgroundColor: env.color || '#6366F1',
+                                backgroundColor: env.color || '#0f6b52',
                             }"
                         ></div>
                     </div>
@@ -524,7 +514,7 @@ const getIcon = (icon: string | null) =>
                                     v-for="c in colorPalette"
                                     :key="c"
                                     @click="form.color = c"
-                                    class="h-6 w-6 rounded-full border-2 transition-all"
+                                    class="h-6 w-6 rounded-full border-2 transition-colors"
                                     :class="
                                         form.color === c
                                             ? 'scale-110 border-foreground'
@@ -662,7 +652,7 @@ const getIcon = (icon: string | null) =>
                         </button>
                         <button
                             @click="doAllocate"
-                            class="rounded-lg bg-emerald-500 px-4 py-1.5 text-[10px] font-bold text-white transition-all hover:bg-emerald-600"
+                            class="rounded-lg bg-primary px-4 py-1.5 text-[10px] font-bold text-white transition-colors hover:bg-primary"
                             :disabled="!allocateForm.amount"
                         >
                             Allocate

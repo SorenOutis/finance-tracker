@@ -244,10 +244,10 @@ const healthLabel = computed(() => {
     return 'Needs Work';
 });
 const healthColor = computed(() => {
-    if (healthScore.value >= 80) return 'oklch(0.76 0.16 162)';
-    if (healthScore.value >= 60) return 'oklch(0.68 0.14 245)';
-    if (healthScore.value >= 40) return 'oklch(0.76 0.14 75)';
-    return 'oklch(0.62 0.22 18)';
+    if (healthScore.value >= 80) return '#0f6b52';
+    if (healthScore.value >= 60) return '#3f7a66';
+    if (healthScore.value >= 40) return '#55605b';
+    return '#b93a36';
 });
 const healthSummary = computed(() => {
     if (healthScore.value >= 80)
@@ -356,11 +356,11 @@ const sparkOpts = computed(() => ({
         legend: { display: false },
         tooltip: {
             backgroundColor: isDark.value
-                ? 'oklch(0.145 0 0)'
-                : 'oklch(0.205 0 0)',
-            titleColor: 'oklch(0.985 0 0)',
-            bodyColor: 'oklch(0.985 0 0)',
-            borderColor: isDark.value ? 'oklch(0.269 0 0)' : 'oklch(0.922 0 0)',
+                ? '#161a18'
+                : '#0f6b52',
+            titleColor: '#eef1ed',
+            bodyColor: '#eef1ed',
+            borderColor: isDark.value ? '#2a312d' : '#dfe2dc',
             borderWidth: 1,
             cornerRadius: 8,
             padding: 10,
@@ -534,7 +534,7 @@ const startOnboardingFromWelcome = () => {
 
 const highlightClass = (targetStep: number) => {
     if (!showOnboarding.value || onboardingStep.value !== targetStep) return '';
-    return `onboarding-target-${targetStep} relative z-[100] ring-4 ring-primary ring-offset-4 ring-offset-background rounded-[20px] transition-all duration-500 shadow-[0_0_50px_rgba(var(--primary),0.3)] bg-background scale-[1.02] pointer-events-auto`;
+    return `onboarding-target-${targetStep} relative z-[100] ring-4 ring-primary ring-offset-4 ring-offset-background rounded-[20px] transition-colors duration-500 bg-background scale-[1.02] pointer-events-auto`;
 };
 
 // Remove getTooltipPosition computed as we now use tooltipStyle
@@ -587,17 +587,17 @@ const { addToast } = useToast();
 
 // Wallet card helpers
 const walletDefColors: Record<string, string> = {
-    gcash: '#007DFE',
-    maya: '#00B274',
-    paypal: '#003087',
-    bank: '#1E3A5F',
-    cash: '#6B7280',
-    credit_card: '#18181B',
-    crypto: '#F7931A',
-    other: '#6366F1',
+    gcash: '#0f6b52',
+    maya: '#0f6b52',
+    paypal: '#55605b',
+    bank: '#55605b',
+    cash: '#55605b',
+    credit_card: '#2f3834',
+    crypto: '#55605b',
+    other: '#0f6b52',
 };
 const walletGradient = (type: string, color: string | null) => {
-    const b = color || walletDefColors[type] || '#6366F1';
+    const b = color || walletDefColors[type] || '#0f6b52';
     return `linear-gradient(135deg, ${b} 0%, ${b}CC 50%, ${b}99 100%)`;
 };
 const simpleGradient = (color: string | null, def: string) => {
@@ -860,7 +860,7 @@ const formatDate = (dateStr: string) => {
                         <div
                             v-if="showOnboarding"
                             :style="tooltipStyle"
-                            class="fixed z-[200] w-full px-6 transition-all duration-500 ease-in-out sm:px-0"
+                            class="fixed z-[200] w-full px-6 transition-colors duration-500 ease-in-out sm:px-0"
                         >
                             <div
                                 class="relative mx-auto max-w-full overflow-visible rounded-xl bg-white p-6 text-black shadow-[0_20px_50px_rgba(0,0,0,0.3)]"
@@ -872,7 +872,7 @@ const formatDate = (dateStr: string) => {
                                         onboardingStep !== 5
                                     "
                                     :class="[
-                                        'absolute left-1/2 h-4 w-4 -translate-x-1/2 rotate-45 bg-white transition-all duration-500',
+                                        'absolute left-1/2 h-4 w-4 -translate-x-1/2 rotate-45 bg-white transition-colors duration-500',
                                         tooltipSide === 'top'
                                             ? '-top-2'
                                             : '-bottom-2',
@@ -991,14 +991,14 @@ const formatDate = (dateStr: string) => {
                                             <button
                                                 v-if="onboardingStep > 1"
                                                 @click="prevOnboardingStep"
-                                                class="rounded-lg border border-black/10 px-4 py-2 text-xs font-bold transition-all hover:bg-black/5"
+                                                class="rounded-lg border border-black/10 px-4 py-2 text-xs font-bold transition-colors hover:bg-black/5"
                                             >
                                                 ← Previous
                                             </button>
                                             <Button
                                                 @click="nextOnboardingStep"
                                                 size="sm"
-                                                class="rounded-lg border-none bg-black px-6 py-2 text-xs font-bold text-white transition-all hover:bg-black/90"
+                                                class="rounded-lg border-none bg-black px-6 py-2 text-xs font-bold text-white transition-colors hover:bg-black/90"
                                             >
                                                 {{
                                                     onboardingStep ===
@@ -1036,7 +1036,7 @@ const formatDate = (dateStr: string) => {
                         <div class="flex-1">
                             <div class="mb-1 flex items-center gap-2">
                                 <div
-                                    class="rounded-lg bg-amber-500/10 p-1 text-amber-500"
+                                    class="rounded-lg bg-primary/10 p-1 text-primary"
                                 >
                                     <component
                                         :is="greetingIcon"
@@ -1049,7 +1049,7 @@ const formatDate = (dateStr: string) => {
                                 >
                             </div>
                             <h1
-                                class="font-display text-xl font-black tracking-tight text-foreground sm:text-2xl"
+                                class="font-display text-xl font-semibold tracking-tight text-foreground sm:text-2xl"
                             >
                                 Hi,
                                 <span class="text-primary">{{
@@ -1085,7 +1085,7 @@ const formatDate = (dateStr: string) => {
                             class="w-full flex-shrink-0 sm:w-auto sm:max-w-[240px]"
                         >
                             <div
-                                class="group relative cursor-default overflow-hidden rounded-xl border border-border/40 bg-muted/30 p-2.5 transition-all hover:border-primary/30 hover:bg-card"
+                                class="group relative cursor-default overflow-hidden rounded-xl border border-border/40 bg-muted/30 p-2.5 transition-colors hover:border-primary/30 hover:bg-card"
                             >
                                 <div
                                     class="relative z-10 flex items-center gap-2"
@@ -1115,10 +1115,10 @@ const formatDate = (dateStr: string) => {
 
                 <!-- Sticky Month Selector Bar -->
                 <Transition
-                    enter-active-class="transition-all duration-300 ease-out"
+                    enter-active-class="transition-colors duration-300 ease-out"
                     enter-from-class="-translate-y-full opacity-0"
                     enter-to-class="translate-y-0 opacity-100"
-                    leave-active-class="transition-all duration-200 ease-in"
+                    leave-active-class="transition-colors duration-200 ease-in"
                     leave-from-class="translate-y-0 opacity-100"
                     leave-to-class="-translate-y-full opacity-0"
                 >
@@ -1128,7 +1128,7 @@ const formatDate = (dateStr: string) => {
                     >
                         <button
                             @click="showMonthPicker = true"
-                            class="inline-flex items-center gap-1.5 rounded-full border border-border/30 bg-card px-4 py-1.5 shadow-sm transition-all hover:border-primary/40"
+                            class="inline-flex items-center gap-1.5 rounded-full border border-border/30 bg-card px-4 py-1.5 shadow-sm transition-colors hover:border-primary/40"
                         >
                             <span class="text-xs font-bold text-foreground">{{
                                 fmtMonthYear(currentMonth)
@@ -1211,7 +1211,7 @@ const formatDate = (dateStr: string) => {
                         <div class="pt-0.5">
                             <p
                                 :class="[
-                                    'font-display text-lg leading-none font-black tracking-tight sm:text-2xl',
+                                    'font-display text-lg leading-none font-semibold tracking-tight sm:text-2xl',
                                     stat.colorClass || 'text-foreground',
                                 ]"
                             >
@@ -1263,7 +1263,7 @@ const formatDate = (dateStr: string) => {
                         <div
                             v-for="account in accounts"
                             :key="account.id"
-                            class="group relative w-[190px] flex-shrink-0 cursor-default snap-start overflow-hidden rounded-[16px] p-3.5 text-white shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl sm:w-[260px] sm:rounded-[18px] sm:p-5"
+                            class="group relative w-[190px] flex-shrink-0 cursor-default snap-start overflow-hidden rounded-[16px] p-3.5 text-white shadow-lg transition-colors duration-300 hover:-translate-y-0.5 hover:shadow-xl sm:w-[260px] sm:rounded-[18px] sm:p-5"
                             :style="{
                                 background: walletGradient(
                                     account.type,
@@ -1290,14 +1290,14 @@ const formatDate = (dateStr: string) => {
                                         {{ account.holder_name || 'Account' }}
                                     </p>
                                     <h3
-                                        class="text-xs leading-none font-black tracking-tight sm:text-sm"
+                                        class="text-xs leading-none font-semibold tracking-tight sm:text-sm"
                                     >
                                         {{ account.name }}
                                     </h3>
                                 </div>
 
                                 <p
-                                    class="mb-2.5 font-mono text-base leading-none font-black tracking-tight sm:text-xl"
+                                    class="mb-2.5 font-mono text-base leading-none font-semibold tracking-tight sm:text-xl"
                                 >
                                     {{ formatCurrency(account.balance) }}
                                 </p>
@@ -1349,7 +1349,7 @@ const formatDate = (dateStr: string) => {
                         <!-- Add wallet card -->
                         <a
                             href="/wallets"
-                            class="flex w-[100px] flex-shrink-0 cursor-pointer snap-start flex-col items-center justify-center rounded-[16px] border-2 border-dashed border-border/40 bg-card/10 text-muted-foreground transition-all hover:border-primary/50 hover:text-primary sm:w-[120px] sm:rounded-[18px]"
+                            class="flex w-[100px] flex-shrink-0 cursor-pointer snap-start flex-col items-center justify-center rounded-[16px] border-2 border-dashed border-border/40 bg-card/10 text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary sm:w-[120px] sm:rounded-[18px]"
                         >
                             <Plus class="mb-1 h-4 w-4 sm:h-5 sm:w-5" />
                             <span class="text-[9px] font-bold sm:text-[10px]"
@@ -1395,11 +1395,11 @@ const formatDate = (dateStr: string) => {
                         <div
                             v-for="income in recurringIncomes"
                             :key="income.id"
-                            class="group relative w-[170px] flex-shrink-0 cursor-default snap-start overflow-hidden rounded-[16px] p-3.5 text-white shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg sm:w-[240px] sm:rounded-[18px]"
+                            class="group relative w-[170px] flex-shrink-0 cursor-default snap-start overflow-hidden rounded-[16px] p-3.5 text-white shadow-md transition-colors duration-300 hover:-translate-y-0.5 hover:shadow-lg sm:w-[240px] sm:rounded-[18px]"
                             :style="{
                                 background: simpleGradient(
                                     income.color,
-                                    '#10b981',
+                                    '#0f6b52',
                                 ),
                             }"
                         >
@@ -1419,13 +1419,13 @@ const formatDate = (dateStr: string) => {
                                         >
                                     </div>
                                     <span
-                                        class="px-1.2 py-0.3 rounded-full bg-white/20 text-[7px] font-black uppercase sm:text-[8px]"
+                                        class="px-1.2 py-0.3 rounded-full bg-white/20 text-[7px] font-semibold uppercase sm:text-[8px]"
                                         >Active</span
                                     >
                                 </div>
 
                                 <p
-                                    class="font-mono text-base leading-none font-black tracking-tight sm:text-lg"
+                                    class="font-mono text-base leading-none font-semibold tracking-tight sm:text-lg"
                                 >
                                     +{{ formatCurrency(income.amount) }}
                                 </p>
@@ -1449,7 +1449,7 @@ const formatDate = (dateStr: string) => {
                         <!-- Add income card -->
                         <a
                             href="/incomes"
-                            class="flex w-[100px] flex-shrink-0 cursor-pointer snap-start flex-col items-center justify-center rounded-[16px] border-2 border-dashed border-border/60 bg-card text-muted-foreground shadow-sm transition-all hover:border-primary/50 hover:text-primary sm:w-[120px] sm:rounded-[18px]"
+                            class="flex w-[100px] flex-shrink-0 cursor-pointer snap-start flex-col items-center justify-center rounded-[16px] border-2 border-dashed border-border/60 bg-card text-muted-foreground shadow-sm transition-colors hover:border-primary/50 hover:text-primary sm:w-[120px] sm:rounded-[18px]"
                         >
                             <Plus class="mb-1 h-4 w-4 sm:h-5 sm:w-5" />
                             <span class="text-[9px] font-bold sm:text-[10px]"
@@ -1493,11 +1493,11 @@ const formatDate = (dateStr: string) => {
                         <div
                             v-for="bill in upcomingBills"
                             :key="bill.id"
-                            class="group relative w-[170px] flex-shrink-0 cursor-default snap-start overflow-hidden rounded-[16px] p-3.5 text-white shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg sm:w-[240px] sm:rounded-[18px]"
+                            class="group relative w-[170px] flex-shrink-0 cursor-default snap-start overflow-hidden rounded-[16px] p-3.5 text-white shadow-md transition-colors duration-300 hover:-translate-y-0.5 hover:shadow-lg sm:w-[240px] sm:rounded-[18px]"
                             :style="{
                                 background: simpleGradient(
                                     bill.color,
-                                    '#ef4444',
+                                    '#b93a36',
                                 ),
                             }"
                         >
@@ -1517,7 +1517,7 @@ const formatDate = (dateStr: string) => {
                                         >
                                     </div>
                                     <span
-                                        class="px-1.2 py-0.3 rounded-full bg-white/20 text-[7px] font-black uppercase sm:text-[8px]"
+                                        class="px-1.2 py-0.3 rounded-full bg-white/20 text-[7px] font-semibold uppercase sm:text-[8px]"
                                         >{{
                                             bill.days_until === 0
                                                 ? 'Today'
@@ -1531,7 +1531,7 @@ const formatDate = (dateStr: string) => {
                                 </div>
 
                                 <p
-                                    class="font-mono text-base leading-none font-black tracking-tight sm:text-lg"
+                                    class="font-mono text-base leading-none font-semibold tracking-tight sm:text-lg"
                                 >
                                     {{ formatCurrency(bill.amount) }}
                                 </p>
@@ -1555,7 +1555,7 @@ const formatDate = (dateStr: string) => {
                         <!-- Add bill card -->
                         <a
                             href="/bills"
-                            class="flex w-[100px] flex-shrink-0 cursor-pointer snap-start flex-col items-center justify-center rounded-[16px] border-2 border-dashed border-border/60 bg-card text-muted-foreground shadow-sm transition-all hover:border-primary/50 hover:text-primary sm:w-[120px] sm:rounded-[18px]"
+                            class="flex w-[100px] flex-shrink-0 cursor-pointer snap-start flex-col items-center justify-center rounded-[16px] border-2 border-dashed border-border/60 bg-card text-muted-foreground shadow-sm transition-colors hover:border-primary/50 hover:text-primary sm:w-[120px] sm:rounded-[18px]"
                         >
                             <Plus class="mb-1 h-4 w-4 sm:h-5 sm:w-5" />
                             <span class="text-[9px] font-bold sm:text-[10px]"
@@ -1590,7 +1590,7 @@ const formatDate = (dateStr: string) => {
                         class="flex flex-wrap items-center justify-center gap-1.5 rounded-[18px] border border-border/40 bg-card/20 p-3.5 sm:rounded-[20px] sm:p-4"
                     >
                         <span
-                            class="py-0.8 inline-flex items-center gap-1 rounded-full border border-border/30 bg-card/40 px-2.5 text-[10px] font-bold text-muted-foreground transition-all sm:text-[11px]"
+                            class="py-0.8 inline-flex items-center gap-1 rounded-full border border-border/30 bg-card/40 px-2.5 text-[10px] font-bold text-muted-foreground transition-colors sm:text-[11px]"
                         >
                             <Activity class="h-2.5 w-2.5 sm:h-3 sm:w-3" />
                             {{ transactionStats.total }} transactions
@@ -1627,7 +1627,7 @@ const formatDate = (dateStr: string) => {
                             class="flex h-1.5 overflow-hidden rounded-full bg-muted/30 sm:h-2"
                         >
                             <div
-                                class="rounded-l-full bg-fin-gain transition-all duration-700"
+                                class="rounded-l-full bg-fin-gain transition-colors duration-700"
                                 :style="{
                                     width:
                                         (props.dashboard.totalIncome +
@@ -1642,7 +1642,7 @@ const formatDate = (dateStr: string) => {
                                 }"
                             ></div>
                             <div
-                                class="flex-1 rounded-r-full bg-fin-loss transition-all duration-700"
+                                class="flex-1 rounded-r-full bg-fin-loss transition-colors duration-700"
                             ></div>
                         </div>
                         <div
@@ -1704,7 +1704,7 @@ const formatDate = (dateStr: string) => {
                                     stroke-linecap="round"
                                     :stroke-dasharray="C"
                                     :stroke-dashoffset="ringOffset"
-                                    class="transition-all duration-1000 ease-out"
+                                    class="transition-colors duration-1000 ease-out"
                                 />
                             </svg>
                             <div
@@ -1769,7 +1769,7 @@ const formatDate = (dateStr: string) => {
                                     stroke-linecap="round"
                                     :stroke-dasharray="C"
                                     :stroke-dashoffset="healthOffset"
-                                    class="transition-all duration-1000 ease-out"
+                                    class="transition-colors duration-1000 ease-out"
                                 />
                             </svg>
                             <div
@@ -1807,7 +1807,7 @@ const formatDate = (dateStr: string) => {
                             class="mb-2 h-1.5 w-full overflow-hidden rounded-full bg-muted/30 sm:mb-3 sm:h-2"
                         >
                             <div
-                                class="h-full rounded-full bg-primary transition-all duration-700"
+                                class="h-full rounded-full bg-primary transition-colors duration-700"
                                 :style="{ width: yearProgress + '%' }"
                             ></div>
                         </div>
@@ -1952,7 +1952,7 @@ const formatDate = (dateStr: string) => {
                                 class="mb-1.5 flex items-center gap-1.5 sm:mb-2"
                             >
                                 <Flame
-                                    class="h-3 w-3 text-amber-500 sm:h-3.5 sm:w-3.5"
+                                    class="h-3 w-3 text-primary sm:h-3.5 sm:w-3.5"
                                 />
                                 <p
                                     class="font-sans text-[8px] font-semibold tracking-[0.08em] text-muted-foreground uppercase sm:text-[10px]"
@@ -2009,7 +2009,7 @@ const formatDate = (dateStr: string) => {
                                     budgetUsedPct > 100
                                         ? 'bg-fin-loss/12 text-fin-loss'
                                         : budgetUsedPct > 80
-                                          ? 'bg-amber-500/12 text-amber-600'
+                                          ? 'bg-primary/12 text-primary'
                                           : 'bg-fin-gain/12 text-fin-gain',
                                 ]"
                             >
@@ -2020,12 +2020,12 @@ const formatDate = (dateStr: string) => {
                             class="h-2 w-full overflow-hidden rounded-full bg-muted/30 sm:h-2.5"
                         >
                             <div
-                                class="h-full rounded-full transition-all duration-700"
+                                class="h-full rounded-full transition-colors duration-700"
                                 :class="
                                     budgetUsedPct > 100
                                         ? 'bg-fin-loss'
                                         : budgetUsedPct > 80
-                                          ? 'bg-amber-500'
+                                          ? 'bg-primary'
                                           : 'bg-fin-gain'
                                 "
                                 :style="{
@@ -2154,7 +2154,7 @@ const formatDate = (dateStr: string) => {
                         >
                             <button
                                 @click="deleteGoal(goal.id)"
-                                class="absolute top-2 right-2 rounded p-1 text-muted-foreground opacity-100 transition-all hover:bg-destructive/10 hover:text-destructive md:opacity-0 md:group-hover:opacity-100"
+                                class="absolute top-2 right-2 rounded p-1 text-muted-foreground opacity-100 transition-colors hover:bg-destructive/10 hover:text-destructive md:opacity-0 md:group-hover:opacity-100"
                             >
                                 <X class="h-3 w-3" />
                             </button>
@@ -2368,7 +2368,7 @@ const formatDate = (dateStr: string) => {
                                     </div>
                                     <button
                                         @click="deleteEntry(e.id, 'income')"
-                                        class="p-1 text-muted-foreground opacity-100 transition-all hover:text-destructive md:opacity-0 md:group-hover:opacity-100"
+                                        class="p-1 text-muted-foreground opacity-100 transition-colors hover:text-destructive md:opacity-0 md:group-hover:opacity-100"
                                     >
                                         <span class="text-[10px] sm:text-xs"
                                             >✕</span
@@ -2440,7 +2440,7 @@ const formatDate = (dateStr: string) => {
                                     </div>
                                     <button
                                         @click="deleteEntry(e.id, 'expense')"
-                                        class="p-1 text-muted-foreground opacity-100 transition-all hover:text-destructive md:opacity-0 md:group-hover:opacity-100"
+                                        class="p-1 text-muted-foreground opacity-100 transition-colors hover:text-destructive md:opacity-0 md:group-hover:opacity-100"
                                     >
                                         <span class="text-[10px] sm:text-xs"
                                             >✕</span
@@ -2474,12 +2474,6 @@ const formatDate = (dateStr: string) => {
                 class="relative animate-in overflow-hidden rounded-[32px] border border-border/50 bg-card shadow-2xl duration-300 zoom-in-95"
             >
                 <!-- Background Glow -->
-                <div
-                    class="absolute -top-24 -right-24 h-64 w-64 rounded-full bg-primary/10 blur-[80px]"
-                ></div>
-                <div
-                    class="absolute -bottom-24 -left-24 h-64 w-64 rounded-full bg-secondary/10 blur-[80px]"
-                ></div>
 
                 <div
                     class="relative flex flex-col items-center p-6 text-center sm:p-8"
@@ -2487,7 +2481,7 @@ const formatDate = (dateStr: string) => {
                     <!-- Mascot Image -->
                     <div class="group relative mb-4 sm:mb-6">
                         <div
-                            class="absolute inset-0 scale-110 rounded-full bg-primary/20 blur-2xl transition-all duration-500 group-hover:bg-primary/30"
+                            class="absolute inset-0 scale-110 rounded-full bg-primary/20 blur-2xl transition-colors duration-500 group-hover:bg-primary/30"
                         ></div>
                         <div
                             class="relative h-24 w-24 overflow-hidden rounded-full border-4 border-card bg-muted/30 shadow-xl sm:h-32 sm:w-32"
@@ -2507,7 +2501,7 @@ const formatDate = (dateStr: string) => {
 
                     <DialogHeader class="space-y-2 sm:space-y-3">
                         <DialogTitle
-                            class="font-display text-2xl font-black tracking-tight sm:text-3xl"
+                            class="font-display text-2xl font-semibold tracking-tight sm:text-3xl"
                         >
                             Welcome Back,
                             <span class="text-primary">{{
@@ -2563,7 +2557,7 @@ const formatDate = (dateStr: string) => {
                     <DialogFooter class="mt-6 w-full sm:mt-8 sm:justify-center">
                         <button
                             @click="startOnboardingFromWelcome"
-                            class="w-full rounded-[18px] bg-primary px-8 py-3 text-sm font-bold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:scale-[1.02] hover:shadow-primary/30 active:scale-[0.98] sm:w-auto sm:rounded-[20px] sm:px-10 sm:py-4 sm:text-base"
+                            class="w-full rounded-[18px] bg-primary px-8 py-3 text-sm font-bold text-primary-foreground shadow-lg transition-colors hover:scale-[1.02] active:scale-[0.98] sm:w-auto sm:rounded-[20px] sm:px-10 sm:py-4 sm:text-base"
                         >
                             Get Started
                         </button>

@@ -137,9 +137,9 @@ const tiers = [
         annualPrice: 20,
         currency: '$',
         popular: false,
-        gradient: 'from-amber-500/10 to-amber-500/5',
-        borderColor: 'border-amber-500/10',
-        iconColor: 'text-amber-500',
+        gradient: 'from-primary/10 to-primary/5',
+        borderColor: 'border-primary/10',
+        iconColor: 'text-primary',
         cta: 'Contact Sales',
         ctaVariant: 'outline' as const,
         features: [
@@ -515,17 +515,7 @@ onBeforeUnmount(() => {
 
     <div class="flex min-h-screen flex-col overflow-x-hidden bg-background">
         <!-- Background glows -->
-        <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-            <div
-                class="absolute -top-[15%] -left-[10%] h-[50%] w-[50%] rounded-full bg-primary/6 blur-[150px]"
-            ></div>
-            <div
-                class="absolute top-[40%] -right-[5%] h-[35%] w-[35%] rounded-full bg-blue-500/5 blur-[130px]"
-            ></div>
-            <div
-                class="absolute bottom-[10%] left-[15%] h-[25%] w-[25%] rounded-full bg-amber-500/4 blur-[120px]"
-            ></div>
-        </div>
+
 
         <!-- ============ HEADER ============ -->
         <header
@@ -536,12 +526,12 @@ onBeforeUnmount(() => {
             >
                 <Link :href="home()" class="group flex items-center gap-2">
                     <div
-                        class="flex h-8 w-8 items-center justify-center rounded-xl bg-primary shadow-lg shadow-primary/20 transition-shadow group-hover:shadow-primary/30"
+                        class="flex h-8 w-8 items-center justify-center rounded-xl bg-primary shadow-sm transition-shadow"
                     >
                         <ArrowUpRight class="size-4 text-primary-foreground" />
                     </div>
                     <span
-                        class="font-display text-base font-black tracking-tight text-foreground"
+                        class="font-display text-base font-semibold tracking-tight text-foreground"
                         >Finance Tracker</span
                     >
                 </Link>
@@ -567,26 +557,26 @@ onBeforeUnmount(() => {
                     <template v-if="isAuthenticated">
                         <Link
                             :href="dashboard()"
-                            class="rounded-full bg-primary px-4 py-1.5 text-xs font-bold text-primary-foreground transition-all hover:shadow-lg hover:shadow-primary/20 active:scale-[0.98]"
+                            class="rounded-full bg-primary px-4 py-1.5 text-xs font-bold text-primary-foreground transition-colors hover:shadow-lg active:scale-[0.98]"
                             >Dashboard</Link
                         >
                     </template>
                     <template v-else>
                         <Link
                             :href="login()"
-                            class="px-3 py-1.5 text-xs font-bold text-muted-foreground transition-all hover:text-foreground"
+                            class="px-3 py-1.5 text-xs font-bold text-muted-foreground transition-colors hover:text-foreground"
                             >Log in</Link
                         >
                         <Link
                             v-if="canRegister"
                             :href="register()"
-                            class="rounded-full bg-primary px-4 py-1.5 text-xs font-bold text-primary-foreground transition-all hover:shadow-lg hover:shadow-primary/20 active:scale-[0.98]"
+                            class="rounded-full bg-primary px-4 py-1.5 text-xs font-bold text-primary-foreground transition-colors hover:shadow-lg active:scale-[0.98]"
                             >Sign Up Free</Link
                         >
                     </template>
                     <button
                         @click="toggleTheme"
-                        class="ml-1 inline-flex items-center justify-center rounded-full border border-border/30 bg-card/20 p-1.5 text-xs text-foreground transition-colors hover:bg-card/50"
+                        class="ml-1 inline-flex items-center justify-center rounded-full border border-border/30 bg-card/60 p-1.5 text-xs text-foreground transition-colors hover:bg-card/50"
                         :aria-label="`Switch to ${resolvedAppearance === 'dark' ? 'light' : 'dark'} mode`"
                     >
                         <Sun
@@ -601,7 +591,7 @@ onBeforeUnmount(() => {
                 <div class="flex items-center gap-1.5 md:hidden">
                     <button
                         @click="toggleTheme"
-                        class="inline-flex items-center justify-center rounded-full border border-border/30 bg-card/20 p-1.5 text-xs text-foreground transition-colors hover:bg-card/50"
+                        class="inline-flex items-center justify-center rounded-full border border-border/30 bg-card/60 p-1.5 text-xs text-foreground transition-colors hover:bg-card/50"
                         :aria-label="`Switch to ${resolvedAppearance === 'dark' ? 'light' : 'dark'} mode`"
                     >
                         <Sun
@@ -612,7 +602,7 @@ onBeforeUnmount(() => {
                     </button>
                     <button
                         @click="mobileMenuOpen = !mobileMenuOpen"
-                        class="inline-flex items-center justify-center rounded-full border border-border/30 bg-card/20 p-1.5 text-xs text-foreground transition-colors hover:bg-card/50"
+                        class="inline-flex items-center justify-center rounded-full border border-border/30 bg-card/60 p-1.5 text-xs text-foreground transition-colors hover:bg-card/50"
                         aria-label="Toggle menu"
                     >
                         <Menu v-if="!mobileMenuOpen" class="h-4 w-4" />
@@ -623,10 +613,10 @@ onBeforeUnmount(() => {
 
             <!-- Mobile menu -->
             <Transition
-                enter-active-class="transition-all duration-300 ease-out"
+                enter-active-class="transition-colors duration-300 ease-out"
                 enter-from-class="opacity-0 -translate-y-4"
                 enter-to-class="opacity-100 translate-y-0"
-                leave-active-class="transition-all duration-200 ease-in"
+                leave-active-class="transition-colors duration-200 ease-in"
                 leave-from-class="opacity-100 translate-y-0"
                 leave-to-class="opacity-0 -translate-y-4"
             >
@@ -665,7 +655,7 @@ onBeforeUnmount(() => {
                                     v-if="canRegister"
                                     :href="register()"
                                     @click="mobileMenuOpen = false"
-                                    class="block w-full rounded-xl bg-primary px-5 py-2.5 text-center text-sm font-bold text-primary-foreground transition-all hover:shadow-lg hover:shadow-primary/20"
+                                    class="block w-full rounded-xl bg-primary px-5 py-2.5 text-center text-sm font-bold text-primary-foreground transition-colors hover:shadow-lg"
                                     >Sign Up Free</Link
                                 >
                             </template>
@@ -673,7 +663,7 @@ onBeforeUnmount(() => {
                                 <Link
                                     :href="dashboard()"
                                     @click="mobileMenuOpen = false"
-                                    class="block w-full rounded-xl bg-primary px-5 py-2.5 text-center text-sm font-bold text-primary-foreground transition-all hover:shadow-lg hover:shadow-primary/20"
+                                    class="block w-full rounded-xl bg-primary px-5 py-2.5 text-center text-sm font-bold text-primary-foreground transition-colors hover:shadow-lg"
                                     >Dashboard</Link
                                 >
                             </template>
@@ -697,10 +687,10 @@ onBeforeUnmount(() => {
                 </div>
 
                 <h1
-                    class="pricing-title font-display mt-4 text-2xl font-black tracking-tight text-foreground sm:mt-5 sm:text-3xl md:text-4xl lg:text-5xl"
+                    class="pricing-title font-display mt-4 text-2xl font-semibold tracking-tight text-foreground sm:mt-5 sm:text-3xl md:text-4xl lg:text-5xl"
                 >
                     <span class="block">Choose the plan that</span>
-                    <span class="block text-primary italic"
+                    <span class="block text-primary"
                         >fits your life</span
                     >
                 </h1>
@@ -776,25 +766,20 @@ onBeforeUnmount(() => {
                         <!-- Popular badge -->
                         <div
                             v-if="tier.popular"
-                            class="absolute -top-3 left-1/2 z-20 inline-flex -translate-x-1/2 items-center gap-1 rounded-full bg-primary px-3 py-1 text-[8px] font-bold tracking-[0.12em] text-primary-foreground uppercase shadow-lg shadow-primary/25"
+                            class="absolute -top-3 left-1/2 z-20 inline-flex -translate-x-1/2 items-center gap-1 rounded-full bg-primary px-3 py-1 text-[8px] font-bold tracking-[0.12em] text-primary-foreground uppercase shadow-lg"
                         >
                             <Star class="size-2.5 fill-current" />
                             Most Popular
                         </div>
 
                         <div
-                            class="relative overflow-hidden rounded-2xl border transition-all duration-300"
+                            class="relative overflow-hidden rounded-2xl border transition-colors duration-300"
                             :class="[
                                 tier.popular
-                                    ? 'scale-[1.02] border-primary/30 bg-card/50 shadow-xl shadow-primary/5 md:scale-105'
-                                    : 'border-border/30 bg-card/30 backdrop-blur-sm hover:border-border/60 hover:bg-card/50 hover:shadow-lg',
+                                    ? 'border-primary/40 bg-card shadow-sm'
+                                    : 'border-border/70 bg-card hover:border-border',
                             ]"
                         >
-                            <div
-                                class="absolute inset-0 rounded-2xl bg-gradient-to-br opacity-50 transition-opacity duration-500"
-                                :class="tier.gradient"
-                            ></div>
-
                             <div class="relative z-10 p-4 sm:p-5 lg:p-6">
                                 <!-- Header -->
                                 <div
@@ -827,7 +812,7 @@ onBeforeUnmount(() => {
                                 <div class="mb-3 sm:mb-4">
                                     <div class="flex items-end gap-0.5">
                                         <span
-                                            class="font-display text-xl font-black tracking-tight text-foreground sm:text-2xl lg:text-3xl"
+                                            class="font-display text-xl font-semibold tracking-tight text-foreground sm:text-2xl lg:text-3xl"
                                         >
                                             {{ tier.currency
                                             }}{{
@@ -850,7 +835,7 @@ onBeforeUnmount(() => {
                                     </div>
                                     <p
                                         v-if="isAnnual && tier.annualPrice > 0"
-                                        class="mt-1 text-[9px] font-bold text-emerald-500 sm:text-[10px]"
+                                        class="mt-1 text-[9px] font-bold text-primary sm:text-[10px]"
                                     >
                                         ${{ tier.annualPrice }}/yr — save ${{
                                             tier.monthlyPrice * 12 -
@@ -867,9 +852,9 @@ onBeforeUnmount(() => {
                                             ? dashboard()
                                             : register()
                                     "
-                                    class="group/btn relative inline-flex w-full items-center justify-center overflow-hidden rounded-xl px-4 py-2.5 text-xs font-bold transition-all"
+                                    class="group/btn relative inline-flex w-full items-center justify-center overflow-hidden rounded-xl px-4 py-2.5 text-xs font-bold transition-colors"
                                     :class="[
-                                        'bg-primary text-primary-foreground hover:shadow-lg hover:shadow-primary/25 active:scale-[0.97]',
+                                        'bg-primary text-primary-foreground hover:shadow-lg active:scale-[0.97]',
                                     ]"
                                 >
                                     <span
@@ -889,7 +874,7 @@ onBeforeUnmount(() => {
                                             ? dashboard()
                                             : register()
                                     "
-                                    class="group/btn relative inline-flex w-full items-center justify-center rounded-xl border border-border/60 bg-card/30 px-4 py-2.5 text-xs font-bold backdrop-blur-sm transition-all hover:bg-card/50 active:scale-[0.97]"
+                                    class="group/btn relative inline-flex w-full items-center justify-center rounded-xl border border-border/60 bg-card/30 px-4 py-2.5 text-xs font-bold backdrop-blur-sm transition-colors hover:bg-card/50 active:scale-[0.97]"
                                 >
                                     <span
                                         class="relative flex items-center justify-center gap-1.5"
@@ -905,7 +890,7 @@ onBeforeUnmount(() => {
                                             ? dashboard()
                                             : register()
                                     "
-                                    class="group/btn relative inline-flex w-full items-center justify-center rounded-xl border border-border/60 bg-card/30 px-4 py-2.5 text-xs font-bold backdrop-blur-sm transition-all hover:bg-card/50 active:scale-[0.97]"
+                                    class="group/btn relative inline-flex w-full items-center justify-center rounded-xl border border-border/60 bg-card/30 px-4 py-2.5 text-xs font-bold backdrop-blur-sm transition-colors hover:bg-card/50 active:scale-[0.97]"
                                 >
                                     <span
                                         class="relative flex items-center justify-center gap-1.5"
@@ -934,7 +919,7 @@ onBeforeUnmount(() => {
                                                 class="mt-0.5 shrink-0"
                                                 :class="
                                                     feature.included
-                                                        ? 'text-emerald-500'
+                                                        ? 'text-primary'
                                                         : 'text-muted-foreground/30'
                                                 "
                                             >
@@ -970,7 +955,7 @@ onBeforeUnmount(() => {
             class="comparison-section relative py-8 sm:py-10 md:py-12"
         >
             <div
-                class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-border/40 to-transparent"
+                class="absolute inset-x-0 top-0 h-px bg-border/30"
             ></div>
 
             <div class="mx-auto w-full max-w-5xl px-4 sm:px-8">
@@ -982,17 +967,17 @@ onBeforeUnmount(() => {
                         Compare Plans
                     </div>
                     <h2
-                        class="font-display text-xl font-black tracking-tight text-foreground sm:text-2xl md:text-3xl"
+                        class="font-display text-xl font-semibold tracking-tight text-foreground sm:text-2xl md:text-3xl"
                     >
                         Everything you get,
-                        <span class="text-primary italic">side by side</span>
+                        <span class="text-primary">side by side</span>
                     </h2>
                 </div>
 
                 <!-- Desktop table -->
                 <div class="hidden md:block">
                     <div
-                        class="overflow-hidden rounded-2xl border border-border/20 bg-card/20 backdrop-blur-sm"
+                        class="overflow-hidden rounded-2xl border border-border/20 bg-card/60 backdrop-blur-sm"
                     >
                         <!-- Column headers -->
                         <div class="grid grid-cols-4 gap-px bg-border/10">
@@ -1018,7 +1003,7 @@ onBeforeUnmount(() => {
                                 ></div>
                             </div>
                             <div class="bg-card/40 p-3 text-center sm:p-4">
-                                <span class="text-xs font-bold text-amber-500"
+                                <span class="text-xs font-bold text-primary"
                                     >Enterprise</span
                                 >
                             </div>
@@ -1059,7 +1044,7 @@ onBeforeUnmount(() => {
                                 >
                                     <template v-if="row.free === true">
                                         <Check
-                                            class="size-3.5 text-emerald-500 sm:size-4"
+                                            class="size-3.5 text-primary sm:size-4"
                                         />
                                     </template>
                                     <template v-else-if="row.free === false">
@@ -1079,7 +1064,7 @@ onBeforeUnmount(() => {
                                 >
                                     <template v-if="row.pro === true">
                                         <Check
-                                            class="size-3.5 text-emerald-500 sm:size-4"
+                                            class="size-3.5 text-primary sm:size-4"
                                         />
                                     </template>
                                     <template v-else-if="row.pro === false">
@@ -1099,7 +1084,7 @@ onBeforeUnmount(() => {
                                 >
                                     <template v-if="row.enterprise === true">
                                         <Check
-                                            class="size-3.5 text-emerald-500 sm:size-4"
+                                            class="size-3.5 text-primary sm:size-4"
                                         />
                                     </template>
                                     <template
@@ -1126,7 +1111,7 @@ onBeforeUnmount(() => {
                     <div
                         v-for="(cat, ci) in comparisonCategories"
                         :key="ci"
-                        class="comparison-row rounded-xl border border-border/20 bg-card/20 p-3 backdrop-blur-sm sm:p-4"
+                        class="comparison-row rounded-xl border border-border/20 bg-card/60 p-3 backdrop-blur-sm sm:p-4"
                     >
                         <p
                             class="mb-2 border-b border-border/10 pb-2 text-[9px] font-bold tracking-[0.12em] text-muted-foreground/60 uppercase"
@@ -1153,7 +1138,7 @@ onBeforeUnmount(() => {
                                     >
                                     <template v-if="row.free === true">
                                         <Check
-                                            class="size-3 text-emerald-500"
+                                            class="size-3 text-primary"
                                         />
                                     </template>
                                     <template v-else-if="row.free === false">
@@ -1178,7 +1163,7 @@ onBeforeUnmount(() => {
                                     >
                                     <template v-if="row.pro === true">
                                         <Check
-                                            class="size-3 text-emerald-500"
+                                            class="size-3 text-primary"
                                         />
                                     </template>
                                     <template v-else-if="row.pro === false">
@@ -1198,12 +1183,12 @@ onBeforeUnmount(() => {
                                     class="flex w-10 flex-col items-center gap-0.5"
                                 >
                                     <span
-                                        class="text-[7px] font-bold text-amber-500/70 uppercase"
+                                        class="text-[7px] font-bold text-primary/70 uppercase"
                                         >Ent.</span
                                     >
                                     <template v-if="row.enterprise === true">
                                         <Check
-                                            class="size-3 text-emerald-500"
+                                            class="size-3 text-primary"
                                         />
                                     </template>
                                     <template
@@ -1230,7 +1215,7 @@ onBeforeUnmount(() => {
         <!-- ============ HIGHLIGHTS ============ -->
         <section class="relative py-8 sm:py-10 md:py-12">
             <div
-                class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-border/40 to-transparent"
+                class="absolute inset-x-0 top-0 h-px bg-border/30"
             ></div>
             <div class="mx-auto w-full max-w-7xl px-4 sm:px-8">
                 <div
@@ -1242,29 +1227,29 @@ onBeforeUnmount(() => {
                                 icon: ShieldCheck,
                                 title: 'Bank-Grade Security',
                                 desc: 'AES-256 encryption, zero-knowledge architecture, SOC 2 compliance.',
-                                color: 'text-emerald-500',
-                                bg: 'bg-emerald-500/10',
-                                border: 'border-emerald-500/10',
+                                color: 'text-primary',
+                                bg: 'bg-primary/10',
+                                border: 'border-primary/10',
                             },
                             {
                                 icon: Clock,
                                 title: '14-Day Free Trial',
                                 desc: 'Try Pro free for 14 days. No credit card required, cancel anytime.',
-                                color: 'text-blue-500',
-                                bg: 'bg-blue-500/10',
-                                border: 'border-blue-500/10',
+                                color: 'text-primary',
+                                bg: 'bg-primary/10',
+                                border: 'border-primary/10',
                             },
                             {
                                 icon: Users,
                                 title: 'Team Collaboration',
                                 desc: 'Shared budgets, goals, and real-time sync across all your devices.',
-                                color: 'text-violet-500',
-                                bg: 'bg-violet-500/10',
-                                border: 'border-violet-500/10',
+                                color: 'text-primary',
+                                bg: 'bg-primary/10',
+                                border: 'border-primary/10',
                             },
                         ]"
                         :key="h.title"
-                        class="rounded-xl border border-border/30 bg-card/30 p-4 backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-border/60 hover:bg-card/50 hover:shadow-lg sm:rounded-2xl sm:p-5"
+                        class="rounded-xl border border-border/30 bg-card/30 p-4 backdrop-blur-sm transition-colors duration-300 hover:-translate-y-0.5 hover:border-border/60 hover:bg-card/50 hover:shadow-lg sm:rounded-2xl sm:p-5"
                     >
                         <div
                             class="mb-3 flex size-9 items-center justify-center rounded-xl border sm:size-10"
@@ -1294,7 +1279,7 @@ onBeforeUnmount(() => {
         <!-- ============ FAQ ============ -->
         <section id="faq" ref="faqRef" class="relative py-8 sm:py-10 md:py-12">
             <div
-                class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-border/40 to-transparent"
+                class="absolute inset-x-0 top-0 h-px bg-border/30"
             ></div>
             <div class="mx-auto w-full max-w-2xl px-4 sm:px-8">
                 <div
@@ -1307,10 +1292,10 @@ onBeforeUnmount(() => {
                         Got Questions?
                     </div>
                     <h2
-                        class="font-display text-xl font-black tracking-tight text-foreground sm:text-2xl md:text-3xl"
+                        class="font-display text-xl font-semibold tracking-tight text-foreground sm:text-2xl md:text-3xl"
                     >
                         Frequently asked
-                        <span class="text-primary italic">questions</span>
+                        <span class="text-primary">questions</span>
                     </h2>
                 </div>
 
@@ -1318,7 +1303,7 @@ onBeforeUnmount(() => {
                     <div
                         v-for="(faq, i) in faqs"
                         :key="i"
-                        class="faq-item rounded-xl border border-border/20 bg-card/20 p-3 backdrop-blur-sm transition-all duration-300 hover:border-border/40 hover:bg-card/30 sm:p-4"
+                        class="faq-item rounded-xl border border-border/20 bg-card/60 p-3 backdrop-blur-sm transition-colors duration-300 hover:border-border/40 hover:bg-card/30 sm:p-4"
                     >
                         <details class="group/details">
                             <summary
@@ -1350,17 +1335,14 @@ onBeforeUnmount(() => {
         <!-- ============ CTA ============ -->
         <section ref="ctaRef" class="relative py-8 sm:py-10 md:py-12">
             <div
-                class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-border/40 to-transparent"
+                class="absolute inset-x-0 top-0 h-px bg-border/30"
             ></div>
             <div
                 class="cta-content mx-auto w-full max-w-2xl px-4 text-center sm:px-8"
             >
                 <div
-                    class="relative overflow-hidden rounded-2xl border border-border/30 bg-gradient-to-b from-card/30 to-transparent p-6 backdrop-blur-sm sm:rounded-3xl sm:p-8 md:p-10"
+                    class="relative overflow-hidden rounded-2xl border border-border/30 bg-card p-6 backdrop-blur-sm sm:rounded-3xl sm:p-8 md:p-10"
                 >
-                    <div
-                        class="pointer-events-none absolute -top-[30%] left-1/2 h-[60%] w-[60%] -translate-x-1/2 rounded-full bg-primary/8 blur-[100px]"
-                    ></div>
                     <div class="relative z-10 space-y-4 sm:space-y-5">
                         <div
                             class="inline-flex items-center gap-1.5 rounded-full border border-border/30 bg-card/40 px-3 py-1 text-[9px] font-bold tracking-[0.1em] text-muted-foreground uppercase backdrop-blur-md"
@@ -1369,10 +1351,10 @@ onBeforeUnmount(() => {
                             No credit card required
                         </div>
                         <h2
-                            class="font-display text-xl font-black tracking-tight text-foreground sm:text-2xl md:text-3xl"
+                            class="font-display text-xl font-semibold tracking-tight text-foreground sm:text-2xl md:text-3xl"
                         >
                             Start your
-                            <span class="text-primary italic">free</span>
+                            <span class="text-primary">free</span>
                             journey today
                         </h2>
                         <p
@@ -1387,7 +1369,7 @@ onBeforeUnmount(() => {
                             <Link
                                 v-if="canRegister"
                                 :href="register()"
-                                class="group relative inline-flex items-center justify-center overflow-hidden rounded-xl bg-primary px-6 py-3 text-xs font-bold text-primary-foreground transition-all hover:shadow-xl hover:shadow-primary/25 active:scale-[0.97] sm:px-8"
+                                class="group relative inline-flex items-center justify-center overflow-hidden rounded-xl bg-primary px-6 py-3 text-xs font-bold text-primary-foreground transition-colors hover:shadow-xl active:scale-[0.97] sm:px-8"
                             >
                                 <span
                                     class="absolute inset-0 translate-y-full bg-white/10 transition-transform duration-300 group-hover:translate-y-0"
@@ -1400,7 +1382,7 @@ onBeforeUnmount(() => {
                             </Link>
                             <Link
                                 :href="login()"
-                                class="inline-flex items-center justify-center rounded-xl border border-border/60 bg-card/30 px-6 py-3 text-xs font-bold backdrop-blur-sm transition-all hover:bg-card/50 active:scale-[0.97] sm:px-8"
+                                class="inline-flex items-center justify-center rounded-xl border border-border/60 bg-card/30 px-6 py-3 text-xs font-bold backdrop-blur-sm transition-colors hover:bg-card/50 active:scale-[0.97] sm:px-8"
                                 >Sign In</Link
                             >
                         </div>
@@ -1427,7 +1409,7 @@ onBeforeUnmount(() => {
                                 />
                             </div>
                             <span
-                                class="font-display text-sm font-black tracking-tight text-foreground sm:text-base"
+                                class="font-display text-sm font-semibold tracking-tight text-foreground sm:text-base"
                                 >Finance Tracker</span
                             >
                         </div>

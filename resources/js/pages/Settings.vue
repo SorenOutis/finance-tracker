@@ -214,7 +214,7 @@ const handleLogout = () => {
                             <!-- Logout Button -->
                             <button
                                 @click="handleLogout"
-                                class="group flex w-full items-center justify-center gap-2 rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm font-semibold text-destructive transition-all duration-200 hover:border-destructive/60 hover:bg-destructive/15 hover:shadow-md"
+                                class="group flex w-full items-center justify-center gap-2 rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm font-semibold text-destructive transition-colors duration-200 hover:border-destructive/60 hover:bg-destructive/15 hover:shadow-md"
                             >
                                 <LogOut
                                     class="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-0.5"

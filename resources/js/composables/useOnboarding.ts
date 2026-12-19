@@ -95,7 +95,7 @@ export function useOnboarding(steps: OnboardingStep[]) {
     /** Returns a class string that highlights the element for the given step index. */
     const highlightClass = (stepIndex: number) => {
         if (!showOnboarding.value || onboardingStep.value !== stepIndex) return '';
-        return 'relative z-[100] ring-4 ring-primary ring-offset-4 ring-offset-background rounded-[20px] transition-all duration-500 shadow-[0_0_50px_rgba(var(--primary),0.3)] bg-background scale-[1.02] pointer-events-auto';
+        return 'relative z-[100] rounded-[20px] bg-background ring-2 ring-primary ring-offset-4 ring-offset-background pointer-events-auto';
     };
 
     return {

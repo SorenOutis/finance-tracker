@@ -33,12 +33,12 @@ const showForm = ref(false);
 const editingCat = ref<Category | null>(null);
 const searchQuery = ref('');
 
-const colorPalette = ['#10B981', '#3B82F6', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899', '#6366F1', '#14B8A6', '#F97316', '#6B7280'];
+const colorPalette = ['#0f6b52', '#55605b'];
 
 const form = useForm({
     name: '',
     type: 'expense' as 'income' | 'expense',
-    color: '#6366F1',
+    color: '#0f6b52',
     icon: 'MoreHorizontal',
     sort_order: 0,
 });
@@ -49,7 +49,7 @@ const openAddForm = (type: 'income' | 'expense') => {
     editingCat.value = null;
     form.reset();
     form.type = type;
-    form.color = '#6366F1';
+    form.color = '#0f6b52';
     showForm.value = true;
 };
 
@@ -57,7 +57,7 @@ const openEditForm = (cat: Category) => {
     editingCat.value = cat;
     form.name = cat.name;
     form.type = cat.type;
-    form.color = cat.color || '#6366F1';
+    form.color = cat.color || '#0f6b52';
     form.icon = cat.icon || 'MoreHorizontal';
     form.sort_order = cat.sort_order;
     showForm.value = true;
@@ -127,12 +127,12 @@ const getIcon = (iconName: string | null) => {
                             <div class="p-1 rounded-lg bg-primary/10 text-primary"><Tags class="w-3.5 h-3.5" /></div>
                             <span class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">Management</span>
                         </div>
-                        <h1 class="text-xl sm:text-2xl font-black tracking-tight font-display">Custom <span class="text-primary">Categories</span></h1>
+                        <h1 class="text-xl sm:text-2xl font-semibold tracking-tight font-display">Custom <span class="text-primary">Categories</span></h1>
                         <p class="mt-1 text-[11px] sm:text-xs text-muted-foreground font-medium">Create and manage your own income and expense categories</p>
                     </div>
                     <div class="flex items-center gap-2">
-                        <button @click="seedDefaults" class="rounded-lg border border-border/40 bg-card px-3 py-2 text-[10px] font-bold hover:bg-accent/30 transition-all">Seed Defaults</button>
-                        <button @click="openAddForm(typeTab)" class="flex items-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-[10px] font-bold text-primary-foreground hover:bg-primary/90 transition-all shadow-lg shadow-primary/20"><Plus class="w-3.5 h-3.5" /> Add {{ typeTab === 'income' ? 'Income' : 'Expense' }}</button>
+                        <button @click="seedDefaults" class="rounded-lg border border-border/40 bg-card px-3 py-2 text-[10px] font-bold hover:bg-accent/30 transition-colors">Seed Defaults</button>
+                        <button @click="openAddForm(typeTab)" class="flex items-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-[10px] font-bold text-primary-foreground hover:bg-primary/90 transition-colors shadow-lg"><Plus class="w-3.5 h-3.5" /> Add {{ typeTab === 'income' ? 'Income' : 'Expense' }}</button>
                     </div>
                 </div>
             </div>
@@ -140,8 +140,8 @@ const getIcon = (iconName: string | null) => {
             <!-- Type Tabs + Search -->
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fade-up stagger-2">
                 <div class="flex items-center gap-1 rounded-xl bg-muted/30 border border-border/30 p-0.5">
-                    <button @click="typeTab = 'expense'" class="px-4 py-2 rounded-lg text-[10px] font-bold transition-all" :class="typeTab === 'expense' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'">Expenses</button>
-                    <button @click="typeTab = 'income'" class="px-4 py-2 rounded-lg text-[10px] font-bold transition-all" :class="typeTab === 'income' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'">Income</button>
+                    <button @click="typeTab = 'expense'" class="px-4 py-2 rounded-lg text-[10px] font-bold transition-colors" :class="typeTab === 'expense' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'">Expenses</button>
+                    <button @click="typeTab = 'income'" class="px-4 py-2 rounded-lg text-[10px] font-bold transition-colors" :class="typeTab === 'income' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'">Income</button>
                 </div>
                 <div class="relative max-w-[240px]">
                     <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-muted-foreground" />
@@ -151,9 +151,9 @@ const getIcon = (iconName: string | null) => {
 
             <!-- Category Grid -->
             <div v-if="filteredCategories.length" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 animate-fade-up stagger-3">
-                <div v-for="cat in filteredCategories" :key="cat.id" class="group relative p-3 rounded-xl border border-border/20 bg-card hover:border-border/40 hover:shadow-md transition-all cursor-pointer">
+                <div v-for="cat in filteredCategories" :key="cat.id" class="group relative p-3 rounded-xl border border-border/20 bg-card hover:border-border/40 hover:shadow-md transition-colors cursor-pointer">
                     <div class="flex items-center gap-2.5 mb-2">
-                        <div class="w-8 h-8 rounded-lg flex items-center justify-center text-white" :style="{ backgroundColor: cat.color || '#6366F1' }">
+                        <div class="w-8 h-8 rounded-lg flex items-center justify-center text-white" :style="{ backgroundColor: cat.color || '#0f6b52' }">
                             <component :is="getIcon(cat.icon)" class="w-4 h-4" />
                         </div>
                         <div class="flex-1 min-w-0">
@@ -166,7 +166,7 @@ const getIcon = (iconName: string | null) => {
                         <button @click="deleteCategory(cat)" class="p-1 rounded hover:bg-destructive/10 transition-colors"><Trash2 class="w-3 h-3 text-destructive/70" /></button>
                     </div>
                     <div class="flex items-center gap-1">
-                        <span class="w-3 h-3 rounded-full" :style="{ backgroundColor: cat.color || '#6366F1' }"></span>
+                        <span class="w-3 h-3 rounded-full" :style="{ backgroundColor: cat.color || '#0f6b52' }"></span>
                         <span class="text-[8px] text-muted-foreground">Order: {{ cat.sort_order }}</span>
                     </div>
                 </div>
@@ -207,7 +207,7 @@ const getIcon = (iconName: string | null) => {
                         <div>
                             <label class="text-[9px] font-bold uppercase tracking-wider text-muted-foreground/80 block mb-1.5">Color</label>
                             <div class="flex flex-wrap gap-1.5">
-                                <button v-for="c in colorPalette" :key="c" @click="form.color = c" class="w-6 h-6 rounded-full border-2 transition-all" :class="form.color === c ? 'border-foreground scale-110' : 'border-transparent'" :style="{ backgroundColor: c }">
+                                <button v-for="c in colorPalette" :key="c" @click="form.color = c" class="w-6 h-6 rounded-full border-2 transition-colors" :class="form.color === c ? 'border-foreground scale-110' : 'border-transparent'" :style="{ backgroundColor: c }">
                                     <Check v-if="form.color === c" class="w-3 h-3 text-white mx-auto mt-0.5" />
                                 </button>
                             </div>
@@ -218,8 +218,8 @@ const getIcon = (iconName: string | null) => {
                         </div>
                     </div>
                     <div class="flex justify-end gap-2 mt-5 pt-3 border-t border-border/20">
-                        <button @click="closeForm" class="px-3 py-1.5 rounded-lg text-[10px] font-semibold border border-border/40 hover:bg-muted/50 transition-all">Cancel</button>
-                        <button @click="saveCategory" class="px-4 py-1.5 rounded-lg text-[10px] font-bold bg-primary text-primary-foreground hover:bg-primary/90 transition-all" :disabled="!form.name.trim()">{{ editingCat ? 'Save Changes' : 'Create Category' }}</button>
+                        <button @click="closeForm" class="px-3 py-1.5 rounded-lg text-[10px] font-semibold border border-border/40 hover:bg-muted/50 transition-colors">Cancel</button>
+                        <button @click="saveCategory" class="px-4 py-1.5 rounded-lg text-[10px] font-bold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors" :disabled="!form.name.trim()">{{ editingCat ? 'Save Changes' : 'Create Category' }}</button>
                     </div>
                 </div>
             </div>

@@ -40,8 +40,7 @@ const frequencies = [
 ];
 
 const presetColors = [
-    '#EF4444', '#F59E0B', '#10B981', '#3B82F6', '#6366F1',
-    '#8B5CF6', '#EC4899', '#18181B', '#6B7280',
+    '#0f6b52', '#b93a36', '#55605b',
 ];
 
 const expenseCategories = ['Subscription', 'Rent', 'Utilities', 'Internet', 'Insurance', 'Loan', 'Food', 'Transport'];
@@ -65,7 +64,7 @@ const form = ref<RecurringData>({
     frequency: 'monthly',
     next_due_date: new Date().toISOString().split('T')[0],
     is_active: true,
-    color: props.fixedType === 'income' ? '#10B981' : '#EF4444',
+    color: props.fixedType === 'income' ? '#0f6b52' : '#b93a36',
 });
 
 const sanitizeAmount = (raw: string) => {
@@ -111,8 +110,8 @@ const daysUntilDue = computed(() => {
 
 const accent = computed(() =>
     form.value.type === 'income'
-        ? { fg: 'text-emerald-500', soft: 'bg-emerald-500/10', icon: ArrowDownRight, label: 'Recurring Income' }
-        : { fg: 'text-rose-500',    soft: 'bg-rose-500/10',    icon: ArrowUpRight,   label: 'Recurring Bill'   },
+        ? { fg: 'text-primary', soft: 'bg-primary/10', icon: ArrowDownRight, label: 'Recurring Income' }
+        : { fg: 'text-destructive',    soft: 'bg-destructive/10',    icon: ArrowUpRight,   label: 'Recurring Bill'   },
 );
 
 const submitDisabled = computed(
@@ -142,7 +141,7 @@ watch(
                 frequency:      props.initialData.frequency      ?? 'monthly',
                 next_due_date:  props.initialData.next_due_date  ?? new Date().toISOString().split('T')[0],
                 is_active:      props.initialData.is_active      ?? true,
-                color:          props.initialData.color          ?? (props.fixedType === 'income' ? '#10B981' : '#EF4444'),
+                color:          props.initialData.color          ?? (props.fixedType === 'income' ? '#0f6b52' : '#b93a36'),
             };
             showNote.value = !!form.value.description;
         } else {
@@ -155,7 +154,7 @@ watch(
                 frequency: 'monthly',
                 next_due_date: new Date().toISOString().split('T')[0],
                 is_active: true,
-                color: props.fixedType === 'income' ? '#10B981' : '#EF4444',
+                color: props.fixedType === 'income' ? '#0f6b52' : '#b93a36',
             };
             showNote.value = false;
         }
@@ -230,7 +229,7 @@ watch(
                                 pattern="[0-9]*\.?[0-9]*"
                                 placeholder="0"
                                 autocomplete="off"
-                                class="w-full max-w-[220px] bg-transparent text-center text-[40px] font-black leading-none tracking-tight tabular-nums outline-none placeholder:opacity-30"
+                                class="w-full max-w-[220px] bg-transparent text-center text-[40px] font-semibold leading-none tracking-tight tabular-nums outline-none placeholder:opacity-30"
                                 :style="{ color: form.color }"
                             />
                         </div>
@@ -240,7 +239,7 @@ watch(
                                 :key="n"
                                 type="button"
                                 @click="applyQuickAmount(n)"
-                                class="rounded-full border border-border/60 bg-background/60 px-2.5 py-1 text-[11px] font-semibold text-muted-foreground transition-all hover:border-border hover:bg-background hover:text-foreground active:scale-95"
+                                class="rounded-full border border-border/60 bg-background/60 px-2.5 py-1 text-[11px] font-semibold text-muted-foreground transition-colors hover:border-border hover:bg-background hover:text-foreground active:scale-95"
                             >
                                 ₱{{ n >= 1000 ? n / 1000 + 'k' : n }}
                             </button>
@@ -255,7 +254,7 @@ watch(
                             type="button"
                             @click="form.frequency = f.value as any"
                             :class="[
-                                'relative flex flex-col items-center justify-center gap-0.5 rounded-2xl border px-2 py-2.5 transition-all active:scale-95',
+                                'relative flex flex-col items-center justify-center gap-0.5 rounded-2xl border px-2 py-2.5 transition-colors active:scale-95',
                                 form.frequency === f.value
                                     ? 'border-primary/40 bg-primary/5'
                                     : 'border-border/40 bg-muted/20 hover:border-border hover:bg-muted/40',
@@ -298,7 +297,7 @@ watch(
                     <!-- Next due date -->
                     <button
                         @click="showDatePicker = true"
-                        class="group mt-2 flex w-full items-center gap-3 rounded-2xl border border-border/60 bg-muted/30 px-3.5 py-2.5 text-left transition-all hover:border-primary/50 hover:bg-muted/50 active:scale-[0.99]"
+                        class="group mt-2 flex w-full items-center gap-3 rounded-2xl border border-border/60 bg-muted/30 px-3.5 py-2.5 text-left transition-colors hover:border-primary/50 hover:bg-muted/50 active:scale-[0.99]"
                     >
                         <Calendar class="h-4 w-4 shrink-0 text-primary" />
                         <div class="min-w-0 flex-1">
@@ -326,7 +325,7 @@ watch(
                             type="button"
                             @click="form.category = cat"
                             :class="[
-                                'rounded-full border px-3 py-1 text-[11px] font-semibold transition-all active:scale-95',
+                                'rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors active:scale-95',
                                 form.category === cat
                                     ? 'border-primary bg-primary text-primary-foreground'
                                     : 'border-border/60 bg-muted/30 text-muted-foreground hover:border-border hover:bg-muted/50',
@@ -353,7 +352,7 @@ watch(
                             type="button"
                             @click="form.color = color"
                             :class="[
-                                'flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full border-2 transition-all',
+                                'flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full border-2 transition-colors',
                                 form.color === color ? 'border-foreground scale-110' : 'border-transparent',
                             ]"
                             :style="{ backgroundColor: color }"
@@ -406,8 +405,8 @@ watch(
                                 type="button"
                                 @click="form.type = 'expense'"
                                 :class="[
-                                    'rounded-full px-3 py-1 text-[10px] font-bold transition-all',
-                                    form.type === 'expense' ? 'bg-rose-500/15 text-rose-500' : 'text-muted-foreground',
+                                    'rounded-full px-3 py-1 text-[10px] font-bold transition-colors',
+                                    form.type === 'expense' ? 'bg-destructive/15 text-destructive' : 'text-muted-foreground',
                                 ]"
                             >
                                 Expense
@@ -416,8 +415,8 @@ watch(
                                 type="button"
                                 @click="form.type = 'income'"
                                 :class="[
-                                    'rounded-full px-3 py-1 text-[10px] font-bold transition-all',
-                                    form.type === 'income' ? 'bg-emerald-500/15 text-emerald-500' : 'text-muted-foreground',
+                                    'rounded-full px-3 py-1 text-[10px] font-bold transition-colors',
+                                    form.type === 'income' ? 'bg-primary/15 text-primary' : 'text-muted-foreground',
                                 ]"
                             >
                                 Income
@@ -432,7 +431,7 @@ watch(
                         type="button"
                         @click="handleSubmit"
                         :disabled="submitDisabled"
-                        class="flex w-full items-center justify-center gap-1.5 rounded-2xl bg-primary py-3.5 text-sm font-bold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:bg-primary/90 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
+                        class="flex w-full items-center justify-center gap-1.5 rounded-2xl bg-primary py-3.5 text-sm font-bold text-primary-foreground shadow-lg transition-colors hover:bg-primary/90 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
                     >
                         {{ title }}
                         <ChevronRight class="h-4 w-4" />
@@ -486,7 +485,7 @@ watch(
                                     pattern="[0-9]*\.?[0-9]*"
                                     placeholder="0"
                                     autocomplete="off"
-                                    class="w-full bg-transparent text-[44px] font-black leading-none tracking-tight tabular-nums outline-none placeholder:opacity-30"
+                                    class="w-full bg-transparent text-[44px] font-semibold leading-none tracking-tight tabular-nums outline-none placeholder:opacity-30"
                                     :style="{ color: form.color }"
                                 />
                             </div>
@@ -498,7 +497,7 @@ watch(
                                 :key="n"
                                 type="button"
                                 @click="applyQuickAmount(n)"
-                                class="rounded-full border border-border/60 bg-background/60 px-2.5 py-1 text-[11px] font-semibold text-muted-foreground transition-all hover:border-border hover:bg-background hover:text-foreground"
+                                class="rounded-full border border-border/60 bg-background/60 px-2.5 py-1 text-[11px] font-semibold text-muted-foreground transition-colors hover:border-border hover:bg-background hover:text-foreground"
                             >
                                 ₱{{ n >= 1000 ? n / 1000 + 'k' : n }}
                             </button>
@@ -515,7 +514,7 @@ watch(
                                     type="button"
                                     @click="form.frequency = f.value as any"
                                     :class="[
-                                        'flex items-center justify-between rounded-xl border px-3 py-2 text-left transition-all',
+                                        'flex items-center justify-between rounded-xl border px-3 py-2 text-left transition-colors',
                                         form.frequency === f.value
                                             ? 'border-primary/40 bg-primary/5'
                                             : 'border-border/40 bg-background/40 hover:border-border hover:bg-background',
@@ -554,7 +553,7 @@ watch(
                                     type="button"
                                     @click="form.color = color"
                                     :class="[
-                                        'flex h-6 w-6 items-center justify-center rounded-full border-2 transition-all',
+                                        'flex h-6 w-6 items-center justify-center rounded-full border-2 transition-colors',
                                         form.color === color ? 'border-foreground scale-110' : 'border-transparent',
                                     ]"
                                     :style="{ backgroundColor: color }"
@@ -620,7 +619,7 @@ watch(
                                 type="button"
                                 @click="form.category = cat"
                                 :class="[
-                                    'rounded-full border px-3 py-1 text-[11px] font-semibold transition-all',
+                                    'rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors',
                                     form.category === cat
                                         ? 'border-primary bg-primary text-primary-foreground'
                                         : 'border-border/60 bg-background text-muted-foreground hover:border-border hover:bg-muted/50',
@@ -665,8 +664,8 @@ watch(
                                     type="button"
                                     @click="form.type = 'expense'"
                                     :class="[
-                                        'rounded-full px-3 py-1 text-[10px] font-bold transition-all',
-                                        form.type === 'expense' ? 'bg-rose-500/15 text-rose-500' : 'text-muted-foreground',
+                                        'rounded-full px-3 py-1 text-[10px] font-bold transition-colors',
+                                        form.type === 'expense' ? 'bg-destructive/15 text-destructive' : 'text-muted-foreground',
                                     ]"
                                 >
                                     Expense
@@ -675,8 +674,8 @@ watch(
                                     type="button"
                                     @click="form.type = 'income'"
                                     :class="[
-                                        'rounded-full px-3 py-1 text-[10px] font-bold transition-all',
-                                        form.type === 'income' ? 'bg-emerald-500/15 text-emerald-500' : 'text-muted-foreground',
+                                        'rounded-full px-3 py-1 text-[10px] font-bold transition-colors',
+                                        form.type === 'income' ? 'bg-primary/15 text-primary' : 'text-muted-foreground',
                                     ]"
                                 >
                                     Income
@@ -704,7 +703,7 @@ watch(
                             type="button"
                             @click="handleSubmit"
                             :disabled="submitDisabled"
-                            class="flex items-center gap-1.5 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:bg-primary/90 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
+                            class="flex items-center gap-1.5 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-lg transition-colors hover:bg-primary/90 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
                         >
                             {{ title }}
                             <ChevronRight class="h-4 w-4" />

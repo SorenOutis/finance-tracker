@@ -93,54 +93,54 @@ const features = [
         title: 'Smart Dashboard',
         description:
             'See your entire financial universe at a glance. Real-time net worth, spending summaries, and key metrics all in one place.',
-        gradient: 'from-emerald-500/20 to-emerald-500/5',
-        borderColor: 'border-emerald-500/10',
-        iconColor: 'text-emerald-500',
+        gradient: 'from-primary/20 to-primary/5',
+        borderColor: 'border-primary/10',
+        iconColor: 'text-primary',
     },
     {
         icon: TrendingUp,
         title: 'Expense Tracking',
         description:
             'Log every transaction with ease. Auto-categorize spending, attach receipts, and never lose track of where your money goes.',
-        gradient: 'from-blue-500/20 to-blue-500/5',
-        borderColor: 'border-blue-500/10',
-        iconColor: 'text-blue-500',
+        gradient: 'from-primary/20 to-primary/5',
+        borderColor: 'border-primary/10',
+        iconColor: 'text-primary',
     },
     {
         icon: PiggyBank,
         title: 'Budget Control',
         description:
             'Set intelligent budgets that adapt to your lifestyle. Get real-time alerts and stay in control of every peso.',
-        gradient: 'from-violet-500/20 to-violet-500/5',
-        borderColor: 'border-violet-500/10',
-        iconColor: 'text-violet-500',
+        gradient: 'from-primary/20 to-primary/5',
+        borderColor: 'border-primary/10',
+        iconColor: 'text-primary',
     },
     {
         icon: Target,
         title: 'Financial Goals',
         description:
             'Save for what matters most. Track progress towards your dreams with visual milestones and smart recommendations.',
-        gradient: 'from-amber-500/20 to-amber-500/5',
-        borderColor: 'border-amber-500/10',
-        iconColor: 'text-amber-500',
+        gradient: 'from-primary/20 to-primary/5',
+        borderColor: 'border-primary/10',
+        iconColor: 'text-primary',
     },
     {
         icon: BarChart3,
         title: 'Powerful Analytics',
         description:
             'Beautiful charts and actionable insights. Understand spending patterns, identify savings opportunities, and plan ahead.',
-        gradient: 'from-rose-500/20 to-rose-500/5',
-        borderColor: 'border-rose-500/10',
-        iconColor: 'text-rose-500',
+        gradient: 'from-destructive/20 to-destructive/5',
+        borderColor: 'border-destructive/10',
+        iconColor: 'text-destructive',
     },
     {
         icon: ShieldCheck,
         title: 'Privacy First',
         description:
             'Your financial data stays yours. No tracking, no data mining. Zero-knowledge architecture means even we cannot see your numbers.',
-        gradient: 'from-cyan-500/20 to-cyan-500/5',
-        borderColor: 'border-cyan-500/10',
-        iconColor: 'text-cyan-500',
+        gradient: 'from-primary/20 to-primary/5',
+        borderColor: 'border-primary/10',
+        iconColor: 'text-primary',
     },
 ];
 
@@ -366,20 +366,6 @@ onMounted(() => {
             },
             '-=0.8',
         );
-
-    // Floating animation for mockup cards
-    gsap.to('.mockup-card', {
-        y: 'random(-12, 12)',
-        rotation: 'random(-2, 2)',
-        duration: 'random(3, 5)',
-        repeat: -1,
-        yoyo: true,
-        ease: 'sine.inOut',
-        stagger: {
-            amount: 1.5,
-            from: 'random',
-        },
-    });
 
     // Parallax background effect for hero
     window.addEventListener('mousemove', handleHeroMouseMove);
@@ -609,20 +595,7 @@ onBeforeUnmount(() => {
 
     <div class="flex min-h-screen flex-col overflow-x-hidden bg-background">
         <!-- ============ DYNAMIC BACKGROUND ============ -->
-        <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-            <div
-                class="hero-glow-1 absolute -top-[15%] -left-[10%] h-[50%] w-[50%] rounded-full bg-primary/8 blur-[150px]"
-            ></div>
-            <div
-                class="hero-glow-2 absolute top-[30%] -right-[5%] h-[40%] w-[40%] rounded-full bg-blue-500/6 blur-[130px]"
-            ></div>
-            <div
-                class="absolute bottom-[20%] left-[10%] h-[30%] w-[30%] rounded-full bg-purple-500/5 blur-[120px]"
-            ></div>
-            <div
-                class="absolute top-[60%] right-[20%] h-[20%] w-[20%] rounded-full bg-emerald-500/4 blur-[100px]"
-            ></div>
-        </div>
+
 
         <!-- ============ HEADER ============ -->
         <header
@@ -633,14 +606,14 @@ onBeforeUnmount(() => {
             >
                 <Link :href="home()" class="group flex items-center gap-2.5">
                     <div
-                        class="flex h-9 w-9 items-center justify-center rounded-xl bg-primary shadow-lg shadow-primary/20 transition-shadow group-hover:shadow-primary/30"
+                        class="flex h-9 w-9 items-center justify-center rounded-xl bg-primary shadow-sm transition-shadow"
                     >
                         <ArrowUpRight
                             class="size-4.5 text-primary-foreground"
                         />
                     </div>
                     <span
-                        class="font-display text-lg font-black tracking-tight text-foreground"
+                        class="font-display text-lg font-semibold tracking-tight text-foreground"
                     >
                         Finance Tracker
                     </span>
@@ -676,7 +649,7 @@ onBeforeUnmount(() => {
                     <template v-if="isAuthenticated">
                         <Link
                             :href="dashboard()"
-                            class="rounded-[20px] bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground transition-all hover:shadow-xl hover:shadow-primary/20 active:scale-[0.98]"
+                            class="rounded-[20px] bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground transition-colors hover:shadow-xl active:scale-[0.98]"
                         >
                             Dashboard
                         </Link>
@@ -684,21 +657,21 @@ onBeforeUnmount(() => {
                     <template v-else>
                         <Link
                             :href="login()"
-                            class="px-4 py-2 text-sm font-bold text-muted-foreground transition-all hover:text-foreground"
+                            class="px-4 py-2 text-sm font-bold text-muted-foreground transition-colors hover:text-foreground"
                         >
                             Log in
                         </Link>
                         <Link
                             v-if="canRegister"
                             :href="register()"
-                            class="rounded-[20px] bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground transition-all hover:shadow-xl hover:shadow-primary/20 active:scale-[0.98]"
+                            class="rounded-[20px] bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground transition-colors hover:shadow-xl active:scale-[0.98]"
                         >
                             Sign Up Free
                         </Link>
                     </template>
                     <button
                         @click="toggleTheme"
-                        class="ml-1 inline-flex items-center justify-center rounded-full border border-border/30 bg-card/20 p-2.5 text-sm font-medium text-foreground transition-colors hover:bg-card/50"
+                        class="ml-1 inline-flex items-center justify-center rounded-full border border-border/30 bg-card/60 p-2.5 text-sm font-medium text-foreground transition-colors hover:bg-card/50"
                         :aria-label="`Switch to ${resolvedAppearance === 'dark' ? 'light' : 'dark'} mode`"
                     >
                         <Sun
@@ -713,7 +686,7 @@ onBeforeUnmount(() => {
                 <div class="flex items-center gap-2 md:hidden">
                     <button
                         @click="toggleTheme"
-                        class="inline-flex items-center justify-center rounded-full border border-border/30 bg-card/20 p-2 text-sm font-medium text-foreground transition-colors hover:bg-card/50"
+                        class="inline-flex items-center justify-center rounded-full border border-border/30 bg-card/60 p-2 text-sm font-medium text-foreground transition-colors hover:bg-card/50"
                         :aria-label="`Switch to ${resolvedAppearance === 'dark' ? 'light' : 'dark'} mode`"
                     >
                         <Sun
@@ -724,7 +697,7 @@ onBeforeUnmount(() => {
                     </button>
                     <button
                         @click="mobileMenuOpen = !mobileMenuOpen"
-                        class="inline-flex items-center justify-center rounded-full border border-border/30 bg-card/20 p-2 text-sm font-medium text-foreground transition-colors hover:bg-card/50"
+                        class="inline-flex items-center justify-center rounded-full border border-border/30 bg-card/60 p-2 text-sm font-medium text-foreground transition-colors hover:bg-card/50"
                         aria-label="Toggle menu"
                     >
                         <Menu v-if="!mobileMenuOpen" class="h-5 w-5" />
@@ -735,10 +708,10 @@ onBeforeUnmount(() => {
 
             <!-- Mobile menu dropdown -->
             <Transition
-                enter-active-class="transition-all duration-300 ease-out"
+                enter-active-class="transition-colors duration-300 ease-out"
                 enter-from-class="opacity-0 -translate-y-4"
                 enter-to-class="opacity-100 translate-y-0"
-                leave-active-class="transition-all duration-200 ease-in"
+                leave-active-class="transition-colors duration-200 ease-in"
                 leave-from-class="opacity-100 translate-y-0"
                 leave-to-class="opacity-0 -translate-y-4"
             >
@@ -788,7 +761,7 @@ onBeforeUnmount(() => {
                                     v-if="canRegister"
                                     :href="register()"
                                     @click="mobileMenuOpen = false"
-                                    class="block w-full rounded-xl bg-primary px-5 py-3 text-center text-sm font-bold text-primary-foreground transition-all hover:shadow-lg hover:shadow-primary/20"
+                                    class="block w-full rounded-xl bg-primary px-5 py-3 text-center text-sm font-bold text-primary-foreground transition-colors hover:shadow-lg"
                                 >
                                     Sign Up Free
                                 </Link>
@@ -797,7 +770,7 @@ onBeforeUnmount(() => {
                                 <Link
                                     :href="dashboard()"
                                     @click="mobileMenuOpen = false"
-                                    class="block w-full rounded-xl bg-primary px-5 py-3 text-center text-sm font-bold text-primary-foreground transition-all hover:shadow-lg hover:shadow-primary/20"
+                                    class="block w-full rounded-xl bg-primary px-5 py-3 text-center text-sm font-bold text-primary-foreground transition-colors hover:shadow-lg"
                                 >
                                     Dashboard
                                 </Link>
@@ -826,7 +799,7 @@ onBeforeUnmount(() => {
                         class="hero-badge inline-flex items-center gap-2 rounded-full border border-border/30 bg-card/40 px-3.5 py-1.5 font-sans text-[10px] font-bold tracking-[0.1em] text-muted-foreground uppercase backdrop-blur-md"
                     >
                         <span
-                            class="h-1.5 w-1.5 animate-pulse rounded-full bg-primary"
+                            class="h-1.5 w-1.5 rounded-full bg-primary"
                         ></span>
                         Personal Finance Intelligence
                     </div>
@@ -834,10 +807,10 @@ onBeforeUnmount(() => {
                     <!-- Title -->
                     <div class="hero-title space-y-2">
                         <h1
-                            class="font-display text-4xl leading-[0.92] font-black tracking-tight text-foreground sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl"
+                            class="font-display text-4xl leading-[0.92] font-semibold tracking-tight text-foreground sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl"
                         >
                             <span class="block">Master your</span>
-                            <span class="block text-primary italic"
+                            <span class="block text-primary"
                                 >wealth</span
                             >
                             <span class="block">journey.</span>
@@ -859,7 +832,7 @@ onBeforeUnmount(() => {
                             <Link
                                 v-if="canRegister"
                                 :href="register()"
-                                class="group relative inline-flex items-center justify-center overflow-hidden rounded-2xl bg-primary px-7 py-4 text-sm font-bold text-primary-foreground transition-all hover:shadow-2xl hover:shadow-primary/25 active:scale-[0.97] sm:px-9"
+                                class="group relative inline-flex items-center justify-center overflow-hidden rounded-2xl bg-primary px-7 py-4 text-sm font-bold text-primary-foreground transition-colors hover:shadow-2xl active:scale-[0.97] sm:px-9"
                             >
                                 <span
                                     class="absolute inset-0 translate-y-full bg-white/10 transition-transform duration-300 group-hover:translate-y-0"
@@ -873,7 +846,7 @@ onBeforeUnmount(() => {
                             </Link>
                             <Link
                                 :href="login()"
-                                class="inline-flex items-center justify-center rounded-2xl border border-border/60 bg-card/30 px-7 py-4 text-sm font-bold backdrop-blur-sm transition-all hover:bg-card/50 active:scale-[0.97] sm:px-9"
+                                class="inline-flex items-center justify-center rounded-2xl border border-border/60 bg-card/30 px-7 py-4 text-sm font-bold backdrop-blur-sm transition-colors hover:bg-card/50 active:scale-[0.97] sm:px-9"
                             >
                                 Sign In
                             </Link>
@@ -881,7 +854,7 @@ onBeforeUnmount(() => {
                         <template v-else>
                             <Link
                                 :href="dashboard()"
-                                class="group relative inline-flex items-center justify-center overflow-hidden rounded-2xl bg-primary px-7 py-4 text-sm font-bold text-primary-foreground transition-all hover:shadow-2xl hover:shadow-primary/25 active:scale-[0.97] sm:px-9"
+                                class="group relative inline-flex items-center justify-center overflow-hidden rounded-2xl bg-primary px-7 py-4 text-sm font-bold text-primary-foreground transition-colors hover:shadow-2xl active:scale-[0.97] sm:px-9"
                             >
                                 <span
                                     class="absolute inset-0 translate-y-full bg-white/10 transition-transform duration-300 group-hover:translate-y-0"
@@ -910,7 +883,7 @@ onBeforeUnmount(() => {
                             class="space-y-1"
                         >
                             <p
-                                class="font-display text-xl font-black text-foreground sm:text-2xl"
+                                class="font-display text-xl font-semibold text-foreground sm:text-2xl"
                             >
                                 {{ stat.value }}
                             </p>
@@ -947,7 +920,7 @@ onBeforeUnmount(() => {
                         </div>
                         <div class="space-y-1">
                             <p
-                                class="font-display text-3xl font-black tracking-tight text-foreground sm:text-4xl"
+                                class="font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl"
                             >
                                 ₱245,600
                             </p>
@@ -992,7 +965,7 @@ onBeforeUnmount(() => {
                                 </p>
                             </div>
                             <span
-                                class="rounded-full bg-fin-gain/12 px-2 py-0.5 text-[9px] font-black text-fin-gain sm:text-[10px]"
+                                class="rounded-full bg-fin-gain/12 px-2 py-0.5 text-[9px] font-semibold text-fin-gain sm:text-[10px]"
                                 >65%</span
                             >
                         </div>
@@ -1010,7 +983,7 @@ onBeforeUnmount(() => {
                             <span class="font-bold text-muted-foreground"
                                 >₱13,000</span
                             >
-                            <span class="font-black text-foreground"
+                            <span class="font-semibold text-foreground"
                                 >₱20,000</span
                             >
                         </div>
@@ -1055,7 +1028,7 @@ onBeforeUnmount(() => {
                         </div>
                         <div class="flex items-end justify-between">
                             <p
-                                class="font-display text-xl font-black text-fin-loss sm:text-2xl"
+                                class="font-display text-xl font-semibold text-fin-loss sm:text-2xl"
                             >
                                 -₱850.00
                             </p>
@@ -1086,10 +1059,10 @@ onBeforeUnmount(() => {
                         Everything You Need
                     </div>
                     <h2
-                        class="font-display mb-4 text-3xl font-black tracking-tight text-foreground sm:text-4xl md:text-5xl"
+                        class="font-display mb-4 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl md:text-5xl"
                     >
                         Powerful features for
-                        <span class="text-primary italic"
+                        <span class="text-primary"
                             >financial clarity</span
                         >
                     </h2>
@@ -1108,23 +1081,12 @@ onBeforeUnmount(() => {
                     <div
                         v-for="feature in features"
                         :key="feature.title"
-                        class="feature-card group relative rounded-2xl border border-border/30 bg-card/30 p-6 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-border/60 hover:bg-card/50 hover:shadow-xl sm:rounded-3xl sm:p-8"
+                        class="feature-card group relative rounded-2xl border border-border/70 bg-card p-6 transition-colors duration-200 hover:border-border sm:rounded-3xl sm:p-8"
                     >
-                        <!-- Gradient background -->
-                        <div
-                            class="absolute inset-0 rounded-2xl bg-gradient-to-br opacity-0 transition-opacity duration-500 group-hover:opacity-100 sm:rounded-3xl"
-                            :class="feature.gradient"
-                        ></div>
-
                         <div class="relative z-10 space-y-4 sm:space-y-5">
                             <!-- Icon -->
                             <div
-                                class="flex size-11 items-center justify-center rounded-2xl border transition-all duration-300 group-hover:scale-110 group-hover:shadow-lg sm:size-12"
-                                :class="[
-                                    feature.borderColor,
-                                    feature.iconColor,
-                                    `bg-${feature.iconColor.replace('text-', '')}/5`,
-                                ]"
+                                class="flex size-11 items-center justify-center rounded-xl border border-border/70 bg-background text-primary sm:size-12"
                             >
                                 <component
                                     :is="feature.icon"
@@ -1148,8 +1110,7 @@ onBeforeUnmount(() => {
 
                             <!-- Hover indicator -->
                             <div
-                                class="flex items-center gap-1.5 text-[11px] font-bold opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                                :class="feature.iconColor"
+                                class="flex items-center gap-1.5 text-[11px] font-semibold text-primary opacity-0 transition-opacity duration-200 group-hover:opacity-100"
                             >
                                 <span>Learn more</span>
                                 <ArrowRight class="size-3.5" />
@@ -1163,10 +1124,10 @@ onBeforeUnmount(() => {
         <!-- ============ STATS SECTION ============ -->
         <section ref="statsRef" class="relative py-20 sm:py-28 md:py-36">
             <div
-                class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-border/40 to-transparent"
+                class="absolute inset-x-0 top-0 h-px bg-border/30"
             ></div>
             <div
-                class="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-border/40 to-transparent"
+                class="absolute inset-x-0 bottom-0 h-px bg-border/30"
             ></div>
 
             <div class="mx-auto w-full max-w-7xl px-4 text-center sm:px-8">
@@ -1188,7 +1149,7 @@ onBeforeUnmount(() => {
                     >
                         <p
                             :ref="(el: any) => setStatValueRef(el, index)"
-                            class="font-display text-3xl font-black tracking-tight text-foreground tabular-nums sm:text-4xl md:text-5xl lg:text-6xl"
+                            class="font-display text-3xl font-semibold tracking-tight text-foreground tabular-nums sm:text-4xl md:text-5xl lg:text-6xl"
                         >
                             0{{ stat.suffix }}
                         </p>
@@ -1219,10 +1180,10 @@ onBeforeUnmount(() => {
                         Simple Process
                     </div>
                     <h2
-                        class="font-display mb-4 text-3xl font-black tracking-tight text-foreground sm:text-4xl md:text-5xl"
+                        class="font-display mb-4 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl md:text-5xl"
                     >
                         Start in
-                        <span class="text-primary italic">three</span>
+                        <span class="text-primary">three</span>
                         simple steps
                     </h2>
                     <p
@@ -1239,7 +1200,7 @@ onBeforeUnmount(() => {
                 >
                     <!-- Connecting line (desktop) -->
                     <div
-                        class="absolute top-20 right-[16.66%] left-[16.66%] hidden h-px bg-gradient-to-r from-primary/40 via-border/40 to-primary/40 md:block"
+                        class="absolute top-20 right-[16.66%] left-[16.66%] hidden h-px bg-border/60 md:block"
                     ></div>
 
                     <div
@@ -1249,7 +1210,7 @@ onBeforeUnmount(() => {
                     >
                         <!-- Step number circle -->
                         <div
-                            class="relative z-10 mb-5 flex size-14 items-center justify-center rounded-full border-2 border-primary/20 bg-card/40 shadow-lg shadow-primary/5 backdrop-blur-sm sm:mb-6 sm:size-16"
+                            class="relative z-10 mb-5 flex size-14 items-center justify-center rounded-full border border-primary/30 bg-card sm:mb-6 sm:size-16"
                         >
                             <component
                                 :is="step.icon"
@@ -1304,7 +1265,7 @@ onBeforeUnmount(() => {
             class="relative py-20 sm:py-28 md:py-36"
         >
             <div
-                class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-border/40 to-transparent"
+                class="absolute inset-x-0 top-0 h-px bg-border/30"
             ></div>
 
             <div class="mx-auto w-full max-w-7xl px-4 sm:px-8">
@@ -1318,10 +1279,10 @@ onBeforeUnmount(() => {
                         Testimonials
                     </div>
                     <h2
-                        class="font-display mb-4 text-3xl font-black tracking-tight text-foreground sm:text-4xl md:text-5xl"
+                        class="font-display mb-4 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl md:text-5xl"
                     >
                         Loved by
-                        <span class="text-primary italic">users</span>
+                        <span class="text-primary">users</span>
                         like you
                     </h2>
                     <p
@@ -1339,7 +1300,7 @@ onBeforeUnmount(() => {
                     <div
                         v-for="(testimonial, index) in testimonials"
                         :key="index"
-                        class="testimonial-card group relative rounded-2xl border border-border/30 bg-card/30 p-6 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-border/60 hover:bg-card/50 hover:shadow-xl sm:rounded-3xl sm:p-8"
+                        class="testimonial-card group relative rounded-2xl border border-border/70 bg-card p-6 transition-colors duration-200 hover:border-border sm:rounded-3xl sm:p-8"
                     >
                         <!-- Quote icon -->
                         <Quote
@@ -1351,7 +1312,7 @@ onBeforeUnmount(() => {
                             <Star
                                 v-for="i in testimonial.rating"
                                 :key="i"
-                                class="size-3.5 fill-amber-500 text-amber-500 sm:size-4"
+                                class="size-3.5 fill-primary text-primary sm:size-4"
                             />
                         </div>
 
@@ -1395,19 +1356,16 @@ onBeforeUnmount(() => {
         <!-- ============ CTA SECTION ============ -->
         <section ref="ctaRef" class="relative py-20 sm:py-28 md:py-36">
             <div
-                class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-border/40 to-transparent"
+                class="absolute inset-x-0 top-0 h-px bg-border/30"
             ></div>
 
             <div
                 class="cta-content mx-auto w-full max-w-3xl px-4 text-center sm:px-8"
             >
                 <div
-                    class="relative overflow-hidden rounded-3xl border border-border/30 bg-gradient-to-b from-card/30 to-transparent p-8 backdrop-blur-sm sm:rounded-4xl sm:p-12 md:p-16"
+                    class="relative overflow-hidden rounded-3xl border border-border/30 bg-card p-8 backdrop-blur-sm sm:rounded-4xl sm:p-12 md:p-16"
                 >
                     <!-- Background glow -->
-                    <div
-                        class="pointer-events-none absolute -top-[30%] left-1/2 h-[60%] w-[60%] -translate-x-1/2 rounded-full bg-primary/8 blur-[100px]"
-                    ></div>
 
                     <div class="relative z-10 space-y-6 sm:space-y-8">
                         <div
@@ -1418,10 +1376,10 @@ onBeforeUnmount(() => {
                         </div>
 
                         <h2
-                            class="font-display text-3xl font-black tracking-tight text-foreground sm:text-4xl md:text-5xl"
+                            class="font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl md:text-5xl"
                         >
                             Ready to master your
-                            <span class="text-primary italic">wealth</span>?
+                            <span class="text-primary">wealth</span>?
                         </h2>
 
                         <p
@@ -1438,7 +1396,7 @@ onBeforeUnmount(() => {
                                 <Link
                                     v-if="canRegister"
                                     :href="register()"
-                                    class="group relative inline-flex items-center justify-center overflow-hidden rounded-2xl bg-primary px-8 py-4 text-sm font-bold text-primary-foreground transition-all hover:shadow-2xl hover:shadow-primary/25 active:scale-[0.97] sm:px-10"
+                                    class="group relative inline-flex items-center justify-center overflow-hidden rounded-2xl bg-primary px-8 py-4 text-sm font-bold text-primary-foreground transition-colors hover:shadow-2xl active:scale-[0.97] sm:px-10"
                                 >
                                     <span
                                         class="absolute inset-0 translate-y-full bg-white/10 transition-transform duration-300 group-hover:translate-y-0"
@@ -1452,7 +1410,7 @@ onBeforeUnmount(() => {
                                 </Link>
                                 <Link
                                     :href="login()"
-                                    class="inline-flex items-center justify-center rounded-2xl border border-border/60 bg-card/30 px-8 py-4 text-sm font-bold backdrop-blur-sm transition-all hover:bg-card/50 active:scale-[0.97] sm:px-10"
+                                    class="inline-flex items-center justify-center rounded-2xl border border-border/60 bg-card/30 px-8 py-4 text-sm font-bold backdrop-blur-sm transition-colors hover:bg-card/50 active:scale-[0.97] sm:px-10"
                                 >
                                     Sign In
                                 </Link>
@@ -1460,7 +1418,7 @@ onBeforeUnmount(() => {
                             <template v-else>
                                 <Link
                                     :href="dashboard()"
-                                    class="group relative inline-flex items-center justify-center overflow-hidden rounded-2xl bg-primary px-8 py-4 text-sm font-bold text-primary-foreground transition-all hover:shadow-2xl hover:shadow-primary/25 active:scale-[0.97] sm:px-10"
+                                    class="group relative inline-flex items-center justify-center overflow-hidden rounded-2xl bg-primary px-8 py-4 text-sm font-bold text-primary-foreground transition-colors hover:shadow-2xl active:scale-[0.97] sm:px-10"
                                 >
                                     <span
                                         class="absolute inset-0 translate-y-full bg-white/10 transition-transform duration-300 group-hover:translate-y-0"
@@ -1498,7 +1456,7 @@ onBeforeUnmount(() => {
                                 />
                             </div>
                             <span
-                                class="font-display text-base font-black tracking-tight text-foreground sm:text-lg"
+                                class="font-display text-base font-semibold tracking-tight text-foreground sm:text-lg"
                             >
                                 Finance Tracker
                             </span>

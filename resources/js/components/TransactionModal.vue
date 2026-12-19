@@ -53,21 +53,21 @@ registerDismiss(() => emit('update:open', false));
 const categories = computed(() => {
     if (props.type === 'income') {
         return [
-            { name: 'Salary',     icon: Wallet,         color: 'bg-emerald-500' },
-            { name: 'Business',   icon: Landmark,       color: 'bg-blue-500'    },
-            { name: 'Investment', icon: Zap,            color: 'bg-amber-500'   },
-            { name: 'Gift',       icon: Heart,          color: 'bg-pink-500'    },
+            { name: 'Salary',     icon: Wallet,         color: 'bg-primary' },
+            { name: 'Business',   icon: Landmark,       color: 'bg-primary'    },
+            { name: 'Investment', icon: Zap,            color: 'bg-primary'   },
+            { name: 'Gift',       icon: Heart,          color: 'bg-primary'    },
             { name: 'Other',      icon: MoreHorizontal, color: 'bg-slate-500'   },
         ];
     }
     return [
-        { name: 'Dining',   icon: Utensils,       color: 'bg-orange-500'  },
-        { name: 'Shopping', icon: ShoppingCart,   color: 'bg-blue-500'    },
-        { name: 'Travel',   icon: Car,            color: 'bg-indigo-500'  },
-        { name: 'Housing',  icon: Home,           color: 'bg-rose-500'    },
-        { name: 'Grocery',  icon: ShoppingCart,   color: 'bg-emerald-500' },
-        { name: 'Cafe',     icon: Coffee,         color: 'bg-amber-600'   },
-        { name: 'Health',   icon: Heart,          color: 'bg-red-500'     },
+        { name: 'Dining',   icon: Utensils,       color: 'bg-primary'  },
+        { name: 'Shopping', icon: ShoppingCart,   color: 'bg-primary'    },
+        { name: 'Travel',   icon: Car,            color: 'bg-primary'  },
+        { name: 'Housing',  icon: Home,           color: 'bg-destructive'    },
+        { name: 'Grocery',  icon: ShoppingCart,   color: 'bg-primary' },
+        { name: 'Cafe',     icon: Coffee,         color: 'bg-primary'   },
+        { name: 'Health',   icon: Heart,          color: 'bg-destructive'     },
         { name: 'Other',    icon: MoreHorizontal, color: 'bg-slate-500'   },
     ];
 });
@@ -137,8 +137,8 @@ const submitDisabled = computed(() => !amount.value || parseFloat(amount.value) 
 
 const accent = computed(() =>
     props.type === 'income'
-        ? { fg: 'text-emerald-500', soft: 'bg-emerald-500/10', icon: ArrowDownRight, label: 'Amount Received', verb: 'Income' }
-        : { fg: 'text-rose-500',    soft: 'bg-rose-500/10',    icon: ArrowUpRight,   label: 'Amount Spent',    verb: 'Expense' },
+        ? { fg: 'text-primary', soft: 'bg-primary/10', icon: ArrowDownRight, label: 'Amount Received', verb: 'Income' }
+        : { fg: 'text-destructive',    soft: 'bg-destructive/10',    icon: ArrowUpRight,   label: 'Amount Spent',    verb: 'Expense' },
 );
 
 watch(
@@ -217,7 +217,7 @@ watch(
                             pattern="[0-9]*\.?[0-9]*"
                             placeholder="0"
                             autocomplete="off"
-                            class="w-full max-w-[260px] bg-transparent text-center text-[44px] font-black leading-none tracking-tight tabular-nums text-foreground placeholder:text-muted-foreground/40 outline-none"
+                            class="w-full max-w-[260px] bg-transparent text-center text-[44px] font-semibold leading-none tracking-tight tabular-nums text-foreground placeholder:text-muted-foreground/40 outline-none"
                         />
                     </div>
                     <div class="mt-3 flex flex-wrap items-center justify-center gap-1.5">
@@ -226,7 +226,7 @@ watch(
                             :key="n"
                             type="button"
                             @click="applyQuickAmount(n)"
-                            class="rounded-full border border-border/60 bg-muted/30 px-2.5 py-1 text-[11px] font-semibold text-muted-foreground transition-all hover:border-border hover:bg-muted/60 hover:text-foreground active:scale-95"
+                            class="rounded-full border border-border/60 bg-muted/30 px-2.5 py-1 text-[11px] font-semibold text-muted-foreground transition-colors hover:border-border hover:bg-muted/60 hover:text-foreground active:scale-95"
                         >
                             ₱{{ n >= 1000 ? n / 1000 + 'k' : n }}
                         </button>
@@ -243,7 +243,7 @@ watch(
                             type="button"
                             @click="category = cat.name"
                             :class="[
-                                'flex flex-col items-center gap-1.5 rounded-2xl border p-2 transition-all active:scale-95',
+                                'flex flex-col items-center gap-1.5 rounded-2xl border p-2 transition-colors active:scale-95',
                                 category === cat.name
                                     ? 'border-primary/40 bg-primary/5'
                                     : 'border-border/40 bg-muted/20 hover:border-border hover:bg-muted/40',
@@ -251,7 +251,7 @@ watch(
                         >
                             <span
                                 :class="[
-                                    'flex h-9 w-9 items-center justify-center rounded-xl transition-all',
+                                    'flex h-9 w-9 items-center justify-center rounded-xl transition-colors',
                                     category === cat.name ? cat.color + ' text-white shadow-sm' : 'bg-muted/60 text-muted-foreground',
                                 ]"
                             >
@@ -277,7 +277,7 @@ watch(
                                 type="button"
                                 @click="accountId = acc.id"
                                 :class="[
-                                    'flex-shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-[11px] font-semibold transition-all active:scale-95',
+                                    'flex-shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-[11px] font-semibold transition-colors active:scale-95',
                                     accountId === acc.id
                                         ? 'border-primary bg-primary text-primary-foreground shadow-sm'
                                         : 'border-border/60 bg-muted/30 text-foreground hover:border-border hover:bg-muted/50',
@@ -291,7 +291,7 @@ watch(
                     <div class="grid grid-cols-1 gap-2">
                         <button
                             @click="showDatePicker = true"
-                            class="flex items-center gap-3 rounded-2xl border border-border/60 bg-muted/30 px-3.5 py-2.5 w-full text-left transition-all hover:border-primary/50 hover:bg-muted/50 active:scale-[0.99]"
+                            class="flex items-center gap-3 rounded-2xl border border-border/60 bg-muted/30 px-3.5 py-2.5 w-full text-left transition-colors hover:border-primary/50 hover:bg-muted/50 active:scale-[0.99]"
                         >
                             <Calendar class="h-4 w-4 shrink-0 text-primary" />
                             <div class="min-w-0 flex-1">
@@ -324,15 +324,15 @@ watch(
                         <button
                             type="button"
                             @click="showReceiptSection = !showReceiptSection"
-                            class="flex items-center gap-2 rounded-2xl border border-border/60 bg-muted/30 px-3.5 py-2.5 w-full transition-all hover:bg-muted/50"
+                            class="flex items-center gap-2 rounded-2xl border border-border/60 bg-muted/30 px-3.5 py-2.5 w-full transition-colors hover:bg-muted/50"
                         >
                             <Camera class="h-4 w-4 shrink-0 text-primary" />
                             <span class="text-[11px] font-semibold text-foreground">
                                 {{ receiptPreview ? 'Receipt attached' : 'Attach Receipt' }}
                             </span>
                             <span v-if="receiptPreview" class="ml-auto flex items-center gap-1.5">
-                                <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
-                                <span class="text-[10px] font-bold text-emerald-500">Photo</span>
+                                <span class="h-2 w-2 rounded-full bg-primary"></span>
+                                <span class="text-[10px] font-bold text-primary">Photo</span>
                             </span>
                         </button>
                         <div v-if="showReceiptSection" class="mt-2">
@@ -351,7 +351,7 @@ watch(
                         type="button"
                         @click="handleSubmit"
                         :disabled="submitDisabled"
-                        class="flex w-full items-center justify-center gap-1.5 rounded-2xl bg-primary py-3.5 text-sm font-bold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:bg-primary/90 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
+                        class="flex w-full items-center justify-center gap-1.5 rounded-2xl bg-primary py-3.5 text-sm font-bold text-primary-foreground shadow-lg transition-colors hover:bg-primary/90 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
                     >
                         Add {{ accent.verb }}
                         <ChevronRight class="h-4 w-4" />
@@ -405,7 +405,7 @@ watch(
                             pattern="[0-9]*\.?[0-9]*"
                             placeholder="0"
                             autocomplete="off"
-                            class="w-full bg-transparent text-[48px] font-black leading-none tracking-tight tabular-nums text-foreground placeholder:text-muted-foreground/30 outline-none"
+                            class="w-full bg-transparent text-[48px] font-semibold leading-none tracking-tight tabular-nums text-foreground placeholder:text-muted-foreground/30 outline-none"
                         />
                     </div>
                     <div class="mt-3 flex flex-wrap gap-1.5">
@@ -414,7 +414,7 @@ watch(
                             :key="n"
                             type="button"
                             @click="applyQuickAmount(n)"
-                            class="rounded-full border border-border/60 bg-background/60 px-2.5 py-1 text-[11px] font-semibold text-muted-foreground transition-all hover:border-border hover:bg-background hover:text-foreground"
+                            class="rounded-full border border-border/60 bg-background/60 px-2.5 py-1 text-[11px] font-semibold text-muted-foreground transition-colors hover:border-border hover:bg-background hover:text-foreground"
                         >
                             ₱{{ n >= 1000 ? n / 1000 + 'k' : n }}
                         </button>
@@ -431,7 +431,7 @@ watch(
                             type="button"
                             @click="category = cat.name"
                             :class="[
-                                'flex flex-col items-center gap-1.5 rounded-xl border p-2.5 transition-all',
+                                'flex flex-col items-center gap-1.5 rounded-xl border p-2.5 transition-colors',
                                 category === cat.name
                                     ? 'border-primary/40 bg-primary/5'
                                     : 'border-border/40 bg-background hover:border-border hover:bg-muted/40',
@@ -439,7 +439,7 @@ watch(
                         >
                             <span
                                 :class="[
-                                    'flex h-9 w-9 items-center justify-center rounded-xl transition-all',
+                                    'flex h-9 w-9 items-center justify-center rounded-xl transition-colors',
                                     category === cat.name ? cat.color + ' text-white shadow-sm' : 'bg-muted/60 text-muted-foreground',
                                 ]"
                             >
@@ -465,7 +465,7 @@ watch(
                                 type="button"
                                 @click="accountId = acc.id"
                                 :class="[
-                                    'whitespace-nowrap rounded-full border px-3.5 py-1.5 text-[11px] font-semibold transition-all',
+                                    'whitespace-nowrap rounded-full border px-3.5 py-1.5 text-[11px] font-semibold transition-colors',
                                     accountId === acc.id
                                         ? 'border-primary bg-primary text-primary-foreground shadow-sm'
                                         : 'border-border/60 bg-background text-foreground hover:border-border hover:bg-muted/50',
@@ -511,15 +511,15 @@ watch(
                         <button
                             type="button"
                             @click="showReceiptSection = !showReceiptSection"
-                            class="flex items-center gap-2 rounded-xl border border-border/60 bg-background px-3.5 py-2.5 w-full transition-all hover:bg-muted/50"
+                            class="flex items-center gap-2 rounded-xl border border-border/60 bg-background px-3.5 py-2.5 w-full transition-colors hover:bg-muted/50"
                         >
                             <Camera class="h-4 w-4 shrink-0 text-primary" />
                             <span class="text-[11px] font-semibold text-foreground">
                                 {{ receiptPreview ? 'Receipt attached' : 'Attach Receipt' }}
                             </span>
                             <span v-if="receiptPreview" class="ml-auto flex items-center gap-1.5">
-                                <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
-                                <span class="text-[10px] font-bold text-emerald-500">Photo</span>
+                                <span class="h-2 w-2 rounded-full bg-primary"></span>
+                                <span class="text-[10px] font-bold text-primary">Photo</span>
                             </span>
                             <ChevronRight v-else class="h-3.5 w-3.5 ml-auto text-muted-foreground" />
                         </button>
@@ -551,7 +551,7 @@ watch(
                             type="button"
                             @click="handleSubmit"
                             :disabled="submitDisabled"
-                            class="flex items-center gap-1.5 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:bg-primary/90 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
+                            class="flex items-center gap-1.5 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-lg transition-colors hover:bg-primary/90 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
                         >
                             Add {{ accent.verb }}
                             <ChevronRight class="h-4 w-4" />

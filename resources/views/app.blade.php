@@ -10,8 +10,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0e1110" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)">
 
     {{-- Inline script to detect system dark mode preference and apply it immediately --}}
     <script>

@@ -269,7 +269,7 @@ onMounted(() => {
                                 >
                             </div>
                             <h1
-                                class="font-display text-xl font-black tracking-tight text-foreground sm:text-2xl"
+                                class="font-display text-xl font-semibold tracking-tight text-foreground sm:text-2xl"
                             >
                                 My <span class="text-primary">Expenses</span>
                             </h1>
@@ -290,7 +290,7 @@ onMounted(() => {
                         <div class="flex flex-shrink-0 items-center gap-3">
                             <button
                                 @click="showAddModal = true"
-                                class="group flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:bg-primary/90 active:scale-[0.98]"
+                                class="group flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-lg transition-colors hover:bg-primary/90 active:scale-[0.98]"
                             >
                                 <Plus
                                     class="h-3.5 w-3.5 transition-transform group-hover:rotate-90"
@@ -304,7 +304,7 @@ onMounted(() => {
                     <div class="mt-3 flex flex-wrap gap-2">
                         <Link
                             href="/wallets"
-                            class="group flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/30 px-3 py-1.5 text-[11px] font-bold text-foreground transition-all hover:bg-muted/60"
+                            class="group flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/30 px-3 py-1.5 text-[11px] font-bold text-foreground transition-colors hover:bg-muted/60"
                         >
                             <CreditCard
                                 class="h-3.5 w-3.5 text-muted-foreground"
@@ -316,7 +316,7 @@ onMounted(() => {
                         </Link>
                         <Link
                             href="/bills"
-                            class="group flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/30 px-3 py-1.5 text-[11px] font-bold text-foreground transition-all hover:bg-muted/60"
+                            class="group flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/30 px-3 py-1.5 text-[11px] font-bold text-foreground transition-colors hover:bg-muted/60"
                         >
                             <CalendarClock
                                 class="h-3.5 w-3.5 text-muted-foreground"
@@ -328,7 +328,7 @@ onMounted(() => {
                         </Link>
                         <Link
                             href="/incomes"
-                            class="group flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/30 px-3 py-1.5 text-[11px] font-bold text-foreground transition-all hover:bg-muted/60"
+                            class="group flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/30 px-3 py-1.5 text-[11px] font-bold text-foreground transition-colors hover:bg-muted/60"
                         >
                             <ArrowDownRight
                                 class="h-3.5 w-3.5 text-muted-foreground"
@@ -359,9 +359,9 @@ onMounted(() => {
                             confirm-label="Delete?"
                         >
                             <div
-                                class="group relative overflow-hidden rounded-[18px] p-3 text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-xl sm:rounded-[24px] sm:p-5"
+                                class="group relative overflow-hidden rounded-[18px] p-3 text-white shadow-lg transition-colors duration-300 hover:-translate-y-1 hover:shadow-xl sm:rounded-[24px] sm:p-5"
                                 :style="{
-                                    background: `linear-gradient(135deg, ${expense.account?.color || '#ef4444'}, #b91c1c)`,
+                                    background: `linear-gradient(135deg, ${expense.account?.color || '#b93a36'}, #7f2420)`,
                                 }"
                             >
                                 <div
@@ -397,11 +397,11 @@ onMounted(() => {
                                         </div>
                                     </div>
                                     <div
-                                        class="flex items-center gap-1 opacity-100 transition-all md:opacity-0 md:group-hover:opacity-100"
+                                        class="flex items-center gap-1 opacity-100 transition-colors md:opacity-0 md:group-hover:opacity-100"
                                     >
                                         <button
                                             @click="deleteExpense(expense.id)"
-                                            class="rounded-lg p-1.5 transition-colors hover:bg-red-500/40"
+                                            class="rounded-lg p-1.5 transition-colors hover:bg-destructive/40"
                                         >
                                             <Trash2 class="h-3.5 w-3.5" />
                                         </button>
@@ -413,7 +413,7 @@ onMounted(() => {
                                         class="flex flex-wrap items-baseline gap-1"
                                     >
                                         <span
-                                            class="font-mono text-base font-black sm:text-2xl"
+                                            class="font-mono text-base font-semibold sm:text-2xl"
                                         >
                                             -{{
                                                 formatCurrency(expense.amount)
@@ -434,12 +434,12 @@ onMounted(() => {
                                                         ? null
                                                         : expense.id
                                             "
-                                            class="group/receipt relative w-full overflow-hidden rounded-xl border border-white/10 transition-all"
+                                            class="group/receipt relative w-full overflow-hidden rounded-xl border border-white/10 transition-colors"
                                         >
                                             <img
                                                 :src="expense.receipt_url"
                                                 alt="Receipt"
-                                                class="h-20 w-full object-cover transition-all group-hover/receipt:scale-105"
+                                                class="h-20 w-full object-cover transition-colors group-hover/receipt:scale-105"
                                             />
                                             <div
                                                 class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"
@@ -491,7 +491,7 @@ onMounted(() => {
                                                                 expense.id,
                                                             )
                                                         "
-                                                        class="flex items-center gap-1.5 rounded-lg bg-red-500/20 px-3 py-1.5 text-[10px] font-bold text-red-400 transition-colors hover:bg-red-500/30"
+                                                        class="flex items-center gap-1.5 rounded-lg bg-destructive/20 px-3 py-1.5 text-[10px] font-bold text-destructive transition-colors hover:bg-destructive/30"
                                                     >
                                                         Remove Photo
                                                     </button>
@@ -502,7 +502,7 @@ onMounted(() => {
                                     <!-- Upload receipt button (when no receipt) -->
                                     <div v-else class="pt-1">
                                         <label
-                                            class="flex cursor-pointer items-center gap-1.5 transition-all md:opacity-0 md:group-hover:opacity-100"
+                                            class="flex cursor-pointer items-center gap-1.5 transition-colors md:opacity-0 md:group-hover:opacity-100"
                                         >
                                             <Camera
                                                 class="h-3 w-3 text-white/50"
@@ -577,7 +577,7 @@ onMounted(() => {
                     </p>
                     <button
                         @click="showAddModal = true"
-                        class="flex items-center gap-2 rounded-2xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:bg-primary/90 active:scale-[0.98]"
+                        class="flex items-center gap-2 rounded-2xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-lg transition-colors hover:bg-primary/90 active:scale-[0.98]"
                     >
                         <Plus class="h-4 w-4" /> Add Expense
                     </button>

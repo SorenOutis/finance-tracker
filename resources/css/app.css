@@ -92,83 +92,82 @@
     }
 }
 
+/*
+  Finance Tracker palette: two primary colors only.
+  Ink (neutral ramp) and Evergreen (accent). Red is kept for loss and error meaning.
+*/
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --destructive-foreground: oklch(0.985 0 0);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
-    --chart-1: oklch(0.646 0.222 41.116);
-    --chart-2: oklch(0.6 0.118 184.704);
-    --chart-3: oklch(0.398 0.07 227.392);
-    --chart-4: oklch(0.828 0.189 84.429);
-    --chart-5: oklch(0.769 0.188 70.08);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
+    --background: #f6f6f3;
+    --foreground: #16181a;
+    --card: #ffffff;
+    --card-foreground: #16181a;
+    --popover: #ffffff;
+    --popover-foreground: #16181a;
+    --primary: #0f6b52;
+    --primary-foreground: #ffffff;
+    --secondary: #eceee9;
+    --secondary-foreground: #16181a;
+    --muted: #eef0eb;
+    --muted-foreground: #5f6662;
+    --accent: #e4f0ea;
+    --accent-foreground: #0f5a45;
+    --destructive: #b93a36;
+    --destructive-foreground: #ffffff;
+    --border: #dfe2dc;
+    --input: #dfe2dc;
+    --ring: #0f6b52;
+    --chart-1: #0f6b52;
+    --chart-2: #55605b;
+    --chart-3: #7fa99b;
+    --chart-4: #b8c0ba;
+    --chart-5: #d8dcd7;
+    --radius: 0.75rem;
+    --sidebar: #f2f3ef;
+    --sidebar-foreground: #16181a;
+    --sidebar-primary: #0f6b52;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #e4f0ea;
+    --sidebar-accent-foreground: #0f5a45;
+    --sidebar-border: #dfe2dc;
+    --sidebar-ring: #0f6b52;
 
     /* Gain/Loss indicators */
-    --fin-gain: oklch(0.76 0.16 162);
-    --fin-loss: oklch(0.62 0.22 18);
+    --fin-gain: #0f6b52;
+    --fin-loss: #b93a36;
 }
 
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.145 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.145 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.985 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.396 0.141 25.723);
-    --destructive-foreground: oklch(0.637 0.237 25.331);
-    --border: oklch(0.269 0 0);
-    --input: oklch(0.269 0 0);
-    --ring: oklch(0.439 0 0);
-    --chart-1: oklch(0.488 0.243 264.376);
-    --chart-2: oklch(0.696 0.17 162.48);
-    --chart-3: oklch(0.769 0.188 70.08);
-    --chart-4: oklch(0.627 0.265 303.9);
-    --chart-5: oklch(0.645 0.246 16.439);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(0.269 0 0);
-    --sidebar-ring: oklch(0.439 0 0);
+    --background: #0e1110;
+    --foreground: #eef1ed;
+    --card: #161a18;
+    --card-foreground: #eef1ed;
+    --popover: #161a18;
+    --popover-foreground: #eef1ed;
+    --primary: #63cfa8;
+    --primary-foreground: #07150f;
+    --secondary: #1f2522;
+    --secondary-foreground: #eef1ed;
+    --muted: #1c211f;
+    --muted-foreground: #9aa39d;
+    --accent: #1b2a23;
+    --accent-foreground: #8fe0c1;
+    --destructive: #e26a65;
+    --destructive-foreground: #1b0b0a;
+    --border: #2a312d;
+    --input: #2a312d;
+    --ring: #63cfa8;
+    --sidebar: #0a0d0c;
+    --sidebar-foreground: #eef1ed;
+    --sidebar-primary: #63cfa8;
+    --sidebar-primary-foreground: #07150f;
+    --sidebar-accent: #1b2a23;
+    --sidebar-accent-foreground: #8fe0c1;
+    --sidebar-border: #2a312d;
+    --sidebar-ring: #63cfa8;
 
     /* Gain/Loss dark mode */
-    --fin-gain: oklch(0.76 0.16 162);
-    --fin-loss: oklch(0.62 0.22 18);
+    --fin-gain: #63cfa8;
+    --fin-loss: #e26a65;
 }
 
 @layer base {
@@ -198,27 +197,17 @@
 @layer utilities {
     /* Card Styling */
     .surface-card {
-        @apply rounded-2xl border border-border/40 bg-card text-card-foreground;
-        box-shadow:
-            rgba(14, 63, 126, 0.04) 0px 0px 0px 1px,
-            rgba(42, 51, 69, 0.04) 0px 1px 1px -0.5px,
-            rgba(42, 51, 70, 0.04) 0px 3px 3px -1.5px,
-            rgba(42, 51, 70, 0.04) 0px 6px 6px -3px,
-            rgba(14, 63, 126, 0.04) 0px 12px 12px -6px,
-            rgba(14, 63, 126, 0.04) 0px 24px 24px -12px;
+        @apply rounded-2xl border border-border/70 bg-card text-card-foreground;
+        box-shadow: 0 1px 2px rgb(15 23 20 / 0.05);
     }
 
     .premium-hover {
-        @apply transition-all duration-300 ease-out;
+        @apply transition-colors duration-200 ease-out;
     }
 
     .premium-hover:hover {
-        @apply -translate-y-0.5;
-        box-shadow:
-            rgba(14, 63, 126, 0.08) 0px 0px 0px 1px,
-            rgba(42, 51, 69, 0.08) 0px 2px 4px -1px,
-            rgba(42, 51, 70, 0.08) 0px 6px 12px -2px,
-            rgba(42, 51, 70, 0.08) 12px 24px -4px;
+        @apply border-border;
+        box-shadow: 0 8px 24px rgb(15 23 20 / 0.06);
     }
 
     /* Consistent touch affordance for mobile-first actions. */
@@ -239,25 +228,8 @@
     }
 
     .surface-elevated {
-        @apply rounded-xl border border-border/40 bg-card/90 text-card-foreground backdrop-blur-md;
-        box-shadow:
-            rgba(14, 63, 126, 0.04) 0px 0px 0px 1px,
-            rgba(42, 51, 69, 0.04) 0px 1px 1px -0.5px,
-            rgba(42, 51, 70, 0.04) 0px 3px 3px -1.5px,
-            rgba(42, 51, 70, 0.04) 0px 6px 6px -3px;
-    }
-
-    /* Glowing elements */
-    .glow-teal-sm {
-        box-shadow:
-            0 0 12px 4px rgba(0, 200, 160, 0.1),
-            0 0 24px 8px rgba(0, 200, 160, 0.05);
-    }
-
-    .glow-teal-md {
-        box-shadow:
-            0 0 16px 6px rgba(0, 200, 160, 0.15),
-            0 0 32px 12px rgba(0, 200, 160, 0.1);
+        @apply rounded-xl border border-border/70 bg-card text-card-foreground;
+        box-shadow: 0 1px 2px rgb(15 23 20 / 0.05);
     }
 
     /* Typography */
@@ -305,49 +277,20 @@
     }
 
     /* Stat card tint variants */
-    .stat-tint-income {
-        background: linear-gradient(
-            135deg,
-            oklch(0.76 0.16 162 / 0.06),
-            transparent 60%
-        );
-    }
-
-    .stat-tint-expense {
-        background: linear-gradient(
-            135deg,
-            oklch(0.62 0.22 18 / 0.06),
-            transparent 60%
-        );
-    }
-
-    .stat-tint-positive {
-        background: linear-gradient(
-            135deg,
-            oklch(0.76 0.16 162 / 0.04),
-            transparent 60%
-        );
-    }
-
-    .stat-tint-negative {
-        background: linear-gradient(
-            135deg,
-            oklch(0.62 0.22 18 / 0.04),
-            transparent 60%
-        );
-    }
-
+    .stat-tint-income,
+    .stat-tint-positive,
     .stat-tint-accent {
-        background: linear-gradient(
-            135deg,
-            oklch(0.6 0.118 184.704 / 0.06),
-            transparent 60%
-        );
+        background: var(--accent);
+    }
+
+    .stat-tint-expense,
+    .stat-tint-negative {
+        background: color-mix(in oklab, var(--destructive) 6%, transparent);
     }
 
     /* Entry row hover accent */
     .entry-row {
-        @apply relative pl-4 transition-all duration-200;
+        @apply relative pl-4 transition-colors duration-200;
         border-left: 3px solid transparent;
     }
 

@@ -65,7 +65,7 @@ const breadcrumbItems: BreadcrumbItem[] = [{ title: 'Password', href: edit() }];
                     <Button type="submit" :disabled="processing">{{
                         processing ? 'Updating…' : 'Update password'
                     }}</Button>
-                    <p v-if="recentlySuccessful" class="text-sm text-green-600">
+                    <p v-if="recentlySuccessful" class="text-sm text-primary">
                         Password updated.
                     </p>
                 </Form>

@@ -18,30 +18,30 @@ export function useChartDefaults() {
 
   // Chart colors using OKLCH
   const chartColors = {
-    teal: 'oklch(0.6 0.118 184.704)',
-    tealMuted: 'oklch(0.6 0.118 184.704 / 0.1)',
-    azure: 'oklch(0.68 0.14 245)',
-    azureMuted: 'oklch(0.68 0.14 245 / 0.1)',
-    amber: 'oklch(0.76 0.14 75)',
-    amberMuted: 'oklch(0.76 0.14 75 / 0.1)',
-    slate: 'oklch(0.50 0.02 260)',
-    slateMuted: 'oklch(0.50 0.02 260 / 0.1)',
-    gain: 'oklch(0.76 0.16 162)',
-    gainMuted: 'oklch(0.76 0.16 162 / 0.1)',
-    loss: 'oklch(0.62 0.22 18)',
-    lossMuted: 'oklch(0.62 0.22 18 / 0.1)',
-    grid: 'oklch(0.24 0.01 260)',
-    tick: 'oklch(0.50 0.015 260)',
+    teal: '#2f9a78',
+    tealMuted: 'rgba(47, 154, 120, 0.12)',
+    azure: '#55605b',
+    azureMuted: 'rgba(85, 96, 91, 0.12)',
+    amber: '#7fa99b',
+    amberMuted: 'rgba(127, 169, 155, 0.15)',
+    slate: '#8a928c',
+    slateMuted: 'rgba(138, 146, 140, 0.12)',
+    gain: '#2f9a78',
+    gainMuted: 'rgba(47, 154, 120, 0.12)',
+    loss: '#d05a55',
+    lossMuted: 'rgba(208, 90, 85, 0.12)',
+    grid: '#dfe2dc',
+    tick: '#5f6662',
   }
 
   // Theme-aware colors
   const themeColors = computed(() => ({
-    text: isDark.value ? 'oklch(0.708 0 0)' : 'oklch(0.556 0 0)',
-    lightText: isDark.value ? 'oklch(0.708 0 0)' : 'oklch(0.556 0 0)',
-    bgCard: isDark.value ? 'oklch(0.145 0 0)' : 'oklch(1 0 0)',
-    grid: isDark.value ? 'oklch(0.269 0 0 / 0.2)' : 'oklch(0.922 0 0 / 0.2)',
-    tooltipBg: isDark.value ? 'oklch(0.145 0 0)' : 'oklch(0.205 0 0)',
-    tooltipText: 'oklch(0.985 0 0)',
+    text: isDark.value ? '#9aa39d' : '#5f6662',
+    lightText: isDark.value ? '#9aa39d' : '#5f6662',
+    bgCard: isDark.value ? '#161a18' : '#ffffff',
+    grid: isDark.value ? 'rgba(154, 163, 157, 0.16)' : 'rgba(95, 102, 98, 0.16)',
+    tooltipBg: isDark.value ? '#161a18' : '#16181a',
+    tooltipText: '#eef1ed',
   }))
 
   // Build options with theme colors
@@ -73,7 +73,7 @@ export function useChartDefaults() {
             backgroundColor: tc.tooltipBg,
             titleColor: tc.tooltipText,
             bodyColor: tc.tooltipText,
-            borderColor: isDark.value ? 'oklch(0.269 0 0)' : 'oklch(0.922 0 0)',
+            borderColor: isDark.value ? '#2a312d' : '#dfe2dc',
             borderWidth: 1,
             cornerRadius: 8,
             padding: 12,
@@ -179,7 +179,7 @@ export function useChartDefaults() {
             backgroundColor: tc.tooltipBg,
             titleColor: tc.tooltipText,
             bodyColor: tc.tooltipText,
-            borderColor: isDark.value ? 'oklch(0.269 0 0)' : 'oklch(0.922 0 0)',
+            borderColor: isDark.value ? '#2a312d' : '#dfe2dc',
             borderWidth: 1,
             cornerRadius: 8,
             padding: 12,

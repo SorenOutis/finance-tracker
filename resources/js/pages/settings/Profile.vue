@@ -101,7 +101,7 @@ const handleLogout = () => {
 
                         <div
                             v-if="status === 'verification-link-sent'"
-                            class="mt-2 text-sm font-medium text-green-600"
+                            class="mt-2 text-sm font-medium text-primary"
                         >
                             A new verification link has been sent to your email
                             address.
@@ -144,7 +144,7 @@ const handleLogout = () => {
                 <div>
                     <button
                         @click="handleLogout"
-                        class="flex items-center justify-center gap-2 rounded-lg border border-destructive/50 bg-destructive/10 px-4 py-2.5 text-sm font-semibold text-destructive transition-all duration-200 hover:bg-destructive/20 hover:border-destructive"
+                        class="flex items-center justify-center gap-2 rounded-lg border border-destructive/50 bg-destructive/10 px-4 py-2.5 text-sm font-semibold text-destructive transition-colors duration-200 hover:bg-destructive/20 hover:border-destructive"
                     >
                         <LogOut class="h-4 w-4" />
                         Logout

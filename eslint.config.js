@@ -49,6 +49,7 @@ export default defineConfigWithVueTs(
         ignores: [
             'vendor',
             'node_modules',
+            '.agents',
             'public',
             'bootstrap/ssr',
             'tailwind.config.js',

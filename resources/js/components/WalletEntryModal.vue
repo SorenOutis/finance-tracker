@@ -42,20 +42,17 @@ const accountTypes = [
     { value: 'other',       label: 'Other',       icon: MoreHorizontal },
 ];
 
-const presetColors = [
-    '#6366F1', '#007DFE', '#00B274', '#F59E0B', '#EF4444',
-    '#EC4899', '#8B5CF6', '#18181B', '#6B7280',
-];
+const presetColors = ['#0f6b52', '#55605b'];
 
 const defaultColors: Record<string, string> = {
-    cash: '#6B7280',
-    gcash: '#007DFE',
-    maya: '#00B274',
-    paypal: '#003087',
-    bank: '#1E3A5F',
-    credit_card: '#18181B',
-    crypto: '#F7931A',
-    other: '#6366F1',
+    cash: '#55605b',
+    gcash: '#0f6b52',
+    maya: '#0f6b52',
+    paypal: '#55605b',
+    bank: '#55605b',
+    credit_card: '#2f3834',
+    crypto: '#55605b',
+    other: '#0f6b52',
 };
 
 const currencies = [
@@ -75,7 +72,7 @@ registerDismiss(() => emit('update:open', false));
 const form = ref<WalletData>({
     name: '',
     type: 'cash',
-    color: '#6B7280',
+    color: '#55605b',
     initial_balance: '',
     credit_limit: '',
     currency: 'PHP',
@@ -109,7 +106,7 @@ const pickColor = (color: string) => {
 const pickType = (type: string) => {
     form.value.type = type;
     if (!colorManuallySet.value) {
-        form.value.color = defaultColors[type] || '#6366F1';
+        form.value.color = defaultColors[type] || '#0f6b52';
     }
 };
 
@@ -152,7 +149,7 @@ watch(
             form.value = {
                 name:            props.initialData.name            ?? '',
                 type:            props.initialData.type            ?? 'cash',
-                color:           props.initialData.color           ?? defaultColors[props.initialData.type ?? 'cash'] ?? '#6366F1',
+                color:           props.initialData.color           ?? defaultColors[props.initialData.type ?? 'cash'] ?? '#0f6b52',
                 initial_balance: props.initialData.initial_balance?.toString() ?? '',
                 credit_limit:    props.initialData.credit_limit?.toString()    ?? '',
                 currency:        props.initialData.currency        ?? 'PHP',
@@ -232,7 +229,7 @@ watch(
                 <div class="min-h-0 flex-1 overflow-y-auto px-5 pb-3 pt-3 scrollbar-hide">
                     <!-- Card preview -->
                     <div
-                        class="relative overflow-hidden rounded-2xl p-4 shadow-xl transition-all duration-500"
+                        class="relative overflow-hidden rounded-2xl p-4 shadow-xl transition-colors duration-500"
                         :style="{ background: cardGradient }"
                     >
                         <div class="absolute -top-12 -right-12 h-32 w-32 rounded-full bg-white/10 blur-2xl" />
@@ -251,7 +248,7 @@ watch(
 
                         <div class="relative flex items-baseline gap-1 text-white">
                             <span class="text-2xl font-light opacity-70">{{ currencySymbol }}</span>
-                            <span class="text-[34px] font-black leading-none tracking-tight tabular-nums">{{ displayAmount }}</span>
+                            <span class="text-[34px] font-semibold leading-none tracking-tight tabular-nums">{{ displayAmount }}</span>
                         </div>
 
                         <div class="relative mt-3 flex items-end justify-between">
@@ -271,7 +268,7 @@ watch(
                             type="button"
                             @click="pickType(t.value)"
                             :class="[
-                                'flex flex-col items-center gap-1.5 rounded-2xl border p-2 transition-all active:scale-95',
+                                'flex flex-col items-center gap-1.5 rounded-2xl border p-2 transition-colors active:scale-95',
                                 form.type === t.value
                                     ? 'border-primary/40 bg-primary/5'
                                     : 'border-border/40 bg-muted/20 hover:border-border hover:bg-muted/40',
@@ -279,7 +276,7 @@ watch(
                         >
                             <span
                                 :class="[
-                                    'flex h-8 w-8 items-center justify-center rounded-xl transition-all',
+                                    'flex h-8 w-8 items-center justify-center rounded-xl transition-colors',
                                     form.type === t.value ? 'bg-primary text-primary-foreground shadow-sm' : 'bg-muted/60 text-muted-foreground',
                                 ]"
                             >
@@ -349,7 +346,7 @@ watch(
                             type="button"
                             @click="pickColor(color)"
                             :class="[
-                                'flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border-2 transition-all',
+                                'flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border-2 transition-colors',
                                 form.color === color ? 'border-foreground scale-110' : 'border-transparent',
                             ]"
                             :style="{ backgroundColor: color }"
@@ -432,7 +429,7 @@ watch(
                         type="button"
                         @click="handleSubmit"
                         :disabled="submitDisabled"
-                        class="flex w-full items-center justify-center gap-1.5 rounded-2xl bg-primary py-3.5 text-sm font-bold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:bg-primary/90 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
+                        class="flex w-full items-center justify-center gap-1.5 rounded-2xl bg-primary py-3.5 text-sm font-bold text-primary-foreground shadow-lg transition-colors hover:bg-primary/90 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
                     >
                         {{ title }}
                         <ChevronRight class="h-4 w-4" />
@@ -474,7 +471,7 @@ watch(
                     <div class="col-span-2 flex flex-col gap-4 border-r border-border/40 bg-muted/15 p-6">
                         <p class="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Live preview</p>
                         <div
-                            class="relative overflow-hidden rounded-2xl p-5 shadow-xl transition-all duration-500"
+                            class="relative overflow-hidden rounded-2xl p-5 shadow-xl transition-colors duration-500"
                             :style="{ background: cardGradient }"
                         >
                             <div class="absolute -top-12 -right-12 h-32 w-32 rounded-full bg-white/10 blur-2xl" />
@@ -493,7 +490,7 @@ watch(
 
                             <div class="relative flex items-baseline gap-1 text-white">
                                 <span class="text-2xl font-light opacity-70">{{ currencySymbol }}</span>
-                                <span class="text-[36px] font-black leading-none tracking-tight tabular-nums">{{ displayAmount }}</span>
+                                <span class="text-[36px] font-semibold leading-none tracking-tight tabular-nums">{{ displayAmount }}</span>
                             </div>
 
                             <div class="relative mt-4 flex items-end justify-between">
@@ -513,7 +510,7 @@ watch(
                                     type="button"
                                     @click="pickColor(color)"
                                     :class="[
-                                        'flex h-7 w-7 items-center justify-center rounded-full border-2 transition-all',
+                                        'flex h-7 w-7 items-center justify-center rounded-full border-2 transition-colors',
                                         form.color === color ? 'border-foreground scale-110' : 'border-transparent hover:scale-105',
                                     ]"
                                     :style="{ backgroundColor: color }"
@@ -544,7 +541,7 @@ watch(
                                 type="button"
                                 @click="pickType(t.value)"
                                 :class="[
-                                    'flex flex-col items-center gap-1.5 rounded-xl border p-2 transition-all',
+                                    'flex flex-col items-center gap-1.5 rounded-xl border p-2 transition-colors',
                                     form.type === t.value
                                         ? 'border-primary/40 bg-primary/5'
                                         : 'border-border/40 bg-background hover:border-border hover:bg-muted/40',
@@ -552,7 +549,7 @@ watch(
                             >
                                 <span
                                     :class="[
-                                        'flex h-8 w-8 items-center justify-center rounded-xl transition-all',
+                                        'flex h-8 w-8 items-center justify-center rounded-xl transition-colors',
                                         form.type === t.value ? 'bg-primary text-primary-foreground shadow-sm' : 'bg-muted/60 text-muted-foreground',
                                     ]"
                                 >
@@ -687,7 +684,7 @@ watch(
                             type="button"
                             @click="handleSubmit"
                             :disabled="submitDisabled"
-                            class="flex items-center gap-1.5 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:bg-primary/90 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
+                            class="flex items-center gap-1.5 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-lg transition-colors hover:bg-primary/90 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
                         >
                             {{ title }}
                             <ChevronRight class="h-4 w-4" />

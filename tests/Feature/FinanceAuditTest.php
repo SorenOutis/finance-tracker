@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Account;
+use App\Models\Category;
 use App\Models\Envelope;
 use App\Models\Expense;
 use App\Models\FinancialGoal;
@@ -325,6 +326,28 @@ class FinanceAuditTest extends TestCase
             ->assertJsonPath('sample.0.0', '2026-01-15')
             ->assertJsonPath('sample.0.2', 'Lunch')
             ->assertJsonPath('total', 2);
+    }
+
+    public function test_palette_migration_normalizes_legacy_preset_colors(): void
+    {
+        $category = Category::create([
+            'user_id' => $this->user->id,
+            'name' => 'Food',
+            'type' => 'expense',
+            'color' => '#3B82F6',
+        ]);
+        $goal = FinancialGoal::create([
+            'user_id' => $this->user->id,
+            'name' => 'Emergency Fund',
+            'target_amount' => 10000,
+            'color' => '#14b8a6',
+        ]);
+
+        $migration = require database_path('migrations/2026_12_19_000001_normalize_legacy_palette_colors.php');
+        $migration->up();
+
+        $this->assertSame('#0f6b52', $category->fresh()->color);
+        $this->assertSame('#0f6b52', $goal->fresh()->color);
     }
 
     public function test_import_process_uses_preview_file_and_creates_transactions(): void

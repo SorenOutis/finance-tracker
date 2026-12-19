@@ -23,7 +23,7 @@ class FinancialGoalController extends Controller
             'target_amount' => $request->target_amount,
             'current_amount' => $request->current_amount ?? 0,
             'deadline' => $request->deadline,
-            'color' => $request->color ?? '#14b8a6',
+            'color' => $request->color ?? '#0f6b52',
         ]);
 
         return back();

@@ -129,32 +129,32 @@ const accentClasses: Record<
     }
 > = {
     indigo: {
-        bg: 'bg-indigo-500/10',
-        bgHover: 'hover:bg-indigo-500/15',
-        iconBg: 'bg-indigo-500/20',
-        iconText: 'text-indigo-500',
-        border: 'hover:border-indigo-500/40',
+        bg: 'bg-primary/10',
+        bgHover: 'hover:bg-primary/15',
+        iconBg: 'bg-primary/20',
+        iconText: 'text-primary',
+        border: 'hover:border-primary/40',
     },
     rose: {
-        bg: 'bg-rose-500/10',
-        bgHover: 'hover:bg-rose-500/15',
-        iconBg: 'bg-rose-500/20',
-        iconText: 'text-rose-500',
-        border: 'hover:border-rose-500/40',
+        bg: 'bg-destructive/10',
+        bgHover: 'hover:bg-destructive/15',
+        iconBg: 'bg-destructive/20',
+        iconText: 'text-destructive',
+        border: 'hover:border-destructive/40',
     },
     emerald: {
-        bg: 'bg-emerald-500/10',
-        bgHover: 'hover:bg-emerald-500/15',
-        iconBg: 'bg-emerald-500/20',
-        iconText: 'text-emerald-500',
-        border: 'hover:border-emerald-500/40',
+        bg: 'bg-primary/10',
+        bgHover: 'hover:bg-primary/15',
+        iconBg: 'bg-primary/20',
+        iconText: 'text-primary',
+        border: 'hover:border-primary/40',
     },
     amber: {
-        bg: 'bg-amber-500/10',
-        bgHover: 'hover:bg-amber-500/15',
-        iconBg: 'bg-amber-500/20',
-        iconText: 'text-amber-500',
-        border: 'hover:border-amber-500/40',
+        bg: 'bg-primary/10',
+        bgHover: 'hover:bg-primary/15',
+        iconBg: 'bg-primary/20',
+        iconText: 'text-primary',
+        border: 'hover:border-primary/40',
     },
 };
 
@@ -182,7 +182,7 @@ const navigateTo = (href: string) => {
                 v-for="item in navItems.slice(0, 2)"
                 :key="item.title"
                 :href="item.href"
-                class="relative flex flex-1 flex-col items-center justify-center gap-1 px-1 py-1.5 text-[10px] font-medium transition-all"
+                class="relative flex flex-1 flex-col items-center justify-center gap-1 px-1 py-1.5 text-[10px] font-medium transition-colors"
                 :class="
                     isCurrentUrl(item.href)
                         ? 'text-primary'
@@ -203,7 +203,7 @@ const navigateTo = (href: string) => {
                 aria-label="Quick add"
             >
                 <div
-                    class="flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xl ring-4 shadow-primary/30 ring-background transition-transform active:scale-90"
+                    class="flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xl ring-4 ring-background transition-transform active:scale-90"
                 >
                     <Plus class="h-6 w-6" />
                 </div>
@@ -215,7 +215,7 @@ const navigateTo = (href: string) => {
             <!-- Wallet + More -->
             <Link
                 :href="navItems[2].href"
-                class="relative flex flex-1 flex-col items-center justify-center gap-1 px-1 py-1.5 text-[10px] font-medium transition-all"
+                class="relative flex flex-1 flex-col items-center justify-center gap-1 px-1 py-1.5 text-[10px] font-medium transition-colors"
                 :class="
                     isCurrentUrl(navItems[2].href)
                         ? 'text-primary'
@@ -235,7 +235,7 @@ const navigateTo = (href: string) => {
 
             <button
                 @click="showMoreSheet = true"
-                class="relative flex flex-1 flex-col items-center justify-center gap-1 px-1 py-1.5 text-[10px] font-medium transition-all"
+                class="relative flex flex-1 flex-col items-center justify-center gap-1 px-1 py-1.5 text-[10px] font-medium transition-colors"
                 :class="
                     isMoreActive()
                         ? 'text-primary'
@@ -278,7 +278,7 @@ const navigateTo = (href: string) => {
                 style="bottom: calc(7rem + env(safe-area-inset-bottom))"
             >
                 <div class="mb-3 flex items-center justify-between">
-                    <h3 class="text-sm font-black tracking-tight">Quick Add</h3>
+                    <h3 class="text-sm font-semibold tracking-tight">Quick Add</h3>
                     <button
                         @click="showAddSheet = false"
                         class="rounded-full p-1.5 hover:bg-muted/50"
@@ -292,7 +292,7 @@ const navigateTo = (href: string) => {
                         :key="opt.key"
                         @click="triggerAdd(opt)"
                         :class="[
-                            'flex flex-col items-center justify-center gap-2 rounded-2xl border border-border/40 p-3 transition-all active:scale-95',
+                            'flex flex-col items-center justify-center gap-2 rounded-2xl border border-border/40 p-3 transition-colors active:scale-95',
                             accentClasses[opt.accent].bg,
                             accentClasses[opt.accent].bgHover,
                             accentClasses[opt.accent].border,
@@ -307,7 +307,7 @@ const navigateTo = (href: string) => {
                         >
                             <component :is="opt.icon" class="h-5 w-5" />
                         </div>
-                        <span class="text-xs font-black">{{ opt.label }}</span>
+                        <span class="text-xs font-semibold">{{ opt.label }}</span>
                         <span
                             class="text-center text-[9px] leading-tight text-muted-foreground"
                             >{{ opt.sub }}</span
@@ -344,7 +344,7 @@ const navigateTo = (href: string) => {
                 style="bottom: calc(7rem + env(safe-area-inset-bottom))"
             >
                 <div class="mb-3 flex items-center justify-between">
-                    <h3 class="text-sm font-black tracking-tight">All Pages</h3>
+                    <h3 class="text-sm font-semibold tracking-tight">All Pages</h3>
                     <button
                         @click="showMoreSheet = false"
                         class="rounded-full p-1.5 hover:bg-muted/50"
@@ -364,7 +364,7 @@ const navigateTo = (href: string) => {
                                 v-for="item in group.items"
                                 :key="item.title"
                                 @click="navigateTo(item.href)"
-                                class="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-border/30 bg-card/30 px-1 py-2.5 transition-all hover:border-border/60 hover:bg-card/60 active:scale-95"
+                                class="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-border/30 bg-card/30 px-1 py-2.5 transition-colors hover:border-border/60 hover:bg-card/60 active:scale-95"
                                 :class="
                                     isCurrentUrl(item.href)
                                         ? 'border-primary/40 bg-primary/5 ring-1 ring-primary/20'
