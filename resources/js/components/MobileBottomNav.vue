@@ -4,7 +4,6 @@ import {
     LayoutGrid,
     History,
     CreditCard,
-    User,
     Plus,
     Wallet,
     CalendarClock,
@@ -36,21 +35,46 @@ const navItems = [
     { title: 'More', href: '', icon: Grid3x3 },
 ];
 
-const moreItems = [
-    { title: 'Bills', href: '/bills', icon: CalendarClock },
-    { title: 'Expenses', href: '/expenses', icon: ReceiptText },
-    { title: 'Income', href: '/incomes', icon: Wallet },
-    { title: 'Analytics', href: analytics().url, icon: LineChart },
-    { title: 'Yearly', href: '/yearly', icon: CalendarRange },
-    { title: 'Assets', href: '/assets', icon: Landmark },
-    { title: 'Categories', href: '/categories', icon: Tags },
-    { title: 'Calendar', href: '/calendar', icon: CalendarDays },
-    { title: 'Envelopes', href: '/envelopes', icon: PiggyBank },
-    { title: 'Import', href: '/import', icon: Download },
-    { title: 'Pricing', href: '/pricing', icon: Sparkles },
-    { title: 'Settings', href: '/settings', icon: Settings },
-    { title: 'Profile', href: '/settings/profile', icon: User },
+const moreGroups = [
+    {
+        title: 'Overview',
+        items: [
+            {
+                title: 'Calendar',
+                href: '/calendar',
+                icon: CalendarDays,
+            },
+        ],
+    },
+    {
+        title: 'Money',
+        items: [
+            { title: 'Expenses', href: '/expenses', icon: ReceiptText },
+            { title: 'Income', href: '/incomes', icon: Wallet },
+            { title: 'Bills', href: '/bills', icon: CalendarClock },
+            { title: 'Envelopes', href: '/envelopes', icon: PiggyBank },
+        ],
+    },
+    {
+        title: 'Insights',
+        items: [
+            { title: 'Analytics', href: analytics().url, icon: LineChart },
+            { title: 'Yearly', href: '/yearly', icon: CalendarRange },
+            { title: 'Assets', href: '/assets', icon: Landmark },
+        ],
+    },
+    {
+        title: 'Tools & Account',
+        items: [
+            { title: 'Categories', href: '/categories', icon: Tags },
+            { title: 'Import', href: '/import', icon: Download },
+            { title: 'Pricing', href: '/pricing', icon: Sparkles },
+            { title: 'Settings', href: '/settings/profile', icon: Settings },
+        ],
+    },
 ];
+
+const moreItems = moreGroups.flatMap((group) => group.items);
 
 function isMoreActive() {
     return moreItems.some((item) => item.href && isCurrentUrl(item.href));
@@ -328,40 +352,50 @@ const navigateTo = (href: string) => {
                         <X class="h-4 w-4 text-muted-foreground" />
                     </button>
                 </div>
-                <div
-                    class="grid max-h-[60vh] grid-cols-3 gap-2 overflow-y-auto p-0.5"
-                >
-                    <button
-                        v-for="item in moreItems"
-                        :key="item.title"
-                        @click="navigateTo(item.href)"
-                        class="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-border/30 bg-card/30 px-2 py-2.5 transition-all hover:border-border/60 hover:bg-card/60 active:scale-95"
-                        :class="
-                            isCurrentUrl(item.href)
-                                ? 'border-primary/40 bg-primary/5 ring-1 ring-primary/20'
-                                : ''
-                        "
-                    >
-                        <div
-                            class="rounded-xl p-1.5"
-                            :class="
-                                isCurrentUrl(item.href)
-                                    ? 'bg-primary/10 text-primary'
-                                    : 'bg-muted/30 text-muted-foreground'
-                            "
+                <div class="max-h-[60vh] space-y-3 overflow-y-auto p-0.5">
+                    <div v-for="group in moreGroups" :key="group.title">
+                        <p
+                            class="mb-1.5 px-1 text-[10px] font-bold tracking-wider text-muted-foreground uppercase"
                         >
-                            <component :is="item.icon" class="h-5 w-5" />
+                            {{ group.title }}
+                        </p>
+                        <div class="grid grid-cols-4 gap-2">
+                            <button
+                                v-for="item in group.items"
+                                :key="item.title"
+                                @click="navigateTo(item.href)"
+                                class="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-border/30 bg-card/30 px-1 py-2.5 transition-all hover:border-border/60 hover:bg-card/60 active:scale-95"
+                                :class="
+                                    isCurrentUrl(item.href)
+                                        ? 'border-primary/40 bg-primary/5 ring-1 ring-primary/20'
+                                        : ''
+                                "
+                            >
+                                <div
+                                    class="rounded-xl p-1.5"
+                                    :class="
+                                        isCurrentUrl(item.href)
+                                            ? 'bg-primary/10 text-primary'
+                                            : 'bg-muted/30 text-muted-foreground'
+                                    "
+                                >
+                                    <component
+                                        :is="item.icon"
+                                        class="h-5 w-5"
+                                    />
+                                </div>
+                                <span
+                                    class="text-center text-[9px] leading-tight font-bold"
+                                    :class="
+                                        isCurrentUrl(item.href)
+                                            ? 'text-primary'
+                                            : 'text-foreground'
+                                    "
+                                    >{{ item.title }}</span
+                                >
+                            </button>
                         </div>
-                        <span
-                            class="text-center text-[9px] leading-tight font-bold"
-                            :class="
-                                isCurrentUrl(item.href)
-                                    ? 'text-primary'
-                                    : 'text-foreground'
-                            "
-                            >{{ item.title }}</span
-                        >
-                    </button>
+                    </div>
                 </div>
             </div>
         </Transition>
