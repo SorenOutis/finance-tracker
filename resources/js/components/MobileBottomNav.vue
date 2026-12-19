@@ -174,7 +174,7 @@ const navigateTo = (href: string) => {
 
 <template>
     <nav
-        class="fixed right-4 left-4 z-50 rounded-[2.5rem] border border-white/20 bg-background/70 shadow-[0_20px_50px_rgba(0,0,0,0.3)] backdrop-blur-2xl focus:outline-none supports-[backdrop-filter]:bg-background/40 sm:right-6 sm:left-6 md:hidden dark:border-white/10 dark:shadow-[0_20px_50px_rgba(0,0,0,0.6)]"
+        class="fixed right-4 left-4 z-50 rounded-[2.5rem] border border-border/40 bg-background/70 shadow-lg sm:right-6 sm:left-6 md:hidden"
         style="bottom: calc(1.5rem + env(safe-area-inset-bottom))"
     >
         <div class="flex items-center justify-around px-2 pt-2 pb-2">
@@ -278,7 +278,7 @@ const navigateTo = (href: string) => {
                 style="bottom: calc(7rem + env(safe-area-inset-bottom))"
             >
                 <div class="mb-3 flex items-center justify-between">
-                    <h3 class="text-sm font-semibold tracking-tight">Quick Add</h3>
+                    <h3 class="text-sm font-semibold">Quick Add</h3>
                     <button
                         @click="showAddSheet = false"
                         class="rounded-full p-1.5 hover:bg-muted/50"
@@ -344,7 +344,7 @@ const navigateTo = (href: string) => {
                 style="bottom: calc(7rem + env(safe-area-inset-bottom))"
             >
                 <div class="mb-3 flex items-center justify-between">
-                    <h3 class="text-sm font-semibold tracking-tight">All Pages</h3>
+                    <h3 class="text-sm font-semibold">All Pages</h3>
                     <button
                         @click="showMoreSheet = false"
                         class="rounded-full p-1.5 hover:bg-muted/50"
@@ -355,7 +355,7 @@ const navigateTo = (href: string) => {
                 <div class="max-h-[60vh] space-y-3 overflow-y-auto p-0.5">
                     <div v-for="group in moreGroups" :key="group.title">
                         <p
-                            class="mb-1.5 px-1 text-[10px] font-bold tracking-wider text-muted-foreground uppercase"
+                            class="mb-1.5 px-1 text-[10px] font-bold text-muted-foreground"
                         >
                             {{ group.title }}
                         </p>

@@ -119,15 +119,14 @@ const getIcon = (iconName: string | null) => {
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="flex h-full flex-1 flex-col gap-5 md:gap-6 overflow-x-auto p-4 sm:p-8 pb-24 md:pb-8">
             <!-- Header -->
-            <div class="relative overflow-hidden rounded-[24px] bg-card border border-border/50 p-4 sm:p-5 animate-fade-up stagger-1">
-                <div class="absolute -top-12 -right-12 w-32 h-32 bg-primary/5 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="relative overflow-hidden rounded-3xl bg-card border border-border/50 p-4 sm:p-5 animate-fade-up stagger-1">
                 <div class="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div class="flex-1">
                         <div class="flex items-center gap-2 mb-1">
                             <div class="p-1 rounded-lg bg-primary/10 text-primary"><Tags class="w-3.5 h-3.5" /></div>
-                            <span class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">Management</span>
+                            <span class="text-[10px] font-bold text-muted-foreground/80">Management</span>
                         </div>
-                        <h1 class="text-xl sm:text-2xl font-semibold tracking-tight font-display">Custom <span class="text-primary">Categories</span></h1>
+                        <h1 class="text-xl sm:text-2xl font-semibold font-display">Custom <span class="text-primary">Categories</span></h1>
                         <p class="mt-1 text-[11px] sm:text-xs text-muted-foreground font-medium">Create and manage your own income and expense categories</p>
                     </div>
                     <div class="flex items-center gap-2">
@@ -143,9 +142,9 @@ const getIcon = (iconName: string | null) => {
                     <button @click="typeTab = 'expense'" class="px-4 py-2 rounded-lg text-[10px] font-bold transition-colors" :class="typeTab === 'expense' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'">Expenses</button>
                     <button @click="typeTab = 'income'" class="px-4 py-2 rounded-lg text-[10px] font-bold transition-colors" :class="typeTab === 'income' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'">Income</button>
                 </div>
-                <div class="relative max-w-[240px]">
+                <div class="relative max-w-60">
                     <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-muted-foreground" />
-                    <input v-model="searchQuery" type="text" placeholder="Search categories..." class="w-full rounded-lg border border-border/40 bg-muted/20 pl-7 pr-2.5 py-1.5 text-[10px] font-medium outline-none focus:border-primary/40" />
+                    <input v-model="searchQuery" type="text" placeholder="Search" class="w-full rounded-lg border border-border/40 bg-muted/20 pl-7 pr-2.5 py-1.5 text-[10px] font-medium outline-none focus:border-primary/40" />
                 </div>
             </div>
 
@@ -158,7 +157,7 @@ const getIcon = (iconName: string | null) => {
                         </div>
                         <div class="flex-1 min-w-0">
                             <p class="text-[11px] font-bold truncate">{{ cat.name }}</p>
-                            <p class="text-[8px] uppercase tracking-wider text-muted-foreground/60 font-bold">{{ cat.type }}</p>
+                            <p class="text-[8px] text-muted-foreground/60 font-bold">{{ cat.type }}</p>
                         </div>
                     </div>
                     <div class="absolute top-2 right-2 flex items-center gap-0.5 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
@@ -194,26 +193,26 @@ const getIcon = (iconName: string | null) => {
                     </div>
                     <div class="space-y-3">
                         <div>
-                            <label class="text-[9px] font-bold uppercase tracking-wider text-muted-foreground/80 block mb-1">Name</label>
+                            <label class="text-[9px] font-bold text-muted-foreground/80 block mb-1">Name</label>
                             <input v-model="form.name" type="text" placeholder="Category name" class="w-full rounded-lg border border-border/40 bg-background px-3 py-2 text-[12px] font-medium outline-none focus:border-primary/40" />
                         </div>
                         <div>
-                            <label class="text-[9px] font-bold uppercase tracking-wider text-muted-foreground/80 block mb-1">Type</label>
+                            <label class="text-[9px] font-bold text-muted-foreground/80 block mb-1">Type</label>
                             <select v-model="form.type" class="w-full rounded-lg border border-border/40 bg-background px-3 py-2 text-[12px] font-medium outline-none focus:border-primary/40">
                                 <option value="expense">Expense</option>
                                 <option value="income">Income</option>
                             </select>
                         </div>
                         <div>
-                            <label class="text-[9px] font-bold uppercase tracking-wider text-muted-foreground/80 block mb-1.5">Color</label>
+                            <label class="text-[9px] font-bold text-muted-foreground/80 block mb-1.5">Color</label>
                             <div class="flex flex-wrap gap-1.5">
-                                <button v-for="c in colorPalette" :key="c" @click="form.color = c" class="w-6 h-6 rounded-full border-2 transition-colors" :class="form.color === c ? 'border-foreground scale-110' : 'border-transparent'" :style="{ backgroundColor: c }">
+                                <button v-for="c in colorPalette" :key="c" @click="form.color = c" class="w-6 h-6 rounded-full border-2 transition-colors" :class="form.color === c ? 'border-foreground' : 'border-transparent'" :style="{ backgroundColor: c }">
                                     <Check v-if="form.color === c" class="w-3 h-3 text-white mx-auto mt-0.5" />
                                 </button>
                             </div>
                         </div>
                         <div>
-                            <label class="text-[9px] font-bold uppercase tracking-wider text-muted-foreground/80 block mb-1">Sort Order</label>
+                            <label class="text-[9px] font-bold text-muted-foreground/80 block mb-1">Sort Order</label>
                             <input v-model="form.sort_order" type="number" min="0" class="w-20 rounded-lg border border-border/40 bg-background px-3 py-2 text-[12px] font-medium outline-none focus:border-primary/40" />
                         </div>
                     </div>

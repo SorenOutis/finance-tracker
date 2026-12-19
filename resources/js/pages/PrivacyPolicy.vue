@@ -192,9 +192,6 @@ onMounted(() => {
             ></div>
         </div>
 
-        <!-- Background glows -->
-
-
         <!-- ============ HEADER ============ -->
         <header
             class="legal-header fixed top-0.5 right-0 left-0 z-50 border-b border-border/10 bg-background/70 backdrop-blur-xl supports-[backdrop-filter]:bg-background/60"
@@ -214,7 +211,7 @@ onMounted(() => {
                         />
                     </div>
                     <span
-                        class="font-display hidden text-sm font-semibold tracking-tight text-foreground sm:inline sm:text-base"
+                        class="font-display hidden text-sm font-semibold text-foreground sm:inline sm:text-base"
                         >Finance Tracker</span
                     >
                 </Link>
@@ -248,7 +245,7 @@ onMounted(() => {
                     </template>
                     <button
                         @click="toggleTheme"
-                        class="ml-1 inline-flex min-h-[32px] min-w-[32px] items-center justify-center rounded-full border border-border/30 bg-card/60 p-2 text-xs text-foreground transition-colors hover:bg-card/50 sm:p-1.5"
+                        class="ml-1 inline-flex min-h-8 min-w-8 items-center justify-center rounded-full border border-border/30 bg-card/60 p-2 text-xs text-foreground transition-colors hover:bg-card/50 sm:p-1.5"
                         :aria-label="`Switch to ${resolvedAppearance === 'dark' ? 'light' : 'dark'} mode`"
                     >
                         <Sun
@@ -263,12 +260,12 @@ onMounted(() => {
                 <div class="flex items-center gap-1.5 md:hidden">
                     <Link
                         :href="home()"
-                        class="flex min-h-[36px] items-center px-2 py-2 text-xs font-bold text-muted-foreground transition-colors hover:text-foreground"
+                        class="flex min-h-9 items-center px-2 py-2 text-xs font-bold text-muted-foreground transition-colors hover:text-foreground"
                         >Home</Link
                     >
                     <button
                         @click="toggleTheme"
-                        class="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-full border border-border/30 bg-card/60 p-2 text-xs text-foreground transition-colors hover:bg-card/50"
+                        class="inline-flex min-h-9 min-w-9 items-center justify-center rounded-full border border-border/30 bg-card/60 p-2 text-xs text-foreground transition-colors hover:bg-card/50"
                         :aria-label="`Switch to ${resolvedAppearance === 'dark' ? 'light' : 'dark'} mode`"
                     >
                         <Sun
@@ -279,7 +276,7 @@ onMounted(() => {
                     </button>
                     <button
                         @click="mobileMenuOpen = !mobileMenuOpen"
-                        class="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-full border border-border/30 bg-card/60 p-2 text-xs text-foreground transition-colors hover:bg-card/50"
+                        class="inline-flex min-h-9 min-w-9 items-center justify-center rounded-full border border-border/30 bg-card/60 p-2 text-xs text-foreground transition-colors hover:bg-card/50"
                         aria-label="Toggle menu"
                     >
                         <svg
@@ -355,13 +352,13 @@ onMounted(() => {
         <section class="relative pt-8 pb-5 sm:pt-12 sm:pb-8 md:pt-14">
             <div class="mx-auto w-full max-w-7xl px-4 text-center sm:px-8">
                 <div
-                    class="legal-badge inline-flex items-center gap-1.5 rounded-full border border-border/30 bg-card/40 px-3 py-1 text-[10px] font-bold tracking-[0.1em] text-muted-foreground uppercase backdrop-blur-md sm:text-[9px]"
+                    class="legal-badge inline-flex items-center gap-1.5 rounded-full border border-border/30 bg-card/40 px-3 py-1 text-[10px] font-bold text-muted-foreground backdrop-blur-md sm:text-[9px]"
                 >
                     <Shield class="size-2.5 text-primary" />
                     Privacy First
                 </div>
                 <h1
-                    class="legal-title font-display mt-4 text-2xl font-semibold tracking-tight text-foreground sm:mt-5 sm:text-3xl md:text-4xl lg:text-5xl"
+                    class="legal-title font-display mt-4 text-2xl font-semibold text-foreground sm:mt-5 sm:text-3xl md:text-4xl lg:text-5xl"
                 >
                     Privacy <span class="text-primary">Policy</span>
                 </h1>
@@ -393,9 +390,9 @@ onMounted(() => {
             <Transition
                 enter-active-class="transition-colors duration-200 ease-out"
                 enter-from-class="opacity-0 max-h-0"
-                enter-to-class="opacity-100 max-h-[320px]"
+                enter-to-class="opacity-100 max-h-80"
                 leave-active-class="transition-colors duration-150 ease-in"
-                leave-from-class="opacity-100 max-h-[320px]"
+                leave-from-class="opacity-100 max-h-80"
                 leave-to-class="opacity-0 max-h-0"
             >
                 <div
@@ -403,7 +400,7 @@ onMounted(() => {
                     class="overflow-hidden border-t border-border/10"
                 >
                     <div
-                        class="max-h-[280px] space-y-0.5 overflow-y-auto px-3 py-2"
+                        class="max-h-70 space-y-0.5 overflow-y-auto px-3 py-2"
                     >
                         <button
                             v-for="s in sections"
@@ -710,7 +707,7 @@ onMounted(() => {
             <button
                 v-if="showBackToTop"
                 @click="scrollToTop"
-                class="fixed right-4 bottom-6 z-50 flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-colors hover:-translate-y-0.5 hover:shadow-xl active:scale-95 sm:right-8 sm:bottom-8 sm:h-11 sm:w-11"
+                class="fixed right-4 bottom-6 z-50 flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-colors hover:shadow-xl active:scale-95 sm:right-8 sm:bottom-8 sm:h-11 sm:w-11"
                 aria-label="Back to top"
             >
                 <ArrowUp class="size-4 sm:size-4.5" />

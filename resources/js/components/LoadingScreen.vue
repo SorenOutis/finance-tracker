@@ -20,8 +20,6 @@ onMounted(() => {
         onComplete: () => {
             // Ripple effect logic
             gsap.to(rippleRef.value, {
-                maskImage: 'radial-gradient(circle, transparent 0%, black 100%)',
-                webkitMaskImage: 'radial-gradient(circle, transparent 0%, black 100%)',
                 duration: 1,
                 ease: 'power2.inOut',
                 onComplete: () => {
@@ -72,7 +70,7 @@ onMounted(() => {
         
         <div class="relative flex flex-col items-center gap-6">
             <!-- Text Reveal -->
-            <div ref="textRef" class="flex items-center text-4xl md:text-6xl font-semibold tracking-tighter text-white font-display select-none">
+            <div ref="textRef" class="flex items-center text-4xl md:text-6xl font-semibold text-white font-display select-none">
                 <span 
                     v-for="(char, index) in characters" 
                     :key="index" 

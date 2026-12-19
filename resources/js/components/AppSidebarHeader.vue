@@ -102,7 +102,7 @@ onBeforeUnmount(() => {
                 />
                 <!-- Mobile native-like title -->
                 <span
-                    class="font-display -ml-1 text-[17px] font-semibold tracking-tight text-foreground md:hidden"
+                    class="font-display -ml-1 text-[17px] font-semibold text-foreground md:hidden"
                     >{{ breadcrumbs[breadcrumbs.length - 1]?.title }}</span
                 >
             </template>
@@ -114,11 +114,11 @@ onBeforeUnmount(() => {
 
             <div class="hidden flex-col items-end justify-center sm:flex">
                 <span
-                    class="font-mono text-[10px] font-bold tracking-tight text-foreground sm:text-xs"
+                    class="font-mono text-[10px] font-bold text-foreground sm:text-xs"
                     >{{ currentTime }}</span
                 >
                 <span
-                    class="font-sans text-[8px] font-semibold tracking-wider text-muted-foreground uppercase sm:text-[10px]"
+                    class="font-sans text-[8px] font-semibold text-muted-foreground sm:text-[10px]"
                     >{{ currentDate }}</span
                 >
             </div>

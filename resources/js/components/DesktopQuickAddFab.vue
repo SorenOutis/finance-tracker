@@ -86,7 +86,7 @@ onBeforeUnmount(() => {
             >
                 <div
                     class="absolute inset-0"
-                    style="background: radial-gradient(circle at calc(100% - 3.5rem) calc(100% - 3.5rem), rgba(0,0,0,0.30), rgba(0,0,0,0.10) 35%, transparent 65%);"
+                    style="background: rgba(0, 0, 0, 0.3);"
                 />
             </div>
         </Transition>
@@ -98,19 +98,9 @@ onBeforeUnmount(() => {
             class="qa-root fixed bottom-6 right-6 z-[60] h-14 w-14"
         >
             <!-- Glass shell: anchored to bottom-right of the anchor; morphs out from behind the FAB -->
-            <div class="qa-shell pointer-events-auto absolute bottom-0 right-0 border border-white/20 dark:border-white/10 bg-background/55 backdrop-blur-2xl supports-[backdrop-filter]:bg-background/35">
-                <!-- Glass top-left specular highlight -->
-                <span
-                    class="pointer-events-none absolute inset-0 rounded-[inherit]"
-                    style="background: radial-gradient(120% 80% at 0% 0%, rgba(255,255,255,0.22), rgba(255,255,255,0) 55%);"
-                    aria-hidden="true"
-                />
-                <!-- Tinted bottom-right glow -->
-                <span
-                    class="pointer-events-none absolute inset-0 rounded-[inherit] opacity-70"
-                    style="background: radial-gradient(120% 100% at 100% 100%, hsl(var(--primary) / 0.18), transparent 55%);"
-                    aria-hidden="true"
-                />
+            <div class="qa-shell pointer-events-auto absolute bottom-0 right-0 border border-border/40 bg-card">
+
+
                 <!-- Inner glass hairline -->
                 <span
                     class="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-white/10"
@@ -121,7 +111,7 @@ onBeforeUnmount(() => {
                 <div class="qa-content absolute inset-0 flex flex-col p-4 pr-[4.5rem] pb-[4.5rem]">
                     <div class="mb-3 flex items-center justify-between">
                         <div class="leading-tight">
-                            <h3 class="text-[13px] font-semibold tracking-tight text-foreground">Quick Add</h3>
+                            <h3 class="text-[13px] font-semibold text-foreground">Quick Add</h3>
                             <p class="text-[10px] font-medium text-muted-foreground">Create something new</p>
                         </div>
                         <kbd class="inline-flex items-center rounded-md border border-border/60 bg-muted/50 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
@@ -137,12 +127,12 @@ onBeforeUnmount(() => {
                             :style="{ '--qa-i': i } as any"
                             :class="[
                                 'qa-item group relative flex items-center gap-2 overflow-hidden rounded-2xl border border-border/40 bg-card/40 p-2.5 text-left',
-                                'hover:-translate-y-0.5 hover:border-border hover:bg-card/70 active:translate-y-0 active:scale-[0.97]',
+                                'hover:border-border hover:bg-card/70 active:scale-[0.97]',
                             ]"
                         >
                             <div
                                 :class="[
-                                    'flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-110',
+                                    'flex h-8 w-8 shrink-0 items-center justify-center rounded-xl',
                                     accentClasses[opt.accent].iconBg,
                                     accentClasses[opt.accent].iconText,
                                 ]"
@@ -150,7 +140,7 @@ onBeforeUnmount(() => {
                                 <component :is="opt.icon" class="h-4 w-4" />
                             </div>
                             <div class="min-w-0">
-                                <p class="truncate text-[11px] font-semibold tracking-tight text-foreground">{{ opt.label }}</p>
+                                <p class="truncate text-[11px] font-semibold text-foreground">{{ opt.label }}</p>
                                 <p class="truncate text-[9px] leading-tight text-muted-foreground">{{ opt.sub }}</p>
                             </div>
                         </button>
@@ -163,13 +153,9 @@ onBeforeUnmount(() => {
                 @click="toggle"
                 :aria-expanded="open"
                 aria-label="Quick add"
-                class="qa-fab absolute inset-0 flex items-center justify-center rounded-full bg-primary text-primary-foreground shadow-[0_12px_30px_-10px_hsl(var(--primary)/0.65)] outline-none ring-4 ring-background hover:scale-105 active:scale-95"
+                class="qa-fab absolute inset-0 flex items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg outline-none ring-4 ring-background active:scale-95"
             >
-                <span
-                    class="pointer-events-none absolute inset-0 rounded-full"
-                    style="background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.4), transparent 55%);"
-                    aria-hidden="true"
-                />
+
                 <Plus class="qa-plus relative h-5 w-5" />
             </button>
         </div>

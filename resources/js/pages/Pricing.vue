@@ -91,7 +91,6 @@ const tiers = [
         annualPrice: 0,
         currency: '$',
         popular: false,
-        gradient: 'from-slate-500/10 to-slate-500/5',
         borderColor: 'border-slate-500/10',
         iconColor: 'text-slate-400',
         cta: 'Get Started',
@@ -114,7 +113,6 @@ const tiers = [
         annualPrice: 10,
         currency: '$',
         popular: true,
-        gradient: 'from-primary/15 to-primary/5',
         borderColor: 'border-primary/20',
         iconColor: 'text-primary',
         cta: 'Start Free Trial',
@@ -137,7 +135,6 @@ const tiers = [
         annualPrice: 20,
         currency: '$',
         popular: false,
-        gradient: 'from-primary/10 to-primary/5',
         borderColor: 'border-primary/10',
         iconColor: 'text-primary',
         cta: 'Contact Sales',
@@ -514,9 +511,6 @@ onBeforeUnmount(() => {
     </Head>
 
     <div class="flex min-h-screen flex-col overflow-x-hidden bg-background">
-        <!-- Background glows -->
-
-
         <!-- ============ HEADER ============ -->
         <header
             class="pricing-header fixed top-0 right-0 left-0 z-50 border-b border-border/10 bg-background/70 backdrop-blur-xl supports-[backdrop-filter]:bg-background/60"
@@ -531,7 +525,7 @@ onBeforeUnmount(() => {
                         <ArrowUpRight class="size-4 text-primary-foreground" />
                     </div>
                     <span
-                        class="font-display text-base font-semibold tracking-tight text-foreground"
+                        class="font-display text-base font-semibold text-foreground"
                         >Finance Tracker</span
                     >
                 </Link>
@@ -680,14 +674,14 @@ onBeforeUnmount(() => {
         <section class="relative pt-10 pb-8 sm:pt-12 sm:pb-10 md:pt-14">
             <div class="mx-auto w-full max-w-7xl px-4 text-center sm:px-8">
                 <div
-                    class="pricing-badge inline-flex items-center gap-1.5 rounded-full border border-border/30 bg-card/40 px-3 py-1 text-[9px] font-bold tracking-[0.1em] text-muted-foreground uppercase backdrop-blur-md"
+                    class="pricing-badge inline-flex items-center gap-1.5 rounded-full border border-border/30 bg-card/40 px-3 py-1 text-[9px] font-bold text-muted-foreground backdrop-blur-md"
                 >
                     <Sparkles class="size-2.5 text-primary" />
                     Simple, Transparent Pricing
                 </div>
 
                 <h1
-                    class="pricing-title font-display mt-4 text-2xl font-semibold tracking-tight text-foreground sm:mt-5 sm:text-3xl md:text-4xl lg:text-5xl"
+                    class="pricing-title font-display mt-4 text-2xl font-semibold text-foreground sm:mt-5 sm:text-3xl md:text-4xl lg:text-5xl"
                 >
                     <span class="block">Choose the plan that</span>
                     <span class="block text-primary"
@@ -741,7 +735,7 @@ onBeforeUnmount(() => {
                         >Annual</span
                     >
                     <span
-                        class="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[8px] font-bold tracking-wider text-primary uppercase"
+                        class="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[8px] font-bold text-primary"
                         >Save up to 67%</span
                     >
                 </div>
@@ -766,7 +760,7 @@ onBeforeUnmount(() => {
                         <!-- Popular badge -->
                         <div
                             v-if="tier.popular"
-                            class="absolute -top-3 left-1/2 z-20 inline-flex -translate-x-1/2 items-center gap-1 rounded-full bg-primary px-3 py-1 text-[8px] font-bold tracking-[0.12em] text-primary-foreground uppercase shadow-lg"
+                            class="absolute -top-3 left-1/2 z-20 inline-flex -translate-x-1/2 items-center gap-1 rounded-full bg-primary px-3 py-1 text-[8px] font-bold text-primary-foreground shadow-lg"
                         >
                             <Star class="size-2.5 fill-current" />
                             Most Popular
@@ -812,7 +806,7 @@ onBeforeUnmount(() => {
                                 <div class="mb-3 sm:mb-4">
                                     <div class="flex items-end gap-0.5">
                                         <span
-                                            class="font-display text-xl font-semibold tracking-tight text-foreground sm:text-2xl lg:text-3xl"
+                                            class="font-display text-xl font-semibold text-foreground sm:text-2xl lg:text-3xl"
                                         >
                                             {{ tier.currency
                                             }}{{
@@ -905,7 +899,7 @@ onBeforeUnmount(() => {
                                     class="mt-3 space-y-2 sm:mt-4 sm:space-y-2.5"
                                 >
                                     <p
-                                        class="text-[8px] font-bold tracking-[0.15em] text-muted-foreground/50 uppercase"
+                                        class="text-[8px] font-bold text-muted-foreground/50"
                                     >
                                         What's included
                                     </p>
@@ -961,13 +955,13 @@ onBeforeUnmount(() => {
             <div class="mx-auto w-full max-w-5xl px-4 sm:px-8">
                 <div class="mb-8 text-center sm:mb-10">
                     <div
-                        class="mb-4 inline-flex items-center gap-1.5 rounded-full border border-border/30 bg-card/40 px-3 py-1 text-[9px] font-bold tracking-[0.1em] text-muted-foreground uppercase backdrop-blur-md"
+                        class="mb-4 inline-flex items-center gap-1.5 rounded-full border border-border/30 bg-card/40 px-3 py-1 text-[9px] font-bold text-muted-foreground backdrop-blur-md"
                     >
                         <Sparkles class="size-2.5 text-primary" />
                         Compare Plans
                     </div>
                     <h2
-                        class="font-display text-xl font-semibold tracking-tight text-foreground sm:text-2xl md:text-3xl"
+                        class="font-display text-xl font-semibold text-foreground sm:text-2xl md:text-3xl"
                     >
                         Everything you get,
                         <span class="text-primary">side by side</span>
@@ -983,7 +977,7 @@ onBeforeUnmount(() => {
                         <div class="grid grid-cols-4 gap-px bg-border/10">
                             <div class="bg-card/40 p-3 sm:p-4">
                                 <span
-                                    class="text-[9px] font-bold tracking-[0.15em] text-muted-foreground/50 uppercase"
+                                    class="text-[9px] font-bold text-muted-foreground/50"
                                     >Feature</span
                                 >
                             </div>
@@ -1020,7 +1014,7 @@ onBeforeUnmount(() => {
                                     class="col-span-4 bg-card/50 px-3 py-2 sm:px-4"
                                 >
                                     <span
-                                        class="text-[9px] font-bold tracking-[0.12em] text-muted-foreground/60 uppercase"
+                                        class="text-[9px] font-bold text-muted-foreground/60"
                                         >{{ cat.category }}</span
                                     >
                                 </div>
@@ -1114,7 +1108,7 @@ onBeforeUnmount(() => {
                         class="comparison-row rounded-xl border border-border/20 bg-card/60 p-3 backdrop-blur-sm sm:p-4"
                     >
                         <p
-                            class="mb-2 border-b border-border/10 pb-2 text-[9px] font-bold tracking-[0.12em] text-muted-foreground/60 uppercase"
+                            class="mb-2 border-b border-border/10 pb-2 text-[9px] font-bold text-muted-foreground/60"
                         >
                             {{ cat.category }}
                         </p>
@@ -1133,7 +1127,7 @@ onBeforeUnmount(() => {
                                     class="flex w-10 flex-col items-center gap-0.5"
                                 >
                                     <span
-                                        class="text-[7px] font-bold text-slate-400/60 uppercase"
+                                        class="text-[7px] font-bold text-slate-400/60"
                                         >Free</span
                                     >
                                     <template v-if="row.free === true">
@@ -1148,7 +1142,7 @@ onBeforeUnmount(() => {
                                     </template>
                                     <template v-else>
                                         <span
-                                            class="max-w-[3rem] truncate text-[8px] font-medium text-foreground/60"
+                                            class="max-w-12 truncate text-[8px] font-medium text-foreground/60"
                                             >{{ row.free }}</span
                                         >
                                     </template>
@@ -1158,7 +1152,7 @@ onBeforeUnmount(() => {
                                     class="flex w-10 flex-col items-center gap-0.5"
                                 >
                                     <span
-                                        class="text-[7px] font-bold text-primary/70 uppercase"
+                                        class="text-[7px] font-bold text-primary/70"
                                         >Pro</span
                                     >
                                     <template v-if="row.pro === true">
@@ -1173,7 +1167,7 @@ onBeforeUnmount(() => {
                                     </template>
                                     <template v-else>
                                         <span
-                                            class="max-w-[3rem] truncate text-[8px] font-medium text-foreground/60"
+                                            class="max-w-12 truncate text-[8px] font-medium text-foreground/60"
                                             >{{ row.pro }}</span
                                         >
                                     </template>
@@ -1183,7 +1177,7 @@ onBeforeUnmount(() => {
                                     class="flex w-10 flex-col items-center gap-0.5"
                                 >
                                     <span
-                                        class="text-[7px] font-bold text-primary/70 uppercase"
+                                        class="text-[7px] font-bold text-primary/70"
                                         >Ent.</span
                                     >
                                     <template v-if="row.enterprise === true">
@@ -1200,7 +1194,7 @@ onBeforeUnmount(() => {
                                     </template>
                                     <template v-else>
                                         <span
-                                            class="max-w-[3rem] truncate text-[8px] font-medium text-foreground/60"
+                                            class="max-w-12 truncate text-[8px] font-medium text-foreground/60"
                                             >{{ row.enterprise }}</span
                                         >
                                     </template>
@@ -1249,7 +1243,7 @@ onBeforeUnmount(() => {
                             },
                         ]"
                         :key="h.title"
-                        class="rounded-xl border border-border/30 bg-card/30 p-4 backdrop-blur-sm transition-colors duration-300 hover:-translate-y-0.5 hover:border-border/60 hover:bg-card/50 hover:shadow-lg sm:rounded-2xl sm:p-5"
+                        class="rounded-xl border border-border/30 bg-card/30 p-4 backdrop-blur-sm transition-colors duration-300 hover:border-border/60 hover:bg-card/50 hover:shadow-lg sm:rounded-2xl sm:p-5"
                     >
                         <div
                             class="mb-3 flex size-9 items-center justify-center rounded-xl border sm:size-10"
@@ -1286,13 +1280,13 @@ onBeforeUnmount(() => {
                     class="faq-heading mx-auto mb-8 max-w-lg text-center sm:mb-10"
                 >
                     <div
-                        class="mb-4 inline-flex items-center gap-1.5 rounded-full border border-border/30 bg-card/40 px-3 py-1 text-[9px] font-bold tracking-[0.1em] text-muted-foreground uppercase backdrop-blur-md"
+                        class="mb-4 inline-flex items-center gap-1.5 rounded-full border border-border/30 bg-card/40 px-3 py-1 text-[9px] font-bold text-muted-foreground backdrop-blur-md"
                     >
                         <HelpCircle class="size-2.5 text-primary" />
                         Got Questions?
                     </div>
                     <h2
-                        class="font-display text-xl font-semibold tracking-tight text-foreground sm:text-2xl md:text-3xl"
+                        class="font-display text-xl font-semibold text-foreground sm:text-2xl md:text-3xl"
                     >
                         Frequently asked
                         <span class="text-primary">questions</span>
@@ -1345,13 +1339,13 @@ onBeforeUnmount(() => {
                 >
                     <div class="relative z-10 space-y-4 sm:space-y-5">
                         <div
-                            class="inline-flex items-center gap-1.5 rounded-full border border-border/30 bg-card/40 px-3 py-1 text-[9px] font-bold tracking-[0.1em] text-muted-foreground uppercase backdrop-blur-md"
+                            class="inline-flex items-center gap-1.5 rounded-full border border-border/30 bg-card/40 px-3 py-1 text-[9px] font-bold text-muted-foreground backdrop-blur-md"
                         >
                             <Lock class="size-2.5 text-primary" />
                             No credit card required
                         </div>
                         <h2
-                            class="font-display text-xl font-semibold tracking-tight text-foreground sm:text-2xl md:text-3xl"
+                            class="font-display text-xl font-semibold text-foreground sm:text-2xl md:text-3xl"
                         >
                             Start your
                             <span class="text-primary">free</span>
@@ -1409,7 +1403,7 @@ onBeforeUnmount(() => {
                                 />
                             </div>
                             <span
-                                class="font-display text-sm font-semibold tracking-tight text-foreground sm:text-base"
+                                class="font-display text-sm font-semibold text-foreground sm:text-base"
                                 >Finance Tracker</span
                             >
                         </div>
@@ -1423,7 +1417,7 @@ onBeforeUnmount(() => {
                     </div>
                     <div class="space-y-2 sm:space-y-3">
                         <p
-                            class="text-[9px] font-bold tracking-[0.15em] text-muted-foreground uppercase"
+                            class="text-[9px] font-bold text-muted-foreground"
                         >
                             Product
                         </p>
@@ -1446,7 +1440,7 @@ onBeforeUnmount(() => {
                     </div>
                     <div class="space-y-2 sm:space-y-3">
                         <p
-                            class="text-[9px] font-bold tracking-[0.15em] text-muted-foreground uppercase"
+                            class="text-[9px] font-bold text-muted-foreground"
                         >
                             Legal
                         </p>

@@ -187,23 +187,20 @@ const resetImport = () => {
         >
             <!-- Header -->
             <div
-                class="animate-fade-up stagger-1 relative overflow-hidden rounded-[24px] border border-border/50 bg-card p-4 sm:p-5"
+                class="animate-fade-up stagger-1 relative overflow-hidden rounded-3xl border border-border/50 bg-card p-4 sm:p-5"
             >
-                <div
-                    class="pointer-events-none absolute -top-12 -right-12 h-32 w-32 rounded-full bg-primary/5 blur-2xl"
-                ></div>
                 <div class="relative">
                     <div class="mb-1 flex items-center gap-2">
                         <div class="rounded-lg bg-primary/10 p-1 text-primary">
                             <Download class="h-3.5 w-3.5" />
                         </div>
                         <span
-                            class="text-[10px] font-bold tracking-widest text-muted-foreground/80 uppercase"
+                            class="text-[10px] font-bold text-muted-foreground/80"
                             >Data Import</span
                         >
                     </div>
                     <h1
-                        class="font-display text-xl font-semibold tracking-tight sm:text-2xl"
+                        class="font-display text-xl font-semibold sm:text-2xl"
                     >
                         Import <span class="text-primary">Transactions</span>
                     </h1>

@@ -258,9 +258,6 @@ const addExpense = (data: any) => {
                 class="surface-card animate-fade-up stagger-1 relative overflow-hidden p-4 sm:p-6"
             >
                 <div
-                    class="pointer-events-none absolute -top-12 -right-12 h-32 w-32 rounded-full bg-primary/5 blur-2xl"
-                ></div>
-                <div
                     class="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
                 >
                     <div class="flex-1">
@@ -271,12 +268,12 @@ const addExpense = (data: any) => {
                                 <CalendarDays class="h-3.5 w-3.5" />
                             </div>
                             <span
-                                class="text-[10px] font-semibold tracking-widest text-muted-foreground uppercase"
+                                class="text-[10px] font-semibold text-muted-foreground"
                                 >Planning</span
                             >
                         </div>
                         <h1
-                            class="font-display text-2xl font-semibold tracking-tight sm:text-3xl"
+                            class="font-display text-2xl font-semibold sm:text-3xl"
                         >
                             Calendar
                         </h1>
@@ -357,7 +354,7 @@ const addExpense = (data: any) => {
                             />
                         </button>
                         <h3
-                            class="text-sm font-semibold tracking-tight sm:text-base"
+                            class="text-sm font-semibold sm:text-base"
                         >
                             {{ currentMonth }}
                         </h3>
@@ -383,7 +380,7 @@ const addExpense = (data: any) => {
                                 'Sat',
                             ]"
                             :key="day"
-                            class="py-1 text-center text-[9px] font-medium tracking-wider text-muted-foreground uppercase sm:text-[10px]"
+                            class="py-1 text-center text-[9px] font-medium text-muted-foreground sm:text-[10px]"
                         >
                             <span class="sm:hidden">{{ day.slice(0, 1) }}</span>
                             <span class="hidden sm:inline">{{ day }}</span>
@@ -393,14 +390,14 @@ const addExpense = (data: any) => {
                         <div
                             v-for="i in firstDay"
                             :key="'e' + i"
-                            class="min-h-[52px] sm:min-h-[84px]"
+                            class="min-h-13 sm:min-h-21"
                         ></div>
                         <button
                             v-for="day in calendarDays"
                             :key="day"
                             type="button"
                             @click="selectDay(day)"
-                            class="relative flex min-h-[52px] flex-col rounded-xl p-1.5 text-left transition-colors duration-200 sm:min-h-[84px] sm:p-2"
+                            class="relative flex min-h-13 flex-col rounded-xl p-1.5 text-left transition-colors duration-200 sm:min-h-21 sm:p-2"
                             :class="[
                                 isToday(day)
                                     ? 'bg-primary/5 ring-2 ring-primary/50'
@@ -490,7 +487,7 @@ const addExpense = (data: any) => {
                         <div
                             class="mb-3 flex items-center justify-between gap-2"
                         >
-                            <h3 class="text-sm font-semibold tracking-tight">
+                            <h3 class="text-sm font-semibold">
                                 {{ formatSelectedDate }}
                             </h3>
                             <div class="flex items-center gap-1">

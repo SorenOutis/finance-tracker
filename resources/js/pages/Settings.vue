@@ -108,7 +108,7 @@ const handleLogout = () => {
                         </div>
                         <div>
                             <h1
-                                class="text-3xl leading-tight font-bold tracking-tight lg:text-4xl"
+                                class="text-3xl leading-tight font-bold lg:text-4xl"
                             >
                                 Settings
                             </h1>
@@ -128,7 +128,7 @@ const handleLogout = () => {
                         <div class="mb-4 flex items-center gap-2">
                             <User class="h-4 w-4 text-muted-foreground" />
                             <h2
-                                class="font-display text-sm font-bold tracking-tight text-foreground"
+                                class="font-display text-sm font-bold text-foreground"
                             >
                                 Account
                             </h2>

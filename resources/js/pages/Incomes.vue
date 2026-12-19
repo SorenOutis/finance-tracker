@@ -204,10 +204,7 @@ const formatDate = (dateStr: string) => {
     });
 };
 
-const simpleGradient = (color: string | null, def: string) => {
-    const b = color || def;
-    return `linear-gradient(135deg, ${b} 0%, ${b}CC 50%, ${b}99 100%)`;
-};
+const simpleGradient = (color: string | null, def: string) => color || def;
 </script>
 
 <template>
@@ -228,17 +225,11 @@ const simpleGradient = (color: string | null, def: string) => {
                 <!-- Header Section (Compact Hero) -->
                 <div
                     :class="[
-                        'animate-fade-up stagger-1 tour-incomes-hero relative mb-1.5 overflow-hidden rounded-[24px] border border-border/50 bg-card p-4 sm:mb-2 sm:p-5',
+                        'animate-fade-up stagger-1 tour-incomes-hero relative mb-1.5 overflow-hidden rounded-3xl border border-border/50 bg-card p-4 sm:mb-2 sm:p-5',
                         tour.highlightClass(1),
                     ]"
                 >
                     <!-- Background abstract shapes -->
-                    <div
-                        class="pointer-events-none absolute -top-12 -right-12 h-32 w-32 rounded-full bg-primary/5 blur-2xl"
-                    ></div>
-                    <div
-                        class="pointer-events-none absolute -bottom-12 -left-12 h-32 w-32 rounded-full bg-secondary/5 blur-2xl"
-                    ></div>
 
                     <div
                         class="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center"
@@ -251,12 +242,12 @@ const simpleGradient = (color: string | null, def: string) => {
                                     <TrendingUp class="h-3.5 w-3.5" />
                                 </div>
                                 <span
-                                    class="font-sans text-[10px] font-bold tracking-widest text-muted-foreground/80 uppercase"
+                                    class="font-sans text-[10px] font-bold text-muted-foreground/80"
                                     >Earnings</span
                                 >
                             </div>
                             <h1
-                                class="font-display text-xl font-semibold tracking-tight text-foreground sm:text-2xl"
+                                class="font-display text-xl font-semibold text-foreground sm:text-2xl"
                             >
                                 My <span class="text-primary">Incomes</span>
                             </h1>
@@ -351,7 +342,7 @@ const simpleGradient = (color: string | null, def: string) => {
                     <div
                         v-for="income in incomes"
                         :key="income.id"
-                        class="group relative overflow-hidden rounded-[18px] p-3 text-white shadow-lg transition-colors duration-300 hover:-translate-y-1 hover:shadow-xl sm:rounded-[24px] sm:p-5"
+                        class="group relative overflow-hidden rounded-2xl p-3 text-white shadow-lg transition-colors duration-300 hover:shadow-xl sm:rounded-3xl sm:p-5"
                         :style="{
                             background: simpleGradient(income.color, '#0f6b52'),
                         }"
@@ -374,7 +365,7 @@ const simpleGradient = (color: string | null, def: string) => {
                                         {{ income.name }}
                                     </h3>
                                     <p
-                                        class="truncate text-[8px] font-bold tracking-wider uppercase opacity-70 sm:text-[10px]"
+                                        class="truncate text-[8px] font-bold opacity-70 sm:text-[10px]"
                                     >
                                         {{ income.category || 'No Category' }}
                                     </p>
@@ -406,17 +397,17 @@ const simpleGradient = (color: string | null, def: string) => {
                                     +{{ formatCurrency(income.amount) }}
                                 </span>
                                 <span
-                                    class="text-[8px] font-bold tracking-widest uppercase opacity-70 sm:text-[10px]"
+                                    class="text-[8px] font-bold opacity-70 sm:text-[10px]"
                                     >/ {{ income.frequency }}</span
                                 >
                             </div>
 
                             <div
-                                class="flex flex-col gap-2 border-t border-white/10 pt-3 sm:flex-row sm:items-center sm:justify-between sm:pt-4"
+                                class="flex flex-col gap-2 border-t border-border/40 pt-3 sm:flex-row sm:items-center sm:justify-between sm:pt-4"
                             >
                                 <div class="flex flex-col">
                                     <span
-                                        class="mb-0.5 text-[8px] font-bold tracking-wider uppercase opacity-70 sm:text-[9px]"
+                                        class="mb-0.5 text-[8px] font-bold opacity-70 sm:text-[9px]"
                                         >Next Payout</span
                                     >
                                     <span

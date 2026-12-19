@@ -65,7 +65,7 @@ const typeConfig: Record<string, { icon: any; bg: string; border: string; iconBg
                     v-for="toast in toasts"
                     :key="toast.id"
                     :class="[
-                        'pointer-events-auto flex items-center gap-2.5 p-3 pb-4 rounded-xl border shadow-lg max-w-[360px] w-full relative',
+                        'pointer-events-auto flex items-center gap-2.5 p-3 pb-4 rounded-xl border shadow-lg max-w-90 w-full relative',
                         typeConfig[toast.type]?.bg || 'bg-muted/20',
                         typeConfig[toast.type]?.border || 'border-border/30',
                     ]"

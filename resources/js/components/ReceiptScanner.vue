@@ -217,10 +217,10 @@ watch(() => props.receiptPreview, (val) => {
             ></video>
 
             <!-- Viewfinder frame overlay -->
-            <div class="absolute inset-4 border-2 border-dashed border-white/30 rounded-xl pointer-events-none"></div>
+            <div class="absolute inset-4 border-2 border-dashed border-border/40 rounded-xl pointer-events-none"></div>
 
             <!-- Scanning line animation -->
-            <div class="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-primary/60 to-transparent animate-pulse pointer-events-none"></div>
+            <div class="absolute top-0 left-0 right-0 h-0.5 bg-primary/40 pointer-events-none"></div>
 
             <!-- Instructions -->
             <div class="absolute top-3 left-1/2 -translate-x-1/2 bg-black/50 backdrop-blur-sm px-3 py-1 rounded-full">
@@ -228,13 +228,13 @@ watch(() => props.receiptPreview, (val) => {
             </div>
 
             <!-- Bottom controls -->
-            <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-4 flex items-center justify-center gap-6">
+            <div class="absolute bottom-0 left-0 right-0 bg-black/60 p-4 flex items-center justify-center gap-6">
                 <button @click="stopCamera(); mode = 'idle';" class="flex flex-col items-center gap-1 text-white/70 hover:text-white transition-colors">
                     <X class="w-5 h-5" />
                     <span class="text-[8px] font-semibold">Cancel</span>
                 </button>
                 <button @click="capturePhoto" class="flex flex-col items-center gap-1">
-                    <div class="w-14 h-14 rounded-full border-4 border-white flex items-center justify-center hover:scale-105 transition-transform">
+                    <div class="w-14 h-14 rounded-full border-4 border-white flex items-center justify-center transition-transform">
                         <div class="w-11 h-11 rounded-full bg-white/20 hover:bg-white/30 transition-colors"></div>
                     </div>
                     <span class="text-[8px] font-semibold text-white">Capture</span>
@@ -251,7 +251,7 @@ watch(() => props.receiptPreview, (val) => {
 
         <!-- PREVIEW MODE: Show captured/uploaded photo -->
         <div v-if="mode === 'preview' && capturedImage" class="relative rounded-xl overflow-hidden border border-border/30">
-            <img :src="capturedImage" alt="Receipt" class="w-full max-h-[280px] object-contain bg-muted/20" />
+            <img :src="capturedImage" alt="Receipt" class="w-full max-h-70 object-contain bg-muted/20" />
 
             <!-- Action overlay -->
             <div class="absolute top-2 right-2 flex gap-1">

@@ -9,7 +9,7 @@ withDefaults(defineProps<{ count?: number }>(), { count: 6 });
         <div
             v-for="i in count"
             :key="i"
-            class="relative overflow-hidden rounded-[18px] sm:rounded-[24px] p-3 sm:p-5 bg-muted/40 animate-pulse"
+            class="relative overflow-hidden rounded-2xl sm:rounded-3xl p-3 sm:p-5 bg-muted/40 animate-pulse"
         >
             <!-- Card header -->
             <div class="flex items-start justify-between mb-3 sm:mb-4">
