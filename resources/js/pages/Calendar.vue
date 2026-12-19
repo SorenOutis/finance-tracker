@@ -10,6 +10,7 @@ import {
     X,
 } from 'lucide-vue-next';
 import { ref, computed } from 'vue';
+import SectionTabs from '@/components/SectionTabs.vue';
 import TransactionModal from '@/components/TransactionModal.vue';
 import { useToast } from '@/composables/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -250,6 +251,12 @@ const addExpense = (data: any) => {
 <template>
     <Head title="Calendar" />
     <AppLayout :breadcrumbs="breadcrumbs">
+        <div class="px-4 pt-4 sm:px-8 sm:pt-6">
+            <SectionTabs
+                :tabs="[{ title: 'Overview', href: '/dashboard' }, { title: 'History', href: '/history' }, { title: 'Calendar', href: '/calendar' }]"
+            />
+        </div>
+
         <div
             class="flex h-full flex-1 flex-col gap-4 overflow-x-hidden p-4 pb-24 sm:gap-6 sm:p-8 md:pb-8"
         >

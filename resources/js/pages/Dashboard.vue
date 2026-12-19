@@ -32,6 +32,7 @@ import { Line as LineChart } from 'vue-chartjs';
 import MonthPickerSheet from '@/components/MonthPickerSheet.vue';
 import PullToRefresh from '@/components/PullToRefresh.vue';
 import RecurringEntryModal from '@/components/RecurringEntryModal.vue';
+import SectionTabs from '@/components/SectionTabs.vue';
 import DashboardSkeleton from '@/components/Skeletons/DashboardSkeleton.vue';
 import TransactionModal from '@/components/TransactionModal.vue';
 import {
@@ -810,6 +811,12 @@ const formatDate = (dateStr: string) => {
 <template>
     <Head title="Dashboard" />
     <AppLayout :breadcrumbs="breadcrumbs">
+        <div class="px-4 pt-4 sm:px-8 sm:pt-6">
+            <SectionTabs
+                :tabs="[{ title: 'Overview', href: '/dashboard' }, { title: 'History', href: '/history' }, { title: 'Calendar', href: '/calendar' }]"
+            />
+        </div>
+
         <template v-if="isLoading">
             <DashboardSkeleton />
         </template>

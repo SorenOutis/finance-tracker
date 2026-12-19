@@ -18,6 +18,7 @@ import {
     Check,
 } from 'lucide-vue-next';
 import { ref, computed } from 'vue';
+import SectionTabs from '@/components/SectionTabs.vue';
 import { useToast } from '@/composables/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
@@ -187,6 +188,12 @@ const getIcon = (icon: string | null) =>
 <template>
     <Head title="Envelopes" />
     <AppLayout :breadcrumbs="breadcrumbs">
+        <div class="px-4 pt-4 sm:px-8 sm:pt-6">
+            <SectionTabs
+                :tabs="[{ title: 'Bills', href: '/bills' }, { title: 'Envelopes', href: '/envelopes' }]"
+            />
+        </div>
+
         <div
             class="flex h-full flex-1 flex-col gap-5 overflow-x-auto p-4 pb-24 sm:p-8 md:gap-6 md:pb-8"
         >

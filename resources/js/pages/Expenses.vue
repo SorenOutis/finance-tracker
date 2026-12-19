@@ -17,6 +17,7 @@ import {
 import { computed, ref, onMounted } from 'vue';
 import OnboardingTour from '@/components/OnboardingTour.vue';
 import PullToRefresh from '@/components/PullToRefresh.vue';
+import SectionTabs from '@/components/SectionTabs.vue';
 import CardGridSkeleton from '@/components/Skeletons/CardGridSkeleton.vue';
 import HeroHeaderSkeleton from '@/components/Skeletons/HeroHeaderSkeleton.vue';
 import SwipeToDelete from '@/components/SwipeToDelete.vue';
@@ -226,6 +227,12 @@ onMounted(() => {
 <template>
     <Head title="Expenses" />
     <AppLayout :breadcrumbs="breadcrumbs">
+        <div class="px-4 pt-4 sm:px-8 sm:pt-6">
+            <SectionTabs
+                :tabs="[{ title: 'Expenses', href: '/expenses' }, { title: 'Income', href: '/incomes' }]"
+            />
+        </div>
+
         <template v-if="isLoading">
             <div
                 class="flex h-full flex-1 flex-col gap-5 p-4 pb-24 sm:p-8 md:gap-6 md:pb-8"

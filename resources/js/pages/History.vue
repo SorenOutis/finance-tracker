@@ -13,6 +13,7 @@ import {
 import { ref, computed, watch, onMounted } from 'vue';
 import OnboardingTour from '@/components/OnboardingTour.vue';
 import PullToRefresh from '@/components/PullToRefresh.vue';
+import SectionTabs from '@/components/SectionTabs.vue';
 import HistorySkeleton from '@/components/Skeletons/HistorySkeleton.vue';
 import SwipeToDelete from '@/components/SwipeToDelete.vue';
 import { useOnboarding } from '@/composables/useOnboarding';
@@ -184,6 +185,12 @@ onMounted(() => {
 <template>
     <Head title="History" />
     <AppLayout :breadcrumbs="breadcrumbs">
+        <div class="px-4 pt-4 sm:px-8 sm:pt-6">
+            <SectionTabs
+                :tabs="[{ title: 'Overview', href: '/dashboard' }, { title: 'History', href: '/history' }, { title: 'Calendar', href: '/calendar' }]"
+            />
+        </div>
+
         <div class="flex h-full flex-1 flex-col gap-4 p-4 pb-24 sm:p-8 md:pb-8">
             <!-- Header -->
             <div

@@ -42,11 +42,15 @@ const navGroups = computed<NavGroup[]>(() => {
 
 const openGroups = reactive<Record<string, boolean>>({});
 
+const itemIsActive = (item: NavItem) =>
+    isCurrentUrl(item.href) ||
+    (item.match ?? []).some((path) => isCurrentUrl(path));
+
 const groupHasActiveItem = (group: NavGroup) =>
-    group.items.some((item) => isCurrentUrl(item.href));
+    group.items.some((item) => itemIsActive(item));
 
 const isGroupOpen = (title: string) => {
-    if (state.value === 'collapsed') {
+    if (!title || state.value === 'collapsed') {
         return true;
     }
 
@@ -78,10 +82,10 @@ watch(
 <template>
     <SidebarGroup
         v-for="group in navGroups"
-        :key="group.title"
+        :key="group.title || 'main'"
         class="px-2 py-0.5"
     >
-        <SidebarGroupLabel as-child>
+        <SidebarGroupLabel v-if="group.title" as-child>
             <button
                 type="button"
                 class="w-full cursor-pointer justify-between text-left hover:text-sidebar-foreground"
@@ -102,7 +106,7 @@ watch(
             <SidebarMenuItem v-for="item in group.items" :key="item.title">
                 <SidebarMenuButton
                     as-child
-                    :is-active="isCurrentUrl(item.href)"
+                    :is-active="itemIsActive(item)"
                     :tooltip="item.title"
                 >
                     <Link :href="item.href">

@@ -28,9 +28,19 @@ import { dashboard, analytics } from '@/routes';
 
 const { isCurrentUrl } = useCurrentUrl();
 
-const navItems = [
-    { title: 'Dashboard', href: dashboard().url, icon: LayoutGrid },
-    { title: 'History', href: '/history', icon: History },
+const navItems: { title: string; href: string; icon: typeof LayoutGrid; match?: string[] }[] = [
+    {
+        title: 'Overview',
+        href: dashboard().url,
+        icon: LayoutGrid,
+        match: ['/history', '/calendar'],
+    },
+    {
+        title: 'Transactions',
+        href: '/expenses',
+        icon: ReceiptText,
+        match: ['/incomes'],
+    },
     { title: 'Wallets', href: '/wallets', icon: CreditCard },
     { title: 'More', href: '', icon: Grid3x3 },
 ];
@@ -39,18 +49,20 @@ const moreGroups = [
     {
         title: 'Overview',
         items: [
-            {
-                title: 'Calendar',
-                href: '/calendar',
-                icon: CalendarDays,
-            },
+            { title: 'History', href: '/history', icon: History },
+            { title: 'Calendar', href: '/calendar', icon: CalendarDays },
         ],
     },
     {
-        title: 'Money',
+        title: 'Transactions',
         items: [
             { title: 'Expenses', href: '/expenses', icon: ReceiptText },
             { title: 'Income', href: '/incomes', icon: Wallet },
+        ],
+    },
+    {
+        title: 'Bills',
+        items: [
             { title: 'Bills', href: '/bills', icon: CalendarClock },
             { title: 'Envelopes', href: '/envelopes', icon: PiggyBank },
         ],
@@ -64,7 +76,7 @@ const moreGroups = [
         ],
     },
     {
-        title: 'Tools & Account',
+        title: 'Account',
         items: [
             { title: 'Categories', href: '/categories', icon: Tags },
             { title: 'Import', href: '/import', icon: Download },
@@ -76,8 +88,19 @@ const moreGroups = [
 
 const moreItems = moreGroups.flatMap((group) => group.items);
 
+const itemActive = (item: { href: string; match?: string[] }) =>
+    isCurrentUrl(item.href) ||
+    (item.match ?? []).some((path) => isCurrentUrl(path));
+
+const topLevelPaths = ['/dashboard', '/expenses', '/incomes', '/wallets'];
+
 function isMoreActive() {
-    return moreItems.some((item) => item.href && isCurrentUrl(item.href));
+    return moreItems.some(
+        (item) =>
+            item.href &&
+            !topLevelPaths.includes(item.href) &&
+            isCurrentUrl(item.href),
+    );
 }
 
 const showAddSheet = ref(false);
@@ -184,13 +207,13 @@ const navigateTo = (href: string) => {
                 :href="item.href"
                 class="relative flex flex-1 flex-col items-center justify-center gap-1 px-1 py-1.5 text-[10px] font-medium transition-colors"
                 :class="
-                    isCurrentUrl(item.href)
+                    itemActive(item)
                         ? 'text-primary'
                         : 'text-muted-foreground hover:text-foreground'
                 "
             >
                 <div
-                    v-show="isCurrentUrl(item.href)"
+                    v-show="itemActive(item)"
                     class="absolute -top-2 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-primary"
                 />
                 <component :is="item.icon" class="h-6 w-6 stroke-[1.5]" />
@@ -217,13 +240,13 @@ const navigateTo = (href: string) => {
                 :href="navItems[2].href"
                 class="relative flex flex-1 flex-col items-center justify-center gap-1 px-1 py-1.5 text-[10px] font-medium transition-colors"
                 :class="
-                    isCurrentUrl(navItems[2].href)
+                    itemActive(navItems[2])
                         ? 'text-primary'
                         : 'text-muted-foreground hover:text-foreground'
                 "
             >
                 <div
-                    v-show="isCurrentUrl(navItems[2].href)"
+                    v-show="itemActive(navItems[2])"
                     class="absolute -top-2 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-primary"
                 />
                 <component

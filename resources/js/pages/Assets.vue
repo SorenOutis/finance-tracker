@@ -11,6 +11,7 @@ import {
 } from 'lucide-vue-next';
 import { ref, computed, onMounted } from 'vue';
 import OnboardingTour from '@/components/OnboardingTour.vue';
+import SectionTabs from '@/components/SectionTabs.vue';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useOnboarding } from '@/composables/useOnboarding';
 import { usePageLoading } from '@/composables/usePageLoading';
@@ -227,6 +228,12 @@ onMounted(() => {
     <Head title="Assets" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
+        <div class="px-4 pt-4 sm:px-8 sm:pt-6">
+            <SectionTabs
+                :tabs="[{ title: 'Analytics', href: '/analytics' }, { title: 'Yearly', href: '/yearly' }, { title: 'Assets', href: '/assets' }]"
+            />
+        </div>
+
         <template v-if="isLoading">
             <div
                 class="flex h-full flex-1 animate-pulse flex-col gap-5 p-4 pb-24 sm:p-8 md:gap-8 md:pb-8"

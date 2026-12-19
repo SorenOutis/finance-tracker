@@ -1,20 +1,11 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import {
-    LayoutGrid,
-    LineChart,
     CalendarClock,
     CreditCard,
-    Wallet,
-    History,
+    LayoutGrid,
+    LineChart,
     ReceiptText,
-    Tags,
-    CalendarDays,
-    Download,
-    PiggyBank,
-    Sparkles,
-    Landmark,
-    CalendarRange,
     Settings,
 } from 'lucide-vue-next';
 import AppLogo from '@/components/AppLogo.vue';
@@ -31,113 +22,54 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { dashboard, analytics } from '@/routes';
 import type { NavItem } from '@/types';
 
 const mainNavGroups: NavGroup[] = [
     {
-        title: 'Overview',
+        title: '',
         items: [
             {
-                title: 'Dashboard',
+                title: 'Overview',
                 href: dashboard(),
                 icon: LayoutGrid,
+                match: ['/history', '/calendar'],
             },
-            {
-                title: 'History',
-                href: '/history',
-                icon: History,
-            },
-            {
-                title: 'Calendar',
-                href: '/calendar',
-                icon: CalendarDays,
-            },
-        ],
-    },
-    {
-        title: 'Money',
-        items: [
             {
                 title: 'Wallets',
                 href: '/wallets',
                 icon: CreditCard,
             },
             {
-                title: 'Expenses',
+                title: 'Transactions',
                 href: '/expenses',
                 icon: ReceiptText,
-            },
-            {
-                title: 'Income',
-                href: '/incomes',
-                icon: Wallet,
+                match: ['/incomes'],
             },
             {
                 title: 'Bills',
                 href: '/bills',
                 icon: CalendarClock,
+                match: ['/envelopes'],
             },
             {
-                title: 'Envelopes',
-                href: '/envelopes',
-                icon: PiggyBank,
-            },
-        ],
-    },
-    {
-        title: 'Insights',
-        items: [
-            {
-                title: 'Analytics',
+                title: 'Insights',
                 href: analytics(),
                 icon: LineChart,
-            },
-            {
-                title: 'Yearly',
-                href: '/yearly',
-                icon: CalendarRange,
-            },
-            {
-                title: 'Assets',
-                href: '/assets',
-                icon: Landmark,
-            },
-        ],
-    },
-    {
-        title: 'Tools',
-        items: [
-            {
-                title: 'Categories',
-                href: '/categories',
-                icon: Tags,
-            },
-            {
-                title: 'Import',
-                href: '/import',
-                icon: Download,
-            },
-        ],
-    },
-    {
-        title: 'Account',
-        items: [
-            {
-                title: 'Pricing',
-                href: '/pricing',
-                icon: Sparkles,
-            },
-            {
-                title: 'Settings',
-                href: '/settings/profile',
-                icon: Settings,
+                match: ['/yearly', '/assets'],
             },
         ],
     },
 ];
 
 const footerNavItems: NavItem[] = [];
+
+const { isCurrentOrParentUrl } = useCurrentUrl();
+const isSettingsActive = () =>
+    ['/settings', '/categories', '/import'].some((path) =>
+        isCurrentOrParentUrl(path),
+    );
 </script>
 
 <template>
@@ -160,6 +92,20 @@ const footerNavItems: NavItem[] = [];
 
         <SidebarFooter>
             <NavFooter :items="footerNavItems" />
+            <SidebarMenu>
+                <SidebarMenuItem>
+                    <SidebarMenuButton
+                        as-child
+                        :is-active="isSettingsActive()"
+                        tooltip="Settings"
+                    >
+                        <Link href="/settings/profile">
+                            <Settings />
+                            <span>Settings</span>
+                        </Link>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
+            </SidebarMenu>
             <NavUser />
         </SidebarFooter>
     </Sidebar>
