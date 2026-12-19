@@ -9,9 +9,7 @@ import {
     Settings,
 } from 'lucide-vue-next';
 import AppLogo from '@/components/AppLogo.vue';
-import NavFooter from '@/components/NavFooter.vue';
 import NavMain from '@/components/NavMain.vue';
-import type { NavGroup } from '@/components/NavMain.vue';
 import NavUser from '@/components/NavUser.vue';
 import {
     Sidebar,
@@ -26,44 +24,37 @@ import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { dashboard, analytics } from '@/routes';
 import type { NavItem } from '@/types';
 
-const mainNavGroups: NavGroup[] = [
+const mainNavItems: NavItem[] = [
     {
-        title: '',
-        items: [
-            {
-                title: 'Overview',
-                href: dashboard(),
-                icon: LayoutGrid,
-                match: ['/history', '/calendar'],
-            },
-            {
-                title: 'Wallets',
-                href: '/wallets',
-                icon: CreditCard,
-            },
-            {
-                title: 'Transactions',
-                href: '/expenses',
-                icon: ReceiptText,
-                match: ['/incomes'],
-            },
-            {
-                title: 'Bills',
-                href: '/bills',
-                icon: CalendarClock,
-                match: ['/envelopes'],
-            },
-            {
-                title: 'Insights',
-                href: analytics(),
-                icon: LineChart,
-                match: ['/yearly', '/assets'],
-            },
-        ],
+        title: 'Overview',
+        href: dashboard(),
+        icon: LayoutGrid,
+        match: ['/history', '/calendar'],
+    },
+    {
+        title: 'Wallets',
+        href: '/wallets',
+        icon: CreditCard,
+    },
+    {
+        title: 'Transactions',
+        href: '/expenses',
+        icon: ReceiptText,
+        match: ['/incomes'],
+    },
+    {
+        title: 'Bills',
+        href: '/bills',
+        icon: CalendarClock,
+        match: ['/envelopes'],
+    },
+    {
+        title: 'Insights',
+        href: analytics(),
+        icon: LineChart,
+        match: ['/yearly', '/assets'],
     },
 ];
-
-const footerNavItems: NavItem[] = [];
 
 const { isCurrentOrParentUrl } = useCurrentUrl();
 const isSettingsActive = () =>
@@ -87,11 +78,10 @@ const isSettingsActive = () =>
         </SidebarHeader>
 
         <SidebarContent>
-            <NavMain :groups="mainNavGroups" />
+            <NavMain :items="mainNavItems" />
         </SidebarContent>
 
         <SidebarFooter>
-            <NavFooter :items="footerNavItems" />
             <SidebarMenu>
                 <SidebarMenuItem>
                     <SidebarMenuButton

@@ -15,7 +15,6 @@ import {
     CalendarDays,
     PiggyBank,
     Download,
-    Sparkles,
     ReceiptText,
     Grid3x3,
     Landmark,
@@ -42,7 +41,6 @@ const navItems: { title: string; href: string; icon: typeof LayoutGrid; match?: 
         match: ['/incomes'],
     },
     { title: 'Wallets', href: '/wallets', icon: CreditCard },
-    { title: 'More', href: '', icon: Grid3x3 },
 ];
 
 const moreGroups = [
@@ -80,27 +78,23 @@ const moreGroups = [
         items: [
             { title: 'Categories', href: '/categories', icon: Tags },
             { title: 'Import', href: '/import', icon: Download },
-            { title: 'Pricing', href: '/pricing', icon: Sparkles },
             { title: 'Settings', href: '/settings/profile', icon: Settings },
         ],
     },
 ];
 
-const moreItems = moreGroups.flatMap((group) => group.items);
+const topLevelPaths = ['/dashboard', '/expenses', '/incomes', '/wallets'];
+
+const moreItems = moreGroups
+    .flatMap((group) => group.items)
+    .filter((item) => !topLevelPaths.includes(item.href));
 
 const itemActive = (item: { href: string; match?: string[] }) =>
     isCurrentUrl(item.href) ||
     (item.match ?? []).some((path) => isCurrentUrl(path));
 
-const topLevelPaths = ['/dashboard', '/expenses', '/incomes', '/wallets'];
-
 function isMoreActive() {
-    return moreItems.some(
-        (item) =>
-            item.href &&
-            !topLevelPaths.includes(item.href) &&
-            isCurrentUrl(item.href),
-    );
+    return moreItems.some((item) => isCurrentUrl(item.href));
 }
 
 const showAddSheet = ref(false);
