@@ -20,6 +20,7 @@ import { useChartDefaults } from '@/composables/useChartDefaults';
 import { useOnboarding } from '@/composables/useOnboarding';
 import { usePageLoading } from '@/composables/usePageLoading';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { insightTabs } from '@/lib/sectionTabs';
 import { yearly } from '@/routes';
 import type { BreadcrumbItem } from '@/types';
 import { formatCurrency } from '@/utils/currency';
@@ -195,7 +196,7 @@ onMounted(() => {
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="px-4 pt-4 sm:px-8 sm:pt-6">
             <SectionTabs
-                :tabs="[{ title: 'Analytics', href: '/analytics' }, { title: 'Yearly', href: '/yearly' }, { title: 'Assets', href: '/assets' }]"
+                :tabs="insightTabs"
             />
         </div>
 
