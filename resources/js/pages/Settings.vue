@@ -1,8 +1,17 @@
 <script setup lang="ts">
-import { Head, useForm } from '@inertiajs/vue3';
+import { Head, Link, useForm } from '@inertiajs/vue3';
 import { usePage } from '@inertiajs/vue3';
 import { useStorage } from '@vueuse/core';
-import { LogOut, Settings2, User } from 'lucide-vue-next';
+import {
+    ChevronRight,
+    KeyRound,
+    LockKeyhole,
+    LogOut,
+    Palette,
+    Settings2,
+    ShieldCheck,
+    User,
+} from 'lucide-vue-next';
 import { onMounted } from 'vue';
 import OnboardingTour from '@/components/OnboardingTour.vue';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -27,8 +36,17 @@ const logoutForm = useForm({});
 const page = usePage();
 const seenTour = useStorage('seen-tour-settings', false, sessionStorage);
 const tour = useOnboarding([
-    { title: 'Account Settings', description: 'Manage your account preferences, security, and profile settings in one place.', targetSelector: '.tour-settings-hero' },
-    { title: 'Account Section', description: 'Access your profile, security settings like two-factor authentication, and logout when needed.' },
+    {
+        title: 'Account Settings',
+        description:
+            'Manage your account preferences, security, and profile settings in one place.',
+        targetSelector: '.tour-settings-hero',
+    },
+    {
+        title: 'Account Section',
+        description:
+            'Access your profile, security settings like two-factor authentication, and logout when needed.',
+    },
 ]);
 
 onMounted(() => {
@@ -50,17 +68,21 @@ const handleLogout = () => {
 
     <AppLayout :breadcrumbs="breadcrumbs">
         <template v-if="isLoading">
-            <div class="flex h-full flex-1 flex-col gap-8 p-6 sm:p-8 pb-20 md:pb-8 animate-pulse">
+            <div
+                class="flex h-full flex-1 animate-pulse flex-col gap-8 p-6 pb-20 sm:p-8 md:pb-8"
+            >
                 <div class="flex items-center gap-3">
                     <Skeleton class="h-9 w-9 rounded-xl" />
                     <div>
-                        <Skeleton class="h-8 w-40 mb-1" />
+                        <Skeleton class="mb-1 h-8 w-40" />
                         <Skeleton class="h-4 w-56" />
                     </div>
                 </div>
                 <div class="max-w-lg space-y-4">
-                    <div class="p-5 lg:p-6 rounded-[20px] border border-border/40 bg-card">
-                        <div class="flex items-center gap-2 mb-4">
+                    <div
+                        class="rounded-[20px] border border-border/40 bg-card p-5 lg:p-6"
+                    >
+                        <div class="mb-4 flex items-center gap-2">
                             <Skeleton class="h-4 w-4 rounded" />
                             <Skeleton class="h-4 w-20" />
                         </div>
@@ -70,41 +92,139 @@ const handleLogout = () => {
             </div>
         </template>
         <template v-else>
-        <div class="flex h-full flex-1 flex-col gap-8 overflow-x-auto p-6 sm:p-8 pb-20 md:pb-8">
-            <!-- Header -->
-            <div :class="['animate-fade-up stagger-1 tour-settings-hero', tour.highlightClass(1)]">
-                <div class="flex items-center gap-3">
-                    <div class="p-2 rounded-xl bg-primary/8">
-                        <Settings2 class="h-5 w-5 text-primary" />
-                    </div>
-                    <div>
-                        <h1 class="text-3xl lg:text-4xl font-bold leading-tight tracking-tight">Settings</h1>
-                        <p class="mt-1 text-sm text-muted-foreground font-sans">Manage your account and preferences</p>
+            <div
+                class="flex h-full flex-1 flex-col gap-8 overflow-x-auto p-6 pb-20 sm:p-8 md:pb-8"
+            >
+                <!-- Header -->
+                <div
+                    :class="[
+                        'animate-fade-up stagger-1 tour-settings-hero',
+                        tour.highlightClass(1),
+                    ]"
+                >
+                    <div class="flex items-center gap-3">
+                        <div class="rounded-xl bg-primary/8 p-2">
+                            <Settings2 class="h-5 w-5 text-primary" />
+                        </div>
+                        <div>
+                            <h1
+                                class="text-3xl leading-tight font-bold tracking-tight lg:text-4xl"
+                            >
+                                Settings
+                            </h1>
+                            <p
+                                class="mt-1 font-sans text-sm text-muted-foreground"
+                            >
+                                Manage your account and preferences
+                            </p>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- Settings Cards -->
-            <div class="max-w-lg space-y-4 animate-fade-up stagger-2">
-                <!-- Account Section -->
-                <div class="surface-card p-5 lg:p-6">
-                    <div class="flex items-center gap-2 mb-4">
-                        <User class="h-4 w-4 text-muted-foreground" />
-                        <h2 class="text-sm font-bold text-foreground font-display tracking-tight">Account</h2>
-                    </div>
-                    <div class="space-y-4">
-                        <!-- Logout Button -->
-                        <button
-                            @click="handleLogout"
-                            class="group w-full flex items-center justify-center gap-2 rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm font-semibold text-destructive transition-all duration-200 hover:bg-destructive/15 hover:border-destructive/60 hover:shadow-md"
-                        >
-                            <LogOut class="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-0.5" />
-                            Logout
-                        </button>
+                <!-- Settings Cards -->
+                <div class="animate-fade-up stagger-2 max-w-lg space-y-4">
+                    <!-- Account Section -->
+                    <div class="surface-card p-5 lg:p-6">
+                        <div class="mb-4 flex items-center gap-2">
+                            <User class="h-4 w-4 text-muted-foreground" />
+                            <h2
+                                class="font-display text-sm font-bold tracking-tight text-foreground"
+                            >
+                                Account
+                            </h2>
+                        </div>
+                        <div class="space-y-2">
+                            <Link
+                                href="/settings/profile"
+                                class="group flex items-center justify-between rounded-xl border border-border/40 px-4 py-3 transition-colors hover:bg-muted/30"
+                            >
+                                <span class="flex items-center gap-3"
+                                    ><User
+                                        class="h-4 w-4 text-muted-foreground"
+                                    /><span class="text-sm font-semibold"
+                                        >Profile</span
+                                    ></span
+                                >
+                                <ChevronRight
+                                    class="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+                                />
+                            </Link>
+                            <Link
+                                href="/settings/password"
+                                class="group flex items-center justify-between rounded-xl border border-border/40 px-4 py-3 transition-colors hover:bg-muted/30"
+                            >
+                                <span class="flex items-center gap-3"
+                                    ><LockKeyhole
+                                        class="h-4 w-4 text-muted-foreground"
+                                    /><span class="text-sm font-semibold"
+                                        >Password</span
+                                    ></span
+                                >
+                                <ChevronRight
+                                    class="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+                                />
+                            </Link>
+                            <Link
+                                href="/settings/two-factor"
+                                class="group flex items-center justify-between rounded-xl border border-border/40 px-4 py-3 transition-colors hover:bg-muted/30"
+                            >
+                                <span class="flex items-center gap-3"
+                                    ><ShieldCheck
+                                        class="h-4 w-4 text-muted-foreground"
+                                    /><span class="text-sm font-semibold"
+                                        >Two-Factor Authentication</span
+                                    ></span
+                                >
+                                <ChevronRight
+                                    class="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+                                />
+                            </Link>
+                            <Link
+                                href="/settings/transaction-pin"
+                                class="group flex items-center justify-between rounded-xl border border-border/40 px-4 py-3 transition-colors hover:bg-muted/30"
+                            >
+                                <span class="flex items-center gap-3"
+                                    ><KeyRound
+                                        class="h-4 w-4 text-muted-foreground"
+                                    /><span class="text-sm font-semibold"
+                                        >Transaction PIN</span
+                                    ></span
+                                >
+                                <ChevronRight
+                                    class="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+                                />
+                            </Link>
+                            <Link
+                                href="/settings/appearance"
+                                class="group flex items-center justify-between rounded-xl border border-border/40 px-4 py-3 transition-colors hover:bg-muted/30"
+                            >
+                                <span class="flex items-center gap-3"
+                                    ><Palette
+                                        class="h-4 w-4 text-muted-foreground"
+                                    /><span class="text-sm font-semibold"
+                                        >Appearance</span
+                                    ></span
+                                >
+                                <ChevronRight
+                                    class="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+                                />
+                            </Link>
+                        </div>
+                        <div class="mt-4 space-y-4">
+                            <!-- Logout Button -->
+                            <button
+                                @click="handleLogout"
+                                class="group flex w-full items-center justify-center gap-2 rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm font-semibold text-destructive transition-all duration-200 hover:border-destructive/60 hover:bg-destructive/15 hover:shadow-md"
+                            >
+                                <LogOut
+                                    class="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-0.5"
+                                />
+                                Logout
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
         </template>
     </AppLayout>
 

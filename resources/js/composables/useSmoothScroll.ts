@@ -25,21 +25,20 @@ export function useSmoothScroll() {
         // Sync Lenis with GSAP ScrollTrigger
         instance.on('scroll', ScrollTrigger.update);
 
-        // RAF loop
+        // RAF loop with cancellation on unmount
+        let rafId = 0;
         const raf = (time: number) => {
             instance.raf(time);
-            requestAnimationFrame(raf);
+            rafId = requestAnimationFrame(raf);
         };
 
-        requestAnimationFrame(raf);
-    });
+        rafId = requestAnimationFrame(raf);
 
-    onUnmounted(() => {
-        if (lenis.value) {
-            lenis.value.destroy();
-        }
-        // Clean up ScrollTrigger
-        ScrollTrigger.getAll().forEach((t) => t.kill());
+        onUnmounted(() => {
+            cancelAnimationFrame(rafId);
+            instance.destroy();
+            ScrollTrigger.getAll().forEach((t) => t.kill());
+        });
     });
 
     return {

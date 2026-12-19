@@ -15,7 +15,7 @@ class CsvImportService
         $handle = fopen($file->getRealPath(), 'r');
         $headers = null;
 
-        while (($data = fgetcsv($handle)) !== false) {
+        while (($data = fgetcsv($handle, null, ',', '"', '')) !== false) {
             if ($headers === null) {
                 $headers = array_map('trim', $data);
 
@@ -39,26 +39,43 @@ class CsvImportService
         ];
     }
 
-    public function preview(UploadedFile $file, array $mapping): array
+    public function preview(UploadedFile $file, array $mapping = [], bool $hasHeader = true): array
     {
-        $parsed = $this->parse($file);
-        $sample = array_slice($parsed['rows'], 0, 5);
-        $mapped = [];
+        if ($hasHeader) {
+            $parsed = $this->parse($file);
+            $headers = $parsed['headers'];
+            $rows = $parsed['rows'];
+        } else {
+            $rawRows = $this->parseWithoutHeader($file);
+            $columnCount = collect($rawRows)->map(fn ($row) => count($row))->max() ?? 0;
+            $headers = $columnCount > 0 ? array_map('strval', range(0, $columnCount - 1)) : [];
+            $rows = array_map(function (array $row) use ($headers) {
+                $row = array_pad($row, count($headers), '');
 
-        foreach ($sample as $row) {
-            $entry = [];
-            foreach ($mapping as $field => $column) {
-                if ($column && isset($row[$column])) {
-                    $entry[$field] = $row[$column];
+                return array_combine($headers, array_slice($row, 0, count($headers)));
+            }, $rawRows);
+        }
+
+        $sample = array_slice($rows, 0, 5);
+
+        if ($mapping !== []) {
+            $mapped = [];
+            foreach ($sample as $row) {
+                $entry = [];
+                foreach ($mapping as $field => $column) {
+                    if ($column && isset($row[$column])) {
+                        $entry[$field] = $row[$column];
+                    }
                 }
+                $mapped[] = $entry;
             }
-            $mapped[] = $entry;
+            $sample = $mapped;
         }
 
         return [
-            'headers' => $parsed['headers'],
-            'sample' => $mapped,
-            'total' => $parsed['total'],
+            'headers' => $headers,
+            'sample' => $sample,
+            'total' => count($rows),
         ];
     }
 
@@ -119,7 +136,7 @@ class CsvImportService
         $rows = [];
         $handle = fopen($file->getRealPath(), 'r');
 
-        while (($data = fgetcsv($handle)) !== false) {
+        while (($data = fgetcsv($handle, null, ',', '"', '')) !== false) {
             $rows[] = array_map('trim', $data);
         }
 

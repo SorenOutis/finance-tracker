@@ -1,6 +1,22 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { LayoutGrid, LineChart, CalendarClock, CreditCard, Wallet, History, ReceiptText, Tags, CalendarDays, Download, PiggyBank, Sparkles } from 'lucide-vue-next';
+import {
+    LayoutGrid,
+    LineChart,
+    CalendarClock,
+    CreditCard,
+    Wallet,
+    History,
+    ReceiptText,
+    Tags,
+    CalendarDays,
+    Download,
+    PiggyBank,
+    Sparkles,
+    Landmark,
+    CalendarRange,
+    Settings,
+} from 'lucide-vue-next';
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
 import NavMain from '@/components/NavMain.vue';
@@ -54,6 +70,16 @@ const mainNavItems: NavItem[] = [
         icon: LineChart,
     },
     {
+        title: 'Yearly',
+        href: '/yearly',
+        icon: CalendarRange,
+    },
+    {
+        title: 'Assets',
+        href: '/assets',
+        icon: Landmark,
+    },
+    {
         title: 'Categories',
         href: '/categories',
         icon: Tags,
@@ -78,7 +104,11 @@ const mainNavItems: NavItem[] = [
         href: '/pricing',
         icon: Sparkles,
     },
-
+    {
+        title: 'Settings',
+        href: '/settings',
+        icon: Settings,
+    },
 ];
 
 const footerNavItems: NavItem[] = [];

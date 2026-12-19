@@ -31,19 +31,29 @@ class FinancialGoalController extends Controller
 
     public function update(Request $request, FinancialGoal $financial_goal)
     {
-        $request->validate([
+        if ($financial_goal->user_id !== auth()->id()) {
+            abort(403);
+        }
+
+        $validated = $request->validate([
             'current_amount' => 'nullable|numeric|min:0',
             'name' => 'nullable|string|max:255',
             'target_amount' => 'nullable|numeric|min:1',
+            'deadline' => 'nullable|date',
+            'color' => 'nullable|string|max:20',
         ]);
 
-        $financial_goal->update($request->only(['current_amount', 'name', 'target_amount']));
+        $financial_goal->update($validated);
 
         return back();
     }
 
     public function destroy(FinancialGoal $financial_goal)
     {
+        if ($financial_goal->user_id !== auth()->id()) {
+            abort(403);
+        }
+
         $financial_goal->delete();
 
         return back();

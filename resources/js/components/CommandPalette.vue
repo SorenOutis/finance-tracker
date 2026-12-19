@@ -81,18 +81,27 @@ const triggerAction = (type: string) => {
             </CommandGroup>
             <CommandSeparator />
             <CommandGroup heading="Quick Actions">
-                <CommandItem value="add income" @select="triggerAction('income')">
-                    <PlusCircle class="mr-2 h-4 w-4 text-[--fin-gain]" />
+                <CommandItem
+                    value="add income"
+                    @select="triggerAction('income')"
+                >
+                    <PlusCircle class="mr-2 h-4 w-4 text-fin-gain" />
                     <span>Add Income</span>
                 </CommandItem>
-                <CommandItem value="add expense" @select="triggerAction('expense')">
-                    <TrendingDown class="mr-2 h-4 w-4 text-[--fin-loss]" />
+                <CommandItem
+                    value="add expense"
+                    @select="triggerAction('expense')"
+                >
+                    <TrendingDown class="mr-2 h-4 w-4 text-fin-loss" />
                     <span>Add Expense</span>
                 </CommandItem>
             </CommandGroup>
             <CommandSeparator />
             <CommandGroup heading="Account">
-                <CommandItem value="profile" @select="navigate('/settings/profile')">
+                <CommandItem
+                    value="profile"
+                    @select="navigate('/settings/profile')"
+                >
                     <User class="mr-2 h-4 w-4" />
                     <span>Profile Settings</span>
                 </CommandItem>

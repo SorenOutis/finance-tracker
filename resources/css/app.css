@@ -51,6 +51,9 @@
     --color-chart-4: var(--chart-4);
     --color-chart-5: var(--chart-5);
 
+    --color-fin-gain: var(--fin-gain);
+    --color-fin-loss: var(--fin-loss);
+
     --color-sidebar: var(--sidebar-background);
     --color-sidebar-foreground: var(--sidebar-foreground);
     --color-sidebar-primary: var(--sidebar-primary);
@@ -255,23 +258,6 @@
         box-shadow:
             0 0 16px 6px rgba(0, 200, 160, 0.15),
             0 0 32px 12px rgba(0, 200, 160, 0.1);
-    }
-
-    /* Financial indicators */
-    .text-fin-gain {
-        @apply text-[--fin-gain];
-    }
-
-    .text-fin-loss {
-        @apply text-[--fin-loss];
-    }
-
-    .bg-fin-gain\/10 {
-        @apply bg-[rgb(from_var(--fin-gain)_r_g_b_/0.1)];
-    }
-
-    .bg-fin-loss\/10 {
-        @apply bg-[rgb(from_var(--fin-loss)_r_g_b_/0.1)];
     }
 
     /* Typography */
