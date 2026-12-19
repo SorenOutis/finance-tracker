@@ -125,7 +125,7 @@ const incomeExpensesChart = computed(() => {
                         chartArea.bottom,
                     );
                     gradient.addColorStop(0, chartColors.tealMuted);
-                    gradient.addColorStop(1, 'oklch(0.6 0.118 184.704 / 0.01)');
+                    gradient.addColorStop(1, 'rgba(47, 154, 120, 0.01)');
                     return gradient;
                 },
                 borderWidth: 3,
@@ -151,7 +151,7 @@ const incomeExpensesChart = computed(() => {
                         chartArea.bottom,
                     );
                     gradient.addColorStop(0, chartColors.lossMuted);
-                    gradient.addColorStop(1, 'oklch(0.62 0.22 18 / 0.01)');
+                    gradient.addColorStop(1, 'rgba(208, 90, 85, 0.01)');
                     return gradient;
                 },
                 borderWidth: 3,
@@ -214,8 +214,8 @@ const categoryChart = computed(() => {
                     (_, i) => categoryColors[i % categoryColors.length],
                 ),
                 borderColor: isDark.value
-                    ? 'oklch(0.269 0 0)'
-                    : 'oklch(0.922 0 0)',
+                    ? '#2a312d'
+                    : '#dfe2dc',
                 borderWidth: 2,
                 hoverOffset: 4,
             },
@@ -420,7 +420,7 @@ onMounted(() => {
                                 >
                             </div>
                             <h1
-                                class="font-display text-xl font-black tracking-tight text-foreground sm:text-2xl"
+                                class="font-display text-xl font-semibold tracking-tight text-foreground sm:text-2xl"
                             >
                                 Financial
                                 <span class="text-primary">Analytics</span>
@@ -452,7 +452,7 @@ onMounted(() => {
                         <div class="flex flex-shrink-0 items-center gap-3">
                             <Link
                                 :href="yearly().url"
-                                class="group flex items-center gap-2 rounded-xl border border-border/50 bg-card px-4 py-2 text-xs font-bold text-foreground shadow-sm transition-all hover:bg-muted active:scale-[0.98]"
+                                class="group flex items-center gap-2 rounded-xl border border-border/50 bg-card px-4 py-2 text-xs font-bold text-foreground shadow-sm transition-colors hover:bg-muted active:scale-[0.98]"
                             >
                                 Check Yearly Report
                                 <ArrowRight

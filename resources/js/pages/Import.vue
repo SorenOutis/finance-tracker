@@ -203,7 +203,7 @@ const resetImport = () => {
                         >
                     </div>
                     <h1
-                        class="font-display text-xl font-black tracking-tight sm:text-2xl"
+                        class="font-display text-xl font-semibold tracking-tight sm:text-2xl"
                     >
                         Import <span class="text-primary">Transactions</span>
                     </h1>
@@ -223,7 +223,7 @@ const resetImport = () => {
                     class="flex flex-1 items-center gap-2"
                 >
                     <div
-                        class="flex h-7 w-7 items-center justify-center rounded-full text-[9px] font-bold transition-all"
+                        class="flex h-7 w-7 items-center justify-center rounded-full text-[9px] font-bold transition-colors"
                         :class="
                             i + 1 <= currentStep
                                 ? 'bg-primary text-primary-foreground'
@@ -258,9 +258,9 @@ const resetImport = () => {
             >
                 <div class="py-8 text-center">
                     <div
-                        class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border-2 border-dashed border-violet-500/30 bg-violet-500/10"
+                        class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border-2 border-dashed border-primary/30 bg-primary/10"
                     >
-                        <Upload class="h-6 w-6 text-violet-500" />
+                        <Upload class="h-6 w-6 text-primary" />
                     </div>
                     <h3 class="mb-1 text-sm font-bold">Upload your file</h3>
                     <p
@@ -271,7 +271,7 @@ const resetImport = () => {
                     </p>
 
                     <label
-                        class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-[10px] font-bold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:bg-primary/90"
+                        class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-[10px] font-bold text-primary-foreground shadow-lg transition-colors hover:bg-primary/90"
                     >
                         <Upload class="h-3.5 w-3.5" /> Choose File
                         <input
@@ -296,7 +296,7 @@ const resetImport = () => {
 
                     <div
                         v-if="errorMsg"
-                        class="mx-auto mt-4 flex max-w-xs items-center justify-center gap-2 rounded-xl border border-rose-500/20 bg-rose-500/10 p-2.5 text-[10px] font-medium text-rose-600"
+                        class="mx-auto mt-4 flex max-w-xs items-center justify-center gap-2 rounded-xl border border-destructive/20 bg-destructive/10 p-2.5 text-[10px] font-medium text-destructive"
                     >
                         <AlertCircle class="h-3.5 w-3.5 shrink-0" />
                         {{ errorMsg }}
@@ -347,7 +347,7 @@ const resetImport = () => {
 
                 <div
                     v-if="errorMsg"
-                    class="mb-3 flex items-center gap-2 rounded-xl border border-rose-500/20 bg-rose-500/10 p-2.5 text-[10px] font-medium text-rose-600"
+                    class="mb-3 flex items-center gap-2 rounded-xl border border-destructive/20 bg-destructive/10 p-2.5 text-[10px] font-medium text-destructive"
                 >
                     <AlertCircle class="h-3.5 w-3.5 shrink-0" /> {{ errorMsg }}
                 </div>
@@ -441,7 +441,7 @@ const resetImport = () => {
                 <div class="flex items-center justify-between">
                     <button
                         @click="currentStep = 1"
-                        class="rounded-lg border border-border/30 px-3 py-1.5 text-[10px] font-semibold transition-all hover:bg-muted/40"
+                        class="rounded-lg border border-border/30 px-3 py-1.5 text-[10px] font-semibold transition-colors hover:bg-muted/40"
                     >
                         <ArrowLeft class="inline h-3 w-3" /> Back
                     </button>
@@ -450,7 +450,7 @@ const resetImport = () => {
                         :disabled="
                             isImporting || !mapping.date || !mapping.amount
                         "
-                        class="rounded-lg bg-primary px-4 py-1.5 text-[10px] font-bold text-primary-foreground transition-all hover:bg-primary/90 disabled:opacity-50"
+                        class="rounded-lg bg-primary px-4 py-1.5 text-[10px] font-bold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
                     >
                         {{ isImporting ? 'Importing...' : 'Import Data →' }}
                     </button>
@@ -465,9 +465,9 @@ const resetImport = () => {
                 <div class="surface-card p-6">
                     <div class="py-6 text-center">
                         <div
-                            class="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-500/20 bg-emerald-500/10"
+                            class="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border border-primary/20 bg-primary/10"
                         >
-                            <CheckCheck class="h-6 w-6 text-emerald-500" />
+                            <CheckCheck class="h-6 w-6 text-primary" />
                         </div>
                         <h3 class="mb-1 text-base font-bold">
                             Import Complete
@@ -479,7 +479,7 @@ const resetImport = () => {
                     </div>
                     <div class="mb-4 grid grid-cols-3 gap-3">
                         <div class="rounded-xl bg-muted/20 p-3 text-center">
-                            <p class="text-lg font-bold text-emerald-500">
+                            <p class="text-lg font-bold text-primary">
                                 {{ importResult.imported }}
                             </p>
                             <p class="text-[9px] text-muted-foreground">
@@ -499,8 +499,8 @@ const resetImport = () => {
                                 class="text-lg font-bold"
                                 :class="
                                     importResult.errors.length > 0
-                                        ? 'text-rose-500'
-                                        : 'text-emerald-500'
+                                        ? 'text-destructive'
+                                        : 'text-primary'
                                 "
                             >
                                 {{ importResult.errors.length }}
@@ -512,15 +512,15 @@ const resetImport = () => {
                     </div>
                     <div
                         v-if="importResult.errors.length"
-                        class="mb-4 rounded-xl border border-rose-500/10 bg-rose-500/5 p-3"
+                        class="mb-4 rounded-xl border border-destructive/10 bg-destructive/5 p-3"
                     >
-                        <p class="mb-1 text-[9px] font-bold text-rose-600">
+                        <p class="mb-1 text-[9px] font-bold text-destructive">
                             Errors
                         </p>
                         <p
                             v-for="(err, i) in importResult.errors"
                             :key="i"
-                            class="text-[9px] text-rose-500/80"
+                            class="text-[9px] text-destructive/80"
                         >
                             {{ err }}
                         </p>
@@ -528,13 +528,13 @@ const resetImport = () => {
                     <div class="flex justify-center gap-3">
                         <button
                             @click="resetImport"
-                            class="rounded-lg border border-border/30 px-4 py-2 text-[10px] font-semibold transition-all hover:bg-muted/40"
+                            class="rounded-lg border border-border/30 px-4 py-2 text-[10px] font-semibold transition-colors hover:bg-muted/40"
                         >
                             Import Another
                         </button>
                         <a
                             href="/dashboard"
-                            class="rounded-lg bg-primary px-4 py-2 text-[10px] font-bold text-primary-foreground transition-all hover:bg-primary/90"
+                            class="rounded-lg bg-primary px-4 py-2 text-[10px] font-bold text-primary-foreground transition-colors hover:bg-primary/90"
                             >Go to Dashboard</a
                         >
                     </div>

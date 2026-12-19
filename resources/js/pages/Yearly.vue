@@ -296,7 +296,7 @@ onMounted(() => {
                                 >
                             </div>
                             <h1
-                                class="font-display text-xl font-black tracking-tight text-foreground sm:text-2xl"
+                                class="font-display text-xl font-semibold tracking-tight text-foreground sm:text-2xl"
                             >
                                 Annual
                                 <span class="text-primary">Overview</span>
@@ -515,7 +515,7 @@ onMounted(() => {
                                     v-for="(row, index) in props.monthlyData"
                                     :key="index"
                                     :class="[
-                                        'border-b border-border/20 transition-all duration-200 hover:bg-accent/20',
+                                        'border-b border-border/20 transition-colors duration-200 hover:bg-accent/20',
                                         row.income === 0 && row.expenses === 0
                                             ? 'opacity-40'
                                             : '',

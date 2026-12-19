@@ -203,7 +203,7 @@ onMounted(() => {
                         >
                     </div>
                     <h1
-                        class="font-display text-xl font-black tracking-tight sm:text-2xl"
+                        class="font-display text-xl font-semibold tracking-tight sm:text-2xl"
                     >
                         Your <span class="text-primary">History</span>
                     </h1>
@@ -219,7 +219,7 @@ onMounted(() => {
                         Total In
                     </p>
                     <p
-                        class="mt-0.5 text-sm font-black text-emerald-500 sm:text-base"
+                        class="mt-0.5 text-sm font-semibold text-primary sm:text-base"
                     >
                         +{{ formatCurrency(totalIncome) }}
                     </p>
@@ -231,7 +231,7 @@ onMounted(() => {
                         Total Out
                     </p>
                     <p
-                        class="mt-0.5 text-sm font-black text-rose-500 sm:text-base"
+                        class="mt-0.5 text-sm font-semibold text-destructive sm:text-base"
                     >
                         -{{ formatCurrency(totalExpense) }}
                     </p>
@@ -242,7 +242,7 @@ onMounted(() => {
                     >
                         Entries
                     </p>
-                    <p class="mt-0.5 text-sm font-black sm:text-base">
+                    <p class="mt-0.5 text-sm font-semibold sm:text-base">
                         {{ items.length }}
                     </p>
                 </div>
@@ -262,7 +262,7 @@ onMounted(() => {
                     v-model="search"
                     type="search"
                     placeholder="Search by category or description..."
-                    class="w-full rounded-2xl border border-border/50 bg-card py-3 pr-4 pl-11 text-sm font-medium transition-all placeholder:text-muted-foreground/50 focus:border-primary/40 focus:ring-2 focus:ring-primary/20 focus:outline-none"
+                    class="w-full rounded-2xl border border-border/50 bg-card py-3 pr-4 pl-11 text-sm font-medium transition-colors placeholder:text-muted-foreground/50 focus:border-primary/40 focus:ring-2 focus:ring-primary/20 focus:outline-none"
                 />
             </div>
 
@@ -317,14 +317,14 @@ onMounted(() => {
                                         @delete="deleteItem(item)"
                                     >
                                         <div
-                                            class="group flex items-center gap-3 rounded-2xl border border-border/40 bg-card p-3 transition-all hover:border-primary/30"
+                                            class="group flex items-center gap-3 rounded-2xl border border-border/40 bg-card p-3 transition-colors hover:border-primary/30"
                                         >
                                             <div
                                                 :class="[
                                                     'flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl',
                                                     item.type === 'income'
-                                                        ? 'bg-emerald-500/10 text-emerald-500'
-                                                        : 'bg-rose-500/10 text-rose-500',
+                                                        ? 'bg-primary/10 text-primary'
+                                                        : 'bg-destructive/10 text-destructive',
                                                 ]"
                                             >
                                                 <component
@@ -358,12 +358,12 @@ onMounted(() => {
                                                             backgroundColor:
                                                                 (item.account
                                                                     .color ||
-                                                                    '#6366F1') +
+                                                                    '#0f6b52') +
                                                                 '20',
                                                             color:
                                                                 item.account
                                                                     .color ||
-                                                                '#6366F1',
+                                                                '#0f6b52',
                                                         }"
                                                         >{{
                                                             item.account.name
@@ -389,10 +389,10 @@ onMounted(() => {
                                             >
                                                 <p
                                                     :class="[
-                                                        'text-sm font-black tabular-nums',
+                                                        'text-sm font-semibold tabular-nums',
                                                         item.type === 'income'
-                                                            ? 'text-emerald-500'
-                                                            : 'text-rose-500',
+                                                            ? 'text-primary'
+                                                            : 'text-destructive',
                                                     ]"
                                                 >
                                                     {{
@@ -408,7 +408,7 @@ onMounted(() => {
                                                 <!-- Desktop hover delete button -->
                                                 <button
                                                     @click="deleteItem(item)"
-                                                    class="rounded-lg p-1.5 text-muted-foreground opacity-100 transition-all hover:bg-rose-500/10 hover:text-rose-500 md:opacity-0 md:group-hover:opacity-100"
+                                                    class="rounded-lg p-1.5 text-muted-foreground opacity-100 transition-colors hover:bg-destructive/10 hover:text-destructive md:opacity-0 md:group-hover:opacity-100"
                                                 >
                                                     <Trash2
                                                         class="h-3.5 w-3.5"

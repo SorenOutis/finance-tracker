@@ -65,7 +65,7 @@ const incomeForm = useForm({
     description: '',
     frequency: 'monthly',
     next_due_date: getYYYYMMDD(new Date()),
-    color: '#10b981',
+    color: '#0f6b52',
 });
 
 const editForm = useForm({
@@ -77,7 +77,7 @@ const editForm = useForm({
     frequency: 'monthly',
     next_due_date: '',
     is_active: true,
-    color: '#10b981',
+    color: '#0f6b52',
 });
 
 // Onboarding
@@ -144,7 +144,7 @@ const openEdit = (income: IncomeItem) => {
     editForm.frequency = income.frequency;
     editForm.next_due_date = income.next_due_date;
     editForm.is_active = income.is_active;
-    editForm.color = income.color || '#10b981';
+    editForm.color = income.color || '#0f6b52';
     showEditModal.value = true;
 };
 
@@ -256,7 +256,7 @@ const simpleGradient = (color: string | null, def: string) => {
                                 >
                             </div>
                             <h1
-                                class="font-display text-xl font-black tracking-tight text-foreground sm:text-2xl"
+                                class="font-display text-xl font-semibold tracking-tight text-foreground sm:text-2xl"
                             >
                                 My <span class="text-primary">Incomes</span>
                             </h1>
@@ -289,7 +289,7 @@ const simpleGradient = (color: string | null, def: string) => {
                         <div class="flex flex-shrink-0 items-center gap-3">
                             <button
                                 @click="showAddModal = true"
-                                class="group flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:bg-primary/90 active:scale-[0.98]"
+                                class="group flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-lg transition-colors hover:bg-primary/90 active:scale-[0.98]"
                             >
                                 <Plus
                                     class="h-3.5 w-3.5 transition-transform group-hover:rotate-90"
@@ -303,7 +303,7 @@ const simpleGradient = (color: string | null, def: string) => {
                     <div class="mt-3 flex flex-wrap gap-2">
                         <Link
                             href="/wallets"
-                            class="group flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/30 px-3 py-1.5 text-[11px] font-bold text-foreground transition-all hover:bg-muted/60"
+                            class="group flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/30 px-3 py-1.5 text-[11px] font-bold text-foreground transition-colors hover:bg-muted/60"
                         >
                             <CreditCard
                                 class="h-3.5 w-3.5 text-muted-foreground"
@@ -315,7 +315,7 @@ const simpleGradient = (color: string | null, def: string) => {
                         </Link>
                         <Link
                             href="/bills"
-                            class="group flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/30 px-3 py-1.5 text-[11px] font-bold text-foreground transition-all hover:bg-muted/60"
+                            class="group flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/30 px-3 py-1.5 text-[11px] font-bold text-foreground transition-colors hover:bg-muted/60"
                         >
                             <CalendarClock
                                 class="h-3.5 w-3.5 text-muted-foreground"
@@ -327,7 +327,7 @@ const simpleGradient = (color: string | null, def: string) => {
                         </Link>
                         <Link
                             href="/expenses"
-                            class="group flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/30 px-3 py-1.5 text-[11px] font-bold text-foreground transition-all hover:bg-muted/60"
+                            class="group flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/30 px-3 py-1.5 text-[11px] font-bold text-foreground transition-colors hover:bg-muted/60"
                         >
                             <ReceiptText
                                 class="h-3.5 w-3.5 text-muted-foreground"
@@ -351,9 +351,9 @@ const simpleGradient = (color: string | null, def: string) => {
                     <div
                         v-for="income in incomes"
                         :key="income.id"
-                        class="group relative overflow-hidden rounded-[18px] p-3 text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-xl sm:rounded-[24px] sm:p-5"
+                        class="group relative overflow-hidden rounded-[18px] p-3 text-white shadow-lg transition-colors duration-300 hover:-translate-y-1 hover:shadow-xl sm:rounded-[24px] sm:p-5"
                         :style="{
-                            background: simpleGradient(income.color, '#10b981'),
+                            background: simpleGradient(income.color, '#0f6b52'),
                         }"
                     >
                         <div
@@ -391,7 +391,7 @@ const simpleGradient = (color: string | null, def: string) => {
                                 </button>
                                 <button
                                     @click="deleteIncome(income.id)"
-                                    class="rounded-lg p-1.5 transition-colors hover:bg-red-500/40"
+                                    class="rounded-lg p-1.5 transition-colors hover:bg-destructive/40"
                                 >
                                     <Trash2 class="h-3.5 w-3.5" />
                                 </button>
@@ -401,7 +401,7 @@ const simpleGradient = (color: string | null, def: string) => {
                         <div class="space-y-3 sm:space-y-4">
                             <div class="flex flex-wrap items-baseline gap-1">
                                 <span
-                                    class="font-mono text-base font-black sm:text-2xl"
+                                    class="font-mono text-base font-semibold sm:text-2xl"
                                 >
                                     +{{ formatCurrency(income.amount) }}
                                 </span>
@@ -454,7 +454,7 @@ const simpleGradient = (color: string | null, def: string) => {
                     </p>
                     <button
                         @click="showAddModal = true"
-                        class="flex items-center gap-2 rounded-2xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:bg-primary/90 active:scale-[0.98]"
+                        class="flex items-center gap-2 rounded-2xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-lg transition-colors hover:bg-primary/90 active:scale-[0.98]"
                     >
                         <Plus class="h-4 w-4" /> Add Income
                     </button>

@@ -11,28 +11,28 @@ class CategorySeeder extends Seeder
      * Default expense categories with predefined colors and icons.
      */
     public static array $defaultExpenseCategories = [
-        ['name' => 'Groceries',     'color' => '#10B981', 'icon' => 'ShoppingCart',   'type' => 'expense', 'sort_order' => 1],
-        ['name' => 'Dining Out',    'color' => '#F59E0B', 'icon' => 'Utensils',       'type' => 'expense', 'sort_order' => 2],
-        ['name' => 'Transport',     'color' => '#3B82F6', 'icon' => 'MapPin',         'type' => 'expense', 'sort_order' => 3],
-        ['name' => 'Shopping',      'color' => '#EC4899', 'icon' => 'ShoppingBag',    'type' => 'expense', 'sort_order' => 4],
-        ['name' => 'Utilities',     'color' => '#6366F1', 'icon' => 'Zap',            'type' => 'expense', 'sort_order' => 5],
-        ['name' => 'Rent',          'color' => '#8B5CF6', 'icon' => 'Home',           'type' => 'expense', 'sort_order' => 6],
-        ['name' => 'Health',        'color' => '#EF4444', 'icon' => 'Heart',          'type' => 'expense', 'sort_order' => 7],
-        ['name' => 'Entertainment', 'color' => '#F97316', 'icon' => 'Film',           'type' => 'expense', 'sort_order' => 8],
-        ['name' => 'Education',     'color' => '#14B8A6', 'icon' => 'BookOpen',       'type' => 'expense', 'sort_order' => 9],
-        ['name' => 'Other',         'color' => '#6B7280', 'icon' => 'MoreHorizontal', 'type' => 'expense', 'sort_order' => 10],
+        ['name' => 'Groceries',     'color' => '#0f6b52', 'icon' => 'ShoppingCart',   'type' => 'expense', 'sort_order' => 1],
+        ['name' => 'Dining Out',    'color' => '#55605b', 'icon' => 'Utensils',       'type' => 'expense', 'sort_order' => 2],
+        ['name' => 'Transport',     'color' => '#0f6b52', 'icon' => 'MapPin',         'type' => 'expense', 'sort_order' => 3],
+        ['name' => 'Shopping',      'color' => '#55605b', 'icon' => 'ShoppingBag',    'type' => 'expense', 'sort_order' => 4],
+        ['name' => 'Utilities',     'color' => '#0f6b52', 'icon' => 'Zap',            'type' => 'expense', 'sort_order' => 5],
+        ['name' => 'Rent',          'color' => '#55605b', 'icon' => 'Home',           'type' => 'expense', 'sort_order' => 6],
+        ['name' => 'Health',        'color' => '#55605b', 'icon' => 'Heart',          'type' => 'expense', 'sort_order' => 7],
+        ['name' => 'Entertainment', 'color' => '#55605b', 'icon' => 'Film',           'type' => 'expense', 'sort_order' => 8],
+        ['name' => 'Education',     'color' => '#0f6b52', 'icon' => 'BookOpen',       'type' => 'expense', 'sort_order' => 9],
+        ['name' => 'Other',         'color' => '#55605b', 'icon' => 'MoreHorizontal', 'type' => 'expense', 'sort_order' => 10],
     ];
 
     /**
      * Default income categories with predefined colors and icons.
      */
     public static array $defaultIncomeCategories = [
-        ['name' => 'Salary',     'color' => '#10B981', 'icon' => 'Briefcase',      'type' => 'income', 'sort_order' => 1],
-        ['name' => 'Freelance',  'color' => '#3B82F6', 'icon' => 'Laptop',         'type' => 'income', 'sort_order' => 2],
-        ['name' => 'Business',   'color' => '#8B5CF6', 'icon' => 'Building',       'type' => 'income', 'sort_order' => 3],
-        ['name' => 'Investment', 'color' => '#F59E0B', 'icon' => 'TrendingUp',     'type' => 'income', 'sort_order' => 4],
-        ['name' => 'Gifts',      'color' => '#EC4899', 'icon' => 'Gift',           'type' => 'income', 'sort_order' => 5],
-        ['name' => 'Other',      'color' => '#6B7280', 'icon' => 'MoreHorizontal', 'type' => 'income', 'sort_order' => 6],
+        ['name' => 'Salary',     'color' => '#0f6b52', 'icon' => 'Briefcase',      'type' => 'income', 'sort_order' => 1],
+        ['name' => 'Freelance',  'color' => '#0f6b52', 'icon' => 'Laptop',         'type' => 'income', 'sort_order' => 2],
+        ['name' => 'Business',   'color' => '#55605b', 'icon' => 'Building',       'type' => 'income', 'sort_order' => 3],
+        ['name' => 'Investment', 'color' => '#55605b', 'icon' => 'TrendingUp',     'type' => 'income', 'sort_order' => 4],
+        ['name' => 'Gifts',      'color' => '#55605b', 'icon' => 'Gift',           'type' => 'income', 'sort_order' => 5],
+        ['name' => 'Other',      'color' => '#55605b', 'icon' => 'MoreHorizontal', 'type' => 'income', 'sort_order' => 6],
     ];
 
     /**

@@ -27,18 +27,18 @@ const severityColors: Record<
     string,
     { bg: string; text: string; dot: string }
 > = {
-    danger: { bg: 'bg-rose-500/10', text: 'text-rose-500', dot: 'bg-rose-500' },
+    danger: { bg: 'bg-destructive/10', text: 'text-destructive', dot: 'bg-destructive' },
     warning: {
-        bg: 'bg-amber-500/10',
-        text: 'text-amber-500',
-        dot: 'bg-amber-500',
+        bg: 'bg-primary/10',
+        text: 'text-primary',
+        dot: 'bg-primary',
     },
     success: {
-        bg: 'bg-emerald-500/10',
-        text: 'text-emerald-500',
-        dot: 'bg-emerald-500',
+        bg: 'bg-primary/10',
+        text: 'text-primary',
+        dot: 'bg-primary',
     },
-    info: { bg: 'bg-blue-500/10', text: 'text-blue-500', dot: 'bg-blue-500' },
+    info: { bg: 'bg-primary/10', text: 'text-primary', dot: 'bg-primary' },
 };
 
 const typeIcons: Record<string, any> = {
@@ -93,13 +93,13 @@ onUnmounted(() => {
     <div class="relative">
         <button
             @click.stop="togglePanel"
-            class="relative cursor-pointer rounded-lg border border-border/40 bg-card p-1.5 transition-all hover:bg-accent/30"
+            class="relative cursor-pointer rounded-lg border border-border/40 bg-card p-1.5 transition-colors hover:bg-accent/30"
             aria-label="Notifications"
         >
             <Bell class="h-3.5 w-3.5 text-muted-foreground" />
             <span
                 v-if="unreadCount > 0"
-                class="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 text-[7px] font-bold text-white ring-2 ring-card"
+                class="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-[7px] font-bold text-white ring-2 ring-card"
                 >{{ unreadCount > 9 ? '9+' : unreadCount }}</span
             >
         </button>

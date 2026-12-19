@@ -49,7 +49,7 @@ const emit = defineEmits<{
             <div
                 v-if="show"
                 :style="tooltipStyle"
-                class="fixed z-[200] w-full transition-all duration-500 ease-in-out px-6 sm:px-0"
+                class="fixed z-[200] w-full transition-colors duration-500 ease-in-out px-6 sm:px-0"
             >
                 <div
                     class="bg-white text-black shadow-[0_20px_50px_rgba(0,0,0,0.3)] rounded-xl overflow-visible mx-auto relative p-6 max-w-full"
@@ -58,7 +58,7 @@ const emit = defineEmits<{
                     <div
                         v-if="step !== 1 && step !== total"
                         :class="[
-                            'absolute left-1/2 -translate-x-1/2 w-4 h-4 bg-white rotate-45 transition-all duration-500',
+                            'absolute left-1/2 -translate-x-1/2 w-4 h-4 bg-white rotate-45 transition-colors duration-500',
                             tooltipSide === 'top' ? '-top-2' : '-bottom-2',
                         ]"
                     ></div>
@@ -90,13 +90,13 @@ const emit = defineEmits<{
                                 <button
                                     v-if="step > 1"
                                     @click="emit('prev')"
-                                    class="px-4 py-2 rounded-lg border border-black/10 text-xs font-bold hover:bg-black/5 transition-all"
+                                    class="px-4 py-2 rounded-lg border border-black/10 text-xs font-bold hover:bg-black/5 transition-colors"
                                 >
                                     ← Previous
                                 </button>
                                 <button
                                     @click="emit('next')"
-                                    class="px-6 py-2 rounded-lg bg-black text-white text-xs font-bold hover:bg-black/90 transition-all border-none"
+                                    class="px-6 py-2 rounded-lg bg-black text-white text-xs font-bold hover:bg-black/90 transition-colors border-none"
                                 >
                                     {{ step === total ? 'Get Started' : 'Next →' }}
                                 </button>

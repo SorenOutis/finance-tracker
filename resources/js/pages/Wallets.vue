@@ -126,18 +126,18 @@ const accountTypes = [
 ];
 
 const defaultColors: Record<string, string> = {
-    gcash: '#007DFE',
-    maya: '#00B274',
-    paypal: '#003087',
-    bank: '#1E3A5F',
-    cash: '#6B7280',
-    credit_card: '#18181B',
-    crypto: '#F7931A',
-    other: '#6366F1',
+    gcash: '#0f6b52',
+    maya: '#0f6b52',
+    paypal: '#55605b',
+    bank: '#55605b',
+    cash: '#55605b',
+    credit_card: '#2f3834',
+    crypto: '#55605b',
+    other: '#0f6b52',
 };
 
 const getCardGradient = (type: string, color: string | null) => {
-    const base = color || defaultColors[type] || '#6366F1';
+    const base = color || defaultColors[type] || '#0f6b52';
     return `linear-gradient(135deg, ${base} 0%, ${base}CC 50%, ${base}99 100%)`;
 };
 
@@ -176,7 +176,7 @@ const openEdit = (account: AccountItem) => {
     editingAccount.value = account;
     editForm.name = account.name;
     editForm.type = account.type;
-    editForm.color = account.color || defaultColors[account.type] || '#6366F1';
+    editForm.color = account.color || defaultColors[account.type] || '#0f6b52';
     editForm.initial_balance = account.initial_balance.toString();
     editForm.credit_limit = account.credit_limit?.toString() || '';
     editForm.currency = account.currency;
@@ -360,7 +360,7 @@ onMounted(() => {
                                 >
                             </div>
                             <h1
-                                class="font-display text-xl font-black tracking-tight text-foreground sm:text-2xl"
+                                class="font-display text-xl font-semibold tracking-tight text-foreground sm:text-2xl"
                             >
                                 My <span class="text-primary">Wallets</span>
                             </h1>
@@ -379,7 +379,7 @@ onMounted(() => {
                         <div class="flex flex-shrink-0 items-center gap-2">
                             <button
                                 @click="showAddModal = true"
-                                class="group flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:bg-primary/90 active:scale-[0.98]"
+                                class="group flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-lg transition-colors hover:bg-primary/90 active:scale-[0.98]"
                             >
                                 <Plus
                                     class="h-3.5 w-3.5 transition-transform group-hover:rotate-90"
@@ -393,7 +393,7 @@ onMounted(() => {
                     <div class="mt-3 flex flex-wrap gap-2">
                         <Link
                             href="/bills"
-                            class="group flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/30 px-3 py-1.5 text-[11px] font-bold text-foreground transition-all hover:bg-muted/60"
+                            class="group flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/30 px-3 py-1.5 text-[11px] font-bold text-foreground transition-colors hover:bg-muted/60"
                         >
                             <CalendarClock
                                 class="h-3.5 w-3.5 text-muted-foreground"
@@ -405,7 +405,7 @@ onMounted(() => {
                         </Link>
                         <Link
                             href="/expenses"
-                            class="group flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/30 px-3 py-1.5 text-[11px] font-bold text-foreground transition-all hover:bg-muted/60"
+                            class="group flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/30 px-3 py-1.5 text-[11px] font-bold text-foreground transition-colors hover:bg-muted/60"
                         >
                             <ReceiptText
                                 class="h-3.5 w-3.5 text-muted-foreground"
@@ -417,7 +417,7 @@ onMounted(() => {
                         </Link>
                         <Link
                             href="/incomes"
-                            class="group flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/30 px-3 py-1.5 text-[11px] font-bold text-foreground transition-all hover:bg-muted/60"
+                            class="group flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/30 px-3 py-1.5 text-[11px] font-bold text-foreground transition-colors hover:bg-muted/60"
                         >
                             <ArrowDownRight
                                 class="h-3.5 w-3.5 text-muted-foreground"
@@ -441,7 +441,7 @@ onMounted(() => {
                     <div
                         v-for="account in accounts"
                         :key="account.id"
-                        class="group relative cursor-default overflow-hidden rounded-[16px] p-3 text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:scale-[1.02] hover:shadow-2xl sm:rounded-[20px] sm:p-6 sm:shadow-xl"
+                        class="group relative cursor-default overflow-hidden rounded-[16px] p-3 text-white shadow-lg transition-colors duration-300 hover:-translate-y-1 hover:scale-[1.02] hover:shadow-2xl sm:rounded-[20px] sm:p-6 sm:shadow-xl"
                         :style="{
                             background: getCardGradient(
                                 account.type,
@@ -466,18 +466,18 @@ onMounted(() => {
 
                         <!-- Card actions -->
                         <div
-                            class="absolute top-4 right-4 z-20 flex items-center gap-1.5 opacity-100 transition-all md:opacity-0 md:group-hover:opacity-100"
+                            class="absolute top-4 right-4 z-20 flex items-center gap-1.5 opacity-100 transition-colors md:opacity-0 md:group-hover:opacity-100"
                         >
                             <button
                                 @click.stop="openEdit(account)"
-                                class="rounded-xl bg-white/20 p-2 text-white shadow-lg backdrop-blur-md transition-all hover:bg-white/30 active:scale-95"
+                                class="rounded-xl bg-white/20 p-2 text-white shadow-lg backdrop-blur-md transition-colors hover:bg-white/30 active:scale-95"
                                 title="Edit Wallet"
                             >
                                 <Pencil class="h-4 w-4" />
                             </button>
                             <button
                                 @click.stop="deleteAccount(account)"
-                                class="rounded-xl bg-white/20 p-2 text-white shadow-lg backdrop-blur-md transition-all hover:bg-red-500/60 active:scale-95"
+                                class="rounded-xl bg-white/20 p-2 text-white shadow-lg backdrop-blur-md transition-colors hover:bg-destructive/60 active:scale-95"
                                 title="Delete Wallet"
                             >
                                 <Trash2 class="h-4 w-4" />
@@ -500,7 +500,7 @@ onMounted(() => {
                                         }}
                                     </p>
                                     <h3
-                                        class="truncate text-xs leading-none font-black tracking-tight sm:text-xl"
+                                        class="truncate text-xs leading-none font-semibold tracking-tight sm:text-xl"
                                     >
                                         {{ account.name }}
                                     </h3>
@@ -509,7 +509,7 @@ onMounted(() => {
 
                             <!-- Balance -->
                             <p
-                                class="font-mono text-base leading-none font-black tracking-tight sm:text-3xl"
+                                class="font-mono text-base leading-none font-semibold tracking-tight sm:text-3xl"
                             >
                                 {{ formatCurrency(account.balance) }}
                             </p>
@@ -554,7 +554,7 @@ onMounted(() => {
                                     class="h-1.5 overflow-hidden rounded-full bg-white/20"
                                 >
                                     <div
-                                        class="h-full rounded-full bg-white/60 transition-all"
+                                        class="h-full rounded-full bg-white/60 transition-colors"
                                         :style="{
                                             width:
                                                 Math.min(
@@ -638,7 +638,7 @@ onMounted(() => {
                     </p>
                     <button
                         @click="showAddModal = true"
-                        class="flex items-center gap-2 rounded-2xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:bg-primary/90 active:scale-[0.98]"
+                        class="flex items-center gap-2 rounded-2xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-lg transition-colors hover:bg-primary/90 active:scale-[0.98]"
                     >
                         <Plus class="h-4 w-4" /> Add Wallet
                     </button>
@@ -685,7 +685,7 @@ onMounted(() => {
                         <Trash2 class="h-5 w-5" />
                     </div>
                     <DialogTitle
-                        class="font-display text-xl font-black tracking-tight text-foreground"
+                        class="font-display text-xl font-semibold tracking-tight text-foreground"
                         >Delete Wallet?</DialogTitle
                     >
                 </div>
@@ -704,13 +704,13 @@ onMounted(() => {
             <div class="mt-6 flex gap-3">
                 <button
                     @click="showDeleteModal = false"
-                    class="flex-1 rounded-2xl border border-border px-4 py-3 text-sm font-bold text-muted-foreground transition-all hover:bg-accent/50 active:scale-[0.98]"
+                    class="flex-1 rounded-2xl border border-border px-4 py-3 text-sm font-bold text-muted-foreground transition-colors hover:bg-accent/50 active:scale-[0.98]"
                 >
                     Cancel
                 </button>
                 <button
                     @click="confirmDelete"
-                    class="flex-1 rounded-2xl bg-destructive px-4 py-3 text-sm font-bold text-destructive-foreground shadow-lg shadow-destructive/20 transition-all hover:bg-destructive/90 active:scale-[0.98]"
+                    class="flex-1 rounded-2xl bg-destructive px-4 py-3 text-sm font-bold text-destructive-foreground shadow-lg shadow-destructive/20 transition-colors hover:bg-destructive/90 active:scale-[0.98]"
                 >
                     Delete Wallet
                 </button>

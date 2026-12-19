@@ -185,9 +185,9 @@ watch(() => props.receiptPreview, (val) => {
         />
 
         <!-- Error message -->
-        <div v-if="errorMsg" class="flex items-start gap-2 p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20">
-            <AlertCircle class="w-3.5 h-3.5 text-rose-500 shrink-0 mt-0.5" />
-            <p class="text-[10px] text-rose-600 font-medium">{{ errorMsg }}</p>
+        <div v-if="errorMsg" class="flex items-start gap-2 p-2.5 rounded-xl bg-destructive/10 border border-destructive/20">
+            <AlertCircle class="w-3.5 h-3.5 text-destructive shrink-0 mt-0.5" />
+            <p class="text-[10px] text-destructive font-medium">{{ errorMsg }}</p>
         </div>
 
         <!-- IDLE STATE: Show action buttons -->
@@ -195,13 +195,13 @@ watch(() => props.receiptPreview, (val) => {
             <button
                 v-if="hasCamera"
                 @click="startCamera"
-                class="flex items-center gap-1.5 rounded-xl border border-border/40 bg-muted/20 px-3 py-2 text-[10px] font-bold hover:bg-muted/40 transition-all active:scale-95"
+                class="flex items-center gap-1.5 rounded-xl border border-border/40 bg-muted/20 px-3 py-2 text-[10px] font-bold hover:bg-muted/40 transition-colors active:scale-95"
             >
                 <Camera class="w-3.5 h-3.5" /> Scan Receipt
             </button>
             <button
                 @click="openGallery"
-                class="flex items-center gap-1.5 rounded-xl border border-border/40 bg-muted/20 px-3 py-2 text-[10px] font-bold hover:bg-muted/40 transition-all active:scale-95"
+                class="flex items-center gap-1.5 rounded-xl border border-border/40 bg-muted/20 px-3 py-2 text-[10px] font-bold hover:bg-muted/40 transition-colors active:scale-95"
             >
                 <Image class="w-3.5 h-3.5" /> Upload Photo
             </button>
@@ -220,7 +220,7 @@ watch(() => props.receiptPreview, (val) => {
             <div class="absolute inset-4 border-2 border-dashed border-white/30 rounded-xl pointer-events-none"></div>
 
             <!-- Scanning line animation -->
-            <div class="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-teal-400/60 to-transparent animate-pulse pointer-events-none"></div>
+            <div class="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-primary/60 to-transparent animate-pulse pointer-events-none"></div>
 
             <!-- Instructions -->
             <div class="absolute top-3 left-1/2 -translate-x-1/2 bg-black/50 backdrop-blur-sm px-3 py-1 rounded-full">
@@ -258,14 +258,14 @@ watch(() => props.receiptPreview, (val) => {
                 <button @click="retake" class="p-1.5 rounded-lg bg-black/50 backdrop-blur-sm text-white hover:bg-black/70 transition-colors" title="Retake">
                     <Camera class="w-3.5 h-3.5" />
                 </button>
-                <button @click="clearPhoto" class="p-1.5 rounded-lg bg-black/50 backdrop-blur-sm text-white hover:bg-red-500/70 transition-colors" title="Remove">
+                <button @click="clearPhoto" class="p-1.5 rounded-lg bg-black/50 backdrop-blur-sm text-white hover:bg-destructive/70 transition-colors" title="Remove">
                     <Trash2 class="w-3.5 h-3.5" />
                 </button>
             </div>
 
             <!-- Badge -->
             <div class="absolute bottom-2 left-2 flex items-center gap-1 px-2 py-1 rounded-full bg-black/50 backdrop-blur-sm">
-                <Check class="w-3 h-3 text-emerald-400" />
+                <Check class="w-3 h-3 text-primary" />
                 <span class="text-[9px] font-bold text-white">Receipt attached</span>
             </div>
         </div>

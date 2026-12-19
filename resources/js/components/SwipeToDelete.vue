@@ -144,10 +144,10 @@ defineExpose({ close });
             <button
                 @click="confirmDelete"
                 :class="[
-                    'flex-1 flex items-center justify-center gap-1.5 font-bold text-white transition-all',
+                    'flex-1 flex items-center justify-center gap-1.5 font-bold text-white transition-colors',
                     confirming
-                        ? 'bg-red-600 text-[11px] px-3'
-                        : 'bg-red-500 hover:bg-red-600 text-[10px]'
+                        ? 'bg-destructive text-[11px] px-3'
+                        : 'bg-destructive hover:bg-destructive text-[10px]'
                 ]"
             >
                 <Trash2 class="w-4 h-4 shrink-0" />

@@ -31,10 +31,10 @@ const quickAddOptions: QuickAddOption[] = [
 ];
 
 const accentClasses: Record<Accent, { iconBg: string; iconText: string }> = {
-    indigo:  { iconBg: 'bg-indigo-500/10',  iconText: 'text-indigo-500'  },
-    amber:   { iconBg: 'bg-amber-500/10',   iconText: 'text-amber-500'   },
-    rose:    { iconBg: 'bg-rose-500/10',    iconText: 'text-rose-500'    },
-    emerald: { iconBg: 'bg-emerald-500/10', iconText: 'text-emerald-500' },
+    indigo:  { iconBg: 'bg-primary/10',  iconText: 'text-primary'  },
+    amber:   { iconBg: 'bg-primary/10',   iconText: 'text-primary'   },
+    rose:    { iconBg: 'bg-destructive/10',    iconText: 'text-destructive'    },
+    emerald: { iconBg: 'bg-primary/10', iconText: 'text-primary' },
 };
 
 const triggerAdd = (option: QuickAddOption) => {

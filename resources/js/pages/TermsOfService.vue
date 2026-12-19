@@ -201,14 +201,7 @@ onMounted(() => {
         </div>
 
         <!-- Background glows -->
-        <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-            <div
-                class="absolute -top-[15%] -left-[10%] h-[50%] w-[50%] rounded-full bg-primary/6 blur-[150px]"
-            ></div>
-            <div
-                class="absolute top-[40%] -right-[5%] h-[35%] w-[35%] rounded-full bg-blue-500/5 blur-[130px]"
-            ></div>
-        </div>
+
 
         <!-- ============ HEADER ============ -->
         <header
@@ -222,14 +215,14 @@ onMounted(() => {
                     class="group flex shrink-0 items-center gap-2"
                 >
                     <div
-                        class="flex h-7 w-7 items-center justify-center rounded-xl bg-primary shadow-lg shadow-primary/20 transition-shadow group-hover:shadow-primary/30 sm:h-8 sm:w-8"
+                        class="flex h-7 w-7 items-center justify-center rounded-xl bg-primary shadow-sm transition-shadow sm:h-8 sm:w-8"
                     >
                         <ArrowUpRight
                             class="size-3.5 text-primary-foreground sm:size-4"
                         />
                     </div>
                     <span
-                        class="font-display hidden text-sm font-black tracking-tight text-foreground sm:inline sm:text-base"
+                        class="font-display hidden text-sm font-semibold tracking-tight text-foreground sm:inline sm:text-base"
                         >Finance Tracker</span
                     >
                 </Link>
@@ -250,20 +243,20 @@ onMounted(() => {
                     <template v-if="isAuthenticated">
                         <Link
                             :href="home()"
-                            class="rounded-full bg-primary px-4 py-1.5 text-xs font-bold text-primary-foreground transition-all hover:shadow-lg hover:shadow-primary/20 active:scale-[0.98]"
+                            class="rounded-full bg-primary px-4 py-1.5 text-xs font-bold text-primary-foreground transition-colors hover:shadow-lg active:scale-[0.98]"
                             >Dashboard</Link
                         >
                     </template>
                     <template v-else>
                         <Link
                             :href="home()"
-                            class="px-3 py-1.5 text-xs font-bold text-muted-foreground transition-all hover:text-foreground"
+                            class="px-3 py-1.5 text-xs font-bold text-muted-foreground transition-colors hover:text-foreground"
                             >Get Started</Link
                         >
                     </template>
                     <button
                         @click="toggleTheme"
-                        class="ml-1 inline-flex min-h-[32px] min-w-[32px] items-center justify-center rounded-full border border-border/30 bg-card/20 p-2 text-xs text-foreground transition-colors hover:bg-card/50 sm:p-1.5"
+                        class="ml-1 inline-flex min-h-[32px] min-w-[32px] items-center justify-center rounded-full border border-border/30 bg-card/60 p-2 text-xs text-foreground transition-colors hover:bg-card/50 sm:p-1.5"
                         :aria-label="`Switch to ${resolvedAppearance === 'dark' ? 'light' : 'dark'} mode`"
                     >
                         <Sun
@@ -278,12 +271,12 @@ onMounted(() => {
                 <div class="flex items-center gap-1.5 md:hidden">
                     <Link
                         :href="home()"
-                        class="flex min-h-[36px] items-center px-2 py-2 text-xs font-bold text-muted-foreground transition-all hover:text-foreground"
+                        class="flex min-h-[36px] items-center px-2 py-2 text-xs font-bold text-muted-foreground transition-colors hover:text-foreground"
                         >Home</Link
                     >
                     <button
                         @click="toggleTheme"
-                        class="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-full border border-border/30 bg-card/20 p-2 text-xs text-foreground transition-colors hover:bg-card/50"
+                        class="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-full border border-border/30 bg-card/60 p-2 text-xs text-foreground transition-colors hover:bg-card/50"
                         :aria-label="`Switch to ${resolvedAppearance === 'dark' ? 'light' : 'dark'} mode`"
                     >
                         <Sun
@@ -294,7 +287,7 @@ onMounted(() => {
                     </button>
                     <button
                         @click="mobileMenuOpen = !mobileMenuOpen"
-                        class="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-full border border-border/30 bg-card/20 p-2 text-xs text-foreground transition-colors hover:bg-card/50"
+                        class="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-full border border-border/30 bg-card/60 p-2 text-xs text-foreground transition-colors hover:bg-card/50"
                         aria-label="Toggle menu"
                     >
                         <svg
@@ -325,10 +318,10 @@ onMounted(() => {
 
             <!-- Mobile menu dropdown -->
             <Transition
-                enter-active-class="transition-all duration-300 ease-out"
+                enter-active-class="transition-colors duration-300 ease-out"
                 enter-from-class="opacity-0 -translate-y-4"
                 enter-to-class="opacity-100 translate-y-0"
-                leave-active-class="transition-all duration-200 ease-in"
+                leave-active-class="transition-colors duration-200 ease-in"
                 leave-from-class="opacity-100 translate-y-0"
                 leave-to-class="opacity-0 -translate-y-4"
             >
@@ -356,7 +349,7 @@ onMounted(() => {
                         <Link
                             :href="home()"
                             @click="mobileMenuOpen = false"
-                            class="block w-full rounded-xl bg-primary px-5 py-2.5 text-center text-sm font-bold text-primary-foreground transition-all hover:shadow-lg hover:shadow-primary/20"
+                            class="block w-full rounded-xl bg-primary px-5 py-2.5 text-center text-sm font-bold text-primary-foreground transition-colors hover:shadow-lg"
                             >Get Started</Link
                         >
                     </div>
@@ -376,9 +369,9 @@ onMounted(() => {
                     Terms of Service
                 </div>
                 <h1
-                    class="legal-title font-display mt-4 text-2xl font-black tracking-tight text-foreground sm:mt-5 sm:text-3xl md:text-4xl lg:text-5xl"
+                    class="legal-title font-display mt-4 text-2xl font-semibold tracking-tight text-foreground sm:mt-5 sm:text-3xl md:text-4xl lg:text-5xl"
                 >
-                    Terms of <span class="text-primary italic">Service</span>
+                    Terms of <span class="text-primary">Service</span>
                 </h1>
                 <p
                     class="legal-meta mt-2 text-[11px] font-medium text-muted-foreground/60 sm:text-[11px]"
@@ -406,10 +399,10 @@ onMounted(() => {
                 />
             </button>
             <Transition
-                enter-active-class="transition-all duration-200 ease-out"
+                enter-active-class="transition-colors duration-200 ease-out"
                 enter-from-class="opacity-0 max-h-0"
                 enter-to-class="opacity-100 max-h-[320px]"
-                leave-active-class="transition-all duration-150 ease-in"
+                leave-active-class="transition-colors duration-150 ease-in"
                 leave-from-class="opacity-100 max-h-[320px]"
                 leave-to-class="opacity-0 max-h-0"
             >
@@ -440,7 +433,7 @@ onMounted(() => {
                     class="legal-section space-y-5 text-xs leading-relaxed text-muted-foreground/80 sm:space-y-8 sm:text-sm"
                 >
                     <div
-                        class="rounded-2xl border border-border/20 bg-card/20 p-4 backdrop-blur-sm sm:p-6"
+                        class="rounded-2xl border border-border/20 bg-card/60 p-4 backdrop-blur-sm sm:p-6"
                     >
                         <p class="font-medium text-foreground/80">
                             By using Finance Tracker, you agree to these terms.
@@ -753,17 +746,17 @@ onMounted(() => {
 
         <!-- ============ BACK TO TOP ============ -->
         <Transition
-            enter-active-class="transition-all duration-300 ease-out"
+            enter-active-class="transition-colors duration-300 ease-out"
             enter-from-class="opacity-0 translate-y-4 scale-95"
             enter-to-class="opacity-100 translate-y-0 scale-100"
-            leave-active-class="transition-all duration-200 ease-in"
+            leave-active-class="transition-colors duration-200 ease-in"
             leave-from-class="opacity-100 translate-y-0 scale-100"
             leave-to-class="opacity-0 translate-y-4 scale-95"
         >
             <button
                 v-if="showBackToTop"
                 @click="scrollToTop"
-                class="fixed right-4 bottom-6 z-50 flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/25 transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/30 active:scale-95 sm:right-8 sm:bottom-8 sm:h-11 sm:w-11"
+                class="fixed right-4 bottom-6 z-50 flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-colors hover:-translate-y-0.5 hover:shadow-xl active:scale-95 sm:right-8 sm:bottom-8 sm:h-11 sm:w-11"
                 aria-label="Back to top"
             >
                 <ArrowUp class="size-4 sm:size-4.5" />

@@ -97,7 +97,7 @@ watch(
         </SidebarGroupLabel>
         <SidebarMenu
             v-show="isGroupOpen(group.title)"
-            class="transition-all duration-200"
+            class="transition-colors duration-200"
         >
             <SidebarMenuItem v-for="item in group.items" :key="item.title">
                 <SidebarMenuButton

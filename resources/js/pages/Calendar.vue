@@ -156,27 +156,27 @@ const monthBills = computed(() => {
 const eventStyles = (type: CalendarItem['type']) => {
     if (type === 'income') {
         return {
-            dot: 'bg-emerald-500',
-            chip: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
-            text: 'text-emerald-600 dark:text-emerald-400',
-            row: 'bg-emerald-500/5',
+            dot: 'bg-primary',
+            chip: 'bg-primary/10 text-primary dark:text-primary',
+            text: 'text-primary dark:text-primary',
+            row: 'bg-primary/5',
             sign: '+',
         };
     }
     if (type === 'bill') {
         return {
-            dot: 'bg-amber-500',
-            chip: 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
-            text: 'text-amber-600 dark:text-amber-400',
-            row: 'bg-amber-500/5',
+            dot: 'bg-primary',
+            chip: 'bg-primary/10 text-primary dark:text-primary',
+            text: 'text-primary dark:text-primary',
+            row: 'bg-primary/5',
             sign: '•',
         };
     }
     return {
-        dot: 'bg-rose-500',
-        chip: 'bg-rose-500/10 text-rose-600 dark:text-rose-400',
-        text: 'text-rose-600 dark:text-rose-400',
-        row: 'bg-rose-500/5',
+        dot: 'bg-destructive',
+        chip: 'bg-destructive/10 text-destructive dark:text-destructive',
+        text: 'text-destructive dark:text-destructive',
+        row: 'bg-destructive/5',
         sign: '-',
     };
 };
@@ -294,7 +294,7 @@ const addExpense = (data: any) => {
                             class="flex items-center gap-1.5 rounded-full border border-border/40 bg-muted/20 px-2.5 py-1 font-medium"
                         >
                             <span
-                                class="h-2 w-2 rounded-full bg-emerald-500"
+                                class="h-2 w-2 rounded-full bg-primary"
                             ></span>
                             <span class="text-muted-foreground">In</span>
                             <span class="font-semibold">{{
@@ -305,7 +305,7 @@ const addExpense = (data: any) => {
                             class="flex items-center gap-1.5 rounded-full border border-border/40 bg-muted/20 px-2.5 py-1 font-medium"
                         >
                             <span
-                                class="h-2 w-2 rounded-full bg-rose-500"
+                                class="h-2 w-2 rounded-full bg-destructive"
                             ></span>
                             <span class="text-muted-foreground">Out</span>
                             <span class="font-semibold">{{
@@ -316,7 +316,7 @@ const addExpense = (data: any) => {
                             class="flex items-center gap-1.5 rounded-full border border-border/40 bg-muted/20 px-2.5 py-1 font-medium"
                         >
                             <span
-                                class="h-2 w-2 rounded-full bg-amber-500"
+                                class="h-2 w-2 rounded-full bg-primary"
                             ></span>
                             <span class="text-muted-foreground">Bills</span>
                             <span class="font-semibold">{{
@@ -400,7 +400,7 @@ const addExpense = (data: any) => {
                             :key="day"
                             type="button"
                             @click="selectDay(day)"
-                            class="relative flex min-h-[52px] flex-col rounded-xl p-1.5 text-left transition-all duration-200 sm:min-h-[84px] sm:p-2"
+                            class="relative flex min-h-[52px] flex-col rounded-xl p-1.5 text-left transition-colors duration-200 sm:min-h-[84px] sm:p-2"
                             :class="[
                                 isToday(day)
                                     ? 'bg-primary/5 ring-2 ring-primary/50'
@@ -465,19 +465,19 @@ const addExpense = (data: any) => {
                     >
                         <span class="flex items-center gap-1.5"
                             ><span
-                                class="h-2 w-2 rounded-full bg-emerald-500"
+                                class="h-2 w-2 rounded-full bg-primary"
                             ></span>
                             Income</span
                         >
                         <span class="flex items-center gap-1.5"
                             ><span
-                                class="h-2 w-2 rounded-full bg-rose-500"
+                                class="h-2 w-2 rounded-full bg-destructive"
                             ></span>
                             Expense</span
                         >
                         <span class="flex items-center gap-1.5"
                             ><span
-                                class="h-2 w-2 rounded-full bg-amber-500"
+                                class="h-2 w-2 rounded-full bg-primary"
                             ></span>
                             Bill due</span
                         >
@@ -496,7 +496,7 @@ const addExpense = (data: any) => {
                             <div class="flex items-center gap-1">
                                 <button
                                     @click="openAddForSelectedDay"
-                                    class="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-[10px] font-semibold text-primary-foreground transition-all hover:opacity-90 active:scale-95"
+                                    class="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-[10px] font-semibold text-primary-foreground transition-colors hover:opacity-90 active:scale-95"
                                 >
                                     <Plus class="h-3 w-3" /> Add
                                 </button>

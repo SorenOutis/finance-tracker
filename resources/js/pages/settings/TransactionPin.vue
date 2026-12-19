@@ -78,7 +78,7 @@ const breadcrumbItems: BreadcrumbItem[] = [
                     <Button type="submit" :disabled="processing">{{
                         processing ? 'Saving…' : 'Save transaction PIN'
                     }}</Button>
-                    <p v-if="recentlySuccessful" class="text-sm text-green-600">
+                    <p v-if="recentlySuccessful" class="text-sm text-primary">
                         Transaction PIN saved.
                     </p>
                 </Form>
