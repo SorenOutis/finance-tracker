@@ -286,6 +286,14 @@ class FinanceAuditTest extends TestCase
 
     // ─── Import preview ──────────────────────────────────────────
 
+    public function test_import_page_exposes_csrf_token_meta_for_fetch_requests(): void
+    {
+        $this->actingAs($this->user)
+            ->get(route('import'))
+            ->assertOk()
+            ->assertSee('name="csrf-token"', false);
+    }
+
     public function test_import_preview_returns_raw_rows_for_mapping_table(): void
     {
         $csv = "date,amount,description\n2026-01-15,-100,Lunch\n2026-01-16,500,Refund";
@@ -317,5 +325,45 @@ class FinanceAuditTest extends TestCase
             ->assertJsonPath('sample.0.0', '2026-01-15')
             ->assertJsonPath('sample.0.2', 'Lunch')
             ->assertJsonPath('total', 2);
+    }
+
+    public function test_import_process_uses_preview_file_and_creates_transactions(): void
+    {
+        $csv = "Date,Description,Amount,Category\n2026-12-18,Lunch,-12.34,Dining\n2026-12-19,Refund,500,Other";
+        $file = UploadedFile::fake()->createWithContent('transactions.csv', $csv);
+
+        $this->actingAs($this->user)
+            ->post(route('import.preview'), [
+                'file' => $file,
+                'has_header' => true,
+            ])
+            ->assertOk();
+
+        $this->actingAs($this->user)
+            ->postJson(route('import.process'), [
+                'mapping' => [
+                    'date' => 'Date',
+                    'amount' => 'Amount',
+                    'description' => 'Description',
+                    'category' => 'Category',
+                ],
+                'has_header' => true,
+            ])
+            ->assertOk()
+            ->assertJsonPath('imported', 2)
+            ->assertJsonPath('total', 2);
+
+        $this->assertDatabaseHas('expenses', [
+            'user_id' => $this->user->id,
+            'amount' => 12.34,
+            'category' => 'Dining',
+            'description' => 'Lunch',
+        ]);
+        $this->assertDatabaseHas('incomes', [
+            'user_id' => $this->user->id,
+            'amount' => 500,
+            'category' => 'Other',
+            'description' => 'Refund',
+        ]);
     }
 }

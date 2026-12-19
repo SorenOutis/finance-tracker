@@ -102,7 +102,10 @@ const handleFileSelect = async (e: Event) => {
     try {
         const resp = await fetch('/import/preview', {
             method: 'POST',
-            headers: { 'X-CSRF-TOKEN': csrfToken },
+            headers: {
+                Accept: 'application/json',
+                'X-CSRF-TOKEN': csrfToken,
+            },
             body: formData,
         });
 
@@ -145,7 +148,10 @@ const handleImport = async () => {
     try {
         const resp = await fetch('/import/process', {
             method: 'POST',
-            headers: { 'X-CSRF-TOKEN': csrfToken },
+            headers: {
+                Accept: 'application/json',
+                'X-CSRF-TOKEN': csrfToken,
+            },
             body: formData,
         });
 
@@ -286,6 +292,14 @@ const resetImport = () => {
                         <span class="text-[10px] text-muted-foreground"
                             >Parsing file...</span
                         >
+                    </div>
+
+                    <div
+                        v-if="errorMsg"
+                        class="mx-auto mt-4 flex max-w-xs items-center justify-center gap-2 rounded-xl border border-rose-500/20 bg-rose-500/10 p-2.5 text-[10px] font-medium text-rose-600"
+                    >
+                        <AlertCircle class="h-3.5 w-3.5 shrink-0" />
+                        {{ errorMsg }}
                     </div>
 
                     <div class="mt-5 flex flex-wrap justify-center gap-3">
