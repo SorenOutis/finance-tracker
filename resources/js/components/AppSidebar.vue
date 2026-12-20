@@ -2,11 +2,17 @@
 import { Link } from '@inertiajs/vue3';
 import {
     CalendarClock,
+    CalendarDays,
+    CalendarRange,
     CreditCard,
+    History,
+    Landmark,
     LayoutGrid,
     LineChart,
+    PiggyBank,
     ReceiptText,
     Settings,
+    Wallet,
 } from 'lucide-vue-next';
 import AppLogo from '@/components/AppLogo.vue';
 import NavMain from '@/components/NavMain.vue';
@@ -22,6 +28,7 @@ import {
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { dashboard, analytics } from '@/routes';
+import { edit as editProfile } from '@/routes/profile';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
@@ -29,7 +36,10 @@ const mainNavItems: NavItem[] = [
         title: 'Overview',
         href: dashboard(),
         icon: LayoutGrid,
-        match: ['/history', '/calendar'],
+        children: [
+            { title: 'History', href: '/history', icon: History },
+            { title: 'Calendar', href: '/calendar', icon: CalendarDays },
+        ],
     },
     {
         title: 'Wallets',
@@ -40,19 +50,22 @@ const mainNavItems: NavItem[] = [
         title: 'Transactions',
         href: '/expenses',
         icon: ReceiptText,
-        match: ['/incomes'],
+        children: [{ title: 'Income', href: '/incomes', icon: Wallet }],
     },
     {
         title: 'Bills',
         href: '/bills',
         icon: CalendarClock,
-        match: ['/envelopes'],
+        children: [{ title: 'Envelopes', href: '/envelopes', icon: PiggyBank }],
     },
     {
         title: 'Insights',
         href: analytics(),
         icon: LineChart,
-        match: ['/yearly', '/assets'],
+        children: [
+            { title: 'Yearly', href: '/yearly', icon: CalendarRange },
+            { title: 'Assets', href: '/assets', icon: Landmark },
+        ],
     },
 ];
 
@@ -88,8 +101,9 @@ const isSettingsActive = () =>
                         as-child
                         :is-active="isSettingsActive()"
                         tooltip="Settings"
+                        class="h-9 rounded-lg px-2.5 data-[active=true]:bg-primary/10 data-[active=true]:font-semibold data-[active=true]:text-primary"
                     >
-                        <Link href="/settings/profile">
+                        <Link :href="editProfile()">
                             <Settings />
                             <span>Settings</span>
                         </Link>
