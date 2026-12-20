@@ -169,7 +169,7 @@ watch(
                 w-full max-w-none rounded-b-none rounded-t-[24px]
                 md:top-auto md:bottom-6 md:left-[50%] md:right-auto
                 md:translate-x-[-50%] md:translate-y-0
-                md:max-w-[520px] md:rounded-[24px]
+                md:max-w-130 md:rounded-3xl
             "
         >
             <!-- ============================================================
@@ -193,7 +193,7 @@ watch(
                     <div class="flex items-center justify-between">
                         <div :class="['flex items-center gap-2 rounded-full px-2.5 py-1', accent.soft]">
                             <component :is="accent.icon" :class="['h-3.5 w-3.5', accent.fg]" />
-                            <span :class="['text-[10px] font-semibold uppercase tracking-wider', accent.fg]">
+                            <span :class="['text-[10px] font-semibold', accent.fg]">
                                 {{ accent.label }}
                             </span>
                         </div>
@@ -217,7 +217,7 @@ watch(
                             pattern="[0-9]*\.?[0-9]*"
                             placeholder="0"
                             autocomplete="off"
-                            class="w-full max-w-[260px] bg-transparent text-center text-[44px] font-semibold leading-none tracking-tight tabular-nums text-foreground placeholder:text-muted-foreground/40 outline-none"
+                            class="w-full max-w-65 bg-transparent text-center text-[44px] font-semibold leading-none tabular-nums text-foreground placeholder:text-muted-foreground/40 outline-none"
                         />
                     </div>
                     <div class="mt-3 flex flex-wrap items-center justify-center gap-1.5">
@@ -235,7 +235,7 @@ watch(
 
                 <!-- Scroll body -->
                 <div class="min-h-0 flex-1 overflow-y-auto px-5 pb-3 scrollbar-hide">
-                    <p class="mb-2 px-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Category</p>
+                    <p class="mb-2 px-0.5 text-[10px] font-semibold text-muted-foreground">Category</p>
                     <div class="mb-4 grid grid-cols-4 gap-2">
                         <button
                             v-for="cat in categories"
@@ -269,7 +269,7 @@ watch(
                     </div>
 
                     <div v-if="accounts?.length" class="mb-4">
-                        <p class="mb-2 px-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Wallet</p>
+                        <p class="mb-2 px-0.5 text-[10px] font-semibold text-muted-foreground">Wallet</p>
                         <div class="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 scrollbar-hide">
                             <button
                                 v-for="acc in accounts"
@@ -295,7 +295,7 @@ watch(
                         >
                             <Calendar class="h-4 w-4 shrink-0 text-primary" />
                             <div class="min-w-0 flex-1">
-                                <span class="block text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/80">Date</span>
+                                <span class="block text-[9px] font-semibold text-muted-foreground/80">Date</span>
                                 <span class="text-sm font-semibold text-foreground">
                                     {{ new Date(date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) }}
                                 </span>
@@ -308,7 +308,7 @@ watch(
                         <label class="flex items-center gap-3 rounded-2xl border border-border/60 bg-muted/30 px-3.5 py-2.5 transition-colors focus-within:border-primary/60 focus-within:bg-muted/50">
                             <FileText class="h-4 w-4 shrink-0 text-primary" />
                             <div class="min-w-0 flex-1">
-                                <span class="block text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/80">Note</span>
+                                <span class="block text-[9px] font-semibold text-muted-foreground/80">Note</span>
                                 <input
                                     v-model="description"
                                     type="text"
@@ -372,7 +372,7 @@ watch(
                             <component :is="accent.icon" :class="['h-4.5 w-4.5', accent.fg]" />
                         </div>
                         <div>
-                            <h2 class="text-base font-bold tracking-tight text-foreground">
+                            <h2 class="text-base font-bold text-foreground">
                                 Add {{ accent.verb }}
                             </h2>
                             <p class="text-[11px] font-medium text-muted-foreground">
@@ -391,7 +391,7 @@ watch(
 
                 <!-- Hero amount banner -->
                 <div class="border-b border-border/40 bg-muted/15 px-7 py-6">
-                    <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                    <p class="text-[10px] font-semibold text-muted-foreground">
                         {{ accent.label }}
                     </p>
                     <div class="mt-1 flex items-baseline gap-2">
@@ -405,7 +405,7 @@ watch(
                             pattern="[0-9]*\.?[0-9]*"
                             placeholder="0"
                             autocomplete="off"
-                            class="w-full bg-transparent text-[48px] font-semibold leading-none tracking-tight tabular-nums text-foreground placeholder:text-muted-foreground/30 outline-none"
+                            class="w-full bg-transparent text-[48px] font-semibold leading-none tabular-nums text-foreground placeholder:text-muted-foreground/30 outline-none"
                         />
                     </div>
                     <div class="mt-3 flex flex-wrap gap-1.5">
@@ -423,7 +423,7 @@ watch(
 
                 <!-- Body -->
                 <div class="min-h-0 flex-1 overflow-y-auto px-7 py-5 scrollbar-hide">
-                    <p class="mb-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Category</p>
+                    <p class="mb-2 text-[10px] font-semibold text-muted-foreground">Category</p>
                     <div class="grid grid-cols-4 gap-2">
                         <button
                             v-for="cat in categories"
@@ -457,7 +457,7 @@ watch(
                     </div>
 
                     <div v-if="accounts?.length" class="mt-4">
-                        <p class="mb-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Wallet</p>
+                        <p class="mb-2 text-[10px] font-semibold text-muted-foreground">Wallet</p>
                         <div class="flex flex-wrap gap-1.5">
                             <button
                                 v-for="acc in accounts"
@@ -480,7 +480,7 @@ watch(
                         <label class="flex items-center gap-3 rounded-xl border border-border/60 bg-background px-3.5 py-2.5 transition-colors focus-within:border-primary/60">
                             <Calendar class="h-4 w-4 shrink-0 text-primary" />
                             <div class="min-w-0 flex-1">
-                                <span class="block text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/80">Date</span>
+                                <span class="block text-[9px] font-semibold text-muted-foreground/80">Date</span>
                                 <input
                                     v-model="date"
                                     type="date"
@@ -495,7 +495,7 @@ watch(
                         <label class="flex items-center gap-3 rounded-xl border border-border/60 bg-background px-3.5 py-2.5 transition-colors focus-within:border-primary/60">
                             <FileText class="h-4 w-4 shrink-0 text-primary" />
                             <div class="min-w-0 flex-1">
-                                <span class="block text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/80">Note</span>
+                                <span class="block text-[9px] font-semibold text-muted-foreground/80">Note</span>
                                 <input
                                     v-model="description"
                                     type="text"

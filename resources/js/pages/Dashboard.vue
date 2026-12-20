@@ -25,9 +25,6 @@ import {
     Coins,
     Bitcoin,
     MoreHorizontal,
-    Sun,
-    SunDim,
-    Moon,
     ChevronDown,
 } from 'lucide-vue-next';
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
@@ -35,6 +32,7 @@ import { Line as LineChart } from 'vue-chartjs';
 import MonthPickerSheet from '@/components/MonthPickerSheet.vue';
 import PullToRefresh from '@/components/PullToRefresh.vue';
 import RecurringEntryModal from '@/components/RecurringEntryModal.vue';
+import SectionTabs from '@/components/SectionTabs.vue';
 import DashboardSkeleton from '@/components/Skeletons/DashboardSkeleton.vue';
 import TransactionModal from '@/components/TransactionModal.vue';
 import {
@@ -534,7 +532,7 @@ const startOnboardingFromWelcome = () => {
 
 const highlightClass = (targetStep: number) => {
     if (!showOnboarding.value || onboardingStep.value !== targetStep) return '';
-    return `onboarding-target-${targetStep} relative z-[100] ring-4 ring-primary ring-offset-4 ring-offset-background rounded-[20px] transition-colors duration-500 bg-background scale-[1.02] pointer-events-auto`;
+    return `onboarding-target-${targetStep} relative z-[100] ring-4 ring-primary ring-offset-4 ring-offset-background rounded-[20px] transition-colors duration-500 bg-background pointer-events-auto`;
 };
 
 // Remove getTooltipPosition computed as we now use tooltipStyle
@@ -596,14 +594,8 @@ const walletDefColors: Record<string, string> = {
     crypto: '#55605b',
     other: '#0f6b52',
 };
-const walletGradient = (type: string, color: string | null) => {
-    const b = color || walletDefColors[type] || '#0f6b52';
-    return `linear-gradient(135deg, ${b} 0%, ${b}CC 50%, ${b}99 100%)`;
-};
-const simpleGradient = (color: string | null, def: string) => {
-    const b = color || def;
-    return `linear-gradient(135deg, ${b} 0%, ${b}CC 50%, ${b}99 100%)`;
-};
+const walletGradient = (type: string, color: string | null) => color || walletDefColors[type] || '#0f6b52';
+const simpleGradient = (color: string | null, def: string) => color || def;
 const walletIcon = (type: string) =>
     ({
         gcash: Smartphone,
@@ -780,15 +772,6 @@ const refreshDashboard = () => {
     });
 };
 
-const greeting = computed(() => {
-    const h = new Date().getHours();
-    return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
-});
-const greetingIcon = computed(() => {
-    const h = new Date().getHours();
-    return h < 12 ? Sun : h < 17 ? SunDim : Moon;
-});
-
 const financialTips = [
     'Save 20% of your income for long-term goals.',
     'Track every expense to understand your spending habits.',
@@ -822,11 +805,18 @@ const formatDate = (dateStr: string) => {
         year: 'numeric',
     });
 };
+
 </script>
 
 <template>
     <Head title="Dashboard" />
     <AppLayout :breadcrumbs="breadcrumbs">
+        <div class="px-4 pt-4 sm:px-8 sm:pt-6">
+            <SectionTabs
+                :tabs="[{ title: 'Overview', href: '/dashboard' }, { title: 'History', href: '/history' }, { title: 'Calendar', href: '/calendar' }]"
+            />
+        </div>
+
         <template v-if="isLoading">
             <DashboardSkeleton />
         </template>
@@ -863,7 +853,7 @@ const formatDate = (dateStr: string) => {
                             class="fixed z-[200] w-full px-6 transition-colors duration-500 ease-in-out sm:px-0"
                         >
                             <div
-                                class="relative mx-auto max-w-full overflow-visible rounded-xl bg-white p-6 text-black shadow-[0_20px_50px_rgba(0,0,0,0.3)]"
+                                class="relative mx-auto max-w-full overflow-visible rounded-xl bg-card p-6 text-foreground shadow-lg"
                             >
                                 <!-- Arrow/Beak -->
                                 <div
@@ -872,7 +862,7 @@ const formatDate = (dateStr: string) => {
                                         onboardingStep !== 5
                                     "
                                     :class="[
-                                        'absolute left-1/2 h-4 w-4 -translate-x-1/2 rotate-45 bg-white transition-colors duration-500',
+                                        'absolute left-1/2 h-4 w-4 -translate-x-1/2 rotate-45 bg-card transition-colors duration-500',
                                         tooltipSide === 'top'
                                             ? '-top-2'
                                             : '-bottom-2',
@@ -882,7 +872,7 @@ const formatDate = (dateStr: string) => {
                                 <!-- Close button -->
                                 <button
                                     @click="completeOnboarding"
-                                    class="absolute top-4 right-4 text-black/40 transition-colors hover:text-black"
+                                    class="absolute top-4 right-4 text-muted-foreground transition-colors hover:text-foreground"
                                 >
                                     <X class="h-4 w-4" />
                                 </button>
@@ -894,12 +884,12 @@ const formatDate = (dateStr: string) => {
                                         class="animate-fade-up"
                                     >
                                         <h2
-                                            class="mb-2 pr-6 text-xl font-bold tracking-tight"
+                                            class="mb-2 pr-6 text-xl font-bold"
                                         >
                                             Welcome to Dashboard
                                         </h2>
                                         <p
-                                            class="text-sm leading-relaxed text-black/70"
+                                            class="text-sm leading-relaxed text-muted-foreground"
                                         >
                                             Let's take a quick tour of your new
                                             financial hub.
@@ -912,12 +902,12 @@ const formatDate = (dateStr: string) => {
                                         class="animate-fade-up"
                                     >
                                         <h2
-                                            class="mb-2 pr-6 text-xl font-bold tracking-tight"
+                                            class="mb-2 pr-6 text-xl font-bold"
                                         >
                                             Live Stats
                                         </h2>
                                         <p
-                                            class="text-sm leading-relaxed text-black/70"
+                                            class="text-sm leading-relaxed text-muted-foreground"
                                         >
                                             Track your real-time performance and
                                             financial metrics.
@@ -930,12 +920,12 @@ const formatDate = (dateStr: string) => {
                                         class="animate-fade-up"
                                     >
                                         <h2
-                                            class="mb-2 pr-6 text-xl font-bold tracking-tight"
+                                            class="mb-2 pr-6 text-xl font-bold"
                                         >
                                             Account Wallets
                                         </h2>
                                         <p
-                                            class="text-sm leading-relaxed text-black/70"
+                                            class="text-sm leading-relaxed text-muted-foreground"
                                         >
                                             Connect and manage your GCash, Maya,
                                             and Bank accounts.
@@ -948,12 +938,12 @@ const formatDate = (dateStr: string) => {
                                         class="animate-fade-up"
                                     >
                                         <h2
-                                            class="mb-2 pr-6 text-xl font-bold tracking-tight"
+                                            class="mb-2 pr-6 text-xl font-bold"
                                         >
                                             Health Score
                                         </h2>
                                         <p
-                                            class="text-sm leading-relaxed text-black/70"
+                                            class="text-sm leading-relaxed text-muted-foreground"
                                         >
                                             See your financial wellbeing based
                                             on your spending habits.
@@ -966,12 +956,12 @@ const formatDate = (dateStr: string) => {
                                         class="animate-fade-up"
                                     >
                                         <h2
-                                            class="mb-2 pr-6 text-xl font-bold tracking-tight"
+                                            class="mb-2 pr-6 text-xl font-bold"
                                         >
                                             You're All Set!
                                         </h2>
                                         <p
-                                            class="text-sm leading-relaxed text-black/70"
+                                            class="text-sm leading-relaxed text-muted-foreground"
                                         >
                                             Ready to start tracking? Click Get
                                             Started to begin.
@@ -982,7 +972,7 @@ const formatDate = (dateStr: string) => {
                                         class="mt-8 flex items-center justify-between"
                                     >
                                         <span
-                                            class="text-xs font-bold text-black/40"
+                                            class="text-xs font-bold text-muted-foreground"
                                             >{{ onboardingStep }} of
                                             {{ totalOnboardingSteps }}</span
                                         >
@@ -991,14 +981,14 @@ const formatDate = (dateStr: string) => {
                                             <button
                                                 v-if="onboardingStep > 1"
                                                 @click="prevOnboardingStep"
-                                                class="rounded-lg border border-black/10 px-4 py-2 text-xs font-bold transition-colors hover:bg-black/5"
+                                                class="rounded-lg border border-border px-4 py-2 text-xs font-bold transition-colors hover:bg-muted"
                                             >
                                                 ← Previous
                                             </button>
                                             <Button
                                                 @click="nextOnboardingStep"
                                                 size="sm"
-                                                class="rounded-lg border-none bg-black px-6 py-2 text-xs font-bold text-white transition-colors hover:bg-black/90"
+                                                class="rounded-lg border-none bg-primary px-6 py-2 text-xs font-bold text-primary-foreground transition-colors hover:bg-primary/90"
                                             >
                                                 {{
                                                     onboardingStep ===
@@ -1018,45 +1008,27 @@ const formatDate = (dateStr: string) => {
                 <!-- Welcome Hero Section -->
                 <div
                     :class="[
-                        'animate-fade-up stagger-1 relative mb-1.5 overflow-hidden rounded-[24px] border border-border/50 bg-card p-4 sm:mb-2 sm:p-5',
+                        'animate-fade-up stagger-1 relative mb-1.5 overflow-hidden rounded-3xl border border-border/50 bg-card p-4 sm:mb-2 sm:p-5',
                         highlightClass(1),
                     ]"
                 >
                     <!-- Background abstract shapes -->
-                    <div
-                        class="absolute -top-12 -right-12 h-32 w-32 rounded-full bg-primary/5 blur-2xl"
-                    ></div>
-                    <div
-                        class="absolute -bottom-12 -left-12 h-32 w-32 rounded-full bg-secondary/5 blur-2xl"
-                    ></div>
 
                     <div
                         class="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center"
                     >
                         <div class="flex-1">
                             <div class="mb-1 flex items-center gap-2">
-                                <div
-                                    class="rounded-lg bg-primary/10 p-1 text-primary"
-                                >
-                                    <component
-                                        :is="greetingIcon"
-                                        class="h-3.5 w-3.5"
-                                    />
-                                </div>
                                 <span
-                                    class="font-sans text-[10px] font-bold tracking-widest text-muted-foreground/80 uppercase"
-                                    >{{ greeting }}</span
+                                    class="font-sans text-[10px] font-bold text-muted-foreground/80"
+                                    >Overview</span
                                 >
                             </div>
                             <h1
-                                class="font-display text-xl font-semibold tracking-tight text-foreground sm:text-2xl"
-                            >
-                                Hi,
-                                <span class="text-primary">{{
-                                    user.name.split(' ')[0]
-                                }}</span
-                                >!
-                            </h1>
+                                class="font-display text-xl font-semibold text-foreground sm:text-2xl"
+                                >
+                                    Finances overview
+                                </h1>
                             <p
                                 class="mt-1 max-w-xl text-[11px] leading-relaxed font-medium text-muted-foreground sm:text-xs"
                             >
@@ -1072,7 +1044,7 @@ const formatDate = (dateStr: string) => {
                                         class="h-3 w-3 text-muted-foreground/50 transition-colors group-hover/month:text-primary"
                                     />
                                 </button>
-                                overview: you've saved
+                                you've saved
                                 <span class="font-bold text-fin-gain"
                                     >{{ animatedSR.toFixed(0) }}%</span
                                 >
@@ -1082,7 +1054,7 @@ const formatDate = (dateStr: string) => {
 
                         <!-- Integrated Tip/Insight - Smaller & Horizontal -->
                         <div
-                            class="w-full flex-shrink-0 sm:w-auto sm:max-w-[240px]"
+                            class="w-full flex-shrink-0 sm:w-auto sm:max-w-60"
                         >
                             <div
                                 class="group relative cursor-default overflow-hidden rounded-xl border border-border/40 bg-muted/30 p-2.5 transition-colors hover:border-primary/30 hover:bg-card"
@@ -1097,7 +1069,7 @@ const formatDate = (dateStr: string) => {
                                     </div>
                                     <div>
                                         <p
-                                            class="text-[9px] font-bold tracking-wider text-primary uppercase"
+                                            class="text-[9px] font-bold text-primary"
                                         >
                                             Tip
                                         </p>
@@ -1161,13 +1133,13 @@ const formatDate = (dateStr: string) => {
                         v-for="(stat, idx) in displayStats"
                         :key="stat.label"
                         :class="[
-                            'group premium-hover animate-fade-up relative cursor-default overflow-hidden rounded-[18px] border border-border/40 bg-card/20 p-3.5 sm:rounded-[20px] sm:p-4',
+                            'group premium-hover animate-fade-up relative cursor-default overflow-hidden rounded-2xl border border-border/40 bg-card/20 p-3.5 sm:rounded-[20px] sm:p-4',
                             `stagger-${idx + 1}`,
                             stat.tint,
                         ]"
                     >
                         <div
-                            class="pointer-events-none absolute top-0 right-0 h-16 w-16 opacity-[0.03] transition-transform duration-500 group-hover:scale-110 sm:h-20 sm:w-20"
+                            class="pointer-events-none absolute top-0 right-0 h-16 w-16 opacity-[0.03] sm:h-20 sm:w-20"
                         >
                             <component
                                 :is="stat.icon"
@@ -1176,7 +1148,7 @@ const formatDate = (dateStr: string) => {
                         </div>
                         <div class="mb-1 flex items-center justify-between">
                             <p
-                                class="font-sans text-[8px] font-bold tracking-widest text-muted-foreground/80 uppercase sm:text-[9px]"
+                                class="font-sans text-[8px] font-bold text-muted-foreground/80 sm:text-[9px]"
                             >
                                 {{ stat.label }}
                             </p>
@@ -1211,7 +1183,7 @@ const formatDate = (dateStr: string) => {
                         <div class="pt-0.5">
                             <p
                                 :class="[
-                                    'font-display text-lg leading-none font-semibold tracking-tight sm:text-2xl',
+                                    'font-display text-lg leading-none font-semibold sm:text-2xl',
                                     stat.colorClass || 'text-foreground',
                                 ]"
                             >
@@ -1237,7 +1209,7 @@ const formatDate = (dateStr: string) => {
                         class="group mb-2 flex w-full items-center justify-between px-1"
                     >
                         <p
-                            class="font-sans text-[9px] font-bold tracking-widest text-muted-foreground/80 uppercase sm:text-[10px]"
+                            class="font-sans text-[9px] font-bold text-muted-foreground/80 sm:text-[10px]"
                         >
                             My Wallets
                         </p>
@@ -1263,7 +1235,7 @@ const formatDate = (dateStr: string) => {
                         <div
                             v-for="account in accounts"
                             :key="account.id"
-                            class="group relative w-[190px] flex-shrink-0 cursor-default snap-start overflow-hidden rounded-[16px] p-3.5 text-white shadow-lg transition-colors duration-300 hover:-translate-y-0.5 hover:shadow-xl sm:w-[260px] sm:rounded-[18px] sm:p-5"
+                            class="group relative w-48 flex-shrink-0 cursor-default snap-start overflow-hidden rounded-2xl p-3.5 text-white shadow-lg transition-colors duration-300 hover:shadow-xl sm:w-65 sm:rounded-2xl sm:p-5"
                             :style="{
                                 background: walletGradient(
                                     account.type,
@@ -1285,19 +1257,19 @@ const formatDate = (dateStr: string) => {
                             <div class="relative z-10">
                                 <div class="mb-3.5">
                                     <p
-                                        class="mb-0.5 text-[7px] font-bold tracking-wider uppercase opacity-60 sm:text-[8px]"
+                                        class="mb-0.5 text-[7px] font-bold opacity-60 sm:text-[8px]"
                                     >
                                         {{ account.holder_name || 'Account' }}
                                     </p>
                                     <h3
-                                        class="text-xs leading-none font-semibold tracking-tight sm:text-sm"
+                                        class="text-xs leading-none font-semibold sm:text-sm"
                                     >
                                         {{ account.name }}
                                     </h3>
                                 </div>
 
                                 <p
-                                    class="mb-2.5 font-mono text-base leading-none font-semibold tracking-tight sm:text-xl"
+                                    class="mb-2.5 font-mono text-base leading-none font-semibold sm:text-xl"
                                 >
                                     {{ formatCurrency(account.balance) }}
                                 </p>
@@ -1312,7 +1284,7 @@ const formatDate = (dateStr: string) => {
                                         />
                                     </div>
                                     <span
-                                        class="text-[7px] font-bold tracking-wider uppercase sm:text-[8px]"
+                                        class="text-[7px] font-bold sm:text-[8px]"
                                         >{{ walletLabel(account.type) }}</span
                                     >
                                     <span
@@ -1323,7 +1295,7 @@ const formatDate = (dateStr: string) => {
                                 </div>
 
                                 <div
-                                    class="mt-2 flex items-center gap-1.5 border-t border-white/15 pt-2"
+                                    class="mt-2 flex items-center gap-1.5 border-t border-border/40 pt-2"
                                 >
                                     <span
                                         class="px-1.2 py-0.3 inline-flex items-center gap-0.5 rounded-full bg-white/15 text-[8px] font-bold sm:text-[9px]"
@@ -1349,7 +1321,7 @@ const formatDate = (dateStr: string) => {
                         <!-- Add wallet card -->
                         <a
                             href="/wallets"
-                            class="flex w-[100px] flex-shrink-0 cursor-pointer snap-start flex-col items-center justify-center rounded-[16px] border-2 border-dashed border-border/40 bg-card/10 text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary sm:w-[120px] sm:rounded-[18px]"
+                            class="flex w-25 flex-shrink-0 cursor-pointer snap-start flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border/40 bg-card/10 text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary sm:w-30 sm:rounded-2xl"
                         >
                             <Plus class="mb-1 h-4 w-4 sm:h-5 sm:w-5" />
                             <span class="text-[9px] font-bold sm:text-[10px]"
@@ -1369,7 +1341,7 @@ const formatDate = (dateStr: string) => {
                         class="group mb-2 flex w-full items-center justify-between px-1"
                     >
                         <p
-                            class="font-sans text-[9px] font-bold tracking-widest text-muted-foreground/80 uppercase sm:text-[10px]"
+                            class="font-sans text-[9px] font-bold text-muted-foreground/80 sm:text-[10px]"
                         >
                             Monthly Incomes
                         </p>
@@ -1395,7 +1367,7 @@ const formatDate = (dateStr: string) => {
                         <div
                             v-for="income in recurringIncomes"
                             :key="income.id"
-                            class="group relative w-[170px] flex-shrink-0 cursor-default snap-start overflow-hidden rounded-[16px] p-3.5 text-white shadow-md transition-colors duration-300 hover:-translate-y-0.5 hover:shadow-lg sm:w-[240px] sm:rounded-[18px]"
+                            class="group relative w-44 flex-shrink-0 cursor-default snap-start overflow-hidden rounded-2xl p-3.5 text-white shadow-md transition-colors duration-300 hover:shadow-lg sm:w-60 sm:rounded-2xl"
                             :style="{
                                 background: simpleGradient(
                                     income.color,
@@ -1414,27 +1386,27 @@ const formatDate = (dateStr: string) => {
                                             <Wallet class="h-3 w-3" />
                                         </div>
                                         <span
-                                            class="max-w-[70px] truncate text-[8px] font-bold tracking-wider uppercase opacity-90 sm:max-w-[80px] sm:text-[9px]"
+                                            class="max-w-18 truncate text-[8px] font-bold opacity-90 sm:max-w-20 sm:text-[9px]"
                                             >{{ income.name }}</span
                                         >
                                     </div>
                                     <span
-                                        class="px-1.2 py-0.3 rounded-full bg-white/20 text-[7px] font-semibold uppercase sm:text-[8px]"
+                                        class="px-1.2 py-0.3 rounded-full bg-white/20 text-[7px] font-semibold sm:text-[8px]"
                                         >Active</span
                                     >
                                 </div>
 
                                 <p
-                                    class="font-mono text-base leading-none font-semibold tracking-tight sm:text-lg"
+                                    class="font-mono text-base leading-none font-semibold sm:text-lg"
                                 >
                                     +{{ formatCurrency(income.amount) }}
                                 </p>
 
                                 <div
-                                    class="mt-3 flex items-center justify-between border-t border-white/10 pt-2"
+                                    class="mt-3 flex items-center justify-between border-t border-border/40 pt-2"
                                 >
                                     <p
-                                        class="text-[8px] font-bold uppercase opacity-80 sm:text-[9px]"
+                                        class="text-[8px] font-bold opacity-80 sm:text-[9px]"
                                     >
                                         {{ income.frequency }}
                                     </p>
@@ -1449,7 +1421,7 @@ const formatDate = (dateStr: string) => {
                         <!-- Add income card -->
                         <a
                             href="/incomes"
-                            class="flex w-[100px] flex-shrink-0 cursor-pointer snap-start flex-col items-center justify-center rounded-[16px] border-2 border-dashed border-border/60 bg-card text-muted-foreground shadow-sm transition-colors hover:border-primary/50 hover:text-primary sm:w-[120px] sm:rounded-[18px]"
+                            class="flex w-25 flex-shrink-0 cursor-pointer snap-start flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border/60 bg-card text-muted-foreground shadow-sm transition-colors hover:border-primary/50 hover:text-primary sm:w-30 sm:rounded-2xl"
                         >
                             <Plus class="mb-1 h-4 w-4 sm:h-5 sm:w-5" />
                             <span class="text-[9px] font-bold sm:text-[10px]"
@@ -1469,7 +1441,7 @@ const formatDate = (dateStr: string) => {
                         class="group mb-2 flex w-full items-center justify-between px-1"
                     >
                         <p
-                            class="font-sans text-[9px] font-bold tracking-widest text-muted-foreground/80 uppercase sm:text-[10px]"
+                            class="font-sans text-[9px] font-bold text-muted-foreground/80 sm:text-[10px]"
                         >
                             My Bills
                         </p>
@@ -1493,7 +1465,7 @@ const formatDate = (dateStr: string) => {
                         <div
                             v-for="bill in upcomingBills"
                             :key="bill.id"
-                            class="group relative w-[170px] flex-shrink-0 cursor-default snap-start overflow-hidden rounded-[16px] p-3.5 text-white shadow-md transition-colors duration-300 hover:-translate-y-0.5 hover:shadow-lg sm:w-[240px] sm:rounded-[18px]"
+                            class="group relative w-44 flex-shrink-0 cursor-default snap-start overflow-hidden rounded-2xl p-3.5 text-white shadow-md transition-colors duration-300 hover:shadow-lg sm:w-60 sm:rounded-2xl"
                             :style="{
                                 background: simpleGradient(
                                     bill.color,
@@ -1512,12 +1484,12 @@ const formatDate = (dateStr: string) => {
                                             <CalendarClock class="h-3 w-3" />
                                         </div>
                                         <span
-                                            class="max-w-[70px] truncate text-[8px] font-bold tracking-wider uppercase opacity-90 sm:max-w-[80px] sm:text-[9px]"
+                                            class="max-w-18 truncate text-[8px] font-bold opacity-90 sm:max-w-20 sm:text-[9px]"
                                             >{{ bill.name }}</span
                                         >
                                     </div>
                                     <span
-                                        class="px-1.2 py-0.3 rounded-full bg-white/20 text-[7px] font-semibold uppercase sm:text-[8px]"
+                                        class="px-1.2 py-0.3 rounded-full bg-white/20 text-[7px] font-semibold sm:text-[8px]"
                                         >{{
                                             bill.days_until === 0
                                                 ? 'Today'
@@ -1531,16 +1503,16 @@ const formatDate = (dateStr: string) => {
                                 </div>
 
                                 <p
-                                    class="font-mono text-base leading-none font-semibold tracking-tight sm:text-lg"
+                                    class="font-mono text-base leading-none font-semibold sm:text-lg"
                                 >
                                     {{ formatCurrency(bill.amount) }}
                                 </p>
 
                                 <div
-                                    class="mt-3 flex items-center justify-between border-t border-white/10 pt-2"
+                                    class="mt-3 flex items-center justify-between border-t border-border/40 pt-2"
                                 >
                                     <p
-                                        class="text-[8px] font-bold uppercase opacity-80 sm:text-[9px]"
+                                        class="text-[8px] font-bold opacity-80 sm:text-[9px]"
                                     >
                                         {{ bill.frequency }}
                                     </p>
@@ -1555,7 +1527,7 @@ const formatDate = (dateStr: string) => {
                         <!-- Add bill card -->
                         <a
                             href="/bills"
-                            class="flex w-[100px] flex-shrink-0 cursor-pointer snap-start flex-col items-center justify-center rounded-[16px] border-2 border-dashed border-border/60 bg-card text-muted-foreground shadow-sm transition-colors hover:border-primary/50 hover:text-primary sm:w-[120px] sm:rounded-[18px]"
+                            class="flex w-25 flex-shrink-0 cursor-pointer snap-start flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border/60 bg-card text-muted-foreground shadow-sm transition-colors hover:border-primary/50 hover:text-primary sm:w-30 sm:rounded-2xl"
                         >
                             <Plus class="mb-1 h-4 w-4 sm:h-5 sm:w-5" />
                             <span class="text-[9px] font-bold sm:text-[10px]"
@@ -1574,7 +1546,7 @@ const formatDate = (dateStr: string) => {
                         class="group col-span-full mb-1 flex w-full items-center justify-between px-1 md:hidden"
                     >
                         <p
-                            class="font-sans text-[9px] font-bold tracking-widest text-muted-foreground/80 uppercase sm:text-[10px]"
+                            class="font-sans text-[9px] font-bold text-muted-foreground/80 sm:text-[10px]"
                         >
                             Transactions
                         </p>
@@ -1587,7 +1559,7 @@ const formatDate = (dateStr: string) => {
                     </button>
                     <!-- Transaction Stats Chips (Pills layout) -->
                     <div
-                        class="flex flex-wrap items-center justify-center gap-1.5 rounded-[18px] border border-border/40 bg-card/20 p-3.5 sm:rounded-[20px] sm:p-4"
+                        class="flex flex-wrap items-center justify-center gap-1.5 rounded-2xl border border-border/40 bg-card/20 p-3.5 sm:rounded-[20px] sm:p-4"
                     >
                         <span
                             class="py-0.8 inline-flex items-center gap-1 rounded-full border border-border/30 bg-card/40 px-2.5 text-[10px] font-bold text-muted-foreground transition-colors sm:text-[11px]"
@@ -1616,10 +1588,10 @@ const formatDate = (dateStr: string) => {
 
                     <!-- Income vs Expense Comparison Bar -->
                     <div
-                        class="surface-card rounded-[18px] p-3.5 sm:rounded-[20px] sm:p-4"
+                        class="surface-card rounded-2xl p-3.5 sm:rounded-[20px] sm:p-4"
                     >
                         <p
-                            class="mb-1.5 font-sans text-[8px] font-semibold tracking-[0.08em] text-muted-foreground uppercase sm:text-[9px]"
+                            class="mb-1.5 font-sans text-[8px] font-semibold text-muted-foreground sm:text-[9px]"
                         >
                             Income vs Expenses
                         </p>
@@ -1670,10 +1642,10 @@ const formatDate = (dateStr: string) => {
                 >
                     <!-- Savings Rate Ring -->
                     <div
-                        class="surface-card flex flex-col items-center justify-center rounded-[18px] p-3.5 sm:rounded-[20px] sm:p-4"
+                        class="surface-card flex flex-col items-center justify-center rounded-2xl p-3.5 sm:rounded-[20px] sm:p-4"
                     >
                         <p
-                            class="mb-2 font-sans text-[9px] font-semibold tracking-[0.08em] text-muted-foreground uppercase sm:mb-3 sm:text-[10px]"
+                            class="mb-2 font-sans text-[9px] font-semibold text-muted-foreground sm:mb-3 sm:text-[10px]"
                         >
                             Savings Rate
                         </p>
@@ -1711,7 +1683,7 @@ const formatDate = (dateStr: string) => {
                                 class="absolute inset-0 flex items-center justify-center"
                             >
                                 <span
-                                    class="font-mono text-base font-bold tracking-tighter sm:text-lg"
+                                    class="font-mono text-base font-bolder sm:text-lg"
                                     :class="
                                         savingsRate >= 0
                                             ? 'text-fin-gain'
@@ -1737,12 +1709,12 @@ const formatDate = (dateStr: string) => {
                     <!-- Health Score Gauge -->
                     <div
                         :class="[
-                            'surface-card flex flex-col items-center justify-center rounded-[18px] p-3.5 sm:rounded-[20px] sm:p-4',
+                            'surface-card flex flex-col items-center justify-center rounded-2xl p-3.5 sm:rounded-[20px] sm:p-4',
                             highlightClass(4),
                         ]"
                     >
                         <p
-                            class="mb-2 font-sans text-[9px] font-semibold tracking-[0.08em] text-muted-foreground uppercase sm:mb-3 sm:text-[10px]"
+                            class="mb-2 font-sans text-[9px] font-semibold text-muted-foreground sm:mb-3 sm:text-[10px]"
                         >
                             Financial Health
                         </p>
@@ -1776,7 +1748,7 @@ const formatDate = (dateStr: string) => {
                                 class="absolute inset-0 flex items-center justify-center"
                             >
                                 <span
-                                    class="font-mono text-base font-bold tracking-tighter sm:text-lg"
+                                    class="font-mono text-base font-bolder sm:text-lg"
                                     >{{ animatedHS.toFixed(0) }}</span
                                 >
                             </div>
@@ -1796,10 +1768,10 @@ const formatDate = (dateStr: string) => {
 
                     <!-- Year Progress -->
                     <div
-                        class="surface-card col-span-2 rounded-[18px] p-3.5 sm:rounded-[20px] sm:p-4 lg:col-span-1"
+                        class="surface-card col-span-2 rounded-2xl p-3.5 sm:rounded-[20px] sm:p-4 lg:col-span-1"
                     >
                         <p
-                            class="mb-2 font-sans text-[9px] font-semibold tracking-[0.08em] text-muted-foreground uppercase sm:text-[10px]"
+                            class="mb-2 font-sans text-[9px] font-semibold text-muted-foreground sm:text-[10px]"
                         >
                             Year Progress
                         </p>
@@ -1867,10 +1839,10 @@ const formatDate = (dateStr: string) => {
                 >
                     <!-- Daily Spending Sparkline -->
                     <div
-                        class="surface-card rounded-[18px] p-3.5 sm:rounded-[20px] sm:p-4 md:col-span-2"
+                        class="surface-card rounded-2xl p-3.5 sm:rounded-[20px] sm:p-4 md:col-span-2"
                     >
                         <h2
-                            class="font-display text-xs font-bold tracking-tight text-foreground sm:text-sm"
+                            class="font-display text-xs font-bold text-foreground sm:text-sm"
                         >
                             Daily Spending
                         </h2>
@@ -1881,7 +1853,7 @@ const formatDate = (dateStr: string) => {
                         </p>
                         <div
                             v-if="dailySpending?.some((d) => d.amount > 0)"
-                            class="relative h-[120px] sm:h-[140px]"
+                            class="relative h-30 sm:h-35"
                         >
                             <LineChart
                                 :key="JSON.stringify(sparklineData)"
@@ -1912,7 +1884,7 @@ const formatDate = (dateStr: string) => {
                         <!-- Top Expense Spotlight -->
                         <div
                             v-if="topExpense"
-                            class="surface-card rounded-[18px] p-3.5 sm:rounded-[20px] sm:p-4"
+                            class="surface-card rounded-2xl p-3.5 sm:rounded-[20px] sm:p-4"
                         >
                             <div
                                 class="mb-1.5 flex items-center gap-1.5 sm:mb-2"
@@ -1921,7 +1893,7 @@ const formatDate = (dateStr: string) => {
                                     class="h-3 w-3 text-fin-loss sm:h-3.5 sm:w-3.5"
                                 />
                                 <p
-                                    class="font-sans text-[8px] font-semibold tracking-[0.08em] text-muted-foreground uppercase sm:text-[10px]"
+                                    class="font-sans text-[8px] font-semibold text-muted-foreground sm:text-[10px]"
                                 >
                                     Biggest Expense
                                 </p>
@@ -1946,7 +1918,7 @@ const formatDate = (dateStr: string) => {
 
                         <!-- Spending Streak -->
                         <div
-                            class="surface-card rounded-[18px] p-3.5 sm:rounded-[20px] sm:p-4"
+                            class="surface-card rounded-2xl p-3.5 sm:rounded-[20px] sm:p-4"
                         >
                             <div
                                 class="mb-1.5 flex items-center gap-1.5 sm:mb-2"
@@ -1955,7 +1927,7 @@ const formatDate = (dateStr: string) => {
                                     class="h-3 w-3 text-primary sm:h-3.5 sm:w-3.5"
                                 />
                                 <p
-                                    class="font-sans text-[8px] font-semibold tracking-[0.08em] text-muted-foreground uppercase sm:text-[10px]"
+                                    class="font-sans text-[8px] font-semibold text-muted-foreground sm:text-[10px]"
                                 >
                                     Savings Streak
                                 </p>
@@ -1980,7 +1952,7 @@ const formatDate = (dateStr: string) => {
                 <!-- Budget Tracker -->
                 <div
                     v-if="budget"
-                    class="surface-card premium-hover animate-fade-up stagger-5 rounded-[18px] p-3.5 sm:rounded-[20px] sm:p-4"
+                    class="surface-card premium-hover animate-fade-up stagger-5 rounded-2xl p-3.5 sm:rounded-[20px] sm:p-4"
                 >
                     <button
                         @click="toggleSection('budget')"
@@ -1991,7 +1963,7 @@ const formatDate = (dateStr: string) => {
                                 class="h-3 w-3 text-primary sm:h-3.5 sm:w-3.5"
                             />
                             <p
-                                class="font-sans text-[9px] font-semibold tracking-[0.08em] text-muted-foreground uppercase sm:text-[10px]"
+                                class="font-sans text-[9px] font-semibold text-muted-foreground sm:text-[10px]"
                             >
                                 Monthly Budget
                             </p>
@@ -2055,14 +2027,14 @@ const formatDate = (dateStr: string) => {
                 <!-- Category Breakdown -->
                 <div
                     v-if="expensesByCategory?.length"
-                    class="surface-card premium-hover animate-fade-up stagger-5 rounded-[18px] p-3.5 sm:rounded-[20px] sm:p-4"
+                    class="surface-card premium-hover animate-fade-up stagger-5 rounded-2xl p-3.5 sm:rounded-[20px] sm:p-4"
                 >
                     <button
                         @click="toggleSection('categories')"
                         class="group mb-2 flex w-full items-center justify-between"
                     >
                         <h2
-                            class="font-display text-left text-xs font-bold tracking-tight text-foreground sm:text-sm"
+                            class="font-display text-left text-xs font-bold text-foreground sm:text-sm"
                         >
                             Expense Breakdown
                         </h2>
@@ -2127,14 +2099,14 @@ const formatDate = (dateStr: string) => {
                 <!-- Financial Goals -->
                 <div
                     v-if="financialGoals?.length"
-                    class="surface-card animate-fade-up stagger-5 mx-1 rounded-[18px] p-3.5 sm:rounded-[20px] sm:p-4"
+                    class="surface-card animate-fade-up stagger-5 mx-1 rounded-2xl p-3.5 sm:rounded-[20px] sm:p-4"
                 >
                     <button
                         @click="toggleSection('goals')"
                         class="group mb-2 flex w-full items-center justify-between"
                     >
                         <h2
-                            class="font-display text-left text-xs font-bold tracking-tight text-foreground sm:text-sm"
+                            class="font-display text-left text-xs font-bold text-foreground sm:text-sm"
                         >
                             Financial Goals
                         </h2>
@@ -2241,7 +2213,7 @@ const formatDate = (dateStr: string) => {
                 <!-- Recent Activity Timeline -->
                 <div
                     v-if="recentActivity?.length"
-                    class="surface-card premium-hover animate-fade-up stagger-5 mx-1 mt-1 rounded-[18px] p-3.5 sm:rounded-[20px] sm:p-4"
+                    class="surface-card premium-hover animate-fade-up stagger-5 mx-1 mt-1 rounded-2xl p-3.5 sm:rounded-[20px] sm:p-4"
                 >
                     <button
                         @click="toggleSection('activity')"
@@ -2252,7 +2224,7 @@ const formatDate = (dateStr: string) => {
                                 class="h-3 w-3 text-primary sm:h-3.5 sm:w-3.5"
                             />
                             <h2
-                                class="font-display text-xs font-bold tracking-tight text-foreground sm:text-sm"
+                                class="font-display text-xs font-bold text-foreground sm:text-sm"
                             >
                                 Recent Activity
                             </h2>
@@ -2317,7 +2289,7 @@ const formatDate = (dateStr: string) => {
                     class="animate-fade-up stagger-5 grid grid-cols-2 gap-2.5 px-1 sm:gap-3"
                 >
                     <div
-                        class="surface-card premium-hover rounded-[18px] p-3.5 sm:rounded-[20px] sm:p-4"
+                        class="surface-card premium-hover rounded-2xl p-3.5 sm:rounded-[20px] sm:p-4"
                     >
                         <div
                             class="mb-2 flex items-center gap-1.5 sm:mb-3 sm:gap-2"
@@ -2389,7 +2361,7 @@ const formatDate = (dateStr: string) => {
                         </div>
                     </div>
                     <div
-                        class="surface-card premium-hover rounded-[18px] p-3.5 sm:rounded-[20px] sm:p-4"
+                        class="surface-card premium-hover rounded-2xl p-3.5 sm:rounded-[20px] sm:p-4"
                     >
                         <div
                             class="mb-2 flex items-center gap-1.5 sm:mb-3 sm:gap-2"
@@ -2468,10 +2440,10 @@ const formatDate = (dateStr: string) => {
     <!-- Welcome Modal -->
     <Dialog v-model:open="showWelcomeModal">
         <DialogContent
-            class="max-w-[95vw] overflow-hidden border-none bg-transparent p-0 shadow-none sm:max-w-[440px]"
+            class="max-w-[95vw] overflow-hidden border-none bg-transparent p-0 shadow-none sm:max-w-110"
         >
             <div
-                class="relative animate-in overflow-hidden rounded-[32px] border border-border/50 bg-card shadow-2xl duration-300 zoom-in-95"
+                class="relative animate-in overflow-hidden rounded-4xl border border-border/50 bg-card shadow-2xl duration-300 zoom-in-95"
             >
                 <!-- Background Glow -->
 
@@ -2481,19 +2453,16 @@ const formatDate = (dateStr: string) => {
                     <!-- Mascot Image -->
                     <div class="group relative mb-4 sm:mb-6">
                         <div
-                            class="absolute inset-0 scale-110 rounded-full bg-primary/20 blur-2xl transition-colors duration-500 group-hover:bg-primary/30"
-                        ></div>
-                        <div
                             class="relative h-24 w-24 overflow-hidden rounded-full border-4 border-card bg-muted/30 shadow-xl sm:h-32 sm:w-32"
                         >
                             <img
                                 src="/images/welcome_mascot.png"
                                 alt="Mascot"
-                                class="h-full w-full transform object-cover transition-transform duration-500 group-hover:scale-110"
+                                class="h-full w-full object-cover"
                             />
                         </div>
                         <div
-                            class="absolute -right-1 -bottom-1 animate-bounce rounded-2xl bg-primary p-1.5 text-primary-foreground shadow-lg sm:-right-2 sm:-bottom-2 sm:p-2"
+                            class="absolute -right-1 -bottom-1 rounded-2xl bg-primary p-1.5 text-primary-foreground shadow-lg sm:-right-2 sm:-bottom-2 sm:p-2"
                         >
                             <Zap class="h-3 w-3 sm:h-4 sm:w-4" />
                         </div>
@@ -2501,7 +2470,7 @@ const formatDate = (dateStr: string) => {
 
                     <DialogHeader class="space-y-2 sm:space-y-3">
                         <DialogTitle
-                            class="font-display text-2xl font-semibold tracking-tight sm:text-3xl"
+                            class="font-display text-2xl font-semibold sm:text-3xl"
                         >
                             Welcome Back,
                             <span class="text-primary">{{
@@ -2525,7 +2494,7 @@ const formatDate = (dateStr: string) => {
                             class="rounded-2xl border border-border/40 bg-muted/30 p-3 text-left sm:p-4"
                         >
                             <p
-                                class="mb-1 text-[9px] font-bold tracking-wider text-muted-foreground uppercase sm:text-[10px]"
+                                class="mb-1 text-[9px] font-bold text-muted-foreground sm:text-[10px]"
                             >
                                 Total Balance
                             </p>
@@ -2541,7 +2510,7 @@ const formatDate = (dateStr: string) => {
                             class="rounded-2xl border border-border/40 bg-muted/30 p-3 text-left sm:p-4"
                         >
                             <p
-                                class="mb-1 text-[9px] font-bold tracking-wider text-muted-foreground uppercase sm:text-[10px]"
+                                class="mb-1 text-[9px] font-bold text-muted-foreground sm:text-[10px]"
                             >
                                 Health Score
                             </p>
@@ -2557,7 +2526,7 @@ const formatDate = (dateStr: string) => {
                     <DialogFooter class="mt-6 w-full sm:mt-8 sm:justify-center">
                         <button
                             @click="startOnboardingFromWelcome"
-                            class="w-full rounded-[18px] bg-primary px-8 py-3 text-sm font-bold text-primary-foreground shadow-lg transition-colors hover:scale-[1.02] active:scale-[0.98] sm:w-auto sm:rounded-[20px] sm:px-10 sm:py-4 sm:text-base"
+                            class="w-full rounded-2xl bg-primary px-8 py-3 text-sm font-bold text-primary-foreground shadow-lg transition-colors active:scale-[0.98] sm:w-auto sm:rounded-[20px] sm:px-10 sm:py-4 sm:text-base"
                         >
                             Get Started
                         </button>
@@ -2731,7 +2700,7 @@ const formatDate = (dateStr: string) => {
                                     ><input
                                         v-model="goalForm.color"
                                         type="color"
-                                        class="mt-1 h-[34px] w-full cursor-pointer rounded-lg border border-border bg-card sm:h-[38px]"
+                                        class="mt-1 h-9 w-full cursor-pointer rounded-lg border border-border bg-card sm:h-10"
                                     />
                                 </div>
                             </div>

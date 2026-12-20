@@ -18,6 +18,7 @@ import {
     Check,
 } from 'lucide-vue-next';
 import { ref, computed } from 'vue';
+import SectionTabs from '@/components/SectionTabs.vue';
 import { useToast } from '@/composables/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
@@ -187,12 +188,18 @@ const getIcon = (icon: string | null) =>
 <template>
     <Head title="Envelopes" />
     <AppLayout :breadcrumbs="breadcrumbs">
+        <div class="px-4 pt-4 sm:px-8 sm:pt-6">
+            <SectionTabs
+                :tabs="[{ title: 'Bills', href: '/bills' }, { title: 'Envelopes', href: '/envelopes' }]"
+            />
+        </div>
+
         <div
             class="flex h-full flex-1 flex-col gap-5 overflow-x-auto p-4 pb-24 sm:p-8 md:gap-6 md:pb-8"
         >
             <!-- Header -->
             <div
-                class="animate-fade-up stagger-1 relative overflow-hidden rounded-[24px] border border-border/50 bg-card p-4 sm:p-5"
+                class="animate-fade-up stagger-1 relative overflow-hidden rounded-3xl border border-border/50 bg-card p-4 sm:p-5"
             >
                 <div
                     class="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center"
@@ -205,12 +212,12 @@ const getIcon = (icon: string | null) =>
                                 <PiggyBank class="h-3.5 w-3.5" />
                             </div>
                             <span
-                                class="text-[10px] font-bold tracking-widest text-muted-foreground/80 uppercase"
+                                class="text-[10px] font-bold text-muted-foreground/80"
                                 >Savings</span
                             >
                         </div>
                         <h1
-                            class="font-display text-xl font-semibold tracking-tight sm:text-2xl"
+                            class="font-display text-xl font-semibold sm:text-2xl"
                         >
                             Savings <span class="text-primary">Envelopes</span>
                         </h1>
@@ -248,7 +255,7 @@ const getIcon = (icon: string | null) =>
             <div class="animate-fade-up stagger-2 grid grid-cols-3 gap-3">
                 <div class="surface-card p-3 text-center">
                     <p
-                        class="text-[9px] font-bold tracking-wider text-muted-foreground uppercase"
+                        class="text-[9px] font-bold text-muted-foreground"
                     >
                         Envelopes
                     </p>
@@ -258,7 +265,7 @@ const getIcon = (icon: string | null) =>
                 </div>
                 <div class="surface-card p-3 text-center">
                     <p
-                        class="text-[9px] font-bold tracking-wider text-muted-foreground uppercase"
+                        class="text-[9px] font-bold text-muted-foreground"
                     >
                         Saved
                     </p>
@@ -268,7 +275,7 @@ const getIcon = (icon: string | null) =>
                 </div>
                 <div class="surface-card p-3 text-center">
                     <p
-                        class="text-[9px] font-bold tracking-wider text-muted-foreground uppercase"
+                        class="text-[9px] font-bold text-muted-foreground"
                     >
                         Progress
                     </p>
@@ -307,7 +314,7 @@ const getIcon = (icon: string | null) =>
                             </div>
                             <div>
                                 <p
-                                    class="max-w-[100px] truncate text-[11px] font-bold"
+                                    class="max-w-25 truncate text-[11px] font-bold"
                                 >
                                     {{ env.name }}
                                 </p>
@@ -460,7 +467,7 @@ const getIcon = (icon: string | null) =>
                     <div class="space-y-3">
                         <div>
                             <label
-                                class="mb-1 block text-[9px] font-bold tracking-wider text-muted-foreground/80 uppercase"
+                                class="mb-1 block text-[9px] font-bold text-muted-foreground/80"
                                 >Name</label
                             ><input
                                 v-model="form.name"
@@ -471,7 +478,7 @@ const getIcon = (icon: string | null) =>
                         <div class="grid grid-cols-2 gap-2">
                             <div>
                                 <label
-                                    class="mb-1 block text-[9px] font-bold tracking-wider text-muted-foreground/80 uppercase"
+                                    class="mb-1 block text-[9px] font-bold text-muted-foreground/80"
                                     >Target</label
                                 ><input
                                     v-model="form.target_amount"
@@ -483,7 +490,7 @@ const getIcon = (icon: string | null) =>
                             </div>
                             <div>
                                 <label
-                                    class="mb-1 block text-[9px] font-bold tracking-wider text-muted-foreground/80 uppercase"
+                                    class="mb-1 block text-[9px] font-bold text-muted-foreground/80"
                                     >Current</label
                                 ><input
                                     v-model="form.current_amount"
@@ -496,7 +503,7 @@ const getIcon = (icon: string | null) =>
                         </div>
                         <div>
                             <label
-                                class="mb-1 block text-[9px] font-bold tracking-wider text-muted-foreground/80 uppercase"
+                                class="mb-1 block text-[9px] font-bold text-muted-foreground/80"
                                 >Deadline (optional)</label
                             ><input
                                 v-model="form.deadline"
@@ -506,7 +513,7 @@ const getIcon = (icon: string | null) =>
                         </div>
                         <div>
                             <label
-                                class="mb-1.5 block text-[9px] font-bold tracking-wider text-muted-foreground/80 uppercase"
+                                class="mb-1.5 block text-[9px] font-bold text-muted-foreground/80"
                                 >Color</label
                             >
                             <div class="flex flex-wrap gap-1.5">
@@ -517,7 +524,7 @@ const getIcon = (icon: string | null) =>
                                     class="h-6 w-6 rounded-full border-2 transition-colors"
                                     :class="
                                         form.color === c
-                                            ? 'scale-110 border-foreground'
+                                            ? 'border-foreground'
                                             : 'border-transparent'
                                     "
                                     :style="{ backgroundColor: c }"
@@ -531,7 +538,7 @@ const getIcon = (icon: string | null) =>
                         </div>
                         <div>
                             <label
-                                class="mb-1 block text-[9px] font-bold tracking-wider text-muted-foreground/80 uppercase"
+                                class="mb-1 block text-[9px] font-bold text-muted-foreground/80"
                                 >Wallet (optional)</label
                             ><select
                                 v-model="form.account_id"
@@ -611,7 +618,7 @@ const getIcon = (icon: string | null) =>
                     <div class="space-y-3">
                         <div>
                             <label
-                                class="mb-1 block text-[9px] font-bold tracking-wider text-muted-foreground/80 uppercase"
+                                class="mb-1 block text-[9px] font-bold text-muted-foreground/80"
                                 >Amount</label
                             ><input
                                 v-model="allocateForm.amount"
@@ -624,7 +631,7 @@ const getIcon = (icon: string | null) =>
                         </div>
                         <div>
                             <label
-                                class="mb-1 block text-[9px] font-bold tracking-wider text-muted-foreground/80 uppercase"
+                                class="mb-1 block text-[9px] font-bold text-muted-foreground/80"
                                 >From Wallet (optional)</label
                             ><select
                                 v-model="allocateForm.from_account_id"

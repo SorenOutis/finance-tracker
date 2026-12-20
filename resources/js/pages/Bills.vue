@@ -17,6 +17,7 @@ import { ref, onMounted } from 'vue';
 import OnboardingTour from '@/components/OnboardingTour.vue';
 import PullToRefresh from '@/components/PullToRefresh.vue';
 import RecurringEntryModal from '@/components/RecurringEntryModal.vue';
+import SectionTabs from '@/components/SectionTabs.vue';
 import CardGridSkeleton from '@/components/Skeletons/CardGridSkeleton.vue';
 import HeroHeaderSkeleton from '@/components/Skeletons/HeroHeaderSkeleton.vue';
 import SwipeToDelete from '@/components/SwipeToDelete.vue';
@@ -217,10 +218,7 @@ const formatDate = (dateStr: string) => {
     });
 };
 
-const simpleGradient = (color: string | null, def: string) => {
-    const b = color || def;
-    return `linear-gradient(135deg, ${b} 0%, ${b}CC 50%, ${b}99 100%)`;
-};
+const simpleGradient = (color: string | null, def: string) => color || def;
 
 const refreshBills = () => {
     router.reload({ only: ['bills'] });
@@ -230,6 +228,12 @@ const refreshBills = () => {
 <template>
     <Head title="Bills" />
     <AppLayout :breadcrumbs="breadcrumbs">
+        <div class="px-4 pt-4 sm:px-8 sm:pt-6">
+            <SectionTabs
+                :tabs="[{ title: 'Bills', href: '/bills' }, { title: 'Envelopes', href: '/envelopes' }]"
+            />
+        </div>
+
         <template v-if="isLoading">
             <div
                 class="flex h-full flex-1 flex-col gap-5 p-4 pb-24 sm:p-8 md:gap-6 md:pb-8"
@@ -246,17 +250,11 @@ const refreshBills = () => {
                 <!-- Header Section (Compact Hero) -->
                 <div
                     :class="[
-                        'animate-fade-up stagger-1 tour-bills-hero relative mb-1.5 overflow-hidden rounded-[24px] border border-border/50 bg-card p-4 sm:mb-2 sm:p-5',
+                        'animate-fade-up stagger-1 tour-bills-hero relative mb-1.5 overflow-hidden rounded-3xl border border-border/50 bg-card p-4 sm:mb-2 sm:p-5',
                         tour.highlightClass(1),
                     ]"
                 >
                     <!-- Background abstract shapes -->
-                    <div
-                        class="pointer-events-none absolute -top-12 -right-12 h-32 w-32 rounded-full bg-primary/5 blur-2xl"
-                    ></div>
-                    <div
-                        class="pointer-events-none absolute -bottom-12 -left-12 h-32 w-32 rounded-full bg-secondary/5 blur-2xl"
-                    ></div>
 
                     <div
                         class="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center"
@@ -269,12 +267,12 @@ const refreshBills = () => {
                                     <CalendarClock class="h-3.5 w-3.5" />
                                 </div>
                                 <span
-                                    class="font-sans text-[10px] font-bold tracking-widest text-muted-foreground/80 uppercase"
+                                    class="font-sans text-[10px] font-bold text-muted-foreground/80"
                                     >Recurring</span
                                 >
                             </div>
                             <h1
-                                class="font-display text-xl font-semibold tracking-tight text-foreground sm:text-2xl"
+                                class="font-display text-xl font-semibold text-foreground sm:text-2xl"
                             >
                                 My <span class="text-primary">Bills</span>
                             </h1>
@@ -380,7 +378,7 @@ const refreshBills = () => {
                             confirm-label="Delete?"
                         >
                             <div
-                                class="group relative overflow-hidden rounded-[18px] p-3 text-white shadow-lg transition-colors duration-300 hover:-translate-y-1 hover:shadow-xl sm:rounded-[24px] sm:p-5"
+                                class="group relative overflow-hidden rounded-2xl p-3 text-white shadow-lg transition-colors duration-300 hover:shadow-xl sm:rounded-3xl sm:p-5"
                                 :style="{
                                     background: simpleGradient(
                                         bill.color,
@@ -413,7 +411,7 @@ const refreshBills = () => {
                                                 {{ bill.name }}
                                             </h3>
                                             <p
-                                                class="truncate text-[8px] font-bold tracking-wider uppercase opacity-70 sm:text-[10px]"
+                                                class="truncate text-[8px] font-bold opacity-70 sm:text-[10px]"
                                             >
                                                 {{
                                                     bill.category ||
@@ -454,17 +452,17 @@ const refreshBills = () => {
                                             }}{{ formatCurrency(bill.amount) }}
                                         </span>
                                         <span
-                                            class="text-[8px] font-bold tracking-widest uppercase opacity-70 sm:text-[10px]"
+                                            class="text-[8px] font-bold opacity-70 sm:text-[10px]"
                                             >/ {{ bill.frequency }}</span
                                         >
                                     </div>
 
                                     <div
-                                        class="flex flex-col gap-2 border-t border-white/10 pt-3 sm:flex-row sm:items-center sm:justify-between sm:pt-4"
+                                        class="flex flex-col gap-2 border-t border-border/40 pt-3 sm:flex-row sm:items-center sm:justify-between sm:pt-4"
                                     >
                                         <div class="flex flex-col">
                                             <span
-                                                class="mb-0.5 text-[8px] font-bold tracking-wider uppercase opacity-70 sm:text-[9px]"
+                                                class="mb-0.5 text-[8px] font-bold opacity-70 sm:text-[9px]"
                                                 >Next Due</span
                                             >
                                             <span

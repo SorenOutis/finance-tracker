@@ -19,6 +19,7 @@ import {
     Doughnut as DoughnutChart,
 } from 'vue-chartjs';
 import OnboardingTour from '@/components/OnboardingTour.vue';
+import SectionTabs from '@/components/SectionTabs.vue';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useChartDefaults } from '@/composables/useChartDefaults';
 import { useOnboarding } from '@/composables/useOnboarding';
@@ -115,19 +116,7 @@ const incomeExpensesChart = computed(() => {
                 label: 'Income',
                 data: props.trendData.map((d) => d.income),
                 borderColor: chartColors.teal,
-                backgroundColor: (context: any) => {
-                    const { ctx, chartArea } = context.chart;
-                    if (!chartArea) return chartColors.tealMuted;
-                    const gradient = ctx.createLinearGradient(
-                        0,
-                        chartArea.top,
-                        0,
-                        chartArea.bottom,
-                    );
-                    gradient.addColorStop(0, chartColors.tealMuted);
-                    gradient.addColorStop(1, 'rgba(47, 154, 120, 0.01)');
-                    return gradient;
-                },
+                backgroundColor: chartColors.tealMuted,
                 borderWidth: 3,
                 tension: 0.4,
                 fill: true,
@@ -141,19 +130,7 @@ const incomeExpensesChart = computed(() => {
                 label: 'Expenses',
                 data: props.trendData.map((d) => d.expenses),
                 borderColor: chartColors.loss,
-                backgroundColor: (context: any) => {
-                    const { ctx, chartArea } = context.chart;
-                    if (!chartArea) return chartColors.lossMuted;
-                    const gradient = ctx.createLinearGradient(
-                        0,
-                        chartArea.top,
-                        0,
-                        chartArea.bottom,
-                    );
-                    gradient.addColorStop(0, chartColors.lossMuted);
-                    gradient.addColorStop(1, 'rgba(208, 90, 85, 0.01)');
-                    return gradient;
-                },
+                backgroundColor: chartColors.lossMuted,
                 borderWidth: 3,
                 tension: 0.4,
                 fill: true,
@@ -286,12 +263,18 @@ onMounted(() => {
     <Head title="Analytics" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
+        <div class="px-4 pt-4 sm:px-8 sm:pt-6">
+            <SectionTabs
+                :tabs="[{ title: 'Analytics', href: '/analytics' }, { title: 'Yearly', href: '/yearly' }, { title: 'Assets', href: '/assets' }]"
+            />
+        </div>
+
         <template v-if="isLoading">
             <div
                 class="flex h-full flex-1 animate-pulse flex-col gap-5 p-4 pb-28 sm:p-8 md:gap-8 md:pb-12"
             >
                 <div
-                    class="rounded-[24px] border border-border/50 bg-card p-4 sm:p-5"
+                    class="rounded-3xl border border-border/50 bg-card p-4 sm:p-5"
                 >
                     <div
                         class="flex flex-col justify-between gap-6 lg:flex-row lg:items-center"
@@ -339,7 +322,7 @@ onMounted(() => {
                     <Skeleton class="mb-1 h-5 w-48" />
                     <Skeleton class="mb-6 h-3 w-56" />
                     <Skeleton
-                        class="h-[300px] w-full rounded-xl sm:h-[400px]"
+                        class="h-75 w-full rounded-xl sm:h-100"
                     />
                 </div>
                 <div
@@ -348,7 +331,7 @@ onMounted(() => {
                     <Skeleton class="mb-1 h-5 w-48" />
                     <Skeleton class="mb-6 h-3 w-56" />
                     <Skeleton
-                        class="h-[300px] w-full rounded-xl sm:h-[400px]"
+                        class="h-75 w-full rounded-xl sm:h-100"
                     />
                 </div>
                 <div class="grid gap-6 md:grid-cols-2">
@@ -358,7 +341,7 @@ onMounted(() => {
                         <Skeleton class="mb-1 h-5 w-48" />
                         <Skeleton class="mb-6 h-3 w-56" />
                         <Skeleton
-                            class="h-[250px] w-full rounded-full sm:h-[300px]"
+                            class="h-64 w-full rounded-full sm:h-75"
                         />
                     </div>
                     <div
@@ -392,17 +375,11 @@ onMounted(() => {
                 <!-- Header Section (Compact Hero) -->
                 <div
                     :class="[
-                        'animate-fade-up stagger-1 tour-analytics-hero relative mb-1.5 overflow-hidden rounded-[24px] border border-border/50 bg-card p-4 sm:mb-2 sm:p-5',
+                        'animate-fade-up stagger-1 tour-analytics-hero relative mb-1.5 overflow-hidden rounded-3xl border border-border/50 bg-card p-4 sm:mb-2 sm:p-5',
                         tour.highlightClass(1),
                     ]"
                 >
                     <!-- Background abstract shapes -->
-                    <div
-                        class="absolute -top-12 -right-12 h-32 w-32 rounded-full bg-primary/5 blur-2xl"
-                    ></div>
-                    <div
-                        class="absolute -bottom-12 -left-12 h-32 w-32 rounded-full bg-secondary/5 blur-2xl"
-                    ></div>
 
                     <div
                         class="relative flex flex-col justify-between gap-6 lg:flex-row lg:items-center"
@@ -415,12 +392,12 @@ onMounted(() => {
                                     <BarChart3 class="h-3.5 w-3.5" />
                                 </div>
                                 <span
-                                    class="font-sans text-[10px] font-bold tracking-widest text-muted-foreground/80 uppercase"
+                                    class="font-sans text-[10px] font-bold text-muted-foreground/80"
                                     >Insights</span
                                 >
                             </div>
                             <h1
-                                class="font-display text-xl font-semibold tracking-tight text-foreground sm:text-2xl"
+                                class="font-display text-xl font-semibold text-foreground sm:text-2xl"
                             >
                                 Financial
                                 <span class="text-primary">Analytics</span>
@@ -476,7 +453,7 @@ onMounted(() => {
                         </div>
                         <div>
                             <p
-                                class="font-sans text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase"
+                                class="font-sans text-[11px] font-semibold text-muted-foreground"
                             >
                                 Best Month
                             </p>
@@ -499,7 +476,7 @@ onMounted(() => {
                         </div>
                         <div>
                             <p
-                                class="font-sans text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase"
+                                class="font-sans text-[11px] font-semibold text-muted-foreground"
                             >
                                 Worst Month
                             </p>
@@ -535,7 +512,7 @@ onMounted(() => {
                             <TrendingUp class="h-4 w-4 text-primary" />
                         </div>
                         <h2
-                            class="font-display text-sm font-bold tracking-tight text-foreground"
+                            class="font-display text-sm font-bold text-foreground"
                         >
                             Income vs Expenses Trend
                         </h2>
@@ -548,7 +525,7 @@ onMounted(() => {
 
                     <div
                         v-if="props.trendData && props.trendData.length > 0"
-                        class="relative mt-6 h-[300px] w-full overflow-hidden sm:h-[400px]"
+                        class="relative mt-6 h-75 w-full overflow-hidden sm:h-100"
                     >
                         <LineChart
                             :key="JSON.stringify(incomeExpensesChart)"
@@ -584,7 +561,7 @@ onMounted(() => {
                             <BarChart3 class="h-4 w-4 text-primary" />
                         </div>
                         <h2
-                            class="font-display text-sm font-bold tracking-tight text-foreground"
+                            class="font-display text-sm font-bold text-foreground"
                         >
                             Monthly Net Income
                         </h2>
@@ -597,7 +574,7 @@ onMounted(() => {
 
                     <div
                         v-if="props.trendData && props.trendData.length > 0"
-                        class="relative mt-6 h-[300px] w-full overflow-hidden sm:h-[400px]"
+                        class="relative mt-6 h-75 w-full overflow-hidden sm:h-100"
                     >
                         <BarChart
                             :key="JSON.stringify(netIncomeChart)"
@@ -634,7 +611,7 @@ onMounted(() => {
                                         />
                                     </div>
                                     <h2
-                                        class="font-display text-sm font-bold tracking-tight text-foreground"
+                                        class="font-display text-sm font-bold text-foreground"
                                     >
                                         Expenses by Category
                                     </h2>
@@ -653,7 +630,7 @@ onMounted(() => {
                                 props.categoryData.length > 0 &&
                                 props.categoryData[0].amount > 0
                             "
-                            class="relative mt-6 h-[250px] w-full overflow-hidden sm:h-[300px]"
+                            class="relative mt-6 h-64 w-full overflow-hidden sm:h-75"
                         >
                             <DoughnutChart
                                 :key="JSON.stringify(categoryChart)"
@@ -678,7 +655,7 @@ onMounted(() => {
                     <!-- Category Breakdown Bars -->
                     <div class="surface-card p-5 lg:p-6">
                         <h2
-                            class="font-display text-sm font-bold tracking-tight text-foreground"
+                            class="font-display text-sm font-bold text-foreground"
                         >
                             Category Ranking
                         </h2>

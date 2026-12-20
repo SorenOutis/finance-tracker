@@ -58,7 +58,7 @@ const triggerAction = (type: string) => {
 
 <template>
     <CommandDialog v-model:open="open">
-        <CommandInput placeholder="Search or type a command..." />
+        <CommandInput placeholder="Search commands" />
         <CommandList>
             <CommandEmpty>No results found.</CommandEmpty>
             <CommandGroup heading="Pages">

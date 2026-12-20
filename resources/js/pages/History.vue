@@ -13,6 +13,7 @@ import {
 import { ref, computed, watch, onMounted } from 'vue';
 import OnboardingTour from '@/components/OnboardingTour.vue';
 import PullToRefresh from '@/components/PullToRefresh.vue';
+import SectionTabs from '@/components/SectionTabs.vue';
 import HistorySkeleton from '@/components/Skeletons/HistorySkeleton.vue';
 import SwipeToDelete from '@/components/SwipeToDelete.vue';
 import { useOnboarding } from '@/composables/useOnboarding';
@@ -184,6 +185,12 @@ onMounted(() => {
 <template>
     <Head title="History" />
     <AppLayout :breadcrumbs="breadcrumbs">
+        <div class="px-4 pt-4 sm:px-8 sm:pt-6">
+            <SectionTabs
+                :tabs="[{ title: 'Overview', href: '/dashboard' }, { title: 'History', href: '/history' }, { title: 'Calendar', href: '/calendar' }]"
+            />
+        </div>
+
         <div class="flex h-full flex-1 flex-col gap-4 p-4 pb-24 sm:p-8 md:pb-8">
             <!-- Header -->
             <div
@@ -198,12 +205,12 @@ onMounted(() => {
                             <HistoryIcon class="h-3.5 w-3.5 text-primary" />
                         </div>
                         <span
-                            class="text-[10px] font-bold tracking-widest text-muted-foreground/80 uppercase"
+                            class="text-[10px] font-bold text-muted-foreground/80"
                             >Transactions</span
                         >
                     </div>
                     <h1
-                        class="font-display text-xl font-semibold tracking-tight sm:text-2xl"
+                        class="font-display text-xl font-semibold sm:text-2xl"
                     >
                         Your <span class="text-primary">History</span>
                     </h1>
@@ -214,7 +221,7 @@ onMounted(() => {
             <div class="grid grid-cols-3 gap-2 sm:gap-3">
                 <div class="rounded-2xl border border-border/50 bg-card p-3">
                     <p
-                        class="text-[9px] font-bold tracking-wider text-muted-foreground uppercase"
+                        class="text-[9px] font-bold text-muted-foreground"
                     >
                         Total In
                     </p>
@@ -226,7 +233,7 @@ onMounted(() => {
                 </div>
                 <div class="rounded-2xl border border-border/50 bg-card p-3">
                     <p
-                        class="text-[9px] font-bold tracking-wider text-muted-foreground uppercase"
+                        class="text-[9px] font-bold text-muted-foreground"
                     >
                         Total Out
                     </p>
@@ -238,7 +245,7 @@ onMounted(() => {
                 </div>
                 <div class="rounded-2xl border border-border/50 bg-card p-3">
                     <p
-                        class="text-[9px] font-bold tracking-wider text-muted-foreground uppercase"
+                        class="text-[9px] font-bold text-muted-foreground"
                     >
                         Entries
                     </p>
@@ -261,7 +268,7 @@ onMounted(() => {
                 <input
                     v-model="search"
                     type="search"
-                    placeholder="Search by category or description..."
+                    placeholder="Search transactions"
                     class="w-full rounded-2xl border border-border/50 bg-card py-3 pr-4 pl-11 text-sm font-medium transition-colors placeholder:text-muted-foreground/50 focus:border-primary/40 focus:ring-2 focus:ring-primary/20 focus:outline-none"
                 />
             </div>
@@ -298,7 +305,7 @@ onMounted(() => {
                                 class="mb-2 flex items-baseline justify-between px-1"
                             >
                                 <h2
-                                    class="text-[10px] font-bold tracking-widest text-muted-foreground uppercase"
+                                    class="text-[10px] font-bold text-muted-foreground"
                                 >
                                     {{ label }}
                                 </h2>
@@ -353,7 +360,7 @@ onMounted(() => {
                                                     </p>
                                                     <span
                                                         v-if="item.account"
-                                                        class="hidden items-center gap-1 rounded-md px-1.5 py-0.5 text-[9px] font-bold tracking-wider uppercase sm:inline-flex"
+                                                        class="hidden items-center gap-1 rounded-md px-1.5 py-0.5 text-[9px] font-bold sm:inline-flex"
                                                         :style="{
                                                             backgroundColor:
                                                                 (item.account

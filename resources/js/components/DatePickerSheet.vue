@@ -244,7 +244,7 @@ const close = () => emit('update:open', false);
                         <div
                             v-for="header in dayHeaders"
                             :key="header"
-                            class="flex items-center justify-center py-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/60"
+                            class="flex items-center justify-center py-1.5 text-[10px] font-bold text-muted-foreground/60"
                         >
                             {{ header }}
                         </div>

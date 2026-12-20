@@ -7,7 +7,7 @@ withDefaults(defineProps<{ count?: number }>(), { count: 6 });
 <template>
     <div class="flex animate-pulse flex-col gap-5 md:gap-6">
         <!-- Hero header -->
-        <div class="rounded-[24px] border border-border/50 bg-card p-4 sm:p-5">
+        <div class="rounded-3xl border border-border/50 bg-card p-4 sm:p-5">
             <div
                 class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center"
             >
@@ -30,7 +30,7 @@ withDefaults(defineProps<{ count?: number }>(), { count: 6 });
             <div
                 v-for="i in count"
                 :key="i"
-                class="rounded-[18px] bg-muted/40 p-3 sm:rounded-[24px] sm:p-5"
+                class="rounded-2xl bg-muted/40 p-3 sm:rounded-3xl sm:p-5"
             >
                 <div class="mb-3 flex items-start justify-between sm:mb-4">
                     <div class="flex min-w-0 items-center gap-2 sm:gap-3">

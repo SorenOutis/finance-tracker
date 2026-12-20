@@ -15,7 +15,6 @@ import {
     CalendarDays,
     PiggyBank,
     Download,
-    Sparkles,
     ReceiptText,
     Grid3x3,
     Landmark,
@@ -28,29 +27,40 @@ import { dashboard, analytics } from '@/routes';
 
 const { isCurrentUrl } = useCurrentUrl();
 
-const navItems = [
-    { title: 'Dashboard', href: dashboard().url, icon: LayoutGrid },
-    { title: 'History', href: '/history', icon: History },
+const navItems: { title: string; href: string; icon: typeof LayoutGrid; match?: string[] }[] = [
+    {
+        title: 'Overview',
+        href: dashboard().url,
+        icon: LayoutGrid,
+        match: ['/history', '/calendar'],
+    },
+    {
+        title: 'Transactions',
+        href: '/expenses',
+        icon: ReceiptText,
+        match: ['/incomes'],
+    },
     { title: 'Wallets', href: '/wallets', icon: CreditCard },
-    { title: 'More', href: '', icon: Grid3x3 },
 ];
 
 const moreGroups = [
     {
         title: 'Overview',
         items: [
-            {
-                title: 'Calendar',
-                href: '/calendar',
-                icon: CalendarDays,
-            },
+            { title: 'History', href: '/history', icon: History },
+            { title: 'Calendar', href: '/calendar', icon: CalendarDays },
         ],
     },
     {
-        title: 'Money',
+        title: 'Transactions',
         items: [
             { title: 'Expenses', href: '/expenses', icon: ReceiptText },
             { title: 'Income', href: '/incomes', icon: Wallet },
+        ],
+    },
+    {
+        title: 'Bills',
+        items: [
             { title: 'Bills', href: '/bills', icon: CalendarClock },
             { title: 'Envelopes', href: '/envelopes', icon: PiggyBank },
         ],
@@ -64,20 +74,27 @@ const moreGroups = [
         ],
     },
     {
-        title: 'Tools & Account',
+        title: 'Account',
         items: [
             { title: 'Categories', href: '/categories', icon: Tags },
             { title: 'Import', href: '/import', icon: Download },
-            { title: 'Pricing', href: '/pricing', icon: Sparkles },
             { title: 'Settings', href: '/settings/profile', icon: Settings },
         ],
     },
 ];
 
-const moreItems = moreGroups.flatMap((group) => group.items);
+const topLevelPaths = ['/dashboard', '/expenses', '/incomes', '/wallets'];
+
+const moreItems = moreGroups
+    .flatMap((group) => group.items)
+    .filter((item) => !topLevelPaths.includes(item.href));
+
+const itemActive = (item: { href: string; match?: string[] }) =>
+    isCurrentUrl(item.href) ||
+    (item.match ?? []).some((path) => isCurrentUrl(path));
 
 function isMoreActive() {
-    return moreItems.some((item) => item.href && isCurrentUrl(item.href));
+    return moreItems.some((item) => isCurrentUrl(item.href));
 }
 
 const showAddSheet = ref(false);
@@ -174,7 +191,7 @@ const navigateTo = (href: string) => {
 
 <template>
     <nav
-        class="fixed right-4 left-4 z-50 rounded-[2.5rem] border border-white/20 bg-background/70 shadow-[0_20px_50px_rgba(0,0,0,0.3)] backdrop-blur-2xl focus:outline-none supports-[backdrop-filter]:bg-background/40 sm:right-6 sm:left-6 md:hidden dark:border-white/10 dark:shadow-[0_20px_50px_rgba(0,0,0,0.6)]"
+        class="fixed right-4 left-4 z-50 rounded-[2.5rem] border border-border/40 bg-background/70 shadow-lg sm:right-6 sm:left-6 md:hidden"
         style="bottom: calc(1.5rem + env(safe-area-inset-bottom))"
     >
         <div class="flex items-center justify-around px-2 pt-2 pb-2">
@@ -184,13 +201,13 @@ const navigateTo = (href: string) => {
                 :href="item.href"
                 class="relative flex flex-1 flex-col items-center justify-center gap-1 px-1 py-1.5 text-[10px] font-medium transition-colors"
                 :class="
-                    isCurrentUrl(item.href)
+                    itemActive(item)
                         ? 'text-primary'
                         : 'text-muted-foreground hover:text-foreground'
                 "
             >
                 <div
-                    v-show="isCurrentUrl(item.href)"
+                    v-show="itemActive(item)"
                     class="absolute -top-2 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-primary"
                 />
                 <component :is="item.icon" class="h-6 w-6 stroke-[1.5]" />
@@ -217,13 +234,13 @@ const navigateTo = (href: string) => {
                 :href="navItems[2].href"
                 class="relative flex flex-1 flex-col items-center justify-center gap-1 px-1 py-1.5 text-[10px] font-medium transition-colors"
                 :class="
-                    isCurrentUrl(navItems[2].href)
+                    itemActive(navItems[2])
                         ? 'text-primary'
                         : 'text-muted-foreground hover:text-foreground'
                 "
             >
                 <div
-                    v-show="isCurrentUrl(navItems[2].href)"
+                    v-show="itemActive(navItems[2])"
                     class="absolute -top-2 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-primary"
                 />
                 <component
@@ -278,7 +295,7 @@ const navigateTo = (href: string) => {
                 style="bottom: calc(7rem + env(safe-area-inset-bottom))"
             >
                 <div class="mb-3 flex items-center justify-between">
-                    <h3 class="text-sm font-semibold tracking-tight">Quick Add</h3>
+                    <h3 class="text-sm font-semibold">Quick Add</h3>
                     <button
                         @click="showAddSheet = false"
                         class="rounded-full p-1.5 hover:bg-muted/50"
@@ -344,7 +361,7 @@ const navigateTo = (href: string) => {
                 style="bottom: calc(7rem + env(safe-area-inset-bottom))"
             >
                 <div class="mb-3 flex items-center justify-between">
-                    <h3 class="text-sm font-semibold tracking-tight">All Pages</h3>
+                    <h3 class="text-sm font-semibold">All Pages</h3>
                     <button
                         @click="showMoreSheet = false"
                         class="rounded-full p-1.5 hover:bg-muted/50"
@@ -355,7 +372,7 @@ const navigateTo = (href: string) => {
                 <div class="max-h-[60vh] space-y-3 overflow-y-auto p-0.5">
                     <div v-for="group in moreGroups" :key="group.title">
                         <p
-                            class="mb-1.5 px-1 text-[10px] font-bold tracking-wider text-muted-foreground uppercase"
+                            class="mb-1.5 px-1 text-[10px] font-bold text-muted-foreground"
                         >
                             {{ group.title }}
                         </p>

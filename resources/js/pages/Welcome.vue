@@ -93,7 +93,6 @@ const features = [
         title: 'Smart Dashboard',
         description:
             'See your entire financial universe at a glance. Real-time net worth, spending summaries, and key metrics all in one place.',
-        gradient: 'from-primary/20 to-primary/5',
         borderColor: 'border-primary/10',
         iconColor: 'text-primary',
     },
@@ -102,7 +101,6 @@ const features = [
         title: 'Expense Tracking',
         description:
             'Log every transaction with ease. Auto-categorize spending, attach receipts, and never lose track of where your money goes.',
-        gradient: 'from-primary/20 to-primary/5',
         borderColor: 'border-primary/10',
         iconColor: 'text-primary',
     },
@@ -111,7 +109,6 @@ const features = [
         title: 'Budget Control',
         description:
             'Set intelligent budgets that adapt to your lifestyle. Get real-time alerts and stay in control of every peso.',
-        gradient: 'from-primary/20 to-primary/5',
         borderColor: 'border-primary/10',
         iconColor: 'text-primary',
     },
@@ -120,7 +117,6 @@ const features = [
         title: 'Financial Goals',
         description:
             'Save for what matters most. Track progress towards your dreams with visual milestones and smart recommendations.',
-        gradient: 'from-primary/20 to-primary/5',
         borderColor: 'border-primary/10',
         iconColor: 'text-primary',
     },
@@ -129,7 +125,6 @@ const features = [
         title: 'Powerful Analytics',
         description:
             'Beautiful charts and actionable insights. Understand spending patterns, identify savings opportunities, and plan ahead.',
-        gradient: 'from-destructive/20 to-destructive/5',
         borderColor: 'border-destructive/10',
         iconColor: 'text-destructive',
     },
@@ -138,7 +133,6 @@ const features = [
         title: 'Privacy First',
         description:
             'Your financial data stays yours. No tracking, no data mining. Zero-knowledge architecture means even we cannot see your numbers.',
-        gradient: 'from-primary/20 to-primary/5',
         borderColor: 'border-primary/10',
         iconColor: 'text-primary',
     },
@@ -265,27 +259,6 @@ withDefaults(
     },
 );
 
-const handleHeroMouseMove = (e: MouseEvent) => {
-    if (!document.querySelector('.hero-glow-1')) return;
-
-    const { clientX, clientY } = e;
-    const xPos = (clientX / window.innerWidth - 0.5) * 30;
-    const yPos = (clientY / window.innerHeight - 0.5) * 30;
-
-    gsap.to('.hero-glow-1', {
-        x: xPos * 1.2,
-        y: yPos * 1.2,
-        duration: 2,
-        ease: 'power2.out',
-    });
-    gsap.to('.hero-glow-2', {
-        x: xPos * -0.8,
-        y: yPos * -0.8,
-        duration: 2.5,
-        ease: 'power2.out',
-    });
-};
-
 onMounted(() => {
     gsap.registerPlugin(ScrollTrigger);
 
@@ -368,7 +341,6 @@ onMounted(() => {
         );
 
     // Parallax background effect for hero
-    window.addEventListener('mousemove', handleHeroMouseMove);
 
     // ============================
     // Features Section Animations
@@ -533,7 +505,6 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
-    window.removeEventListener('mousemove', handleHeroMouseMove);
     ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
     gsap.killTweensOf('.mockup-card');
 });
@@ -613,7 +584,7 @@ onBeforeUnmount(() => {
                         />
                     </div>
                     <span
-                        class="font-display text-lg font-semibold tracking-tight text-foreground"
+                        class="font-display text-lg font-semibold text-foreground"
                     >
                         Finance Tracker
                     </span>
@@ -796,7 +767,7 @@ onBeforeUnmount(() => {
                 <div class="max-w-xl space-y-8">
                     <!-- Badge -->
                     <div
-                        class="hero-badge inline-flex items-center gap-2 rounded-full border border-border/30 bg-card/40 px-3.5 py-1.5 font-sans text-[10px] font-bold tracking-[0.1em] text-muted-foreground uppercase backdrop-blur-md"
+                        class="hero-badge inline-flex items-center gap-2 rounded-full border border-border/30 bg-card/40 px-3.5 py-1.5 font-sans text-[10px] font-bold text-muted-foreground backdrop-blur-md"
                     >
                         <span
                             class="h-1.5 w-1.5 rounded-full bg-primary"
@@ -807,7 +778,7 @@ onBeforeUnmount(() => {
                     <!-- Title -->
                     <div class="hero-title space-y-2">
                         <h1
-                            class="font-display text-4xl leading-[0.92] font-semibold tracking-tight text-foreground sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl"
+                            class="font-display text-4xl leading-[0.92] font-semibold text-foreground sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl"
                         >
                             <span class="block">Master your</span>
                             <span class="block text-primary"
@@ -832,7 +803,7 @@ onBeforeUnmount(() => {
                             <Link
                                 v-if="canRegister"
                                 :href="register()"
-                                class="group relative inline-flex items-center justify-center overflow-hidden rounded-2xl bg-primary px-7 py-4 text-sm font-bold text-primary-foreground transition-colors hover:shadow-2xl active:scale-[0.97] sm:px-9"
+                                class="group relative inline-flex items-center justify-center overflow-hidden rounded-2xl bg-primary px-7 py-4 text-sm font-bold text-primary-foreground transition-colors active:scale-[0.97] sm:px-9"
                             >
                                 <span
                                     class="absolute inset-0 translate-y-full bg-white/10 transition-transform duration-300 group-hover:translate-y-0"
@@ -854,7 +825,7 @@ onBeforeUnmount(() => {
                         <template v-else>
                             <Link
                                 :href="dashboard()"
-                                class="group relative inline-flex items-center justify-center overflow-hidden rounded-2xl bg-primary px-7 py-4 text-sm font-bold text-primary-foreground transition-colors hover:shadow-2xl active:scale-[0.97] sm:px-9"
+                                class="group relative inline-flex items-center justify-center overflow-hidden rounded-2xl bg-primary px-7 py-4 text-sm font-bold text-primary-foreground transition-colors active:scale-[0.97] sm:px-9"
                             >
                                 <span
                                     class="absolute inset-0 translate-y-full bg-white/10 transition-transform duration-300 group-hover:translate-y-0"
@@ -888,7 +859,7 @@ onBeforeUnmount(() => {
                                 {{ stat.value }}
                             </p>
                             <p
-                                class="text-[9px] font-bold tracking-wider text-muted-foreground uppercase sm:text-[10px]"
+                                class="text-[9px] font-bold text-muted-foreground sm:text-[10px]"
                             >
                                 {{ stat.label }}
                             </p>
@@ -902,11 +873,11 @@ onBeforeUnmount(() => {
                 >
                     <!-- Card 1: Net Worth -->
                     <div
-                        class="mockup-card w-full max-w-[280px] self-end rounded-[28px] border border-border/40 bg-card/40 p-5 shadow-2xl backdrop-blur-md sm:max-w-[300px] sm:rounded-[32px] sm:p-6 lg:mr-12"
+                        class="mockup-card w-full max-w-70 self-end rounded-[28px] border border-border/40 bg-card/40 p-5 shadow-2xl backdrop-blur-md sm:max-w-75 sm:rounded-4xl sm:p-6 lg:mr-12"
                     >
                         <div class="mb-4 flex items-center justify-between">
                             <p
-                                class="text-[9px] font-bold tracking-widest text-muted-foreground/80 uppercase sm:text-[10px]"
+                                class="text-[9px] font-bold text-muted-foreground/80 sm:text-[10px]"
                             >
                                 Net Worth
                             </p>
@@ -920,7 +891,7 @@ onBeforeUnmount(() => {
                         </div>
                         <div class="space-y-1">
                             <p
-                                class="font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl"
+                                class="font-display text-3xl font-semibold text-foreground sm:text-4xl"
                             >
                                 ₱245,600
                             </p>
@@ -949,7 +920,7 @@ onBeforeUnmount(() => {
 
                     <!-- Card 2: Budget -->
                     <div
-                        class="mockup-card w-full max-w-[240px] self-start rounded-[28px] border border-border/40 bg-card/40 p-4 shadow-2xl backdrop-blur-md sm:max-w-[260px] sm:rounded-[32px] sm:p-5 lg:ml-6"
+                        class="mockup-card w-full max-w-60 self-start rounded-[28px] border border-border/40 bg-card/40 p-4 shadow-2xl backdrop-blur-md sm:max-w-65 sm:rounded-4xl sm:p-5 lg:ml-6"
                     >
                         <div
                             class="mb-3 flex items-center justify-between sm:mb-4"
@@ -959,7 +930,7 @@ onBeforeUnmount(() => {
                                     class="h-3.5 w-3.5 text-primary sm:h-4 sm:w-4"
                                 />
                                 <p
-                                    class="text-[9px] font-bold tracking-widest text-muted-foreground uppercase sm:text-[10px]"
+                                    class="text-[9px] font-bold text-muted-foreground sm:text-[10px]"
                                 >
                                     Budget
                                 </p>
@@ -991,13 +962,13 @@ onBeforeUnmount(() => {
 
                     <!-- Card 3: Recent Expense -->
                     <div
-                        class="mockup-card w-full max-w-[240px] self-end rounded-[28px] border border-border/40 bg-card/40 p-4 shadow-2xl backdrop-blur-md sm:max-w-[260px] sm:rounded-[32px] sm:p-5 lg:mr-6"
+                        class="mockup-card w-full max-w-60 self-end rounded-[28px] border border-border/40 bg-card/40 p-4 shadow-2xl backdrop-blur-md sm:max-w-65 sm:rounded-4xl sm:p-5 lg:mr-6"
                     >
                         <div
                             class="mb-3 flex items-center gap-2.5 sm:mb-4 sm:gap-3"
                         >
                             <div
-                                class="flex size-8 items-center justify-center rounded-[12px] bg-fin-loss/10 sm:size-10 sm:rounded-[14px]"
+                                class="flex size-8 items-center justify-center rounded-xl bg-fin-loss/10 sm:size-10 sm:rounded-2xl"
                             >
                                 <svg
                                     class="h-4 w-4 text-fin-loss sm:h-5 sm:w-5"
@@ -1015,7 +986,7 @@ onBeforeUnmount(() => {
                             </div>
                             <div>
                                 <p
-                                    class="text-[9px] font-bold tracking-widest text-muted-foreground uppercase sm:text-[10px]"
+                                    class="text-[9px] font-bold text-muted-foreground sm:text-[10px]"
                                 >
                                     Latest Spend
                                 </p>
@@ -1054,12 +1025,12 @@ onBeforeUnmount(() => {
                     class="features-heading mx-auto mb-14 max-w-2xl text-center sm:mb-20"
                 >
                     <div
-                        class="mb-6 inline-flex items-center gap-2 rounded-full border border-border/30 bg-card/40 px-3 py-1.5 text-[10px] font-bold tracking-[0.1em] text-muted-foreground uppercase backdrop-blur-md"
+                        class="mb-6 inline-flex items-center gap-2 rounded-full border border-border/30 bg-card/40 px-3 py-1.5 text-[10px] font-bold text-muted-foreground backdrop-blur-md"
                     >
                         Everything You Need
                     </div>
                     <h2
-                        class="font-display mb-4 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl md:text-5xl"
+                        class="font-display mb-4 text-3xl font-semibold text-foreground sm:text-4xl md:text-5xl"
                     >
                         Powerful features for
                         <span class="text-primary"
@@ -1133,7 +1104,7 @@ onBeforeUnmount(() => {
             <div class="mx-auto w-full max-w-7xl px-4 text-center sm:px-8">
                 <!-- Label -->
                 <div
-                    class="mb-8 inline-flex items-center gap-2 rounded-full border border-border/30 bg-card/40 px-3 py-1.5 text-[10px] font-bold tracking-[0.1em] text-muted-foreground uppercase backdrop-blur-md"
+                    class="mb-8 inline-flex items-center gap-2 rounded-full border border-border/30 bg-card/40 px-3 py-1.5 text-[10px] font-bold text-muted-foreground backdrop-blur-md"
                 >
                     By the Numbers
                 </div>
@@ -1149,12 +1120,12 @@ onBeforeUnmount(() => {
                     >
                         <p
                             :ref="(el: any) => setStatValueRef(el, index)"
-                            class="font-display text-3xl font-semibold tracking-tight text-foreground tabular-nums sm:text-4xl md:text-5xl lg:text-6xl"
+                            class="font-display text-3xl font-semibold text-foreground tabular-nums sm:text-4xl md:text-5xl lg:text-6xl"
                         >
                             0{{ stat.suffix }}
                         </p>
                         <p
-                            class="text-[10px] font-bold tracking-wider text-muted-foreground uppercase sm:text-[11px]"
+                            class="text-[10px] font-bold text-muted-foreground sm:text-[11px]"
                         >
                             {{ stat.label }}
                         </p>
@@ -1175,12 +1146,12 @@ onBeforeUnmount(() => {
                     class="steps-heading mx-auto mb-14 max-w-2xl text-center sm:mb-20"
                 >
                     <div
-                        class="mb-6 inline-flex items-center gap-2 rounded-full border border-border/30 bg-card/40 px-3 py-1.5 text-[10px] font-bold tracking-[0.1em] text-muted-foreground uppercase backdrop-blur-md"
+                        class="mb-6 inline-flex items-center gap-2 rounded-full border border-border/30 bg-card/40 px-3 py-1.5 text-[10px] font-bold text-muted-foreground backdrop-blur-md"
                     >
                         Simple Process
                     </div>
                     <h2
-                        class="font-display mb-4 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl md:text-5xl"
+                        class="font-display mb-4 text-3xl font-semibold text-foreground sm:text-4xl md:text-5xl"
                     >
                         Start in
                         <span class="text-primary">three</span>
@@ -1221,7 +1192,7 @@ onBeforeUnmount(() => {
                         <!-- Content -->
                         <div class="max-w-xs space-y-2 sm:space-y-3">
                             <p
-                                class="text-[11px] font-bold tracking-[0.15em] text-primary/60 uppercase"
+                                class="text-[11px] font-bold text-primary/60"
                             >
                                 Step {{ step.number }}
                             </p>
@@ -1274,12 +1245,12 @@ onBeforeUnmount(() => {
                     class="testimonials-heading mx-auto mb-14 max-w-2xl text-center sm:mb-20"
                 >
                     <div
-                        class="mb-6 inline-flex items-center gap-2 rounded-full border border-border/30 bg-card/40 px-3 py-1.5 text-[10px] font-bold tracking-[0.1em] text-muted-foreground uppercase backdrop-blur-md"
+                        class="mb-6 inline-flex items-center gap-2 rounded-full border border-border/30 bg-card/40 px-3 py-1.5 text-[10px] font-bold text-muted-foreground backdrop-blur-md"
                     >
                         Testimonials
                     </div>
                     <h2
-                        class="font-display mb-4 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl md:text-5xl"
+                        class="font-display mb-4 text-3xl font-semibold text-foreground sm:text-4xl md:text-5xl"
                     >
                         Loved by
                         <span class="text-primary">users</span>
@@ -1365,18 +1336,16 @@ onBeforeUnmount(() => {
                 <div
                     class="relative overflow-hidden rounded-3xl border border-border/30 bg-card p-8 backdrop-blur-sm sm:rounded-4xl sm:p-12 md:p-16"
                 >
-                    <!-- Background glow -->
-
                     <div class="relative z-10 space-y-6 sm:space-y-8">
                         <div
-                            class="inline-flex items-center gap-2 rounded-full border border-border/30 bg-card/40 px-3 py-1.5 text-[10px] font-bold tracking-[0.1em] text-muted-foreground uppercase backdrop-blur-md"
+                            class="inline-flex items-center gap-2 rounded-full border border-border/30 bg-card/40 px-3 py-1.5 text-[10px] font-bold text-muted-foreground backdrop-blur-md"
                         >
                             <CheckCheck class="size-3 text-primary" />
                             No credit card required
                         </div>
 
                         <h2
-                            class="font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl md:text-5xl"
+                            class="font-display text-3xl font-semibold text-foreground sm:text-4xl md:text-5xl"
                         >
                             Ready to master your
                             <span class="text-primary">wealth</span>?
@@ -1396,7 +1365,7 @@ onBeforeUnmount(() => {
                                 <Link
                                     v-if="canRegister"
                                     :href="register()"
-                                    class="group relative inline-flex items-center justify-center overflow-hidden rounded-2xl bg-primary px-8 py-4 text-sm font-bold text-primary-foreground transition-colors hover:shadow-2xl active:scale-[0.97] sm:px-10"
+                                    class="group relative inline-flex items-center justify-center overflow-hidden rounded-2xl bg-primary px-8 py-4 text-sm font-bold text-primary-foreground transition-colors active:scale-[0.97] sm:px-10"
                                 >
                                     <span
                                         class="absolute inset-0 translate-y-full bg-white/10 transition-transform duration-300 group-hover:translate-y-0"
@@ -1418,7 +1387,7 @@ onBeforeUnmount(() => {
                             <template v-else>
                                 <Link
                                     :href="dashboard()"
-                                    class="group relative inline-flex items-center justify-center overflow-hidden rounded-2xl bg-primary px-8 py-4 text-sm font-bold text-primary-foreground transition-colors hover:shadow-2xl active:scale-[0.97] sm:px-10"
+                                    class="group relative inline-flex items-center justify-center overflow-hidden rounded-2xl bg-primary px-8 py-4 text-sm font-bold text-primary-foreground transition-colors active:scale-[0.97] sm:px-10"
                                 >
                                     <span
                                         class="absolute inset-0 translate-y-full bg-white/10 transition-transform duration-300 group-hover:translate-y-0"
@@ -1456,7 +1425,7 @@ onBeforeUnmount(() => {
                                 />
                             </div>
                             <span
-                                class="font-display text-base font-semibold tracking-tight text-foreground sm:text-lg"
+                                class="font-display text-base font-semibold text-foreground sm:text-lg"
                             >
                                 Finance Tracker
                             </span>
@@ -1473,7 +1442,7 @@ onBeforeUnmount(() => {
                     <!-- Links -->
                     <div class="space-y-3 sm:space-y-4">
                         <p
-                            class="text-[10px] font-bold tracking-[0.15em] text-muted-foreground uppercase"
+                            class="text-[10px] font-bold text-muted-foreground"
                         >
                             Product
                         </p>
@@ -1516,7 +1485,7 @@ onBeforeUnmount(() => {
                     <!-- Legal -->
                     <div class="space-y-3 sm:space-y-4">
                         <p
-                            class="text-[10px] font-bold tracking-[0.15em] text-muted-foreground uppercase"
+                            class="text-[10px] font-bold text-muted-foreground"
                         >
                             Legal
                         </p>

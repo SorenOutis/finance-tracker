@@ -11,6 +11,7 @@ import {
 } from 'lucide-vue-next';
 import { ref, computed, onMounted } from 'vue';
 import OnboardingTour from '@/components/OnboardingTour.vue';
+import SectionTabs from '@/components/SectionTabs.vue';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useOnboarding } from '@/composables/useOnboarding';
 import { usePageLoading } from '@/composables/usePageLoading';
@@ -227,12 +228,18 @@ onMounted(() => {
     <Head title="Assets" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
+        <div class="px-4 pt-4 sm:px-8 sm:pt-6">
+            <SectionTabs
+                :tabs="[{ title: 'Analytics', href: '/analytics' }, { title: 'Yearly', href: '/yearly' }, { title: 'Assets', href: '/assets' }]"
+            />
+        </div>
+
         <template v-if="isLoading">
             <div
                 class="flex h-full flex-1 animate-pulse flex-col gap-5 p-4 pb-24 sm:p-8 md:gap-8 md:pb-8"
             >
                 <div
-                    class="rounded-[24px] border border-border/50 bg-card p-4 sm:p-6"
+                    class="rounded-3xl border border-border/50 bg-card p-4 sm:p-6"
                 >
                     <div
                         class="flex flex-col justify-between gap-6 lg:flex-row lg:items-center"
@@ -288,17 +295,11 @@ onMounted(() => {
                 <!-- Header Section (Compact Hero) -->
                 <div
                     :class="[
-                        'animate-fade-up stagger-1 tour-assets-hero relative mb-1.5 overflow-hidden rounded-[24px] border border-border/50 bg-card p-4 sm:mb-2 sm:p-6',
+                        'animate-fade-up stagger-1 tour-assets-hero relative mb-1.5 overflow-hidden rounded-3xl border border-border/50 bg-card p-4 sm:mb-2 sm:p-6',
                         tour.highlightClass(1),
                     ]"
                 >
                     <!-- Background abstract shapes -->
-                    <div
-                        class="absolute -top-12 -right-12 h-32 w-32 rounded-full bg-primary/5 blur-2xl"
-                    ></div>
-                    <div
-                        class="absolute -bottom-12 -left-12 h-32 w-32 rounded-full bg-secondary/5 blur-2xl"
-                    ></div>
 
                     <div
                         class="relative flex flex-col justify-between gap-6 lg:flex-row lg:items-center"
@@ -311,12 +312,12 @@ onMounted(() => {
                                     <Scale class="h-3.5 w-3.5" />
                                 </div>
                                 <span
-                                    class="font-sans text-[10px] font-bold tracking-widest text-muted-foreground/80 uppercase"
+                                    class="font-sans text-[10px] font-bold text-muted-foreground/80"
                                     >Net Worth</span
                                 >
                             </div>
                             <h1
-                                class="font-display text-xl font-semibold tracking-tight text-foreground sm:text-2xl"
+                                class="font-display text-xl font-semibold text-foreground sm:text-2xl"
                             >
                                 Holdings &
                                 <span class="text-primary">Liabilities</span>
@@ -382,12 +383,12 @@ onMounted(() => {
                             </div>
                             <div class="flex flex-col">
                                 <span
-                                    class="text-[10px] font-bold tracking-wider text-muted-foreground/70 uppercase"
+                                    class="text-[10px] font-bold text-muted-foreground/70"
                                     >Current Net Worth</span
                                 >
                                 <span
                                     :class="[
-                                        'font-mono text-xl font-semibold tracking-tighter sm:text-2xl',
+                                        'font-mono text-xl font-semibolder sm:text-2xl',
                                         props.netWorth >= 0
                                             ? 'text-fin-gain'
                                             : 'text-fin-loss',
@@ -455,7 +456,7 @@ onMounted(() => {
                         <!-- Add button / form toggle -->
                         <div class="mb-6 flex items-center justify-between">
                             <h2
-                                class="font-display text-sm font-bold tracking-tight text-foreground"
+                                class="font-display text-sm font-bold text-foreground"
                             >
                                 Your Assets
                             </h2>
@@ -635,7 +636,7 @@ onMounted(() => {
                     <div v-if="activeTab === 'liabilities'" class="p-5 lg:p-6">
                         <div class="mb-6 flex items-center justify-between">
                             <h2
-                                class="font-display text-sm font-bold tracking-tight text-foreground"
+                                class="font-display text-sm font-bold text-foreground"
                             >
                                 Your Liabilities
                             </h2>

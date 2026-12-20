@@ -136,7 +136,7 @@ onUnmounted(() => {
 
                 <div
                     v-if="notifications.length"
-                    class="max-h-[360px] overflow-y-auto"
+                    class="max-h-90 overflow-y-auto"
                 >
                     <div
                         v-for="n in notifications"

@@ -14,6 +14,7 @@ import {
 import { computed, onMounted } from 'vue';
 import { Bar as BarChart } from 'vue-chartjs';
 import OnboardingTour from '@/components/OnboardingTour.vue';
+import SectionTabs from '@/components/SectionTabs.vue';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useChartDefaults } from '@/composables/useChartDefaults';
 import { useOnboarding } from '@/composables/useOnboarding';
@@ -192,12 +193,18 @@ onMounted(() => {
     <Head title="Yearly" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
+        <div class="px-4 pt-4 sm:px-8 sm:pt-6">
+            <SectionTabs
+                :tabs="[{ title: 'Analytics', href: '/analytics' }, { title: 'Yearly', href: '/yearly' }, { title: 'Assets', href: '/assets' }]"
+            />
+        </div>
+
         <template v-if="isLoading">
             <div
                 class="flex h-full flex-1 animate-pulse flex-col gap-5 p-4 pb-24 sm:p-8 md:gap-8 md:pb-8"
             >
                 <div
-                    class="rounded-[24px] border border-border/50 bg-card p-4 sm:p-5"
+                    class="rounded-3xl border border-border/50 bg-card p-4 sm:p-5"
                 >
                     <div
                         class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center"
@@ -239,7 +246,7 @@ onMounted(() => {
                 >
                     <Skeleton class="mb-1 h-5 w-48" />
                     <Skeleton class="mb-6 h-3 w-64" />
-                    <Skeleton class="h-[350px] w-full rounded-xl" />
+                    <Skeleton class="h-88 w-full rounded-xl" />
                 </div>
                 <div
                     class="rounded-[20px] border border-border/40 bg-card p-5 lg:p-6"
@@ -268,17 +275,11 @@ onMounted(() => {
                 <!-- Header Section (Compact Hero) -->
                 <div
                     :class="[
-                        'animate-fade-up stagger-1 tour-yearly-hero relative mb-1.5 overflow-hidden rounded-[24px] border border-border/50 bg-card p-4 sm:mb-2 sm:p-5',
+                        'animate-fade-up stagger-1 tour-yearly-hero relative mb-1.5 overflow-hidden rounded-3xl border border-border/50 bg-card p-4 sm:mb-2 sm:p-5',
                         tour.highlightClass(1),
                     ]"
                 >
                     <!-- Background abstract shapes -->
-                    <div
-                        class="absolute -top-12 -right-12 h-32 w-32 rounded-full bg-primary/5 blur-2xl"
-                    ></div>
-                    <div
-                        class="absolute -bottom-12 -left-12 h-32 w-32 rounded-full bg-secondary/5 blur-2xl"
-                    ></div>
 
                     <div
                         class="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center"
@@ -291,12 +292,12 @@ onMounted(() => {
                                     <Calendar class="h-3.5 w-3.5" />
                                 </div>
                                 <span
-                                    class="font-sans text-[10px] font-bold tracking-widest text-muted-foreground/80 uppercase"
+                                    class="font-sans text-[10px] font-bold text-muted-foreground/80"
                                     >Yearly</span
                                 >
                             </div>
                             <h1
-                                class="font-display text-xl font-semibold tracking-tight text-foreground sm:text-2xl"
+                                class="font-display text-xl font-semibold text-foreground sm:text-2xl"
                             >
                                 Annual
                                 <span class="text-primary">Overview</span>
@@ -364,7 +365,7 @@ onMounted(() => {
                         </div>
                         <div>
                             <p
-                                class="font-sans text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase"
+                                class="font-sans text-[11px] font-semibold text-muted-foreground"
                             >
                                 Best Month
                             </p>
@@ -387,7 +388,7 @@ onMounted(() => {
                         </div>
                         <div>
                             <p
-                                class="font-sans text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase"
+                                class="font-sans text-[11px] font-semibold text-muted-foreground"
                             >
                                 Worst Month
                             </p>
@@ -423,7 +424,7 @@ onMounted(() => {
                             <Calendar class="h-4 w-4 text-primary" />
                         </div>
                         <h2
-                            class="font-display text-sm font-bold tracking-tight text-foreground"
+                            class="font-display text-sm font-bold text-foreground"
                         >
                             Monthly Comparison
                         </h2>
@@ -467,7 +468,7 @@ onMounted(() => {
                 <!-- Monthly Breakdown Table -->
                 <div class="surface-card animate-fade-up stagger-5 p-5 lg:p-6">
                     <h2
-                        class="font-display text-sm font-bold tracking-tight text-foreground"
+                        class="font-display text-sm font-bold text-foreground"
                     >
                         Monthly Breakdown
                     </h2>
@@ -484,27 +485,27 @@ onMounted(() => {
                             <thead>
                                 <tr class="border-b border-border/50">
                                     <th
-                                        class="px-4 py-3 text-left font-sans text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase"
+                                        class="px-4 py-3 text-left font-sans text-[11px] font-semibold text-muted-foreground"
                                     >
                                         Month
                                     </th>
                                     <th
-                                        class="px-4 py-3 text-right font-sans text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase"
+                                        class="px-4 py-3 text-right font-sans text-[11px] font-semibold text-muted-foreground"
                                     >
                                         Income
                                     </th>
                                     <th
-                                        class="px-4 py-3 text-right font-sans text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase"
+                                        class="px-4 py-3 text-right font-sans text-[11px] font-semibold text-muted-foreground"
                                     >
                                         Expenses
                                     </th>
                                     <th
-                                        class="px-4 py-3 text-right font-sans text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase"
+                                        class="px-4 py-3 text-right font-sans text-[11px] font-semibold text-muted-foreground"
                                     >
                                         Net
                                     </th>
                                     <th
-                                        class="hidden w-48 px-4 py-3 text-left font-sans text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase md:table-cell"
+                                        class="hidden w-48 px-4 py-3 text-left font-sans text-[11px] font-semibold text-muted-foreground md:table-cell"
                                     >
                                         Distribution
                                     </th>

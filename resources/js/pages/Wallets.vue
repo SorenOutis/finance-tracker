@@ -136,10 +136,7 @@ const defaultColors: Record<string, string> = {
     other: '#0f6b52',
 };
 
-const getCardGradient = (type: string, color: string | null) => {
-    const base = color || defaultColors[type] || '#0f6b52';
-    return `linear-gradient(135deg, ${base} 0%, ${base}CC 50%, ${base}99 100%)`;
-};
+const getCardGradient = (type: string, color: string | null) => color || defaultColors[type] || '#0f6b52';
 
 const getTypeIcon = (type: string) => {
     return accountTypes.find((t) => t.value === type)?.icon || Wallet;
@@ -332,17 +329,11 @@ onMounted(() => {
                 <!-- Header Section (Compact Hero) -->
                 <div
                     :class="[
-                        'animate-fade-up stagger-1 tour-wallets-hero relative mb-1.5 overflow-hidden rounded-[24px] border border-border/50 bg-card p-4 sm:mb-2 sm:p-5',
+                        'animate-fade-up stagger-1 tour-wallets-hero relative mb-1.5 overflow-hidden rounded-3xl border border-border/50 bg-card p-4 sm:mb-2 sm:p-5',
                         tour.highlightClass(1),
                     ]"
                 >
                     <!-- Background abstract shapes -->
-                    <div
-                        class="pointer-events-none absolute -top-12 -right-12 h-32 w-32 rounded-full bg-primary/5 blur-2xl"
-                    ></div>
-                    <div
-                        class="pointer-events-none absolute -bottom-12 -left-12 h-32 w-32 rounded-full bg-secondary/5 blur-2xl"
-                    ></div>
 
                     <div
                         class="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center"
@@ -355,12 +346,12 @@ onMounted(() => {
                                     <Wallet class="h-3.5 w-3.5" />
                                 </div>
                                 <span
-                                    class="font-sans text-[10px] font-bold tracking-widest text-muted-foreground/80 uppercase"
+                                    class="font-sans text-[10px] font-bold text-muted-foreground/80"
                                     >Finances</span
                                 >
                             </div>
                             <h1
-                                class="font-display text-xl font-semibold tracking-tight text-foreground sm:text-2xl"
+                                class="font-display text-xl font-semibold text-foreground sm:text-2xl"
                             >
                                 My <span class="text-primary">Wallets</span>
                             </h1>
@@ -441,7 +432,7 @@ onMounted(() => {
                     <div
                         v-for="account in accounts"
                         :key="account.id"
-                        class="group relative cursor-default overflow-hidden rounded-[16px] p-3 text-white shadow-lg transition-colors duration-300 hover:-translate-y-1 hover:scale-[1.02] hover:shadow-2xl sm:rounded-[20px] sm:p-6 sm:shadow-xl"
+                        class="group relative cursor-default overflow-hidden rounded-2xl p-3 text-white shadow-lg transition-colors sm:rounded-[20px] sm:p-6 sm:shadow-xl"
                         :style="{
                             background: getCardGradient(
                                 account.type,
@@ -492,7 +483,7 @@ onMounted(() => {
                             >
                                 <div class="min-w-0">
                                     <p
-                                        class="mb-0.5 truncate text-[8px] font-semibold tracking-wider uppercase opacity-60 sm:text-[10px]"
+                                        class="mb-0.5 truncate text-[8px] font-semibold opacity-60 sm:text-[10px]"
                                     >
                                         {{
                                             account.holder_name ||
@@ -500,7 +491,7 @@ onMounted(() => {
                                         }}
                                     </p>
                                     <h3
-                                        class="truncate text-xs leading-none font-semibold tracking-tight sm:text-xl"
+                                        class="truncate text-xs leading-none font-semibold sm:text-xl"
                                     >
                                         {{ account.name }}
                                     </h3>
@@ -509,7 +500,7 @@ onMounted(() => {
 
                             <!-- Balance -->
                             <p
-                                class="font-mono text-base leading-none font-semibold tracking-tight sm:text-3xl"
+                                class="font-mono text-base leading-none font-semibold sm:text-3xl"
                             >
                                 {{ formatCurrency(account.balance) }}
                             </p>
@@ -527,7 +518,7 @@ onMounted(() => {
                                     />
                                 </div>
                                 <span
-                                    class="text-[8px] font-bold tracking-wider uppercase sm:text-[10px]"
+                                    class="text-[8px] font-bold sm:text-[10px]"
                                     >{{ getTypeLabel(account.type) }}</span
                                 >
                                 <span
@@ -570,7 +561,7 @@ onMounted(() => {
 
                             <!-- Monthly in/out chips -->
                             <div
-                                class="mt-3 flex flex-col gap-2 border-t border-white/15 pt-3 sm:mt-5 sm:flex-row sm:items-center sm:justify-between sm:pt-4"
+                                class="mt-3 flex flex-col gap-2 border-t border-border/40 pt-3 sm:mt-5 sm:flex-row sm:items-center sm:justify-between sm:pt-4"
                             >
                                 <div
                                     class="flex flex-wrap items-center gap-1 sm:gap-2"
@@ -675,7 +666,7 @@ onMounted(() => {
     <!-- Delete Wallet Confirmation Modal -->
     <Dialog v-model:open="showDeleteModal">
         <DialogContent
-            class="max-w-[90vw] rounded-[32px] border border-border/50 bg-card p-6 shadow-2xl sm:max-w-[400px]"
+            class="max-w-[90vw] rounded-4xl border border-border/50 bg-card p-6 shadow-2xl sm:max-w-100"
         >
             <DialogHeader class="mb-5">
                 <div class="mb-2 flex items-center gap-3">
@@ -685,7 +676,7 @@ onMounted(() => {
                         <Trash2 class="h-5 w-5" />
                     </div>
                     <DialogTitle
-                        class="font-display text-xl font-semibold tracking-tight text-foreground"
+                        class="font-display text-xl font-semibold text-foreground"
                         >Delete Wallet?</DialogTitle
                     >
                 </div>

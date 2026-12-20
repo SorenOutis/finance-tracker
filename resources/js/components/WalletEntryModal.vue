@@ -127,7 +127,7 @@ const typeLabel = computed(
 );
 
 const cardGradient = computed(
-    () => `linear-gradient(135deg, ${form.value.color} 0%, ${form.value.color}CC 50%, ${form.value.color}99 100%)`,
+    () => form.value.color,
 );
 
 const haptic = useHaptic();
@@ -191,7 +191,7 @@ watch(
                 w-full max-w-none rounded-b-none rounded-t-[24px]
                 md:top-auto md:bottom-6 md:left-[50%] md:right-auto
                 md:translate-x-[-50%] md:translate-y-0
-                md:max-w-[640px] md:rounded-[24px]
+                md:max-w-160 md:rounded-3xl
             "
         >
             <!-- ============================================================
@@ -214,7 +214,7 @@ watch(
                 <div class="flex items-center justify-between px-5 pt-3">
                     <div class="flex items-center gap-2 rounded-full bg-primary/10 px-2.5 py-1">
                         <Wallet class="h-3.5 w-3.5 text-primary" />
-                        <span class="text-[10px] font-semibold uppercase tracking-wider text-primary">{{ title }}</span>
+                        <span class="text-[10px] font-semibold text-primary">{{ title }}</span>
                     </div>
                     <button
                         @click="close"
@@ -232,13 +232,12 @@ watch(
                         class="relative overflow-hidden rounded-2xl p-4 shadow-xl transition-colors duration-500"
                         :style="{ background: cardGradient }"
                     >
-                        <div class="absolute -top-12 -right-12 h-32 w-32 rounded-full bg-white/10 blur-2xl" />
-                        <div class="absolute -bottom-10 -left-10 h-28 w-28 rounded-full bg-black/10 blur-2xl" />
+                        
 
                         <div class="relative mb-5 flex items-start justify-between">
                             <div class="min-w-0">
-                                <p class="text-[9px] font-bold uppercase tracking-[0.2em] text-white/70">Initial Balance</p>
-                                <p class="mt-0.5 max-w-[180px] truncate text-xs font-bold text-white/90">{{ form.name || 'New Wallet' }}</p>
+                                <p class="text-[9px] font-bold text-white/70">Initial Balance</p>
+                                <p class="mt-0.5 max-w-45 truncate text-xs font-bold text-white/90">{{ form.name || 'New Wallet' }}</p>
                             </div>
                             <div class="flex items-center gap-1.5 rounded-lg bg-white/15 px-2 py-1 backdrop-blur-sm">
                                 <component :is="typeIcon" class="h-3 w-3 text-white" />
@@ -248,19 +247,19 @@ watch(
 
                         <div class="relative flex items-baseline gap-1 text-white">
                             <span class="text-2xl font-light opacity-70">{{ currencySymbol }}</span>
-                            <span class="text-[34px] font-semibold leading-none tracking-tight tabular-nums">{{ displayAmount }}</span>
+                            <span class="text-[34px] font-semibold leading-none tabular-nums">{{ displayAmount }}</span>
                         </div>
 
                         <div class="relative mt-3 flex items-end justify-between">
-                            <p class="text-[9px] font-bold uppercase tracking-wider text-white/70">{{ form.holder_name || 'Card Holder' }}</p>
-                            <p class="text-[11px] font-mono font-bold tracking-widest text-white/90">
+                            <p class="text-[9px] font-bold text-white/70">{{ form.holder_name || 'Card Holder' }}</p>
+                            <p class="text-[11px] font-mono font-bold text-white/90">
                                 {{ form.last4 ? '•••• ' + form.last4 : '•••• ••••' }}
                             </p>
                         </div>
                     </div>
 
                     <!-- Account Type -->
-                    <p class="mt-4 mb-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Account Type</p>
+                    <p class="mt-4 mb-2 text-[10px] font-semibold text-muted-foreground">Account Type</p>
                     <div class="grid grid-cols-4 gap-2">
                         <button
                             v-for="t in accountTypes"
@@ -297,7 +296,7 @@ watch(
                     <label class="mt-4 flex items-center gap-3 rounded-2xl border border-border/60 bg-muted/30 px-3.5 py-2.5 transition-colors focus-within:border-primary/60 focus-within:bg-muted/50">
                         <Wallet class="h-4 w-4 shrink-0 text-primary" />
                         <div class="min-w-0 flex-1">
-                            <span class="block text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/80">Wallet Name</span>
+                            <span class="block text-[9px] font-semibold text-muted-foreground/80">Wallet Name</span>
                             <input
                                 ref="nameInput"
                                 v-model="form.name"
@@ -313,7 +312,7 @@ watch(
                         <label class="col-span-2 flex items-center gap-3 rounded-2xl border border-border/60 bg-muted/30 px-3.5 py-2.5 transition-colors focus-within:border-primary/60 focus-within:bg-muted/50">
                             <span class="text-base font-semibold text-primary">{{ currencySymbol }}</span>
                             <div class="min-w-0 flex-1">
-                                <span class="block text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/80">Initial Balance</span>
+                                <span class="block text-[9px] font-semibold text-muted-foreground/80">Initial Balance</span>
                                 <input
                                     :value="form.initial_balance"
                                     @input="onBalanceInput"
@@ -326,7 +325,7 @@ watch(
                         </label>
                         <label class="flex items-center gap-2 rounded-2xl border border-border/60 bg-muted/30 px-3 py-2.5 transition-colors focus-within:border-primary/60 focus-within:bg-muted/50">
                             <div class="min-w-0 flex-1">
-                                <span class="block text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/80">Currency</span>
+                                <span class="block text-[9px] font-semibold text-muted-foreground/80">Currency</span>
                                 <select
                                     v-model="form.currency"
                                     class="w-full cursor-pointer appearance-none bg-transparent text-sm font-semibold text-foreground outline-none"
@@ -338,7 +337,7 @@ watch(
                     </div>
 
                     <!-- Color -->
-                    <p class="mt-4 mb-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Color</p>
+                    <p class="mt-4 mb-2 text-[10px] font-semibold text-muted-foreground">Color</p>
                     <div class="flex flex-wrap items-center gap-1.5">
                         <button
                             v-for="color in presetColors"
@@ -347,12 +346,12 @@ watch(
                             @click="pickColor(color)"
                             :class="[
                                 'flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border-2 transition-colors',
-                                form.color === color ? 'border-foreground scale-110' : 'border-transparent',
+                                form.color === color ? 'border-foreground' : 'border-transparent',
                             ]"
                             :style="{ backgroundColor: color }"
                             :aria-label="color"
                         >
-                            <Check v-if="form.color === color" class="h-3.5 w-3.5 text-white drop-shadow" />
+                            <Check v-if="form.color === color" class="h-3.5 w-3.5 text-white" />
                         </button>
                         <label class="relative flex h-8 w-8 flex-shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-dashed border-border/60 hover:border-primary">
                             <input
@@ -379,7 +378,7 @@ watch(
                             <label class="flex items-center gap-3 rounded-2xl border border-border/60 bg-muted/30 px-3.5 py-2.5 focus-within:border-primary/60 focus-within:bg-muted/50">
                                 <User class="h-4 w-4 shrink-0 text-primary" />
                                 <div class="min-w-0 flex-1">
-                                    <span class="block text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/80">Holder</span>
+                                    <span class="block text-[9px] font-semibold text-muted-foreground/80">Holder</span>
                                     <input
                                         v-model="form.holder_name"
                                         type="text"
@@ -391,7 +390,7 @@ watch(
                             <label class="flex items-center gap-3 rounded-2xl border border-border/60 bg-muted/30 px-3.5 py-2.5 focus-within:border-primary/60 focus-within:bg-muted/50">
                                 <Hash class="h-4 w-4 shrink-0 text-primary" />
                                 <div class="min-w-0 flex-1">
-                                    <span class="block text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/80">Last 4</span>
+                                    <span class="block text-[9px] font-semibold text-muted-foreground/80">Last 4</span>
                                     <input
                                         v-model="form.last4"
                                         type="text"
@@ -409,7 +408,7 @@ watch(
                         >
                             <CreditCard class="h-4 w-4 shrink-0 text-primary" />
                             <div class="min-w-0 flex-1">
-                                <span class="block text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/80">Credit Limit</span>
+                                <span class="block text-[9px] font-semibold text-muted-foreground/80">Credit Limit</span>
                                 <input
                                     :value="form.credit_limit"
                                     @input="onCreditLimitInput"
@@ -450,7 +449,7 @@ watch(
                             <Wallet class="h-4.5 w-4.5 text-primary" />
                         </div>
                         <div>
-                            <h2 class="text-base font-bold tracking-tight text-foreground">{{ title }}</h2>
+                            <h2 class="text-base font-bold text-foreground">{{ title }}</h2>
                             <p class="text-[11px] font-medium text-muted-foreground">
                                 Set up an account to track money in and out
                             </p>
@@ -469,18 +468,17 @@ watch(
                 <div class="grid min-h-0 flex-1 grid-cols-5">
                     <!-- LEFT: card preview + color -->
                     <div class="col-span-2 flex flex-col gap-4 border-r border-border/40 bg-muted/15 p-6">
-                        <p class="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Live preview</p>
+                        <p class="text-[10px] font-semibold text-muted-foreground">Live preview</p>
                         <div
                             class="relative overflow-hidden rounded-2xl p-5 shadow-xl transition-colors duration-500"
                             :style="{ background: cardGradient }"
                         >
-                            <div class="absolute -top-12 -right-12 h-32 w-32 rounded-full bg-white/10 blur-2xl" />
-                            <div class="absolute -bottom-10 -left-10 h-28 w-28 rounded-full bg-black/10 blur-2xl" />
+                            
 
                             <div class="relative mb-6 flex items-start justify-between">
                                 <div class="min-w-0">
-                                    <p class="text-[9px] font-bold uppercase tracking-[0.2em] text-white/70">Initial Balance</p>
-                                    <p class="mt-0.5 max-w-[160px] truncate text-xs font-bold text-white/90">{{ form.name || 'New Wallet' }}</p>
+                                    <p class="text-[9px] font-bold text-white/70">Initial Balance</p>
+                                    <p class="mt-0.5 max-w-40 truncate text-xs font-bold text-white/90">{{ form.name || 'New Wallet' }}</p>
                                 </div>
                                 <div class="flex items-center gap-1.5 rounded-lg bg-white/15 px-2 py-1 backdrop-blur-sm">
                                     <component :is="typeIcon" class="h-3 w-3 text-white" />
@@ -490,19 +488,19 @@ watch(
 
                             <div class="relative flex items-baseline gap-1 text-white">
                                 <span class="text-2xl font-light opacity-70">{{ currencySymbol }}</span>
-                                <span class="text-[36px] font-semibold leading-none tracking-tight tabular-nums">{{ displayAmount }}</span>
+                                <span class="text-[36px] font-semibold leading-none tabular-nums">{{ displayAmount }}</span>
                             </div>
 
                             <div class="relative mt-4 flex items-end justify-between">
-                                <p class="text-[9px] font-bold uppercase tracking-wider text-white/70">{{ form.holder_name || 'Card Holder' }}</p>
-                                <p class="text-[11px] font-mono font-bold tracking-widest text-white/90">
+                                <p class="text-[9px] font-bold text-white/70">{{ form.holder_name || 'Card Holder' }}</p>
+                                <p class="text-[11px] font-mono font-bold text-white/90">
                                     {{ form.last4 ? '•••• ' + form.last4 : '•••• ••••' }}
                                 </p>
                             </div>
                         </div>
 
                         <div>
-                            <p class="mb-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Color</p>
+                            <p class="mb-2 text-[10px] font-semibold text-muted-foreground">Color</p>
                             <div class="flex flex-wrap items-center gap-1.5">
                                 <button
                                     v-for="color in presetColors"
@@ -511,12 +509,12 @@ watch(
                                     @click="pickColor(color)"
                                     :class="[
                                         'flex h-7 w-7 items-center justify-center rounded-full border-2 transition-colors',
-                                        form.color === color ? 'border-foreground scale-110' : 'border-transparent hover:scale-105',
+                                        form.color === color ? 'border-foreground' : 'border-transparent',
                                     ]"
                                     :style="{ backgroundColor: color }"
                                     :aria-label="color"
                                 >
-                                    <Check v-if="form.color === color" class="h-3 w-3 text-white drop-shadow" />
+                                    <Check v-if="form.color === color" class="h-3 w-3 text-white" />
                                 </button>
                                 <label class="relative flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border-2 border-dashed border-border/60 hover:border-primary">
                                     <input
@@ -533,7 +531,7 @@ watch(
 
                     <!-- RIGHT: form fields -->
                     <div class="col-span-3 flex flex-col overflow-y-auto p-6 scrollbar-hide">
-                        <p class="mb-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Account Type</p>
+                        <p class="mb-2 text-[10px] font-semibold text-muted-foreground">Account Type</p>
                         <div class="grid grid-cols-4 gap-2">
                             <button
                                 v-for="t in accountTypes"
@@ -569,7 +567,7 @@ watch(
                         <label class="mt-4 flex items-center gap-3 rounded-xl border border-border/60 bg-background px-3.5 py-2.5 focus-within:border-primary/60">
                             <Wallet class="h-4 w-4 shrink-0 text-primary" />
                             <div class="min-w-0 flex-1">
-                                <span class="block text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/80">Wallet Name</span>
+                                <span class="block text-[9px] font-semibold text-muted-foreground/80">Wallet Name</span>
                                 <input
                                     ref="nameInput"
                                     v-model="form.name"
@@ -584,7 +582,7 @@ watch(
                             <label class="col-span-2 flex items-center gap-3 rounded-xl border border-border/60 bg-background px-3.5 py-2.5 focus-within:border-primary/60">
                                 <span class="text-base font-semibold text-primary">{{ currencySymbol }}</span>
                                 <div class="min-w-0 flex-1">
-                                    <span class="block text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/80">Initial Balance</span>
+                                    <span class="block text-[9px] font-semibold text-muted-foreground/80">Initial Balance</span>
                                     <input
                                         :value="form.initial_balance"
                                         @input="onBalanceInput"
@@ -597,7 +595,7 @@ watch(
                             </label>
                             <label class="flex items-center gap-2 rounded-xl border border-border/60 bg-background px-3 py-2.5 focus-within:border-primary/60">
                                 <div class="min-w-0 flex-1">
-                                    <span class="block text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/80">Currency</span>
+                                    <span class="block text-[9px] font-semibold text-muted-foreground/80">Currency</span>
                                     <select
                                         v-model="form.currency"
                                         class="w-full cursor-pointer appearance-none bg-transparent text-sm font-semibold text-foreground outline-none"
@@ -621,7 +619,7 @@ watch(
                                 <label class="flex items-center gap-3 rounded-xl border border-border/60 bg-background px-3.5 py-2.5 focus-within:border-primary/60">
                                     <User class="h-4 w-4 shrink-0 text-primary" />
                                     <div class="min-w-0 flex-1">
-                                        <span class="block text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/80">Holder</span>
+                                        <span class="block text-[9px] font-semibold text-muted-foreground/80">Holder</span>
                                         <input
                                             v-model="form.holder_name"
                                             type="text"
@@ -633,7 +631,7 @@ watch(
                                 <label class="flex items-center gap-3 rounded-xl border border-border/60 bg-background px-3.5 py-2.5 focus-within:border-primary/60">
                                     <Hash class="h-4 w-4 shrink-0 text-primary" />
                                     <div class="min-w-0 flex-1">
-                                        <span class="block text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/80">Last 4</span>
+                                        <span class="block text-[9px] font-semibold text-muted-foreground/80">Last 4</span>
                                         <input
                                             v-model="form.last4"
                                             type="text"
@@ -651,7 +649,7 @@ watch(
                             >
                                 <CreditCard class="h-4 w-4 shrink-0 text-primary" />
                                 <div class="min-w-0 flex-1">
-                                    <span class="block text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/80">Credit Limit</span>
+                                    <span class="block text-[9px] font-semibold text-muted-foreground/80">Credit Limit</span>
                                     <input
                                         :value="form.credit_limit"
                                         @input="onCreditLimitInput"

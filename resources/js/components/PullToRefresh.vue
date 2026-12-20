@@ -191,13 +191,13 @@ defineExpose({ completeRefresh });
                 />
                 <span class="text-[10px] font-semibold">Pull to refresh</span>
             </div>
-            <div v-else-if="phase === 'ready'" class="flex items-center gap-1.5 text-primary animate-bounce">
+            <div v-else-if="phase === 'ready'" class="flex items-center gap-1.5 text-primary">
                 <ArrowDown class="w-3.5 h-3.5" />
                 <span class="text-[10px] font-bold">Release to refresh</span>
             </div>
             <div v-else-if="phase === 'refreshing'" class="flex items-center gap-1.5 text-primary">
                 <RefreshCw class="w-3.5 h-3.5 animate-spin" />
-                <span class="text-[10px] font-semibold">Refreshing...</span>
+                <span class="text-[10px] font-semibold">Refreshing</span>
             </div>
         </div>
 
