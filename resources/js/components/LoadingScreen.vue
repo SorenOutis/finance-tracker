@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import gsap from 'gsap';
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, onBeforeUnmount } from 'vue';
 
 const emit = defineEmits(['complete']);
 
@@ -9,31 +9,51 @@ const textRef = ref<HTMLElement | null>(null);
 const progressBarInner = ref<HTMLElement | null>(null);
 const rippleRef = ref<HTMLElement | null>(null);
 
-const text = "KOAMISHIN.ORG";
-const characters = text.split("");
+const text = 'KOAMISHIN.ORG';
+const characters = text.split('');
+
+let reducedMotionTimer: number | undefined;
 
 onMounted(() => {
-    if (!container.value || !textRef.value || !progressBarInner.value || !rippleRef.value) return;
+    if (
+        !container.value ||
+        !textRef.value ||
+        !progressBarInner.value ||
+        !rippleRef.value
+    )
+        return;
 
     const chars = textRef.value.querySelectorAll('.char');
+    const reduceMotion = window.matchMedia(
+        '(prefers-reduced-motion: reduce)',
+    ).matches;
+
+    // Respect reduced motion: show the brand mark and hand control back quickly.
+    if (reduceMotion) {
+        gsap.set(chars, { opacity: 1, y: 0 });
+        gsap.set(progressBarInner.value, { scaleX: 1 });
+        reducedMotionTimer = window.setTimeout(() => emit('complete'), 400);
+        return;
+    }
+
     const tl = gsap.timeline({
         onComplete: () => {
             // Ripple effect logic
             gsap.to(rippleRef.value, {
-                duration: 1,
+                duration: 0.8,
                 ease: 'power2.inOut',
                 onComplete: () => {
-                   emit('complete');
-                }
+                    emit('complete');
+                },
             });
-            
+
             // Reverse ripple (out to in) logic using clip-path for a cleaner effect
             gsap.to(container.value, {
                 clipPath: 'circle(0% at 50% 50%)',
-                duration: 1.2,
+                duration: 1,
                 ease: 'expo.inOut',
             });
-        }
+        },
     });
 
     // Initial state
@@ -43,37 +63,53 @@ onMounted(() => {
     // Loading Bar Progress
     tl.to(progressBarInner.value, {
         scaleX: 1,
-        duration: 3,
-        ease: "none",
-        transformOrigin: "left center",
+        duration: 2.2,
+        ease: 'none',
+        transformOrigin: 'left center',
     });
 
     // Reveal characters synced with progress after a small initial delay
     chars.forEach((char, index) => {
-        tl.to(char, {
-            opacity: 1,
-            y: 0,
-            duration: 0.3,
-            ease: "back.out(1.7)",
-        }, (index * (2.5 / characters.length)) + 0.5); // 0.5s delay, slightly faster reveal
+        tl.to(
+            char,
+            {
+                opacity: 1,
+                y: 0,
+                duration: 0.3,
+                ease: 'back.out(1.7)',
+            },
+            index * (1.8 / characters.length) + 0.4,
+        ); // 0.4s delay, slightly faster reveal
     });
+});
+
+onBeforeUnmount(() => {
+    if (reducedMotionTimer) {
+        window.clearTimeout(reducedMotionTimer);
+    }
 });
 </script>
 
 <template>
-    <div 
-        ref="container" 
-        class="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-black overflow-hidden"
+    <div
+        ref="container"
+        class="fixed inset-0 z-[9999] flex flex-col items-center justify-center overflow-hidden bg-black"
         style="clip-path: circle(150% at 50% 50%)"
     >
-        <div ref="rippleRef" class="absolute inset-0 bg-transparent pointer-events-none"></div>
-        
+        <div
+            ref="rippleRef"
+            class="pointer-events-none absolute inset-0 bg-transparent"
+        ></div>
+
         <div class="relative flex flex-col items-center gap-6">
             <!-- Text Reveal -->
-            <div ref="textRef" class="flex items-center text-4xl md:text-6xl font-semibold text-white font-display select-none">
-                <span 
-                    v-for="(char, index) in characters" 
-                    :key="index" 
+            <div
+                ref="textRef"
+                class="font-display flex items-center text-4xl font-semibold text-white select-none md:text-6xl"
+            >
+                <span
+                    v-for="(char, index) in characters"
+                    :key="index"
                     class="char inline-block"
                     style="opacity: 0"
                 >
@@ -81,12 +117,13 @@ onMounted(() => {
                 </span>
             </div>
 
-
             <!-- Loading Bar -->
-            <div class="relative w-64 md:w-80 h-1 bg-white/10 rounded-full overflow-hidden">
-                <div 
-                    ref="progressBarInner" 
-                    class="absolute inset-y-0 left-0 w-full bg-white origin-left"
+            <div
+                class="relative h-1 w-64 overflow-hidden rounded-full bg-white/10 md:w-80"
+            >
+                <div
+                    ref="progressBarInner"
+                    class="absolute inset-y-0 left-0 w-full origin-left bg-white"
                 ></div>
             </div>
         </div>
@@ -95,6 +132,16 @@ onMounted(() => {
 
 <style scoped>
 .font-display {
-    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+    font-family:
+        ui-sans-serif,
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        'Segoe UI',
+        Roboto,
+        'Helvetica Neue',
+        Arial,
+        'Noto Sans',
+        sans-serif;
 }
 </style>

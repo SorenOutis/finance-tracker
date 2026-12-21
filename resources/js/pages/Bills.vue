@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, useForm, router, Link, usePage } from '@inertiajs/vue3';
+import { Head, useForm, router, Link } from '@inertiajs/vue3';
 import { useStorage } from '@vueuse/core';
 import {
     Plus,
@@ -29,6 +29,7 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { billsTabs } from '@/lib/sectionTabs';
 import type { BreadcrumbItem } from '@/types';
 import { formatCurrency } from '@/utils/currency';
+import { formatDateOnly, parseDateOnly, toDateInputValue } from '@/utils/date';
 
 interface BillItem {
     id: number;
@@ -116,7 +117,7 @@ const openEdit = (bill: BillItem) => {
     editForm.category = bill.category || '';
     editForm.description = bill.description || '';
     editForm.frequency = bill.frequency;
-    editForm.next_due_date = bill.next_due_date;
+    editForm.next_due_date = toDateInputValue(bill.next_due_date);
     editForm.is_active = bill.is_active;
     editForm.color = bill.color || '#0f6b52';
     showEditModal.value = true;
@@ -165,8 +166,6 @@ const deleteBill = (id: number) => {
 };
 
 // Onboarding
-const page = usePage();
-const seenTour = useStorage('seen-tour-bills', false, sessionStorage);
 const tour = useOnboarding([
     {
         title: 'Welcome to Bills',
@@ -185,22 +184,19 @@ const tour = useOnboarding([
         description:
             'Tap the Add Bill button to create a new recurring payment like rent, subscriptions, or utilities.',
     },
-]);
+], 'seen-tour-bills');
 
 onMounted(() => {
-    if (!seenTour.value && !(page.props.auth?.user as any)?.is_onboarded) {
-        tour.showOnboarding.value = true;
-        setTimeout(tour.updateTooltipPosition, 300);
-    }
+    tour.startIfUnseen();
 });
 
 const getStatusLabel = (bill: BillItem) => {
     if (!bill.is_active) return 'Inactive';
-    const due = new Date(bill.next_due_date);
+    const due = parseDateOnly(bill.next_due_date);
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    const diff = Math.ceil(
+    const diff = Math.round(
         (due.getTime() - today.getTime()) / (1000 * 60 * 60 * 24),
     );
 
@@ -210,14 +206,7 @@ const getStatusLabel = (bill: BillItem) => {
     return `In ${diff} days`;
 };
 
-const formatDate = (dateStr: string) => {
-    if (!dateStr) return '';
-    return new Date(dateStr).toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-    });
-};
+const formatDate = (dateStr: string) => formatDateOnly(dateStr);
 
 const simpleGradient = (color: string | null, def: string) => color || def;
 

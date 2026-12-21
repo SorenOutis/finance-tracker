@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, useForm, router, usePage } from '@inertiajs/vue3';
+import { Head, useForm, router } from '@inertiajs/vue3';
 import { useStorage } from '@vueuse/core';
 import {
     Landmark,
@@ -129,12 +129,14 @@ const addLiability = () => {
 };
 
 const deleteAsset = (id: number) => {
+    if (!confirm('Delete this asset?')) return;
     router.delete(`/assets/${id}`, {
         preserveScroll: true,
     });
 };
 
 const deleteLiability = (id: number) => {
+    if (!confirm('Delete this liability?')) return;
     router.delete(`/liabilities/${id}`, {
         preserveScroll: true,
     });
@@ -179,27 +181,29 @@ const ringDashOffset = computed(() => {
 });
 
 // Onboarding
-const page = usePage();
-const seenTour = useStorage('seen-tour-assets', false, sessionStorage);
-const tour = useOnboarding([
-    {
-        title: 'Assets & Liabilities',
-        description:
-            'Track your net worth by managing what you own (assets) and what you owe (liabilities).',
-        targetSelector: '.tour-assets-hero',
-    },
-    {
-        title: 'Assets Tab',
-        description:
-            'Add and manage your assets like savings, investments, and property. Check items off as you track them.',
-        targetSelector: '.tour-assets-tab',
-    },
-    {
-        title: 'Liabilities Tab',
-        description:
-            'Track your debts like loans, mortgages, and credit card balances to understand your full financial picture.',
-    },
-]);
+const tour = useOnboarding(
+    [
+        {
+            title: 'Assets & Liabilities',
+            description:
+                'Track your net worth by managing what you own (assets) and what you owe (liabilities).',
+            targetSelector: '.tour-assets-hero',
+        },
+        {
+            title: 'Assets Tab',
+            description:
+                'Add and manage your assets like savings, investments, and property. Check items off as you track them.',
+            targetSelector: '.tour-assets-tab',
+        },
+        {
+            title: 'Liabilities Tab',
+            description:
+                'Track your debts like loans, mortgages, and credit card balances to understand your full financial picture.',
+        },
+    ],
+    'seen-tour-assets',
+    800,
+);
 
 onMounted(() => {
     const target = netWorthPct.value;
@@ -216,12 +220,7 @@ onMounted(() => {
     requestAnimationFrame(animate);
 
     // Start onboarding after animations
-    if (!seenTour.value && !(page.props.auth?.user as any)?.is_onboarded) {
-        setTimeout(() => {
-            tour.showOnboarding.value = true;
-            setTimeout(tour.updateTooltipPosition, 300);
-        }, 800);
-    }
+    tour.startIfUnseen();
 });
 </script>
 
@@ -230,9 +229,7 @@ onMounted(() => {
 
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="px-4 pt-4 sm:px-8 sm:pt-6">
-            <SectionTabs
-                :tabs="insightTabs"
-            />
+            <SectionTabs :tabs="insightTabs" />
         </div>
 
         <template v-if="isLoading">
@@ -389,7 +386,7 @@ onMounted(() => {
                                 >
                                 <span
                                     :class="[
-                                        'font-mono text-xl font-semibolder sm:text-2xl',
+                                        'font-semibolder font-mono text-xl sm:text-2xl',
                                         props.netWorth >= 0
                                             ? 'text-fin-gain'
                                             : 'text-fin-loss',

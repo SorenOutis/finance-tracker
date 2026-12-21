@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, useForm, router, Link, usePage } from '@inertiajs/vue3';
+import { Head, useForm, router, Link } from '@inertiajs/vue3';
 import { useStorage } from '@vueuse/core';
 import {
     Plus,
@@ -27,6 +27,7 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { transactionTabs } from '@/lib/sectionTabs';
 import type { BreadcrumbItem } from '@/types';
 import { formatCurrency } from '@/utils/currency';
+import { formatDateOnly, toDateInputValue } from '@/utils/date';
 
 interface IncomeItem {
     id: number;
@@ -83,8 +84,6 @@ const editForm = useForm({
 });
 
 // Onboarding
-const page = usePage();
-const seenTour = useStorage('seen-tour-incomes', false, sessionStorage);
 const tour = useOnboarding([
     {
         title: 'Welcome to Incomes',
@@ -103,13 +102,10 @@ const tour = useOnboarding([
         description:
             'Tap the Add Income button to create a new recurring income source like salary, freelance, or investments.',
     },
-]);
+], 'seen-tour-incomes');
 
 onMounted(() => {
-    if (!seenTour.value && !(page.props.auth?.user as any)?.is_onboarded) {
-        tour.showOnboarding.value = true;
-        setTimeout(tour.updateTooltipPosition, 300);
-    }
+    tour.startIfUnseen();
 });
 
 const addIncome = (data: any) => {
@@ -144,7 +140,7 @@ const openEdit = (income: IncomeItem) => {
     editForm.category = income.category || '';
     editForm.description = income.description || '';
     editForm.frequency = income.frequency;
-    editForm.next_due_date = income.next_due_date;
+    editForm.next_due_date = toDateInputValue(income.next_due_date);
     editForm.is_active = income.is_active;
     editForm.color = income.color || '#0f6b52';
     showEditModal.value = true;
@@ -197,14 +193,7 @@ const getStatusLabel = (income: IncomeItem) => {
     return 'Active';
 };
 
-const formatDate = (dateStr: string) => {
-    if (!dateStr) return '';
-    return new Date(dateStr).toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-    });
-};
+const formatDate = (dateStr: string) => formatDateOnly(dateStr);
 
 const simpleGradient = (color: string | null, def: string) => color || def;
 </script>

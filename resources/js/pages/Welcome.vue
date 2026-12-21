@@ -1,38 +1,34 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
-import { usePage } from '@inertiajs/vue3';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import {
-    ArrowUpRight,
-    Sun,
-    Moon,
     ArrowRight,
-    LayoutDashboard,
-    TrendingUp,
-    PiggyBank,
-    Target,
+    ArrowUpRight,
     BarChart3,
+    CheckCheck,
+    LayoutDashboard,
+    Menu,
+    Moon,
+    PiggyBank,
+    RefreshCw,
     ShieldCheck,
     Smartphone,
-    RefreshCw,
-    CheckCheck,
-    Star,
-    Quote,
-    Menu,
+    Sun,
+    Target,
+    TrendingUp,
     X,
 } from 'lucide-vue-next';
-import { onMounted, onBeforeUnmount, ref, computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useAppearance } from '@/composables/useAppearance';
 import { useSmoothScroll } from '@/composables/useSmoothScroll';
-import { dashboard, login, register, home, pricing } from '@/routes';
+import { dashboard, home, login, pricing } from '@/routes';
 import { absoluteUrl } from '@/utils/url';
 
 const { resolvedAppearance, updateAppearance } = useAppearance();
 useSmoothScroll();
 
-// JSON-LD structured data
-const appUrl = computed(() => (usePage().props.appUrl as string) || '');
+const page = usePage();
+const appUrl = computed(() => (page.props.appUrl as string) || '');
+const isAuthenticated = computed(() => !!(page.props.auth as any)?.user);
 const siteUrl = computed(() => absoluteUrl('/', appUrl.value));
 
 const ldWebsite = computed(() =>
@@ -42,15 +38,7 @@ const ldWebsite = computed(() =>
         name: 'Finance Tracker',
         url: siteUrl.value,
         description:
-            'Master your wealth journey with a minimalist finance dashboard. Track assets, analyze spending, set intelligent budgets, and achieve your financial goals.',
-        potentialAction: {
-            '@type': 'SearchAction',
-            target: {
-                '@type': 'EntryPoint',
-                urlTemplate: siteUrl.value + '?q={search_term_string}',
-            },
-            'query-input': 'required name=search_term_string',
-        },
+            'Track your wallets, spending, budgets and goals in one calm dashboard.',
     }),
 );
 
@@ -79,134 +67,70 @@ const ldBreadcrumb = computed(() =>
     }),
 );
 
-// Check if user is authenticated
-const page = usePage();
-const isAuthenticated = computed(() => !!(page.props.auth as any)?.user);
-
-// Mobile menu
 const mobileMenuOpen = ref(false);
 
-// Feature data
 const features = [
     {
         icon: LayoutDashboard,
-        title: 'Smart Dashboard',
+        title: 'One clear overview',
         description:
-            'See your entire financial universe at a glance. Real-time net worth, spending summaries, and key metrics all in one place.',
-        borderColor: 'border-primary/10',
-        iconColor: 'text-primary',
+            'See your balance, spending and savings at a glance. No clutter, no noise.',
     },
     {
         icon: TrendingUp,
-        title: 'Expense Tracking',
+        title: 'Expense tracking',
         description:
-            'Log every transaction with ease. Auto-categorize spending, attach receipts, and never lose track of where your money goes.',
-        borderColor: 'border-primary/10',
-        iconColor: 'text-primary',
+            'Log spending in seconds. Add receipts and keep every transaction in order.',
     },
     {
         icon: PiggyBank,
-        title: 'Budget Control',
+        title: 'Budgets that help',
         description:
-            'Set intelligent budgets that adapt to your lifestyle. Get real-time alerts and stay in control of every peso.',
-        borderColor: 'border-primary/10',
-        iconColor: 'text-primary',
+            'Set a monthly limit and watch your progress. Know what is safe to spend today.',
     },
     {
         icon: Target,
-        title: 'Financial Goals',
+        title: 'Goals and bills',
         description:
-            'Save for what matters most. Track progress towards your dreams with visual milestones and smart recommendations.',
-        borderColor: 'border-primary/10',
-        iconColor: 'text-primary',
+            'Plan for what matters. Track savings goals and upcoming bills in one place.',
     },
     {
         icon: BarChart3,
-        title: 'Powerful Analytics',
+        title: 'Simple reports',
         description:
-            'Beautiful charts and actionable insights. Understand spending patterns, identify savings opportunities, and plan ahead.',
-        borderColor: 'border-destructive/10',
-        iconColor: 'text-destructive',
+            'Clear charts show where your money goes. Export your data to CSV anytime.',
     },
     {
         icon: ShieldCheck,
-        title: 'Privacy First',
+        title: 'Private by default',
         description:
-            'Your financial data stays yours. No tracking, no data mining. Zero-knowledge architecture means even we cannot see your numbers.',
-        borderColor: 'border-primary/10',
-        iconColor: 'text-primary',
+            'Your numbers are yours. No ads, no data selling, no hidden tracking.',
     },
 ];
 
-// Stats data
-const stats = [
-    { value: 100, suffix: '%', label: 'Privacy Focused', prefix: '' },
-    { value: 500000, suffix: '+', label: 'Tracked Transactions', prefix: '₱' },
-    { value: 15, suffix: 'K+', label: 'Active Users', prefix: '' },
-    { value: 99.9, suffix: '%', label: 'Uptime', prefix: '' },
-];
-
-// How it works steps
 const steps = [
     {
         number: '01',
-        title: 'Connect Your Accounts',
+        title: 'Sign in in one click',
         description:
-            'Link your accounts or start fresh. Import existing data via CSV or manually add your first transactions.',
+            'Use Google or GitHub. No forms and no new password to remember.',
         icon: RefreshCw,
     },
     {
         number: '02',
-        title: 'Track Automatically',
+        title: 'Set up with a short chat',
         description:
-            'Set up recurring transactions, categorize spending, and let the system do the heavy lifting.',
+            'Fin asks a few simple questions and adds your first wallet for you.',
         icon: LayoutDashboard,
     },
     {
         number: '03',
-        title: 'Gain Actionable Insights',
+        title: 'See your full picture',
         description:
-            'Watch your wealth grow with real-time analytics, smart budgets, and goal tracking that keeps you motivated.',
+            'Add income and expenses. Get clear insights and stay on track.',
         icon: TrendingUp,
     },
 ];
-
-// Testimonials
-const testimonials = [
-    {
-        quote: 'This completely changed how I manage my finances. The dashboard is incredibly intuitive, and the analytics help me make smarter decisions every day.',
-        name: 'Alexis Rivera',
-        role: 'Freelance Designer',
-        rating: 5,
-    },
-    {
-        quote: "I've tried dozens of finance apps, but this one stands out. The budget tracking and goal setting features are exactly what I needed to get my savings on track.",
-        name: 'Marcus Tan',
-        role: 'Software Engineer',
-        rating: 5,
-    },
-    {
-        quote: 'Finally, a finance app that respects my privacy while delivering professional-grade tools. The CSV import saved me hours of manual entry.',
-        name: 'Sofia Chen',
-        role: 'Small Business Owner',
-        rating: 5,
-    },
-];
-
-// Initialize scene refs
-const heroRef = ref<HTMLElement | null>(null);
-const featuresRef = ref<HTMLElement | null>(null);
-const statsRef = ref<HTMLElement | null>(null);
-const howItWorksRef = ref<HTMLElement | null>(null);
-const testimonialsRef = ref<HTMLElement | null>(null);
-const ctaRef = ref<HTMLElement | null>(null);
-
-// Counter element refs
-const statValueRefs = ref<(HTMLElement | null)[]>([]);
-
-const setStatValueRef = (el: HTMLElement | null, index: number) => {
-    statValueRefs.value[index] = el;
-};
 
 const toggleTheme = (event: MouseEvent) => {
     const newTheme = resolvedAppearance.value === 'dark' ? 'light' : 'dark';
@@ -249,272 +173,13 @@ const toggleTheme = (event: MouseEvent) => {
         );
     });
 };
-
-withDefaults(
-    defineProps<{
-        canRegister: boolean;
-    }>(),
-    {
-        canRegister: true,
-    },
-);
-
-onMounted(() => {
-    gsap.registerPlugin(ScrollTrigger);
-
-    // ============================
-    // Hero Entrance Animations
-    // ============================
-    const heroTl = gsap.timeline();
-
-    heroTl
-        .from('.hero-header', {
-            y: -20,
-            opacity: 0,
-            duration: 0.8,
-            ease: 'power3.out',
-        })
-        .from(
-            '.hero-badge',
-            {
-                y: 20,
-                opacity: 0,
-                scale: 0.9,
-                duration: 0.6,
-                ease: 'back.out(1.7)',
-            },
-            '-=0.4',
-        )
-        .from(
-            '.hero-title > *',
-            {
-                y: 40,
-                opacity: 0,
-                duration: 0.8,
-                stagger: 0.15,
-                ease: 'power3.out',
-            },
-            '-=0.3',
-        )
-        .from(
-            '.hero-description',
-            {
-                y: 30,
-                opacity: 0,
-                duration: 0.7,
-                ease: 'power3.out',
-            },
-            '-=0.5',
-        )
-        .from(
-            '.hero-actions > *',
-            {
-                y: 30,
-                opacity: 0,
-                duration: 0.6,
-                stagger: 0.15,
-                ease: 'power3.out',
-            },
-            '-=0.3',
-        )
-        .from(
-            '.hero-stats > *',
-            {
-                y: 20,
-                opacity: 0,
-                duration: 0.5,
-                stagger: 0.1,
-                ease: 'power3.out',
-            },
-            '-=0.2',
-        )
-        .from(
-            '.mockup-card',
-            {
-                x: 60,
-                opacity: 0,
-                duration: 1,
-                stagger: 0.15,
-                ease: 'expo.out',
-            },
-            '-=0.8',
-        );
-
-    // Parallax background effect for hero
-
-    // ============================
-    // Features Section Animations
-    // ============================
-    gsap.from('.feature-card', {
-        scrollTrigger: {
-            trigger: featuresRef.value,
-            start: 'top 75%',
-            toggleActions: 'play none none reverse',
-        },
-        y: 60,
-        opacity: 0,
-        duration: 0.8,
-        stagger: 0.1,
-        ease: 'power3.out',
-    });
-
-    gsap.from('.features-heading', {
-        scrollTrigger: {
-            trigger: featuresRef.value,
-            start: 'top 80%',
-            toggleActions: 'play none none reverse',
-        },
-        y: 30,
-        opacity: 0,
-        duration: 0.7,
-        ease: 'power3.out',
-    });
-
-    // ============================
-    // Stats Section - Animated Counters
-    // ============================
-    stats.forEach((stat, index) => {
-        const obj = { val: 0 };
-        const el = statValueRefs.value[index];
-        if (!el) return;
-
-        gsap.to(obj, {
-            val: stat.value,
-            duration: 2.5,
-            ease: 'power2.out',
-            scrollTrigger: {
-                trigger: statsRef.value,
-                start: 'top 75%',
-                toggleActions: 'play none none reverse',
-                onEnter: () => {
-                    // When entering viewport, animate
-                },
-            },
-            onUpdate: () => {
-                const displayVal =
-                    stat.value % 1 === 0
-                        ? Math.round(obj.val)
-                        : obj.val.toFixed(1);
-                el.textContent = stat.prefix + displayVal;
-            },
-        });
-    });
-
-    gsap.from('.stat-item', {
-        scrollTrigger: {
-            trigger: statsRef.value,
-            start: 'top 80%',
-            toggleActions: 'play none none reverse',
-        },
-        y: 40,
-        opacity: 0,
-        duration: 0.7,
-        stagger: 0.15,
-        ease: 'power3.out',
-    });
-
-    // ============================
-    // How It Works Section
-    // ============================
-    gsap.from('.step-card', {
-        scrollTrigger: {
-            trigger: howItWorksRef.value,
-            start: 'top 75%',
-            toggleActions: 'play none none reverse',
-        },
-        y: 50,
-        opacity: 0,
-        duration: 0.8,
-        stagger: 0.2,
-        ease: 'power3.out',
-    });
-
-    gsap.from('.steps-heading', {
-        scrollTrigger: {
-            trigger: howItWorksRef.value,
-            start: 'top 80%',
-            toggleActions: 'play none none reverse',
-        },
-        y: 30,
-        opacity: 0,
-        duration: 0.6,
-        ease: 'power3.out',
-    });
-
-    // ============================
-    // Testimonials Section
-    // ============================
-    gsap.from('.testimonial-card', {
-        scrollTrigger: {
-            trigger: testimonialsRef.value,
-            start: 'top 75%',
-            toggleActions: 'play none none reverse',
-        },
-        y: 50,
-        opacity: 0,
-        duration: 0.8,
-        stagger: 0.15,
-        ease: 'power3.out',
-    });
-
-    gsap.from('.testimonials-heading', {
-        scrollTrigger: {
-            trigger: testimonialsRef.value,
-            start: 'top 80%',
-            toggleActions: 'play none none reverse',
-        },
-        y: 30,
-        opacity: 0,
-        duration: 0.6,
-        ease: 'power3.out',
-    });
-
-    // ============================
-    // CTA Section
-    // ============================
-    gsap.from('.cta-content', {
-        scrollTrigger: {
-            trigger: ctaRef.value,
-            start: 'top 80%',
-            toggleActions: 'play none none reverse',
-        },
-        y: 40,
-        opacity: 0,
-        scale: 0.98,
-        duration: 1,
-        ease: 'power3.out',
-    });
-
-    // ============================
-    // Footer Section
-    // ============================
-    gsap.from('.footer-content', {
-        scrollTrigger: {
-            trigger: '.footer-section',
-            start: 'top 85%',
-            toggleActions: 'play none none reverse',
-        },
-        y: 20,
-        opacity: 0,
-        duration: 0.6,
-        ease: 'power3.out',
-    });
-
-    // Refresh ScrollTrigger to recalculate positions
-    ScrollTrigger.refresh();
-});
-
-onBeforeUnmount(() => {
-    ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
-    gsap.killTweensOf('.mockup-card');
-});
 </script>
 
 <template>
     <Head title="Finance Tracker — Master Your Wealth">
         <meta
             name="description"
-            content="A minimalist finance tracker dashboard. Track your assets, analyze spending, set budgets, and secure your financial future with pure clarity. Start free."
+            content="A calm personal finance dashboard. Track wallets, spending, budgets and goals in one place. Sign in with Google or GitHub."
         />
         <meta
             name="keywords"
@@ -522,127 +187,88 @@ onBeforeUnmount(() => {
         />
         <link rel="canonical" :href="absoluteUrl('/', appUrl)" />
 
-        <!-- Open Graph -->
         <meta
             property="og:title"
             content="Finance Tracker — Master Your Wealth"
         />
         <meta
             property="og:description"
-            content="Master your wealth journey with a minimalist finance dashboard. Track assets, analyze spending, set intelligent budgets, and achieve your financial goals."
+            content="Track your wallets, spending, budgets and goals in one calm dashboard."
         />
         <meta property="og:type" content="website" />
         <meta property="og:url" :content="absoluteUrl('/', appUrl)" />
-        <meta
-            property="og:image"
-            :content="absoluteUrl('/apple-touch-icon.png', appUrl)"
-        />
-        <meta property="og:image:width" content="166" />
-        <meta property="og:image:height" content="166" />
-        <meta property="og:image:alt" content="Finance Tracker Logo" />
         <meta property="og:site_name" content="Finance Tracker" />
         <meta property="og:locale" content="en_US" />
 
-        <!-- Twitter Card -->
-        <meta name="twitter:card" content="summary" />
-        <meta
-            name="twitter:title"
-            content="Finance Tracker — Master Your Wealth"
-        />
-        <meta
-            name="twitter:description"
-            content="Track assets, analyze spending, and secure your financial future with minimalist clarity. Start your journey free."
-        />
-        <meta
-            name="twitter:image"
-            :content="absoluteUrl('/apple-touch-icon.png', appUrl)"
-        />
-
-        <!-- JSON-LD Structured Data -->
         <script type="application/ld+json" v-html="ldWebsite"></script>
         <script type="application/ld+json" v-html="ldOrganization"></script>
         <script type="application/ld+json" v-html="ldBreadcrumb"></script>
     </Head>
 
     <div class="flex min-h-screen flex-col overflow-x-hidden bg-background">
-        <!-- ============ DYNAMIC BACKGROUND ============ -->
-
-
         <!-- ============ HEADER ============ -->
         <header
-            class="hero-header fixed top-0 right-0 left-0 z-50 border-b border-border/10 bg-background/70 backdrop-blur-xl supports-[backdrop-filter]:bg-background/60"
+            class="fixed top-0 right-0 left-0 z-50 border-b border-border/40 bg-background/80 backdrop-blur-xl"
         >
             <div
-                class="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-4 sm:h-20 sm:px-8"
+                class="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-4 sm:h-18 sm:px-8"
             >
-                <Link :href="home()" class="group flex items-center gap-2.5">
+                <Link :href="home()" class="flex items-center gap-2.5">
                     <div
-                        class="flex h-9 w-9 items-center justify-center rounded-xl bg-primary shadow-sm transition-shadow"
+                        class="flex h-9 w-9 items-center justify-center rounded-xl bg-primary shadow-sm"
                     >
                         <ArrowUpRight
                             class="size-4.5 text-primary-foreground"
                         />
                     </div>
                     <span
-                        class="font-display text-lg font-semibold text-foreground"
+                        class="font-display text-base font-semibold text-foreground sm:text-lg"
                     >
                         Finance Tracker
                     </span>
                 </Link>
 
                 <!-- Desktop nav -->
-                <nav class="hidden items-center gap-2 md:flex">
+                <nav class="hidden items-center gap-1 md:flex">
                     <a
                         href="#features"
-                        class="rounded-xl px-4 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-card/50 hover:text-foreground"
+                        class="rounded-xl px-4 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                     >
                         Features
                     </a>
                     <a
                         href="#how-it-works"
-                        class="rounded-xl px-4 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-card/50 hover:text-foreground"
+                        class="rounded-xl px-4 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                     >
-                        How It Works
-                    </a>
-                    <a
-                        href="#testimonials"
-                        class="rounded-xl px-4 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-card/50 hover:text-foreground"
-                    >
-                        Testimonials
+                        How it works
                     </a>
                     <Link
                         :href="pricing()"
-                        class="rounded-xl px-4 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-card/50 hover:text-foreground"
+                        class="rounded-xl px-4 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                     >
                         Pricing
                     </Link>
-                    <div class="mx-2 h-6 w-px bg-border/40"></div>
+                    <div class="mx-2 h-6 w-px bg-border/60"></div>
                     <template v-if="isAuthenticated">
                         <Link
                             :href="dashboard()"
-                            class="rounded-[20px] bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground transition-colors hover:shadow-xl active:scale-[0.98]"
+                            class="rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90 active:scale-[0.98]"
                         >
-                            Dashboard
+                            Open dashboard
                         </Link>
                     </template>
                     <template v-else>
                         <Link
                             :href="login()"
-                            class="px-4 py-2 text-sm font-bold text-muted-foreground transition-colors hover:text-foreground"
+                            class="rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90 active:scale-[0.98]"
                         >
-                            Log in
-                        </Link>
-                        <Link
-                            v-if="canRegister"
-                            :href="register()"
-                            class="rounded-[20px] bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground transition-colors hover:shadow-xl active:scale-[0.98]"
-                        >
-                            Sign Up Free
+                            Sign in
                         </Link>
                     </template>
                     <button
+                        type="button"
                         @click="toggleTheme"
-                        class="ml-1 inline-flex items-center justify-center rounded-full border border-border/30 bg-card/60 p-2.5 text-sm font-medium text-foreground transition-colors hover:bg-card/50"
+                        class="ml-1 inline-flex items-center justify-center rounded-full border border-border/60 bg-card p-2.5 text-foreground transition-colors hover:bg-muted"
                         :aria-label="`Switch to ${resolvedAppearance === 'dark' ? 'light' : 'dark'} mode`"
                     >
                         <Sun
@@ -653,11 +279,12 @@ onBeforeUnmount(() => {
                     </button>
                 </nav>
 
-                <!-- Mobile menu button -->
+                <!-- Mobile controls -->
                 <div class="flex items-center gap-2 md:hidden">
                     <button
+                        type="button"
                         @click="toggleTheme"
-                        class="inline-flex items-center justify-center rounded-full border border-border/30 bg-card/60 p-2 text-sm font-medium text-foreground transition-colors hover:bg-card/50"
+                        class="inline-flex items-center justify-center rounded-full border border-border/60 bg-card p-2 text-foreground transition-colors hover:bg-muted"
                         :aria-label="`Switch to ${resolvedAppearance === 'dark' ? 'light' : 'dark'} mode`"
                     >
                         <Sun
@@ -667,8 +294,9 @@ onBeforeUnmount(() => {
                         <Moon v-else class="h-4 w-4" />
                     </button>
                     <button
+                        type="button"
                         @click="mobileMenuOpen = !mobileMenuOpen"
-                        class="inline-flex items-center justify-center rounded-full border border-border/30 bg-card/60 p-2 text-sm font-medium text-foreground transition-colors hover:bg-card/50"
+                        class="inline-flex items-center justify-center rounded-full border border-border/60 bg-card p-2 text-foreground transition-colors hover:bg-muted"
                         aria-label="Toggle menu"
                     >
                         <Menu v-if="!mobileMenuOpen" class="h-5 w-5" />
@@ -677,215 +305,159 @@ onBeforeUnmount(() => {
                 </div>
             </div>
 
-            <!-- Mobile menu dropdown -->
+            <!-- Mobile menu -->
             <Transition
-                enter-active-class="transition-colors duration-300 ease-out"
-                enter-from-class="opacity-0 -translate-y-4"
-                enter-to-class="opacity-100 translate-y-0"
-                leave-active-class="transition-colors duration-200 ease-in"
-                leave-from-class="opacity-100 translate-y-0"
-                leave-to-class="opacity-0 -translate-y-4"
+                enter-active-class="transition duration-200 ease-out"
+                enter-from-class="-translate-y-2 opacity-0"
+                leave-active-class="transition duration-150 ease-in"
+                leave-to-class="-translate-y-2 opacity-0"
             >
                 <div
                     v-if="mobileMenuOpen"
-                    class="border-t border-border/10 bg-background/95 backdrop-blur-xl md:hidden"
+                    class="border-t border-border/40 bg-background/95 backdrop-blur-xl md:hidden"
                 >
-                    <div class="space-y-2 px-4 py-4">
+                    <div class="space-y-1 px-4 py-4">
                         <a
                             href="#features"
                             @click="mobileMenuOpen = false"
-                            class="block rounded-xl px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-card/50"
+                            class="block rounded-xl px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
                         >
                             Features
                         </a>
                         <a
                             href="#how-it-works"
                             @click="mobileMenuOpen = false"
-                            class="block rounded-xl px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-card/50"
+                            class="block rounded-xl px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
                         >
-                            How It Works
-                        </a>
-                        <a
-                            href="#testimonials"
-                            @click="mobileMenuOpen = false"
-                            class="block rounded-xl px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-card/50"
-                        >
-                            Testimonials
+                            How it works
                         </a>
                         <Link
                             :href="pricing()"
                             @click="mobileMenuOpen = false"
-                            class="block rounded-xl px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-card/50"
+                            class="block rounded-xl px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
                         >
                             Pricing
                         </Link>
-                        <div class="space-y-2 pt-2">
-                            <template v-if="!isAuthenticated">
-                                <Link
-                                    :href="login()"
-                                    @click="mobileMenuOpen = false"
-                                    class="block w-full rounded-xl border border-border/40 px-5 py-3 text-center text-sm font-bold text-muted-foreground transition-colors hover:bg-card/50"
-                                >
-                                    Log in
-                                </Link>
-                                <Link
-                                    v-if="canRegister"
-                                    :href="register()"
-                                    @click="mobileMenuOpen = false"
-                                    class="block w-full rounded-xl bg-primary px-5 py-3 text-center text-sm font-bold text-primary-foreground transition-colors hover:shadow-lg"
-                                >
-                                    Sign Up Free
-                                </Link>
-                            </template>
-                            <template v-else>
-                                <Link
-                                    :href="dashboard()"
-                                    @click="mobileMenuOpen = false"
-                                    class="block w-full rounded-xl bg-primary px-5 py-3 text-center text-sm font-bold text-primary-foreground transition-colors hover:shadow-lg"
-                                >
-                                    Dashboard
-                                </Link>
-                            </template>
+                        <div class="pt-2">
+                            <Link
+                                v-if="!isAuthenticated"
+                                :href="login()"
+                                @click="mobileMenuOpen = false"
+                                class="block w-full rounded-xl bg-primary px-5 py-3 text-center text-sm font-bold text-primary-foreground"
+                            >
+                                Sign in
+                            </Link>
+                            <Link
+                                v-else
+                                :href="dashboard()"
+                                @click="mobileMenuOpen = false"
+                                class="block w-full rounded-xl bg-primary px-5 py-3 text-center text-sm font-bold text-primary-foreground"
+                            >
+                                Open dashboard
+                            </Link>
                         </div>
                     </div>
                 </div>
             </Transition>
         </header>
 
-        <!-- Spacer for fixed header -->
-        <div class="h-16 sm:h-20"></div>
+        <div class="h-16 sm:h-18"></div>
 
-        <!-- ============ HERO SECTION ============ -->
-        <section
-            ref="heroRef"
-            class="relative flex min-h-[calc(100vh-5rem)] items-center py-16 sm:py-20 md:py-24"
-        >
+        <!-- ============ HERO ============ -->
+        <section class="relative overflow-hidden py-16 sm:py-20 lg:py-24">
+            <!-- Ambient decoration -->
             <div
-                class="mx-auto grid w-full max-w-7xl items-center gap-12 px-4 sm:px-8 lg:grid-cols-2 lg:gap-16"
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-0 -z-0"
             >
-                <!-- Left: Hero text -->
-                <div class="max-w-xl space-y-8">
-                    <!-- Badge -->
+                <div
+                    class="absolute -top-32 left-1/2 h-[420px] w-[760px] -translate-x-1/2 rounded-full bg-primary/10 blur-3xl"
+                />
+                <div
+                    class="absolute right-0 bottom-0 h-64 w-64 translate-x-1/3 translate-y-1/3 rounded-full bg-primary/5 blur-3xl"
+                />
+            </div>
+
+            <div
+                class="relative mx-auto grid w-full max-w-7xl items-center gap-12 px-4 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14"
+            >
+                <!-- Left: copy -->
+                <div class="max-w-xl animate-fade-up space-y-7">
                     <div
-                        class="hero-badge inline-flex items-center gap-2 rounded-full border border-border/30 bg-card/40 px-3.5 py-1.5 font-sans text-[10px] font-bold text-muted-foreground backdrop-blur-md"
+                        class="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3.5 py-1.5 text-[11px] font-bold text-primary"
                     >
-                        <span
-                            class="h-1.5 w-1.5 rounded-full bg-primary"
-                        ></span>
-                        Personal Finance Intelligence
+                        <span class="h-1.5 w-1.5 rounded-full bg-primary" />
+                        Personal finance, made calm
                     </div>
 
-                    <!-- Title -->
-                    <div class="hero-title space-y-2">
-                        <h1
-                            class="font-display text-4xl leading-[0.92] font-semibold text-foreground sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl"
-                        >
-                            <span class="block">Master your</span>
-                            <span class="block text-primary"
-                                >wealth</span
-                            >
-                            <span class="block">journey.</span>
-                        </h1>
-                    </div>
+                    <h1
+                        class="font-display text-4xl leading-[1.02] font-semibold tracking-tight text-foreground sm:text-5xl lg:text-6xl"
+                    >
+                        Know where your
+                        <span class="text-primary">money</span> goes.
+                    </h1>
 
-                    <!-- Description -->
                     <p
-                        class="hero-description max-w-md font-sans text-base leading-relaxed font-medium text-muted-foreground/80 sm:text-lg md:text-xl"
+                        class="max-w-lg text-base leading-relaxed font-medium text-muted-foreground sm:text-lg"
                     >
-                        A minimalist dashboard for the modern era. Track assets,
-                        analyze spending, and secure your financial future with
-                        pure clarity.
+                        Track wallets, spending, budgets and goals in one simple
+                        dashboard. Start in under a minute.
                     </p>
 
-                    <!-- CTA Buttons -->
-                    <div class="hero-actions flex flex-wrap items-center gap-4">
-                        <template v-if="!isAuthenticated">
-                            <Link
-                                v-if="canRegister"
-                                :href="register()"
-                                class="group relative inline-flex items-center justify-center overflow-hidden rounded-2xl bg-primary px-7 py-4 text-sm font-bold text-primary-foreground transition-colors active:scale-[0.97] sm:px-9"
-                            >
-                                <span
-                                    class="absolute inset-0 translate-y-full bg-white/10 transition-transform duration-300 group-hover:translate-y-0"
-                                ></span>
-                                <span class="relative flex items-center">
-                                    Get Started Free
-                                    <ArrowRight
-                                        class="ml-2 size-4 transition-transform group-hover:translate-x-1"
-                                    />
-                                </span>
-                            </Link>
-                            <Link
-                                :href="login()"
-                                class="inline-flex items-center justify-center rounded-2xl border border-border/60 bg-card/30 px-7 py-4 text-sm font-bold backdrop-blur-sm transition-colors hover:bg-card/50 active:scale-[0.97] sm:px-9"
-                            >
-                                Sign In
-                            </Link>
-                        </template>
-                        <template v-else>
-                            <Link
-                                :href="dashboard()"
-                                class="group relative inline-flex items-center justify-center overflow-hidden rounded-2xl bg-primary px-7 py-4 text-sm font-bold text-primary-foreground transition-colors active:scale-[0.97] sm:px-9"
-                            >
-                                <span
-                                    class="absolute inset-0 translate-y-full bg-white/10 transition-transform duration-300 group-hover:translate-y-0"
-                                ></span>
-                                <span class="relative flex items-center">
-                                    Open Dashboard
-                                    <ArrowRight
-                                        class="ml-2 size-4 transition-transform group-hover:translate-x-1"
-                                    />
-                                </span>
-                            </Link>
-                        </template>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <Link
+                            :href="isAuthenticated ? dashboard() : login()"
+                            class="group inline-flex items-center justify-center rounded-2xl bg-primary px-7 py-3.5 text-sm font-bold text-primary-foreground shadow-lg transition-colors hover:bg-primary/90 active:scale-[0.98]"
+                        >
+                            {{ isAuthenticated ? 'Open dashboard' : 'Get started free' }}
+                            <ArrowRight
+                                class="ml-2 size-4 transition-transform group-hover:translate-x-1"
+                            />
+                        </Link>
+                        <a
+                            href="#features"
+                            class="inline-flex items-center justify-center rounded-2xl border border-border/60 bg-card/60 px-7 py-3.5 text-sm font-bold text-foreground backdrop-blur-sm transition-colors hover:bg-muted active:scale-[0.98]"
+                        >
+                            See features
+                        </a>
                     </div>
 
-                    <!-- Trust indicators -->
                     <div
-                        class="hero-stats flex items-center gap-6 border-t border-border/20 pt-4 sm:gap-8"
+                        class="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border/40 pt-5 text-xs font-semibold text-muted-foreground"
                     >
-                        <div
-                            v-for="stat in [
-                                { value: '100%', label: 'Privacy Focused' },
-                                { value: '0.02s', label: 'Instant Analysis' },
-                                { value: '24/7', label: 'Available' },
-                            ]"
-                            :key="stat.label"
-                            class="space-y-1"
-                        >
-                            <p
-                                class="font-display text-xl font-semibold text-foreground sm:text-2xl"
-                            >
-                                {{ stat.value }}
-                            </p>
-                            <p
-                                class="text-[9px] font-bold text-muted-foreground sm:text-[10px]"
-                            >
-                                {{ stat.label }}
-                            </p>
-                        </div>
+                        <span class="inline-flex items-center gap-1.5">
+                            <CheckCheck class="size-3.5 text-primary" />
+                            Sign in with Google or GitHub
+                        </span>
+                        <span class="inline-flex items-center gap-1.5">
+                            <CheckCheck class="size-3.5 text-primary" />
+                            No credit card needed
+                        </span>
+                        <span class="inline-flex items-center gap-1.5">
+                            <CheckCheck class="size-3.5 text-primary" />
+                            Your data stays private
+                        </span>
                     </div>
                 </div>
 
-                <!-- Right: Dashboard mockup cards -->
+                <!-- Right: dashboard preview cards -->
                 <div
-                    class="relative flex w-full flex-col gap-5 select-none sm:gap-6 lg:pl-8"
+                    class="relative flex w-full flex-col gap-4 select-none sm:gap-5 lg:pl-6"
                 >
-                    <!-- Card 1: Net Worth -->
                     <div
-                        class="mockup-card w-full max-w-70 self-end rounded-[28px] border border-border/40 bg-card/40 p-5 shadow-2xl backdrop-blur-md sm:max-w-75 sm:rounded-4xl sm:p-6 lg:mr-12"
+                        class="preview-card w-full max-w-[320px] self-end rounded-[26px] border border-border/60 bg-card/80 p-5 shadow-xl backdrop-blur-md sm:max-w-[340px] sm:p-6 lg:mr-10"
                     >
                         <div class="mb-4 flex items-center justify-between">
                             <p
-                                class="text-[9px] font-bold text-muted-foreground/80 sm:text-[10px]"
+                                class="text-[10px] font-bold tracking-wide text-muted-foreground uppercase"
                             >
-                                Net Worth
+                                Net worth
                             </p>
                             <div
-                                class="flex size-7 items-center justify-center rounded-full bg-fin-gain/10 sm:size-8"
+                                class="flex size-8 items-center justify-center rounded-full bg-fin-gain/10"
                             >
                                 <ArrowUpRight
-                                    class="size-3.5 text-fin-gain sm:size-4"
+                                    class="size-4 text-fin-gain"
                                 />
                             </div>
                         </div>
@@ -895,53 +467,44 @@ onBeforeUnmount(() => {
                             >
                                 ₱245,600
                             </p>
-                            <p
-                                class="text-[10px] font-bold text-fin-gain sm:text-[11px]"
-                            >
+                            <p class="text-[11px] font-bold text-fin-gain">
                                 +₱12,400 this month
                             </p>
                         </div>
-                        <div class="mt-5 flex gap-1 sm:mt-6">
+                        <div class="mt-5 flex gap-1.5">
                             <div
-                                v-for="i in 5"
-                                :key="i"
-                                class="h-2.5 flex-1 overflow-hidden rounded-full bg-muted/20 sm:h-3"
+                                v-for="(bar, index) in [40, 70, 50, 90, 60]"
+                                :key="index"
+                                class="h-2.5 flex-1 overflow-hidden rounded-full bg-muted"
                             >
                                 <div
-                                    class="h-full rounded-full bg-primary/40"
-                                    :style="{
-                                        width:
-                                            [40, 70, 50, 90, 60][i - 1] + '%',
-                                    }"
+                                    class="h-full rounded-full bg-primary/50"
+                                    :style="{ width: bar + '%' }"
                                 ></div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Card 2: Budget -->
                     <div
-                        class="mockup-card w-full max-w-60 self-start rounded-[28px] border border-border/40 bg-card/40 p-4 shadow-2xl backdrop-blur-md sm:max-w-65 sm:rounded-4xl sm:p-5 lg:ml-6"
+                        class="preview-card w-full max-w-[280px] self-start rounded-[26px] border border-border/60 bg-card/80 p-5 shadow-xl backdrop-blur-md sm:max-w-[300px] lg:ml-4"
                     >
-                        <div
-                            class="mb-3 flex items-center justify-between sm:mb-4"
-                        >
+                        <div class="mb-3.5 flex items-center justify-between">
                             <div class="flex items-center gap-1.5">
-                                <Target
-                                    class="h-3.5 w-3.5 text-primary sm:h-4 sm:w-4"
-                                />
+                                <Target class="size-4 text-primary" />
                                 <p
-                                    class="text-[9px] font-bold text-muted-foreground sm:text-[10px]"
+                                    class="text-[10px] font-bold tracking-wide text-muted-foreground uppercase"
                                 >
                                     Budget
                                 </p>
                             </div>
                             <span
-                                class="rounded-full bg-fin-gain/12 px-2 py-0.5 text-[9px] font-semibold text-fin-gain sm:text-[10px]"
-                                >65%</span
+                                class="rounded-full bg-fin-gain/10 px-2 py-0.5 text-[10px] font-semibold text-fin-gain"
                             >
+                                65%
+                            </span>
                         </div>
                         <div
-                            class="my-3 h-2.5 w-full overflow-hidden rounded-full bg-muted/30 sm:my-4 sm:h-3"
+                            class="my-3.5 h-2.5 w-full overflow-hidden rounded-full bg-muted"
                         >
                             <div
                                 class="h-full rounded-full bg-primary"
@@ -949,7 +512,7 @@ onBeforeUnmount(() => {
                             ></div>
                         </div>
                         <div
-                            class="flex justify-between font-mono text-[10px] sm:text-[11px]"
+                            class="flex justify-between font-mono text-[11px]"
                         >
                             <span class="font-bold text-muted-foreground"
                                 >₱13,000</span
@@ -960,52 +523,37 @@ onBeforeUnmount(() => {
                         </div>
                     </div>
 
-                    <!-- Card 3: Recent Expense -->
                     <div
-                        class="mockup-card w-full max-w-60 self-end rounded-[28px] border border-border/40 bg-card/40 p-4 shadow-2xl backdrop-blur-md sm:max-w-65 sm:rounded-4xl sm:p-5 lg:mr-6"
+                        class="preview-card w-full max-w-[280px] self-end rounded-[26px] border border-border/60 bg-card/80 p-5 shadow-xl backdrop-blur-md sm:max-w-[300px] lg:mr-4"
                     >
-                        <div
-                            class="mb-3 flex items-center gap-2.5 sm:mb-4 sm:gap-3"
-                        >
+                        <div class="mb-3.5 flex items-center gap-3">
                             <div
-                                class="flex size-8 items-center justify-center rounded-xl bg-fin-loss/10 sm:size-10 sm:rounded-2xl"
+                                class="flex size-10 items-center justify-center rounded-2xl bg-fin-loss/10"
                             >
-                                <svg
-                                    class="h-4 w-4 text-fin-loss sm:h-5 sm:w-5"
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="2"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                >
-                                    <path d="m7 17 10-10" />
-                                    <path d="M17 17V7H7" />
-                                </svg>
+                                <TrendingUp
+                                    class="size-4.5 rotate-180 text-fin-loss"
+                                />
                             </div>
                             <div>
                                 <p
-                                    class="text-[9px] font-bold text-muted-foreground sm:text-[10px]"
+                                    class="text-[10px] font-bold tracking-wide text-muted-foreground uppercase"
                                 >
-                                    Latest Spend
+                                    Latest spend
                                 </p>
-                                <p
-                                    class="text-xs font-bold text-foreground sm:text-sm"
-                                >
-                                    Coffee & Dining
+                                <p class="text-sm font-bold text-foreground">
+                                    Coffee &amp; dining
                                 </p>
                             </div>
                         </div>
                         <div class="flex items-end justify-between">
                             <p
-                                class="font-display text-xl font-semibold text-fin-loss sm:text-2xl"
+                                class="font-display text-2xl font-semibold text-fin-loss"
                             >
                                 -₱850.00
                             </p>
                             <span
-                                class="mb-0.5 text-[9px] font-bold text-muted-foreground sm:mb-1 sm:text-[10px]"
-                                >Today, 2:45 PM</span
+                                class="mb-0.5 text-[10px] font-bold text-muted-foreground"
+                                >Today</span
                             >
                         </div>
                     </div>
@@ -1013,526 +561,219 @@ onBeforeUnmount(() => {
             </div>
         </section>
 
-        <!-- ============ FEATURES SECTION ============ -->
-        <section
-            id="features"
-            ref="featuresRef"
-            class="relative py-20 sm:py-28 md:py-36"
-        >
+        <!-- ============ FEATURES ============ -->
+        <section id="features" class="relative scroll-mt-24 py-16 sm:py-24">
             <div class="mx-auto w-full max-w-7xl px-4 sm:px-8">
-                <!-- Section heading -->
-                <div
-                    class="features-heading mx-auto mb-14 max-w-2xl text-center sm:mb-20"
-                >
+                <div class="mx-auto mb-12 max-w-2xl text-center sm:mb-16">
                     <div
-                        class="mb-6 inline-flex items-center gap-2 rounded-full border border-border/30 bg-card/40 px-3 py-1.5 text-[10px] font-bold text-muted-foreground backdrop-blur-md"
+                        class="mb-5 inline-flex items-center gap-2 rounded-full border border-border/60 bg-card px-3 py-1.5 text-[10px] font-bold tracking-wide text-muted-foreground uppercase"
                     >
-                        Everything You Need
+                        Everything you need
                     </div>
                     <h2
-                        class="font-display mb-4 text-3xl font-semibold text-foreground sm:text-4xl md:text-5xl"
+                        class="font-display text-3xl font-semibold text-foreground sm:text-4xl md:text-5xl"
                     >
-                        Powerful features for
-                        <span class="text-primary"
-                            >financial clarity</span
-                        >
+                        Simple tools for
+                        <span class="text-primary">clear money</span> decisions
                     </h2>
                     <p
-                        class="mx-auto max-w-lg text-sm font-medium text-muted-foreground/80 sm:text-base"
+                        class="mx-auto mt-4 max-w-lg text-sm leading-relaxed font-medium text-muted-foreground sm:text-base"
                     >
-                        From tracking every peso to visualizing your financial
-                        future — we've got you covered.
+                        From the first peso you log to your long-term goals, the
+                        basics are all here.
                     </p>
                 </div>
 
-                <!-- Feature cards grid -->
                 <div
                     class="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 lg:gap-6"
                 >
                     <div
                         v-for="feature in features"
                         :key="feature.title"
-                        class="feature-card group relative rounded-2xl border border-border/70 bg-card p-6 transition-colors duration-200 hover:border-border sm:rounded-3xl sm:p-8"
+                        class="feature-card group rounded-2xl border border-border/60 bg-card p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 sm:rounded-3xl sm:p-7"
                     >
-                        <div class="relative z-10 space-y-4 sm:space-y-5">
-                            <!-- Icon -->
-                            <div
-                                class="flex size-11 items-center justify-center rounded-xl border border-border/70 bg-background text-primary sm:size-12"
-                            >
-                                <component
-                                    :is="feature.icon"
-                                    class="size-5 sm:size-5.5"
-                                />
-                            </div>
-
-                            <!-- Content -->
-                            <div class="space-y-2 sm:space-y-3">
-                                <h3
-                                    class="font-display text-base font-bold text-foreground sm:text-lg"
-                                >
-                                    {{ feature.title }}
-                                </h3>
-                                <p
-                                    class="text-xs leading-relaxed text-muted-foreground/80 sm:text-sm"
-                                >
-                                    {{ feature.description }}
-                                </p>
-                            </div>
-
-                            <!-- Hover indicator -->
-                            <div
-                                class="flex items-center gap-1.5 text-[11px] font-semibold text-primary opacity-0 transition-opacity duration-200 group-hover:opacity-100"
-                            >
-                                <span>Learn more</span>
-                                <ArrowRight class="size-3.5" />
-                            </div>
+                        <div
+                            class="mb-5 flex size-11 items-center justify-center rounded-xl border border-border/60 bg-background text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground"
+                        >
+                            <component :is="feature.icon" class="size-5" />
                         </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ============ STATS SECTION ============ -->
-        <section ref="statsRef" class="relative py-20 sm:py-28 md:py-36">
-            <div
-                class="absolute inset-x-0 top-0 h-px bg-border/30"
-            ></div>
-            <div
-                class="absolute inset-x-0 bottom-0 h-px bg-border/30"
-            ></div>
-
-            <div class="mx-auto w-full max-w-7xl px-4 text-center sm:px-8">
-                <!-- Label -->
-                <div
-                    class="mb-8 inline-flex items-center gap-2 rounded-full border border-border/30 bg-card/40 px-3 py-1.5 text-[10px] font-bold text-muted-foreground backdrop-blur-md"
-                >
-                    By the Numbers
-                </div>
-
-                <!-- Stats grid -->
-                <div
-                    class="mx-auto grid max-w-4xl grid-cols-2 gap-8 sm:gap-12 lg:grid-cols-4 lg:gap-16"
-                >
-                    <div
-                        v-for="(stat, index) in stats"
-                        :key="stat.label"
-                        class="stat-item space-y-2 sm:space-y-3"
-                    >
+                        <h3 class="font-display text-base font-bold sm:text-lg">
+                            {{ feature.title }}
+                        </h3>
                         <p
-                            :ref="(el: any) => setStatValueRef(el, index)"
-                            class="font-display text-3xl font-semibold text-foreground tabular-nums sm:text-4xl md:text-5xl lg:text-6xl"
+                            class="mt-2 text-sm leading-relaxed text-muted-foreground"
                         >
-                            0{{ stat.suffix }}
-                        </p>
-                        <p
-                            class="text-[10px] font-bold text-muted-foreground sm:text-[11px]"
-                        >
-                            {{ stat.label }}
+                            {{ feature.description }}
                         </p>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- ============ HOW IT WORKS SECTION ============ -->
+        <!-- ============ HOW IT WORKS ============ -->
         <section
             id="how-it-works"
-            ref="howItWorksRef"
-            class="relative py-20 sm:py-28 md:py-36"
+            class="relative scroll-mt-24 border-y border-border/40 bg-muted/20 py-16 sm:py-24"
         >
             <div class="mx-auto w-full max-w-7xl px-4 sm:px-8">
-                <!-- Section heading -->
-                <div
-                    class="steps-heading mx-auto mb-14 max-w-2xl text-center sm:mb-20"
-                >
+                <div class="mx-auto mb-12 max-w-2xl text-center sm:mb-16">
                     <div
-                        class="mb-6 inline-flex items-center gap-2 rounded-full border border-border/30 bg-card/40 px-3 py-1.5 text-[10px] font-bold text-muted-foreground backdrop-blur-md"
+                        class="mb-5 inline-flex items-center gap-2 rounded-full border border-border/60 bg-card px-3 py-1.5 text-[10px] font-bold tracking-wide text-muted-foreground uppercase"
                     >
-                        Simple Process
+                        Simple process
                     </div>
                     <h2
-                        class="font-display mb-4 text-3xl font-semibold text-foreground sm:text-4xl md:text-5xl"
+                        class="font-display text-3xl font-semibold text-foreground sm:text-4xl md:text-5xl"
                     >
-                        Start in
-                        <span class="text-primary">three</span>
-                        simple steps
+                        Start in <span class="text-primary">three</span> easy
+                        steps
                     </h2>
                     <p
-                        class="mx-auto max-w-lg text-sm font-medium text-muted-foreground/80 sm:text-base"
+                        class="mx-auto mt-4 max-w-lg text-sm leading-relaxed font-medium text-muted-foreground sm:text-base"
                     >
-                        No complicated setup. No credit card required. Just pure
-                        financial clarity.
+                        No long forms. No complicated setup. Just a short chat
+                        to get you going.
                     </p>
                 </div>
 
-                <!-- Steps -->
                 <div
-                    class="relative mx-auto grid max-w-5xl gap-8 sm:gap-10 md:grid-cols-3"
+                    class="relative mx-auto grid max-w-5xl gap-5 sm:gap-6 md:grid-cols-3"
                 >
-                    <!-- Connecting line (desktop) -->
                     <div
-                        class="absolute top-20 right-[16.66%] left-[16.66%] hidden h-px bg-border/60 md:block"
-                    ></div>
-
-                    <div
-                        v-for="(step, index) in steps"
+                        v-for="step in steps"
                         :key="step.number"
-                        class="step-card relative flex flex-col items-center text-center"
+                        class="step-card relative rounded-3xl border border-border/60 bg-card p-6 text-center sm:p-7"
                     >
-                        <!-- Step number circle -->
                         <div
-                            class="relative z-10 mb-5 flex size-14 items-center justify-center rounded-full border border-primary/30 bg-card sm:mb-6 sm:size-16"
+                            class="mx-auto mb-5 flex size-14 items-center justify-center rounded-full border border-primary/25 bg-primary/10 text-primary"
                         >
-                            <component
-                                :is="step.icon"
-                                class="size-5 text-primary sm:size-6"
-                            />
+                            <component :is="step.icon" class="size-5.5" />
                         </div>
-
-                        <!-- Content -->
-                        <div class="max-w-xs space-y-2 sm:space-y-3">
-                            <p
-                                class="text-[11px] font-bold text-primary/60"
-                            >
-                                Step {{ step.number }}
-                            </p>
-                            <h3
-                                class="font-display text-lg font-bold text-foreground sm:text-xl"
-                            >
-                                {{ step.title }}
-                            </h3>
-                            <p
-                                class="text-xs leading-relaxed text-muted-foreground/70 sm:text-sm"
-                            >
-                                {{ step.description }}
-                            </p>
-                        </div>
-
-                        <!-- Arrow connector (mobile) -->
-                        <div
-                            v-if="index < steps.length - 1"
-                            class="mt-6 flex items-center justify-center sm:mt-8 md:hidden"
-                        >
-                            <svg
-                                class="size-5 text-muted-foreground/30"
-                                xmlns="http://www.w3.org/2000/svg"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                            >
-                                <path d="M12 5v14M19 12l-7 7-7-7" />
-                            </svg>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ============ TESTIMONIALS SECTION ============ -->
-        <section
-            id="testimonials"
-            ref="testimonialsRef"
-            class="relative py-20 sm:py-28 md:py-36"
-        >
-            <div
-                class="absolute inset-x-0 top-0 h-px bg-border/30"
-            ></div>
-
-            <div class="mx-auto w-full max-w-7xl px-4 sm:px-8">
-                <!-- Section heading -->
-                <div
-                    class="testimonials-heading mx-auto mb-14 max-w-2xl text-center sm:mb-20"
-                >
-                    <div
-                        class="mb-6 inline-flex items-center gap-2 rounded-full border border-border/30 bg-card/40 px-3 py-1.5 text-[10px] font-bold text-muted-foreground backdrop-blur-md"
-                    >
-                        Testimonials
-                    </div>
-                    <h2
-                        class="font-display mb-4 text-3xl font-semibold text-foreground sm:text-4xl md:text-5xl"
-                    >
-                        Loved by
-                        <span class="text-primary">users</span>
-                        like you
-                    </h2>
-                    <p
-                        class="mx-auto max-w-lg text-sm font-medium text-muted-foreground/80 sm:text-base"
-                    >
-                        Hear from people who've transformed their financial
-                        habits.
-                    </p>
-                </div>
-
-                <!-- Testimonials grid -->
-                <div
-                    class="mx-auto grid max-w-5xl gap-5 sm:gap-6 md:grid-cols-3"
-                >
-                    <div
-                        v-for="(testimonial, index) in testimonials"
-                        :key="index"
-                        class="testimonial-card group relative rounded-2xl border border-border/70 bg-card p-6 transition-colors duration-200 hover:border-border sm:rounded-3xl sm:p-8"
-                    >
-                        <!-- Quote icon -->
-                        <Quote
-                            class="mb-3 size-6 text-primary/15 sm:mb-4 sm:size-8"
-                        />
-
-                        <!-- Stars -->
-                        <div class="mb-3 flex gap-1 sm:mb-4">
-                            <Star
-                                v-for="i in testimonial.rating"
-                                :key="i"
-                                class="size-3.5 fill-primary text-primary sm:size-4"
-                            />
-                        </div>
-
-                        <!-- Quote text -->
                         <p
-                            class="mb-5 text-xs leading-relaxed text-muted-foreground/80 sm:mb-6 sm:text-sm"
+                            class="text-[11px] font-bold tracking-wide text-primary/70"
                         >
-                            "{{ testimonial.quote }}"
+                            Step {{ step.number }}
                         </p>
-
-                        <!-- Author -->
-                        <div class="flex items-center gap-3">
-                            <div
-                                class="flex size-8 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary sm:size-10 sm:text-sm"
-                            >
-                                {{
-                                    testimonial.name
-                                        .split(' ')
-                                        .map((n) => n[0])
-                                        .join('')
-                                }}
-                            </div>
-                            <div>
-                                <p
-                                    class="text-xs font-bold text-foreground sm:text-sm"
-                                >
-                                    {{ testimonial.name }}
-                                </p>
-                                <p
-                                    class="text-[10px] text-muted-foreground/60 sm:text-[11px]"
-                                >
-                                    {{ testimonial.role }}
-                                </p>
-                            </div>
-                        </div>
+                        <h3
+                            class="font-display mt-2 text-lg font-bold text-foreground sm:text-xl"
+                        >
+                            {{ step.title }}
+                        </h3>
+                        <p
+                            class="mt-2 text-sm leading-relaxed text-muted-foreground"
+                        >
+                            {{ step.description }}
+                        </p>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- ============ CTA SECTION ============ -->
-        <section ref="ctaRef" class="relative py-20 sm:py-28 md:py-36">
-            <div
-                class="absolute inset-x-0 top-0 h-px bg-border/30"
-            ></div>
-
-            <div
-                class="cta-content mx-auto w-full max-w-3xl px-4 text-center sm:px-8"
-            >
+        <!-- ============ CTA ============ -->
+        <section class="relative py-16 sm:py-24">
+            <div class="mx-auto w-full max-w-4xl px-4 sm:px-8">
                 <div
-                    class="relative overflow-hidden rounded-3xl border border-border/30 bg-card p-8 backdrop-blur-sm sm:rounded-4xl sm:p-12 md:p-16"
+                    class="relative overflow-hidden rounded-3xl border border-primary/15 bg-card p-8 text-center shadow-sm sm:rounded-[36px] sm:p-12"
                 >
-                    <div class="relative z-10 space-y-6 sm:space-y-8">
+                    <div
+                        aria-hidden="true"
+                        class="pointer-events-none absolute inset-0"
+                    >
                         <div
-                            class="inline-flex items-center gap-2 rounded-full border border-border/30 bg-card/40 px-3 py-1.5 text-[10px] font-bold text-muted-foreground backdrop-blur-md"
+                            class="absolute -top-24 left-1/2 h-56 w-[520px] -translate-x-1/2 rounded-full bg-primary/10 blur-3xl"
+                        />
+                    </div>
+                    <div class="relative z-10">
+                        <div
+                            class="inline-flex items-center gap-2 rounded-full border border-border/60 bg-background/70 px-3 py-1.5 text-[10px] font-bold text-muted-foreground"
                         >
                             <CheckCheck class="size-3 text-primary" />
-                            No credit card required
+                            Free to start
                         </div>
-
                         <h2
-                            class="font-display text-3xl font-semibold text-foreground sm:text-4xl md:text-5xl"
+                            class="font-display mt-5 text-3xl font-semibold text-foreground sm:text-4xl"
                         >
-                            Ready to master your
-                            <span class="text-primary">wealth</span>?
+                            Ready to see your full
+                            <span class="text-primary">picture</span>?
                         </h2>
-
                         <p
-                            class="mx-auto max-w-md text-sm font-medium text-muted-foreground/80 sm:text-base"
+                            class="mx-auto mt-3 max-w-md text-sm leading-relaxed font-medium text-muted-foreground sm:text-base"
                         >
-                            Join thousands of users who've taken control of
-                            their financial future. Start your journey today.
+                            Sign in with Google or GitHub, answer a few quick
+                            questions, and your dashboard is ready.
                         </p>
-
-                        <div
-                            class="flex flex-wrap items-center justify-center gap-3 sm:gap-4"
-                        >
-                            <template v-if="!isAuthenticated">
-                                <Link
-                                    v-if="canRegister"
-                                    :href="register()"
-                                    class="group relative inline-flex items-center justify-center overflow-hidden rounded-2xl bg-primary px-8 py-4 text-sm font-bold text-primary-foreground transition-colors active:scale-[0.97] sm:px-10"
-                                >
-                                    <span
-                                        class="absolute inset-0 translate-y-full bg-white/10 transition-transform duration-300 group-hover:translate-y-0"
-                                    ></span>
-                                    <span class="relative flex items-center">
-                                        Get Started Free
-                                        <ArrowRight
-                                            class="ml-2 size-4 transition-transform group-hover:translate-x-1"
-                                        />
-                                    </span>
-                                </Link>
-                                <Link
-                                    :href="login()"
-                                    class="inline-flex items-center justify-center rounded-2xl border border-border/60 bg-card/30 px-8 py-4 text-sm font-bold backdrop-blur-sm transition-colors hover:bg-card/50 active:scale-[0.97] sm:px-10"
-                                >
-                                    Sign In
-                                </Link>
-                            </template>
-                            <template v-else>
-                                <Link
-                                    :href="dashboard()"
-                                    class="group relative inline-flex items-center justify-center overflow-hidden rounded-2xl bg-primary px-8 py-4 text-sm font-bold text-primary-foreground transition-colors active:scale-[0.97] sm:px-10"
-                                >
-                                    <span
-                                        class="absolute inset-0 translate-y-full bg-white/10 transition-transform duration-300 group-hover:translate-y-0"
-                                    ></span>
-                                    <span class="relative flex items-center">
-                                        Open Dashboard
-                                        <ArrowRight
-                                            class="ml-2 size-4 transition-transform group-hover:translate-x-1"
-                                        />
-                                    </span>
-                                </Link>
-                            </template>
+                        <div class="mt-7 flex justify-center">
+                            <Link
+                                :href="isAuthenticated ? dashboard() : login()"
+                                class="group inline-flex items-center justify-center rounded-2xl bg-primary px-8 py-4 text-sm font-bold text-primary-foreground shadow-lg transition-colors hover:bg-primary/90 active:scale-[0.98]"
+                            >
+                                {{ isAuthenticated ? 'Open dashboard' : 'Get started free' }}
+                                <ArrowRight
+                                    class="ml-2 size-4 transition-transform group-hover:translate-x-1"
+                                />
+                            </Link>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- ============ FOOTER SECTION ============ -->
-        <footer
-            class="footer-section relative border-t border-border/20 py-12 sm:py-16"
-        >
+        <!-- ============ FOOTER ============ -->
+        <footer class="border-t border-border/40 py-10 sm:py-12">
             <div class="mx-auto w-full max-w-7xl px-4 sm:px-8">
                 <div
-                    class="footer-content grid gap-8 sm:grid-cols-2 sm:gap-10 md:grid-cols-4"
+                    class="flex flex-col items-center justify-between gap-6 sm:flex-row"
                 >
-                    <!-- Brand -->
-                    <div class="space-y-3 sm:space-y-4 md:col-span-2">
-                        <div class="flex items-center gap-2.5">
-                            <div
-                                class="flex h-8 w-8 items-center justify-center rounded-xl bg-primary sm:h-9 sm:w-9"
-                            >
-                                <ArrowUpRight
-                                    class="size-4 text-primary-foreground"
-                                />
-                            </div>
-                            <span
-                                class="font-display text-base font-semibold text-foreground sm:text-lg"
-                            >
-                                Finance Tracker
-                            </span>
+                    <div class="flex items-center gap-2.5">
+                        <div
+                            class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary"
+                        >
+                            <ArrowUpRight
+                                class="size-4 text-primary-foreground"
+                            />
                         </div>
-                        <p
-                            class="max-w-sm text-xs leading-relaxed text-muted-foreground/70 sm:text-sm"
-                        >
-                            A minimalist approach to financial management.
-                            Track, analyze, and grow your wealth with clarity
-                            and confidence.
-                        </p>
+                        <span class="font-display text-sm font-semibold">
+                            Finance Tracker
+                        </span>
                     </div>
 
-                    <!-- Links -->
-                    <div class="space-y-3 sm:space-y-4">
-                        <p
-                            class="text-[10px] font-bold text-muted-foreground"
+                    <nav
+                        class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-semibold text-muted-foreground"
+                    >
+                        <a href="#features" class="hover:text-foreground"
+                            >Features</a
                         >
-                            Product
-                        </p>
-                        <ul class="space-y-2 sm:space-y-3">
-                            <li>
-                                <a
-                                    href="#features"
-                                    class="text-xs font-medium text-muted-foreground/70 transition-colors hover:text-foreground sm:text-sm"
-                                >
-                                    Features
-                                </a>
-                            </li>
-                            <li>
-                                <a
-                                    href="#how-it-works"
-                                    class="text-xs font-medium text-muted-foreground/70 transition-colors hover:text-foreground sm:text-sm"
-                                >
-                                    How It Works
-                                </a>
-                            </li>
-                            <li>
-                                <a
-                                    href="#testimonials"
-                                    class="text-xs font-medium text-muted-foreground/70 transition-colors hover:text-foreground sm:text-sm"
-                                >
-                                    Testimonials
-                                </a>
-                            </li>
-                            <li>
-                                <Link
-                                    :href="pricing()"
-                                    class="text-xs font-medium text-muted-foreground/70 transition-colors hover:text-foreground sm:text-sm"
-                                >
-                                    Pricing
-                                </Link>
-                            </li>
-                        </ul>
-                    </div>
-
-                    <!-- Legal -->
-                    <div class="space-y-3 sm:space-y-4">
-                        <p
-                            class="text-[10px] font-bold text-muted-foreground"
+                        <a href="#how-it-works" class="hover:text-foreground"
+                            >How it works</a
                         >
-                            Legal
-                        </p>
-                        <ul class="space-y-2 sm:space-y-3">
-                            <li>
-                                <Link
-                                    :href="'/privacy'"
-                                    class="text-xs font-medium text-muted-foreground/70 transition-colors hover:text-foreground sm:text-sm"
-                                >
-                                    Privacy Policy
-                                </Link>
-                            </li>
-                            <li>
-                                <Link
-                                    :href="'/terms'"
-                                    class="text-xs font-medium text-muted-foreground/70 transition-colors hover:text-foreground sm:text-sm"
-                                >
-                                    Terms of Service
-                                </Link>
-                            </li>
-                        </ul>
-                    </div>
+                        <Link :href="pricing()" class="hover:text-foreground"
+                            >Pricing</Link
+                        >
+                        <Link href="/privacy" class="hover:text-foreground"
+                            >Privacy</Link
+                        >
+                        <Link href="/terms" class="hover:text-foreground"
+                            >Terms</Link
+                        >
+                    </nav>
                 </div>
 
-                <!-- Bottom bar -->
                 <div
-                    class="footer-content mt-10 flex flex-col items-center justify-between gap-3 border-t border-border/20 pt-6 sm:mt-14 sm:flex-row sm:gap-4 sm:pt-8"
+                    class="mt-8 flex flex-col items-center justify-between gap-3 border-t border-border/40 pt-6 text-[11px] font-medium text-muted-foreground sm:flex-row"
                 >
-                    <p
-                        class="text-[10px] font-medium text-muted-foreground/50 sm:text-[11px]"
-                    >
+                    <p>
                         &copy; {{ new Date().getFullYear() }} Finance Tracker.
                         All rights reserved.
                     </p>
                     <div class="flex items-center gap-4">
-                        <div
-                            class="flex items-center gap-1.5 text-[10px] text-muted-foreground/40"
-                        >
+                        <span class="inline-flex items-center gap-1.5">
                             <Smartphone class="size-3" />
-                            <span>Mobile Ready</span>
-                        </div>
-                        <div
-                            class="flex items-center gap-1.5 text-[10px] text-muted-foreground/40"
-                        >
+                            Mobile ready
+                        </span>
+                        <span class="inline-flex items-center gap-1.5">
                             <ShieldCheck class="size-3" />
-                            <span>Privacy First</span>
-                        </div>
+                            Privacy first
+                        </span>
                     </div>
                 </div>
             </div>
@@ -1541,22 +782,15 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-/* Ensure smooth transitions for hover effects */
 .feature-card,
-.testimonial-card {
+.step-card,
+.preview-card {
     transition:
-        transform 0.3s ease-out,
-        box-shadow 0.3s ease-out,
-        border-color 0.3s ease-out,
-        background-color 0.3s ease-out;
+        transform 0.25s ease-out,
+        box-shadow 0.25s ease-out,
+        border-color 0.25s ease-out;
 }
 
-/* Tabular numbers for stat counters */
-.tabular-nums {
-    font-variant-numeric: tabular-nums;
-}
-
-/* Smooth scroll behavior for anchor links (fallback for browsers without JS) */
 html {
     scroll-behavior: smooth;
 }

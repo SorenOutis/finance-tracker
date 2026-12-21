@@ -26,7 +26,7 @@ import {
 import { onMounted, onBeforeUnmount, ref, computed } from 'vue';
 import { useAppearance } from '@/composables/useAppearance';
 import { useSmoothScroll } from '@/composables/useSmoothScroll';
-import { login, register, home, dashboard } from '@/routes';
+import { login, home, dashboard } from '@/routes';
 import { absoluteUrl } from '@/utils/url';
 
 const { resolvedAppearance, updateAppearance } = useAppearance();
@@ -220,13 +220,6 @@ const toggleTheme = (event: MouseEvent) => {
         );
     });
 };
-
-withDefaults(
-    defineProps<{
-        canRegister: boolean;
-    }>(),
-    { canRegister: true },
-);
 
 // Comparison table data
 const comparisonCategories = [
@@ -562,8 +555,7 @@ onBeforeUnmount(() => {
                             >Log in</Link
                         >
                         <Link
-                            v-if="canRegister"
-                            :href="register()"
+                            :href="login()"
                             class="rounded-full bg-primary px-4 py-1.5 text-xs font-bold text-primary-foreground transition-colors hover:shadow-lg active:scale-[0.98]"
                             >Sign Up Free</Link
                         >
@@ -646,8 +638,7 @@ onBeforeUnmount(() => {
                                     >Log in</Link
                                 >
                                 <Link
-                                    v-if="canRegister"
-                                    :href="register()"
+                                    :href="login()"
                                     @click="mobileMenuOpen = false"
                                     class="block w-full rounded-xl bg-primary px-5 py-2.5 text-center text-sm font-bold text-primary-foreground transition-colors hover:shadow-lg"
                                     >Sign Up Free</Link
@@ -844,7 +835,7 @@ onBeforeUnmount(() => {
                                     :href="
                                         isAuthenticated
                                             ? dashboard()
-                                            : register()
+                                            : login()
                                     "
                                     class="group/btn relative inline-flex w-full items-center justify-center overflow-hidden rounded-xl px-4 py-2.5 text-xs font-bold transition-colors"
                                     :class="[
@@ -866,7 +857,7 @@ onBeforeUnmount(() => {
                                     :href="
                                         isAuthenticated
                                             ? dashboard()
-                                            : register()
+                                            : login()
                                     "
                                     class="group/btn relative inline-flex w-full items-center justify-center rounded-xl border border-border/60 bg-card/30 px-4 py-2.5 text-xs font-bold backdrop-blur-sm transition-colors hover:bg-card/50 active:scale-[0.97]"
                                 >
@@ -882,7 +873,7 @@ onBeforeUnmount(() => {
                                     :href="
                                         isAuthenticated
                                             ? dashboard()
-                                            : register()
+                                            : login()
                                     "
                                     class="group/btn relative inline-flex w-full items-center justify-center rounded-xl border border-border/60 bg-card/30 px-4 py-2.5 text-xs font-bold backdrop-blur-sm transition-colors hover:bg-card/50 active:scale-[0.97]"
                                 >
@@ -1361,8 +1352,7 @@ onBeforeUnmount(() => {
                             class="flex flex-wrap items-center justify-center gap-2 sm:gap-3"
                         >
                             <Link
-                                v-if="canRegister"
-                                :href="register()"
+                                :href="login()"
                                 class="group relative inline-flex items-center justify-center overflow-hidden rounded-xl bg-primary px-6 py-3 text-xs font-bold text-primary-foreground transition-colors hover:shadow-xl active:scale-[0.97] sm:px-8"
                             >
                                 <span

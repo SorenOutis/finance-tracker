@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, useForm, router, Link, usePage } from '@inertiajs/vue3';
+import { Head, useForm, router, Link } from '@inertiajs/vue3';
 import { useStorage } from '@vueuse/core';
 import {
     Plus,
@@ -195,33 +195,31 @@ const refreshExpenses = () => {
 };
 
 // Onboarding
-const page = usePage();
-const seenTour = useStorage('seen-tour-expenses', false, sessionStorage);
-const tour = useOnboarding([
-    {
-        title: 'Welcome to Expenses',
-        description:
-            'This is where all your spending is tracked. Each card shows the amount, category, and wallet used.',
-        targetSelector: '.tour-expenses-hero',
-    },
-    {
-        title: 'Expense Cards',
-        description:
-            'Each expense displays the amount, date, receipt photo, and wallet. Swipe to delete on mobile or use the trash icon on desktop.',
-        targetSelector: '.tour-expenses-grid',
-    },
-    {
-        title: 'Add Expenses',
-        description:
-            'Tap the Add Expense button to log a new expense with amount, category, wallet, and even a receipt photo.',
-    },
-]);
+const tour = useOnboarding(
+    [
+        {
+            title: 'Welcome to Expenses',
+            description:
+                'This is where all your spending is tracked. Each card shows the amount, category, and wallet used.',
+            targetSelector: '.tour-expenses-hero',
+        },
+        {
+            title: 'Expense Cards',
+            description:
+                'Each expense displays the amount, date, receipt photo, and wallet. Swipe to delete on mobile or use the trash icon on desktop.',
+            targetSelector: '.tour-expenses-grid',
+        },
+        {
+            title: 'Add Expenses',
+            description:
+                'Tap the Add Expense button to log a new expense with amount, category, wallet, and even a receipt photo.',
+        },
+    ],
+    'seen-tour-expenses',
+);
 
 onMounted(() => {
-    if (!seenTour.value && !(page.props.auth?.user as any)?.is_onboarded) {
-        tour.showOnboarding.value = true;
-        setTimeout(tour.updateTooltipPosition, 300);
-    }
+    tour.startIfUnseen();
 });
 </script>
 
@@ -229,9 +227,7 @@ onMounted(() => {
     <Head title="Expenses" />
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="px-4 pt-4 sm:px-8 sm:pt-6">
-            <SectionTabs
-                :tabs="transactionTabs"
-            />
+            <SectionTabs :tabs="transactionTabs" />
         </div>
 
         <template v-if="isLoading">
@@ -254,7 +250,6 @@ onMounted(() => {
                         tour.highlightClass(1),
                     ]"
                 >
-
                     <div
                         class="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center"
                     >
@@ -363,7 +358,8 @@ onMounted(() => {
                             <div
                                 class="group relative overflow-hidden rounded-2xl p-3 text-white shadow-lg transition-colors duration-300 hover:shadow-xl sm:rounded-3xl sm:p-5"
                                 :style="{
-                                    background: expense.account?.color || '#b93a36',
+                                    background:
+                                        expense.account?.color || '#b93a36',
                                 }"
                             >
                                 <div
@@ -443,9 +439,7 @@ onMounted(() => {
                                                 alt="Receipt"
                                                 class="h-20 w-full object-cover transition-colors group-hover/receipt:scale-105"
                                             />
-                                            <div
-                                                class="absolute inset-0"
-                                            ></div>
+                                            <div class="absolute inset-0"></div>
                                             <div
                                                 class="absolute bottom-1.5 left-2 flex items-center gap-1.5"
                                             >
@@ -504,7 +498,7 @@ onMounted(() => {
                                     <!-- Upload receipt button (when no receipt) -->
                                     <div v-else class="pt-1">
                                         <label
-                                            class="flex cursor-pointer items-center gap-1.5 transition-colors md:opacity-0 md:group-hover:opacity-100"
+                                            class="flex cursor-pointer items-center gap-1.5 transition-colors focus-within:opacity-100 md:opacity-0 md:group-hover:opacity-100"
                                         >
                                             <Camera
                                                 class="h-3 w-3 text-white/50"
@@ -528,7 +522,7 @@ onMounted(() => {
                                                         $event,
                                                     )
                                                 "
-                                                class="hidden"
+                                                class="sr-only"
                                                 :disabled="
                                                     uploadingReceipt ===
                                                     expense.id

@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
-import { usePage } from '@inertiajs/vue3';
-import { useStorage } from '@vueuse/core';
 import { Chart as ChartJS, registerables } from 'chart.js';
 import {
     Calendar,
@@ -158,8 +156,6 @@ const maxAmount = computed(() => {
 });
 
 // Onboarding
-const page = usePage();
-const seenTour = useStorage('seen-tour-yearly', false, sessionStorage);
 const tour = useOnboarding([
     {
         title: 'Yearly Overview',
@@ -178,15 +174,10 @@ const tour = useOnboarding([
         description:
             'Dive into detailed month-by-month data with income, expenses, and net for each period.',
     },
-]);
+], 'seen-tour-yearly', 500);
 
 onMounted(() => {
-    if (!seenTour.value && !(page.props.auth?.user as any)?.is_onboarded) {
-        setTimeout(() => {
-            tour.showOnboarding.value = true;
-            setTimeout(tour.updateTooltipPosition, 300);
-        }, 500);
-    }
+    tour.startIfUnseen();
 });
 </script>
 
