@@ -865,8 +865,9 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
         <template v-else>
             <PullToRefresh
                 @refresh="refreshDashboard"
-                class="relative flex h-full flex-1 flex-col gap-4 overflow-x-auto p-3 pb-24 sm:p-8 md:gap-6 md:pb-8"
+                class="relative h-full flex-1 overflow-x-auto p-3 pb-24 sm:p-8 md:pb-8"
             >
+                <div class="flex flex-col gap-4 md:gap-6">
                 <!-- Onboarding Backdrop -->
                 <Transition
                     enter-active-class="transition-opacity duration-500"
@@ -1040,7 +1041,7 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
                 <!-- Welcome Hero Section -->
                 <div
                     :class="[
-                        'animate-fade-up stagger-1 relative mb-1.5 overflow-hidden rounded-3xl border border-border/50 bg-card p-4 sm:mb-2 sm:p-5',
+                        'animate-fade-up stagger-1 relative overflow-hidden rounded-3xl border border-border/50 bg-card p-4 sm:p-5',
                         highlightClass(1),
                     ]"
                 >
@@ -1245,7 +1246,7 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
                 <div
                     v-if="accounts?.length"
                     :class="[
-                        'animate-fade-up stagger-3 mt-1',
+                        'animate-fade-up stagger-3',
                         highlightClass(3),
                         showOnboarding && onboardingStep === 3
                             ? 'relative z-[100]'
@@ -1383,7 +1384,7 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
                 <!-- Incomes Cards Strip -->
                 <div
                     v-if="recurringIncomes?.length"
-                    class="animate-fade-up stagger-3 mt-2"
+                    class="animate-fade-up stagger-3"
                 >
                     <div
                         class="mb-2 flex w-full items-center justify-between px-1"
@@ -1484,7 +1485,7 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
                 <!-- Bills Cards Strip -->
                 <div
                     v-if="upcomingBills?.length"
-                    class="animate-fade-up stagger-4 mt-2"
+                    class="animate-fade-up stagger-4"
                 >
                     <div
                         class="mb-2 flex w-full items-center justify-between px-1"
@@ -1589,7 +1590,7 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
                 </div>
 
                 <!-- Transaction Chips + Income vs Expense Bar -->
-                <div class="animate-fade-up stagger-5 mt-1 grid gap-3 sm:gap-4">
+                <div class="animate-fade-up stagger-5 grid gap-3 sm:gap-4">
                     <!-- Income vs Expense Comparison Bar -->
                     <div
                         class="surface-card rounded-2xl p-4 sm:rounded-[20px] sm:p-5"
@@ -1637,7 +1638,7 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
                 <!-- Rings Row: Savings + Health + Year Progress -->
                 <div
                     :class="[
-                        'animate-fade-up stagger-5 grid grid-cols-2 gap-3 px-1 sm:gap-4 lg:grid-cols-3',
+                        'animate-fade-up stagger-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3',
                         showOnboarding && onboardingStep === 4
                             ? 'relative z-[100]'
                             : '',
@@ -1837,7 +1838,7 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
 
                 <!-- Sparkline + Top Expense + Streak -->
                 <div
-                    class="animate-fade-up stagger-5 grid gap-3 px-1 sm:gap-4 md:grid-cols-3"
+                    class="animate-fade-up stagger-5 grid gap-3 sm:gap-4 md:grid-cols-3"
                 >
                     <!-- Daily Spending Sparkline -->
                     <div
@@ -2153,7 +2154,7 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
 
                 <!-- Financial Goals -->
                 <div
-                    class="surface-card animate-fade-up stagger-5 mx-1 rounded-2xl p-3.5 sm:rounded-[20px] sm:p-4"
+                    class="surface-card animate-fade-up stagger-5 rounded-2xl p-3.5 sm:rounded-[20px] sm:p-4"
                 >
                     <div class="mb-2 flex w-full items-center justify-between">
                         <button
@@ -2298,7 +2299,7 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
                 <!-- Recent Activity Timeline -->
                 <div
                     v-if="recentActivity?.length"
-                    class="surface-card premium-hover animate-fade-up stagger-5 mx-1 mt-1 rounded-2xl p-3.5 sm:rounded-[20px] sm:p-4"
+                    class="surface-card premium-hover animate-fade-up stagger-5 rounded-2xl p-3.5 sm:rounded-[20px] sm:p-4"
                 >
                     <div class="mb-2 flex w-full items-center justify-between">
                         <button
@@ -2378,7 +2379,7 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
 
                 <!-- Income & Expense Entry Lists -->
                 <div
-                    class="animate-fade-up stagger-5 grid grid-cols-2 gap-3 px-1 sm:gap-4"
+                    class="animate-fade-up stagger-5 grid grid-cols-2 gap-3 sm:gap-4"
                 >
                     <div
                         class="surface-card premium-hover rounded-2xl p-3.5 sm:rounded-[20px] sm:p-4"
@@ -2524,6 +2525,7 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
                             </p>
                         </div>
                     </div>
+                </div>
                 </div>
             </PullToRefresh>
         </template>
