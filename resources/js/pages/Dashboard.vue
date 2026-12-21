@@ -855,7 +855,7 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
         <template v-else>
             <PullToRefresh
                 @refresh="refreshDashboard"
-                class="relative flex h-full flex-1 flex-col gap-3 overflow-x-auto p-3 pb-24 sm:p-8 md:gap-4 md:pb-8"
+                class="relative flex h-full flex-1 flex-col gap-4 overflow-x-auto p-3 pb-24 sm:p-8 md:gap-6 md:pb-8"
             >
                 <!-- Onboarding Backdrop -->
                 <Transition

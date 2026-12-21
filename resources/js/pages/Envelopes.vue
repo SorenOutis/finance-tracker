@@ -200,14 +200,14 @@ const { isLoading } = usePageLoading();
 
         <div
             v-if="isLoading"
-            class="flex h-full flex-1 flex-col gap-4 p-4 pb-24 sm:p-8 md:gap-5 md:pb-8"
+            class="flex h-full flex-1 flex-col gap-5 p-4 pb-24 sm:p-8 md:gap-6 md:pb-8"
         >
             <HeroHeaderSkeleton />
             <CardGridSkeleton :count="6" />
         </div>
         <div
             v-else
-            class="flex h-full flex-1 flex-col gap-4 overflow-x-auto p-4 pb-24 sm:p-8 md:gap-5 md:pb-8"
+            class="flex h-full flex-1 flex-col gap-5 overflow-x-auto p-4 pb-24 sm:p-8 md:gap-6 md:pb-8"
         >
             <!-- Header -->
             <PageHeader
