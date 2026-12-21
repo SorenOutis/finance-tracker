@@ -26,7 +26,7 @@ import {
 import { onMounted, onBeforeUnmount, ref, computed } from 'vue';
 import { useAppearance } from '@/composables/useAppearance';
 import { useSmoothScroll } from '@/composables/useSmoothScroll';
-import { login, home, dashboard } from '@/routes';
+import { login, home, dashboard, pricing } from '@/routes';
 import { absoluteUrl } from '@/utils/url';
 
 const { resolvedAppearance, updateAppearance } = useAppearance();
@@ -675,9 +675,7 @@ onBeforeUnmount(() => {
                     class="pricing-title font-display mt-4 text-2xl font-semibold text-foreground sm:mt-5 sm:text-3xl md:text-4xl lg:text-5xl"
                 >
                     <span class="block">Choose the plan that</span>
-                    <span class="block text-primary"
-                        >fits your life</span
-                    >
+                    <span class="block text-primary">fits your life</span>
                 </h1>
 
                 <p
@@ -833,9 +831,7 @@ onBeforeUnmount(() => {
                                 <Link
                                     v-if="tier.ctaVariant === 'primary'"
                                     :href="
-                                        isAuthenticated
-                                            ? dashboard()
-                                            : login()
+                                        isAuthenticated ? dashboard() : login()
                                     "
                                     class="group/btn relative inline-flex w-full items-center justify-center overflow-hidden rounded-xl px-4 py-2.5 text-xs font-bold transition-colors"
                                     :class="[
@@ -855,9 +851,7 @@ onBeforeUnmount(() => {
                                 <Link
                                     v-else-if="tier.name === 'Free'"
                                     :href="
-                                        isAuthenticated
-                                            ? dashboard()
-                                            : login()
+                                        isAuthenticated ? dashboard() : login()
                                     "
                                     class="group/btn relative inline-flex w-full items-center justify-center rounded-xl border border-border/60 bg-card/30 px-4 py-2.5 text-xs font-bold backdrop-blur-sm transition-colors hover:bg-card/50 active:scale-[0.97]"
                                 >
@@ -871,9 +865,7 @@ onBeforeUnmount(() => {
                                 <Link
                                     v-else
                                     :href="
-                                        isAuthenticated
-                                            ? dashboard()
-                                            : login()
+                                        isAuthenticated ? dashboard() : login()
                                     "
                                     class="group/btn relative inline-flex w-full items-center justify-center rounded-xl border border-border/60 bg-card/30 px-4 py-2.5 text-xs font-bold backdrop-blur-sm transition-colors hover:bg-card/50 active:scale-[0.97]"
                                 >
@@ -939,9 +931,7 @@ onBeforeUnmount(() => {
             ref="comparisonRef"
             class="comparison-section relative py-8 sm:py-10 md:py-12"
         >
-            <div
-                class="absolute inset-x-0 top-0 h-px bg-border/30"
-            ></div>
+            <div class="absolute inset-x-0 top-0 h-px bg-border/30"></div>
 
             <div class="mx-auto w-full max-w-5xl px-4 sm:px-8">
                 <div class="mb-8 text-center sm:mb-10">
@@ -1122,9 +1112,7 @@ onBeforeUnmount(() => {
                                         >Free</span
                                     >
                                     <template v-if="row.free === true">
-                                        <Check
-                                            class="size-3 text-primary"
-                                        />
+                                        <Check class="size-3 text-primary" />
                                     </template>
                                     <template v-else-if="row.free === false">
                                         <X
@@ -1147,9 +1135,7 @@ onBeforeUnmount(() => {
                                         >Pro</span
                                     >
                                     <template v-if="row.pro === true">
-                                        <Check
-                                            class="size-3 text-primary"
-                                        />
+                                        <Check class="size-3 text-primary" />
                                     </template>
                                     <template v-else-if="row.pro === false">
                                         <X
@@ -1172,9 +1158,7 @@ onBeforeUnmount(() => {
                                         >Ent.</span
                                     >
                                     <template v-if="row.enterprise === true">
-                                        <Check
-                                            class="size-3 text-primary"
-                                        />
+                                        <Check class="size-3 text-primary" />
                                     </template>
                                     <template
                                         v-else-if="row.enterprise === false"
@@ -1199,9 +1183,7 @@ onBeforeUnmount(() => {
 
         <!-- ============ HIGHLIGHTS ============ -->
         <section class="relative py-8 sm:py-10 md:py-12">
-            <div
-                class="absolute inset-x-0 top-0 h-px bg-border/30"
-            ></div>
+            <div class="absolute inset-x-0 top-0 h-px bg-border/30"></div>
             <div class="mx-auto w-full max-w-7xl px-4 sm:px-8">
                 <div
                     class="mx-auto grid max-w-4xl gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3"
@@ -1263,9 +1245,7 @@ onBeforeUnmount(() => {
 
         <!-- ============ FAQ ============ -->
         <section id="faq" ref="faqRef" class="relative py-8 sm:py-10 md:py-12">
-            <div
-                class="absolute inset-x-0 top-0 h-px bg-border/30"
-            ></div>
+            <div class="absolute inset-x-0 top-0 h-px bg-border/30"></div>
             <div class="mx-auto w-full max-w-2xl px-4 sm:px-8">
                 <div
                     class="faq-heading mx-auto mb-8 max-w-lg text-center sm:mb-10"
@@ -1319,9 +1299,7 @@ onBeforeUnmount(() => {
 
         <!-- ============ CTA ============ -->
         <section ref="ctaRef" class="relative py-8 sm:py-10 md:py-12">
-            <div
-                class="absolute inset-x-0 top-0 h-px bg-border/30"
-            ></div>
+            <div class="absolute inset-x-0 top-0 h-px bg-border/30"></div>
             <div
                 class="cta-content mx-auto w-full max-w-2xl px-4 text-center sm:px-8"
             >
@@ -1406,9 +1384,7 @@ onBeforeUnmount(() => {
                         </p>
                     </div>
                     <div class="space-y-2 sm:space-y-3">
-                        <p
-                            class="text-[9px] font-bold text-muted-foreground"
-                        >
+                        <p class="text-[9px] font-bold text-muted-foreground">
                             Product
                         </p>
                         <ul class="space-y-1.5 sm:space-y-2">
@@ -1420,18 +1396,16 @@ onBeforeUnmount(() => {
                                 >
                             </li>
                             <li>
-                                <a
-                                    href="/pricing"
+                                <Link
+                                    :href="pricing()"
                                     class="text-[10px] font-medium text-muted-foreground/70 transition-colors hover:text-foreground sm:text-[11px]"
-                                    >Pricing</a
+                                    >Pricing</Link
                                 >
                             </li>
                         </ul>
                     </div>
                     <div class="space-y-2 sm:space-y-3">
-                        <p
-                            class="text-[9px] font-bold text-muted-foreground"
-                        >
+                        <p class="text-[9px] font-bold text-muted-foreground">
                             Legal
                         </p>
                         <ul class="space-y-1.5 sm:space-y-2">

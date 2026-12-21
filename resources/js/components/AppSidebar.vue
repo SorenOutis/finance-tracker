@@ -50,19 +50,26 @@ const mainNavItems: NavItem[] = [
         title: 'Transactions',
         href: '/expenses',
         icon: ReceiptText,
-        children: [{ title: 'Income', href: '/incomes', icon: Wallet }],
+        children: [
+            { title: 'Expenses', href: '/expenses', icon: ReceiptText },
+            { title: 'Income', href: '/incomes', icon: Wallet },
+        ],
     },
     {
         title: 'Bills',
         href: '/bills',
         icon: CalendarClock,
-        children: [{ title: 'Envelopes', href: '/envelopes', icon: PiggyBank }],
+        children: [
+            { title: 'Bills', href: '/bills', icon: CalendarClock },
+            { title: 'Envelopes', href: '/envelopes', icon: PiggyBank },
+        ],
     },
     {
         title: 'Insights',
         href: analytics(),
         icon: LineChart,
         children: [
+            { title: 'Analytics', href: analytics(), icon: LineChart },
             { title: 'Yearly', href: '/yearly', icon: CalendarRange },
             { title: 'Assets', href: '/assets', icon: Landmark },
         ],

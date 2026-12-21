@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ChevronLeft, ChevronRight, Calendar, X } from 'lucide-vue-next';
 import { ref, computed, watch } from 'vue';
+import { useFocusTrap } from '@/composables/useFocusTrap';
 import { useHaptic } from '@/composables/useHaptic';
 
 const props = defineProps<{
@@ -16,14 +17,28 @@ const emit = defineEmits<{
 }>();
 
 const dayHeaders = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December'];
+const monthNames = [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+];
 
 // Parse current value
 const today = new Date();
 today.setHours(0, 0, 0, 0);
 
-const initialDate = props.modelValue ? new Date(props.modelValue + 'T12:00:00') : new Date();
+const initialDate = props.modelValue
+    ? new Date(props.modelValue + 'T12:00:00')
+    : new Date();
 const viewYear = ref(initialDate.getFullYear());
 const viewMonth = ref(initialDate.getMonth());
 const selectedDay = ref(initialDate.getDate());
@@ -34,21 +49,28 @@ const buildMonth = ref(initialDate.getMonth());
 const buildDay = ref(initialDate.getDate());
 
 // Sync when props change
-watch(() => props.modelValue, (val) => {
-    if (val) {
-        const d = new Date(val + 'T12:00:00');
-        buildYear.value = d.getFullYear();
-        buildMonth.value = d.getMonth();
-        buildDay.value = d.getDate();
-        viewYear.value = d.getFullYear();
-        viewMonth.value = d.getMonth();
-        selectedDay.value = d.getDate();
-    }
-});
+watch(
+    () => props.modelValue,
+    (val) => {
+        if (val) {
+            const d = new Date(val + 'T12:00:00');
+            buildYear.value = d.getFullYear();
+            buildMonth.value = d.getMonth();
+            buildDay.value = d.getDate();
+            viewYear.value = d.getFullYear();
+            viewMonth.value = d.getMonth();
+            selectedDay.value = d.getDate();
+        }
+    },
+);
 
 // Calendar grid generation
-const daysInMonth = computed(() => new Date(viewYear.value, viewMonth.value + 1, 0).getDate());
-const firstDayOfWeek = computed(() => new Date(viewYear.value, viewMonth.value, 1).getDay());
+const daysInMonth = computed(() =>
+    new Date(viewYear.value, viewMonth.value + 1, 0).getDate(),
+);
+const firstDayOfWeek = computed(() =>
+    new Date(viewYear.value, viewMonth.value, 1).getDay(),
+);
 
 const calendarDays = computed(() => {
     const days: (number | null)[] = [];
@@ -64,15 +86,19 @@ const calendarDays = computed(() => {
 });
 
 const isToday = (day: number) => {
-    return viewYear.value === today.getFullYear() &&
+    return (
+        viewYear.value === today.getFullYear() &&
         viewMonth.value === today.getMonth() &&
-        day === today.getDate();
+        day === today.getDate()
+    );
 };
 
 const isSelected = (day: number) => {
-    return buildYear.value === viewYear.value &&
+    return (
+        buildYear.value === viewYear.value &&
         buildMonth.value === viewMonth.value &&
-        buildDay.value === day;
+        buildDay.value === day
+    );
 };
 
 // Navigation
@@ -115,7 +141,11 @@ const goToYesterday = () => {
     buildYear.value = yesterday.getFullYear();
     buildMonth.value = yesterday.getMonth();
     buildDay.value = yesterday.getDate();
-    confirmSelection(yesterday.getFullYear(), yesterday.getMonth(), yesterday.getDate());
+    confirmSelection(
+        yesterday.getFullYear(),
+        yesterday.getMonth(),
+        yesterday.getDate(),
+    );
 };
 
 // Select a day
@@ -137,13 +167,20 @@ const confirmSelection = (year?: number, month?: number, day?: number) => {
     emit('update:open', false);
 };
 
-const formatMonthYear = computed(() =>
-    `${monthNames[viewMonth.value]} ${viewYear.value}`
+const formatMonthYear = computed(
+    () => `${monthNames[viewMonth.value]} ${viewYear.value}`,
 );
 
 const haptic = useHaptic();
 
 const close = () => emit('update:open', false);
+
+const panelRef = ref<HTMLElement | null>(null);
+useFocusTrap(
+    computed(() => props.open),
+    panelRef,
+    close,
+);
 </script>
 
 <template>
@@ -159,7 +196,7 @@ const close = () => emit('update:open', false);
         >
             <div
                 v-if="open"
-                class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm md:hidden"
+                class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm"
                 @click="close"
             />
         </Transition>
@@ -175,21 +212,31 @@ const close = () => emit('update:open', false);
         >
             <div
                 v-if="open"
-                class="fixed bottom-0 left-0 right-0 z-50 mx-auto w-full max-w-lg rounded-t-[24px] bg-background border border-border/40 shadow-2xl md:hidden"
-                style="padding-bottom: max(1rem, env(safe-area-inset-bottom));"
+                ref="panelRef"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Select date"
+                tabindex="-1"
+                class="fixed right-0 bottom-0 left-0 z-50 mx-auto w-full max-w-lg rounded-t-[24px] border border-border/40 bg-background shadow-2xl md:top-1/2 md:bottom-auto md:max-w-md md:-translate-y-1/2 md:rounded-[24px]"
+                style="padding-bottom: max(1rem, env(safe-area-inset-bottom))"
             >
                 <!-- Drag handle -->
                 <div class="flex justify-center pt-2">
-                    <span class="h-1.5 w-10 rounded-full bg-muted" aria-hidden="true" />
+                    <span
+                        class="h-1.5 w-10 rounded-full bg-muted"
+                        aria-hidden="true"
+                    />
                 </div>
 
                 <!-- Header -->
                 <div class="flex items-center justify-between px-5 pt-3">
                     <div class="flex items-center gap-2">
-                        <div class="p-1.5 rounded-lg bg-primary/10">
+                        <div class="rounded-lg bg-primary/10 p-1.5">
                             <Calendar class="h-4 w-4 text-primary" />
                         </div>
-                        <span class="text-sm font-bold text-foreground">Select Date</span>
+                        <span class="text-sm font-bold text-foreground"
+                            >Select Date</span
+                        >
                     </div>
                     <button
                         @click="close"
@@ -201,7 +248,7 @@ const close = () => emit('update:open', false);
                 </div>
 
                 <!-- Quick selects -->
-                <div class="flex gap-2 px-5 mt-4">
+                <div class="mt-4 flex gap-2 px-5">
                     <button
                         @click="goToToday"
                         class="flex-1 rounded-xl border border-border/50 bg-muted/15 py-2.5 text-[11px] font-bold text-foreground transition-colors hover:bg-muted/30 active:scale-95"
@@ -217,20 +264,22 @@ const close = () => emit('update:open', false);
                 </div>
 
                 <!-- Month/Year navigator -->
-                <div class="flex items-center justify-between px-5 mt-4">
+                <div class="mt-4 flex items-center justify-between px-5">
                     <button
                         @click="goToPrevMonth"
-                        class="flex items-center justify-center rounded-lg h-9 w-9 text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground"
+                        class="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground"
                         aria-label="Previous month"
                     >
                         <ChevronLeft class="h-5 w-5" />
                     </button>
 
-                    <span class="text-sm font-bold text-foreground">{{ formatMonthYear }}</span>
+                    <span class="text-sm font-bold text-foreground">{{
+                        formatMonthYear
+                    }}</span>
 
                     <button
                         @click="goToNextMonth"
-                        class="flex items-center justify-center rounded-lg h-9 w-9 text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground"
+                        class="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground"
                         aria-label="Next month"
                     >
                         <ChevronRight class="h-5 w-5" />
@@ -240,7 +289,7 @@ const close = () => emit('update:open', false);
                 <!-- Calendar grid -->
                 <div class="px-5 pt-3 pb-2">
                     <!-- Day headers -->
-                    <div class="grid grid-cols-7 gap-0 mb-1">
+                    <div class="mb-1 grid grid-cols-7 gap-0">
                         <div
                             v-for="header in dayHeaders"
                             :key="header"
@@ -265,8 +314,8 @@ const close = () => emit('update:open', false);
                                     isSelected(day)
                                         ? 'bg-primary text-primary-foreground shadow-sm'
                                         : isToday(day)
-                                            ? 'border-2 border-primary/40 text-foreground'
-                                            : 'text-muted-foreground hover:bg-muted/30 hover:text-foreground',
+                                          ? 'border-2 border-primary/40 text-foreground'
+                                          : 'text-muted-foreground hover:bg-muted/30 hover:text-foreground',
                                 ]"
                             >
                                 {{ day }}
@@ -276,7 +325,9 @@ const close = () => emit('update:open', false);
                 </div>
 
                 <!-- Footer actions -->
-                <div class="flex items-center gap-3 px-5 pt-3 pb-4 border-t border-border/30">
+                <div
+                    class="flex items-center gap-3 border-t border-border/30 px-5 pt-3 pb-4"
+                >
                     <button
                         @click="close"
                         class="flex-1 rounded-xl border border-border bg-background py-3 text-[12px] font-bold text-foreground transition-colors hover:bg-muted/40"

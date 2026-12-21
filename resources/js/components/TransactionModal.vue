@@ -1,10 +1,22 @@
 <script setup lang="ts">
 import {
-    X, Calendar, FileText, ChevronRight,
-    Wallet, ShoppingCart, Car, Home,
-    Utensils, Coffee, Zap, Heart,
-    Landmark, MoreHorizontal, Camera,
-    ArrowDownRight, ArrowUpRight,
+    X,
+    Calendar,
+    FileText,
+    ChevronRight,
+    Wallet,
+    ShoppingCart,
+    Car,
+    Home,
+    Utensils,
+    Coffee,
+    Zap,
+    Heart,
+    Landmark,
+    MoreHorizontal,
+    Camera,
+    ArrowDownRight,
+    ArrowUpRight,
 } from 'lucide-vue-next';
 import { ref, computed, watch, nextTick } from 'vue';
 import DatePickerSheet from '@/components/DatePickerSheet.vue';
@@ -29,6 +41,7 @@ const props = defineProps<{
     initialDate?: string;
     initialDescription?: string;
     initialAccountId?: string | number;
+    errors?: Record<string, string>;
 }>();
 
 const emit = defineEmits<{
@@ -47,28 +60,34 @@ const receiptPreview = ref<string | null>(null);
 const showReceiptSection = ref(false);
 const showDatePicker = ref(false);
 
-const { sheetStyle, onHandleTouchStart, onHandleTouchMove, onHandleTouchEnd, registerDismiss } = useSheetDrag();
+const {
+    sheetStyle,
+    onHandleTouchStart,
+    onHandleTouchMove,
+    onHandleTouchEnd,
+    registerDismiss,
+} = useSheetDrag();
 registerDismiss(() => emit('update:open', false));
 
 const categories = computed(() => {
     if (props.type === 'income') {
         return [
-            { name: 'Salary',     icon: Wallet,         color: 'bg-primary' },
-            { name: 'Business',   icon: Landmark,       color: 'bg-primary'    },
-            { name: 'Investment', icon: Zap,            color: 'bg-primary'   },
-            { name: 'Gift',       icon: Heart,          color: 'bg-primary'    },
-            { name: 'Other',      icon: MoreHorizontal, color: 'bg-slate-500'   },
+            { name: 'Salary', icon: Wallet, color: 'bg-primary' },
+            { name: 'Business', icon: Landmark, color: 'bg-primary' },
+            { name: 'Investment', icon: Zap, color: 'bg-primary' },
+            { name: 'Gift', icon: Heart, color: 'bg-primary' },
+            { name: 'Other', icon: MoreHorizontal, color: 'bg-slate-500' },
         ];
     }
     return [
-        { name: 'Dining',   icon: Utensils,       color: 'bg-primary'  },
-        { name: 'Shopping', icon: ShoppingCart,   color: 'bg-primary'    },
-        { name: 'Travel',   icon: Car,            color: 'bg-primary'  },
-        { name: 'Housing',  icon: Home,           color: 'bg-destructive'    },
-        { name: 'Grocery',  icon: ShoppingCart,   color: 'bg-primary' },
-        { name: 'Cafe',     icon: Coffee,         color: 'bg-primary'   },
-        { name: 'Health',   icon: Heart,          color: 'bg-destructive'     },
-        { name: 'Other',    icon: MoreHorizontal, color: 'bg-slate-500'   },
+        { name: 'Dining', icon: Utensils, color: 'bg-primary' },
+        { name: 'Shopping', icon: ShoppingCart, color: 'bg-primary' },
+        { name: 'Travel', icon: Car, color: 'bg-primary' },
+        { name: 'Housing', icon: Home, color: 'bg-destructive' },
+        { name: 'Grocery', icon: ShoppingCart, color: 'bg-primary' },
+        { name: 'Cafe', icon: Coffee, color: 'bg-primary' },
+        { name: 'Health', icon: Heart, color: 'bg-destructive' },
+        { name: 'Other', icon: MoreHorizontal, color: 'bg-slate-500' },
     ];
 });
 
@@ -108,7 +127,10 @@ const close = () => {
     emit('update:open', false);
 };
 
-const handleReceiptCaptured = (data: { photoBlob: Blob; previewUrl: string }) => {
+const handleReceiptCaptured = (data: {
+    photoBlob: Blob;
+    previewUrl: string;
+}) => {
     receiptFile.value = data.photoBlob as File;
     receiptPreview.value = data.previewUrl;
 };
@@ -133,23 +155,40 @@ const handleSubmit = () => {
 
 const haptic = useHaptic();
 
-const submitDisabled = computed(() => !amount.value || parseFloat(amount.value) <= 0);
+const errorList = computed(() => Object.values(props.errors ?? {}));
+
+const submitDisabled = computed(
+    () => !amount.value || parseFloat(amount.value) <= 0,
+);
 
 const accent = computed(() =>
     props.type === 'income'
-        ? { fg: 'text-primary', soft: 'bg-primary/10', icon: ArrowDownRight, label: 'Amount Received', verb: 'Income' }
-        : { fg: 'text-destructive',    soft: 'bg-destructive/10',    icon: ArrowUpRight,   label: 'Amount Spent',    verb: 'Expense' },
+        ? {
+              fg: 'text-primary',
+              soft: 'bg-primary/10',
+              icon: ArrowDownRight,
+              label: 'Amount Received',
+              verb: 'Income',
+          }
+        : {
+              fg: 'text-destructive',
+              soft: 'bg-destructive/10',
+              icon: ArrowUpRight,
+              label: 'Amount Spent',
+              verb: 'Expense',
+          },
 );
 
 watch(
     () => props.open,
     (isOpen) => {
         if (isOpen) {
-            amount.value      = props.initialAmount      ?? '';
-            category.value    = props.initialCategory    ?? '';
-            date.value        = props.initialDate        ?? new Date().toISOString().split('T')[0];
+            amount.value = props.initialAmount ?? '';
+            category.value = props.initialCategory ?? '';
+            date.value =
+                props.initialDate ?? new Date().toISOString().split('T')[0];
             description.value = props.initialDescription ?? '';
-            accountId.value   = props.initialAccountId   ?? '';
+            accountId.value = props.initialAccountId ?? '';
             nextTick(() => amountInput.value?.focus());
         }
     },
@@ -160,24 +199,17 @@ watch(
     <Dialog :open="open" @update:open="close">
         <DialogContent
             :showCloseButton="false"
-            class="
-                p-0 gap-0 border-0 bg-background shadow-2xl overflow-hidden
-                duration-300
-                data-[state=open]:zoom-in-100 data-[state=closed]:zoom-out-100
-                data-[state=open]:slide-in-from-bottom data-[state=closed]:slide-out-to-bottom
-                top-auto bottom-0 left-0 right-0 translate-x-0 translate-y-0
-                w-full max-w-none rounded-b-none rounded-t-[24px]
-                md:top-auto md:bottom-6 md:left-[50%] md:right-auto
-                md:translate-x-[-50%] md:translate-y-0
-                md:max-w-130 md:rounded-3xl
-            "
+            class="top-auto right-0 bottom-0 left-0 w-full max-w-none translate-x-0 translate-y-0 gap-0 overflow-hidden rounded-t-[24px] rounded-b-none border-0 bg-background p-0 shadow-2xl duration-300 data-[state=closed]:zoom-out-100 data-[state=closed]:slide-out-to-bottom data-[state=open]:zoom-in-100 data-[state=open]:slide-in-from-bottom md:top-auto md:right-auto md:bottom-6 md:left-[50%] md:max-w-130 md:translate-x-[-50%] md:translate-y-0 md:rounded-3xl"
         >
             <!-- ============================================================
                  MOBILE LAYOUT (default, hidden on md+)
                  - Bottom sheet
                  - Hero amount, full-width inputs, finger-friendly tiles
                  ============================================================ -->
-            <div class="flex max-h-[92vh] flex-col md:hidden" :style="sheetStyle">
+            <div
+                class="flex max-h-[92vh] flex-col md:hidden"
+                :style="sheetStyle"
+            >
                 <!-- Drag handle -->
                 <div
                     class="flex justify-center pt-2"
@@ -185,15 +217,31 @@ watch(
                     @touchmove="onHandleTouchMove"
                     @touchend="onHandleTouchEnd"
                 >
-                    <span class="h-1.5 w-10 rounded-full bg-muted" aria-hidden="true" />
+                    <span
+                        class="h-1.5 w-10 rounded-full bg-muted"
+                        aria-hidden="true"
+                    />
                 </div>
 
                 <!-- Header / Amount -->
                 <div class="flex-shrink-0 px-5 pt-3 pb-5">
                     <div class="flex items-center justify-between">
-                        <div :class="['flex items-center gap-2 rounded-full px-2.5 py-1', accent.soft]">
-                            <component :is="accent.icon" :class="['h-3.5 w-3.5', accent.fg]" />
-                            <span :class="['text-[10px] font-semibold', accent.fg]">
+                        <div
+                            :class="[
+                                'flex items-center gap-2 rounded-full px-2.5 py-1',
+                                accent.soft,
+                            ]"
+                        >
+                            <component
+                                :is="accent.icon"
+                                :class="['h-3.5 w-3.5', accent.fg]"
+                            />
+                            <span
+                                :class="[
+                                    'text-[10px] font-semibold',
+                                    accent.fg,
+                                ]"
+                            >
                                 {{ accent.label }}
                             </span>
                         </div>
@@ -207,7 +255,10 @@ watch(
                     </div>
 
                     <div class="mt-3 flex items-baseline justify-center gap-1">
-                        <span class="text-3xl font-light text-muted-foreground/60">₱</span>
+                        <span
+                            class="text-3xl font-light text-muted-foreground/60"
+                            >₱</span
+                        >
                         <input
                             ref="amountInput"
                             :value="amount"
@@ -217,10 +268,12 @@ watch(
                             pattern="[0-9]*\.?[0-9]*"
                             placeholder="0"
                             autocomplete="off"
-                            class="w-full max-w-65 bg-transparent text-center text-[44px] font-semibold leading-none tabular-nums text-foreground placeholder:text-muted-foreground/40 outline-none"
+                            class="w-full max-w-65 bg-transparent text-center text-[44px] leading-none font-semibold text-foreground tabular-nums outline-none placeholder:text-muted-foreground/40"
                         />
                     </div>
-                    <div class="mt-3 flex flex-wrap items-center justify-center gap-1.5">
+                    <div
+                        class="mt-3 flex flex-wrap items-center justify-center gap-1.5"
+                    >
                         <button
                             v-for="n in quickAmounts"
                             :key="n"
@@ -234,8 +287,14 @@ watch(
                 </div>
 
                 <!-- Scroll body -->
-                <div class="min-h-0 flex-1 overflow-y-auto px-5 pb-3 scrollbar-hide">
-                    <p class="mb-2 px-0.5 text-[10px] font-semibold text-muted-foreground">Category</p>
+                <div
+                    class="scrollbar-hide min-h-0 flex-1 overflow-y-auto px-5 pb-3"
+                >
+                    <p
+                        class="mb-2 px-0.5 text-[10px] font-semibold text-muted-foreground"
+                    >
+                        Category
+                    </p>
                     <div class="mb-4 grid grid-cols-4 gap-2">
                         <button
                             v-for="cat in categories"
@@ -252,7 +311,9 @@ watch(
                             <span
                                 :class="[
                                     'flex h-9 w-9 items-center justify-center rounded-xl transition-colors',
-                                    category === cat.name ? cat.color + ' text-white shadow-sm' : 'bg-muted/60 text-muted-foreground',
+                                    category === cat.name
+                                        ? cat.color + ' text-white shadow-sm'
+                                        : 'bg-muted/60 text-muted-foreground',
                                 ]"
                             >
                                 <component :is="cat.icon" class="h-4 w-4" />
@@ -260,7 +321,9 @@ watch(
                             <span
                                 :class="[
                                     'w-full truncate text-center text-[10px] font-semibold transition-colors',
-                                    category === cat.name ? 'text-foreground' : 'text-muted-foreground',
+                                    category === cat.name
+                                        ? 'text-foreground'
+                                        : 'text-muted-foreground',
                                 ]"
                             >
                                 {{ cat.name }}
@@ -269,15 +332,21 @@ watch(
                     </div>
 
                     <div v-if="accounts?.length" class="mb-4">
-                        <p class="mb-2 px-0.5 text-[10px] font-semibold text-muted-foreground">Wallet</p>
-                        <div class="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 scrollbar-hide">
+                        <p
+                            class="mb-2 px-0.5 text-[10px] font-semibold text-muted-foreground"
+                        >
+                            Wallet
+                        </p>
+                        <div
+                            class="scrollbar-hide -mx-1 flex gap-2 overflow-x-auto px-1 pb-1"
+                        >
                             <button
                                 v-for="acc in accounts"
                                 :key="acc.id"
                                 type="button"
                                 @click="accountId = acc.id"
                                 :class="[
-                                    'flex-shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-[11px] font-semibold transition-colors active:scale-95',
+                                    'flex-shrink-0 rounded-full border px-3.5 py-1.5 text-[11px] font-semibold whitespace-nowrap transition-colors active:scale-95',
                                     accountId === acc.id
                                         ? 'border-primary bg-primary text-primary-foreground shadow-sm'
                                         : 'border-border/60 bg-muted/30 text-foreground hover:border-border hover:bg-muted/50',
@@ -291,29 +360,51 @@ watch(
                     <div class="grid grid-cols-1 gap-2">
                         <button
                             @click="showDatePicker = true"
-                            class="flex items-center gap-3 rounded-2xl border border-border/60 bg-muted/30 px-3.5 py-2.5 w-full text-left transition-colors hover:border-primary/50 hover:bg-muted/50 active:scale-[0.99]"
+                            class="flex w-full items-center gap-3 rounded-2xl border border-border/60 bg-muted/30 px-3.5 py-2.5 text-left transition-colors hover:border-primary/50 hover:bg-muted/50 active:scale-[0.99]"
                         >
                             <Calendar class="h-4 w-4 shrink-0 text-primary" />
                             <div class="min-w-0 flex-1">
-                                <span class="block text-[9px] font-semibold text-muted-foreground/80">Date</span>
-                                <span class="text-sm font-semibold text-foreground">
-                                    {{ new Date(date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) }}
+                                <span
+                                    class="block text-[9px] font-semibold text-muted-foreground/80"
+                                    >Date</span
+                                >
+                                <span
+                                    class="text-sm font-semibold text-foreground"
+                                >
+                                    {{
+                                        new Date(date).toLocaleDateString(
+                                            'en-US',
+                                            {
+                                                weekday: 'short',
+                                                month: 'short',
+                                                day: 'numeric',
+                                                year: 'numeric',
+                                            },
+                                        )
+                                    }}
                                 </span>
                             </div>
-                            <span class="ml-1 shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
+                            <span
+                                class="ml-1 shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary"
+                            >
                                 {{ formatDateLabel(date) }}
                             </span>
                         </button>
 
-                        <label class="flex items-center gap-3 rounded-2xl border border-border/60 bg-muted/30 px-3.5 py-2.5 transition-colors focus-within:border-primary/60 focus-within:bg-muted/50">
+                        <label
+                            class="flex items-center gap-3 rounded-2xl border border-border/60 bg-muted/30 px-3.5 py-2.5 transition-colors focus-within:border-primary/60 focus-within:bg-muted/50"
+                        >
                             <FileText class="h-4 w-4 shrink-0 text-primary" />
                             <div class="min-w-0 flex-1">
-                                <span class="block text-[9px] font-semibold text-muted-foreground/80">Note</span>
+                                <span
+                                    class="block text-[9px] font-semibold text-muted-foreground/80"
+                                    >Note</span
+                                >
                                 <input
                                     v-model="description"
                                     type="text"
                                     placeholder="Optional…"
-                                    class="w-full bg-transparent text-sm font-semibold text-foreground placeholder:text-muted-foreground/50 outline-none"
+                                    class="w-full bg-transparent text-sm font-semibold text-foreground outline-none placeholder:text-muted-foreground/50"
                                 />
                             </div>
                         </label>
@@ -324,15 +415,28 @@ watch(
                         <button
                             type="button"
                             @click="showReceiptSection = !showReceiptSection"
-                            class="flex items-center gap-2 rounded-2xl border border-border/60 bg-muted/30 px-3.5 py-2.5 w-full transition-colors hover:bg-muted/50"
+                            class="flex w-full items-center gap-2 rounded-2xl border border-border/60 bg-muted/30 px-3.5 py-2.5 transition-colors hover:bg-muted/50"
                         >
                             <Camera class="h-4 w-4 shrink-0 text-primary" />
-                            <span class="text-[11px] font-semibold text-foreground">
-                                {{ receiptPreview ? 'Receipt attached' : 'Attach Receipt' }}
+                            <span
+                                class="text-[11px] font-semibold text-foreground"
+                            >
+                                {{
+                                    receiptPreview
+                                        ? 'Receipt attached'
+                                        : 'Attach Receipt'
+                                }}
                             </span>
-                            <span v-if="receiptPreview" class="ml-auto flex items-center gap-1.5">
-                                <span class="h-2 w-2 rounded-full bg-primary"></span>
-                                <span class="text-[10px] font-bold text-primary">Photo</span>
+                            <span
+                                v-if="receiptPreview"
+                                class="ml-auto flex items-center gap-1.5"
+                            >
+                                <span
+                                    class="h-2 w-2 rounded-full bg-primary"
+                                ></span>
+                                <span class="text-[10px] font-bold text-primary"
+                                    >Photo</span
+                                >
                             </span>
                         </button>
                         <div v-if="showReceiptSection" class="mt-2">
@@ -346,7 +450,9 @@ watch(
                 </div>
 
                 <!-- Sticky submit -->
-                <div class="flex-shrink-0 border-t border-border/40 bg-background px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+                <div
+                    class="flex-shrink-0 border-t border-border/40 bg-background px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+                >
                     <button
                         type="button"
                         @click="handleSubmit"
@@ -366,17 +472,33 @@ watch(
                  ============================================================ -->
             <div class="hidden max-h-[88vh] flex-col md:flex">
                 <!-- Header -->
-                <div class="flex items-center justify-between border-b border-border/40 px-7 py-4">
+                <div
+                    class="flex items-center justify-between border-b border-border/40 px-7 py-4"
+                >
                     <div class="flex items-center gap-3">
-                        <div :class="['flex h-9 w-9 items-center justify-center rounded-xl', accent.soft]">
-                            <component :is="accent.icon" :class="['h-4.5 w-4.5', accent.fg]" />
+                        <div
+                            :class="[
+                                'flex h-9 w-9 items-center justify-center rounded-xl',
+                                accent.soft,
+                            ]"
+                        >
+                            <component
+                                :is="accent.icon"
+                                :class="['h-4.5 w-4.5', accent.fg]"
+                            />
                         </div>
                         <div>
                             <h2 class="text-base font-bold text-foreground">
                                 Add {{ accent.verb }}
                             </h2>
-                            <p class="text-[11px] font-medium text-muted-foreground">
-                                {{ type === 'income' ? 'Log money received into one of your wallets' : 'Log a one-time expense' }}
+                            <p
+                                class="text-[11px] font-medium text-muted-foreground"
+                            >
+                                {{
+                                    type === 'income'
+                                        ? 'Log money received into one of your wallets'
+                                        : 'Log a one-time expense'
+                                }}
                             </p>
                         </div>
                     </div>
@@ -395,7 +517,10 @@ watch(
                         {{ accent.label }}
                     </p>
                     <div class="mt-1 flex items-baseline gap-2">
-                        <span class="text-3xl font-light text-muted-foreground/60">₱</span>
+                        <span
+                            class="text-3xl font-light text-muted-foreground/60"
+                            >₱</span
+                        >
                         <input
                             ref="amountInput"
                             :value="amount"
@@ -405,7 +530,7 @@ watch(
                             pattern="[0-9]*\.?[0-9]*"
                             placeholder="0"
                             autocomplete="off"
-                            class="w-full bg-transparent text-[48px] font-semibold leading-none tabular-nums text-foreground placeholder:text-muted-foreground/30 outline-none"
+                            class="w-full bg-transparent text-[48px] leading-none font-semibold text-foreground tabular-nums outline-none placeholder:text-muted-foreground/30"
                         />
                     </div>
                     <div class="mt-3 flex flex-wrap gap-1.5">
@@ -422,8 +547,14 @@ watch(
                 </div>
 
                 <!-- Body -->
-                <div class="min-h-0 flex-1 overflow-y-auto px-7 py-5 scrollbar-hide">
-                    <p class="mb-2 text-[10px] font-semibold text-muted-foreground">Category</p>
+                <div
+                    class="scrollbar-hide min-h-0 flex-1 overflow-y-auto px-7 py-5"
+                >
+                    <p
+                        class="mb-2 text-[10px] font-semibold text-muted-foreground"
+                    >
+                        Category
+                    </p>
                     <div class="grid grid-cols-4 gap-2">
                         <button
                             v-for="cat in categories"
@@ -440,7 +571,9 @@ watch(
                             <span
                                 :class="[
                                     'flex h-9 w-9 items-center justify-center rounded-xl transition-colors',
-                                    category === cat.name ? cat.color + ' text-white shadow-sm' : 'bg-muted/60 text-muted-foreground',
+                                    category === cat.name
+                                        ? cat.color + ' text-white shadow-sm'
+                                        : 'bg-muted/60 text-muted-foreground',
                                 ]"
                             >
                                 <component :is="cat.icon" class="h-4 w-4" />
@@ -448,7 +581,9 @@ watch(
                             <span
                                 :class="[
                                     'w-full truncate text-center text-[10px] font-semibold transition-colors',
-                                    category === cat.name ? 'text-foreground' : 'text-muted-foreground',
+                                    category === cat.name
+                                        ? 'text-foreground'
+                                        : 'text-muted-foreground',
                                 ]"
                             >
                                 {{ cat.name }}
@@ -457,7 +592,11 @@ watch(
                     </div>
 
                     <div v-if="accounts?.length" class="mt-4">
-                        <p class="mb-2 text-[10px] font-semibold text-muted-foreground">Wallet</p>
+                        <p
+                            class="mb-2 text-[10px] font-semibold text-muted-foreground"
+                        >
+                            Wallet
+                        </p>
                         <div class="flex flex-wrap gap-1.5">
                             <button
                                 v-for="acc in accounts"
@@ -465,7 +604,7 @@ watch(
                                 type="button"
                                 @click="accountId = acc.id"
                                 :class="[
-                                    'whitespace-nowrap rounded-full border px-3.5 py-1.5 text-[11px] font-semibold transition-colors',
+                                    'rounded-full border px-3.5 py-1.5 text-[11px] font-semibold whitespace-nowrap transition-colors',
                                     accountId === acc.id
                                         ? 'border-primary bg-primary text-primary-foreground shadow-sm'
                                         : 'border-border/60 bg-background text-foreground hover:border-border hover:bg-muted/50',
@@ -477,30 +616,42 @@ watch(
                     </div>
 
                     <div class="mt-4 grid grid-cols-2 gap-2">
-                        <label class="flex items-center gap-3 rounded-xl border border-border/60 bg-background px-3.5 py-2.5 transition-colors focus-within:border-primary/60">
+                        <label
+                            class="flex items-center gap-3 rounded-xl border border-border/60 bg-background px-3.5 py-2.5 transition-colors focus-within:border-primary/60"
+                        >
                             <Calendar class="h-4 w-4 shrink-0 text-primary" />
                             <div class="min-w-0 flex-1">
-                                <span class="block text-[9px] font-semibold text-muted-foreground/80">Date</span>
+                                <span
+                                    class="block text-[9px] font-semibold text-muted-foreground/80"
+                                    >Date</span
+                                >
                                 <input
                                     v-model="date"
                                     type="date"
-                                    class="w-full bg-transparent text-sm font-semibold text-foreground outline-none [color-scheme:light] dark:[color-scheme:dark]"
+                                    class="w-full bg-transparent text-sm font-semibold text-foreground [color-scheme:light] outline-none dark:[color-scheme:dark]"
                                 />
                             </div>
-                            <span class="ml-1 shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
+                            <span
+                                class="ml-1 shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary"
+                            >
                                 {{ formatDateLabel(date) }}
                             </span>
                         </label>
 
-                        <label class="flex items-center gap-3 rounded-xl border border-border/60 bg-background px-3.5 py-2.5 transition-colors focus-within:border-primary/60">
+                        <label
+                            class="flex items-center gap-3 rounded-xl border border-border/60 bg-background px-3.5 py-2.5 transition-colors focus-within:border-primary/60"
+                        >
                             <FileText class="h-4 w-4 shrink-0 text-primary" />
                             <div class="min-w-0 flex-1">
-                                <span class="block text-[9px] font-semibold text-muted-foreground/80">Note</span>
+                                <span
+                                    class="block text-[9px] font-semibold text-muted-foreground/80"
+                                    >Note</span
+                                >
                                 <input
                                     v-model="description"
                                     type="text"
                                     placeholder="Optional…"
-                                    class="w-full bg-transparent text-sm font-semibold text-foreground placeholder:text-muted-foreground/50 outline-none"
+                                    class="w-full bg-transparent text-sm font-semibold text-foreground outline-none placeholder:text-muted-foreground/50"
                                 />
                             </div>
                         </label>
@@ -511,17 +662,33 @@ watch(
                         <button
                             type="button"
                             @click="showReceiptSection = !showReceiptSection"
-                            class="flex items-center gap-2 rounded-xl border border-border/60 bg-background px-3.5 py-2.5 w-full transition-colors hover:bg-muted/50"
+                            class="flex w-full items-center gap-2 rounded-xl border border-border/60 bg-background px-3.5 py-2.5 transition-colors hover:bg-muted/50"
                         >
                             <Camera class="h-4 w-4 shrink-0 text-primary" />
-                            <span class="text-[11px] font-semibold text-foreground">
-                                {{ receiptPreview ? 'Receipt attached' : 'Attach Receipt' }}
+                            <span
+                                class="text-[11px] font-semibold text-foreground"
+                            >
+                                {{
+                                    receiptPreview
+                                        ? 'Receipt attached'
+                                        : 'Attach Receipt'
+                                }}
                             </span>
-                            <span v-if="receiptPreview" class="ml-auto flex items-center gap-1.5">
-                                <span class="h-2 w-2 rounded-full bg-primary"></span>
-                                <span class="text-[10px] font-bold text-primary">Photo</span>
+                            <span
+                                v-if="receiptPreview"
+                                class="ml-auto flex items-center gap-1.5"
+                            >
+                                <span
+                                    class="h-2 w-2 rounded-full bg-primary"
+                                ></span>
+                                <span class="text-[10px] font-bold text-primary"
+                                    >Photo</span
+                                >
                             </span>
-                            <ChevronRight v-else class="h-3.5 w-3.5 ml-auto text-muted-foreground" />
+                            <ChevronRight
+                                v-else
+                                class="ml-auto h-3.5 w-3.5 text-muted-foreground"
+                            />
                         </button>
                         <div v-if="showReceiptSection" class="mt-2">
                             <ReceiptScanner
@@ -533,10 +700,30 @@ watch(
                     </div>
                 </div>
 
+                <!-- Validation errors -->
+                <div
+                    v-if="errorList.length"
+                    class="border-t border-destructive/20 bg-destructive/5 px-7 py-2.5"
+                    role="alert"
+                >
+                    <p
+                        v-for="message in errorList"
+                        :key="message"
+                        class="text-[11px] font-medium text-destructive"
+                    >
+                        {{ message }}
+                    </p>
+                </div>
+
                 <!-- Footer -->
-                <div class="flex items-center justify-between gap-3 border-t border-border/40 bg-background px-7 py-4">
+                <div
+                    class="flex items-center justify-between gap-3 border-t border-border/40 bg-background px-7 py-4"
+                >
                     <p class="text-[11px] text-muted-foreground">
-                        <kbd class="mx-1 rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-medium">Enter</kbd>
+                        <kbd
+                            class="mx-1 rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-medium"
+                            >Enter</kbd
+                        >
                         to save
                     </p>
                     <div class="flex items-center gap-2">
@@ -560,14 +747,16 @@ watch(
                 </div>
             </div>
         </DialogContent>
-        <DatePickerSheet
-        v-model:open="showDatePicker"
-        v-model="date"
-    />
-</Dialog>
+        <DatePickerSheet v-model:open="showDatePicker" v-model="date" />
+    </Dialog>
 </template>
 
 <style scoped>
-.scrollbar-hide::-webkit-scrollbar { display: none; }
-.scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+.scrollbar-hide::-webkit-scrollbar {
+    display: none;
+}
+.scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
 </style>
