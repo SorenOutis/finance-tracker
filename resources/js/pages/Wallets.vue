@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, useForm, router, Link } from '@inertiajs/vue3';
+import { Head, useForm, router } from '@inertiajs/vue3';
 import { useStorage } from '@vueuse/core';
 import {
     CreditCard,
@@ -14,9 +14,6 @@ import {
     MoreHorizontal,
     ArrowDownRight,
     ArrowUpRight,
-    CalendarClock,
-    ChevronRight,
-    ReceiptText,
 } from 'lucide-vue-next';
 import { ref, onMounted, watch } from 'vue';
 import OnboardingTour from '@/components/OnboardingTour.vue';
@@ -385,46 +382,6 @@ onMounted(() => {
                                 Add Wallet
                             </button>
                         </div>
-                    </div>
-
-                    <!-- Quick links: Bills, Expenses, Income -->
-                    <div class="mt-3 flex flex-wrap gap-2">
-                        <Link
-                            href="/bills"
-                            class="group flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/30 px-3 py-1.5 text-[11px] font-bold text-foreground transition-colors hover:bg-muted/60"
-                        >
-                            <CalendarClock
-                                class="h-3.5 w-3.5 text-muted-foreground"
-                            />
-                            <span>Bills</span>
-                            <ChevronRight
-                                class="h-3 w-3 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-                            />
-                        </Link>
-                        <Link
-                            href="/expenses"
-                            class="group flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/30 px-3 py-1.5 text-[11px] font-bold text-foreground transition-colors hover:bg-muted/60"
-                        >
-                            <ReceiptText
-                                class="h-3.5 w-3.5 text-muted-foreground"
-                            />
-                            <span>Expenses</span>
-                            <ChevronRight
-                                class="h-3 w-3 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-                            />
-                        </Link>
-                        <Link
-                            href="/incomes"
-                            class="group flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/30 px-3 py-1.5 text-[11px] font-bold text-foreground transition-colors hover:bg-muted/60"
-                        >
-                            <ArrowDownRight
-                                class="h-3.5 w-3.5 text-muted-foreground"
-                            />
-                            <span>Income</span>
-                            <ChevronRight
-                                class="h-3 w-3 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-                            />
-                        </Link>
                     </div>
                 </div>
 
