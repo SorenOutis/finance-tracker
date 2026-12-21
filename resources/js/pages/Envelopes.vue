@@ -21,6 +21,7 @@ import { ref, computed } from 'vue';
 import SectionTabs from '@/components/SectionTabs.vue';
 import { useToast } from '@/composables/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { billsTabs } from '@/lib/sectionTabs';
 import type { BreadcrumbItem } from '@/types';
 import { formatCurrency } from '@/utils/currency';
 
@@ -190,7 +191,7 @@ const getIcon = (icon: string | null) =>
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="px-4 pt-4 sm:px-8 sm:pt-6">
             <SectionTabs
-                :tabs="[{ title: 'Bills', href: '/bills' }, { title: 'Envelopes', href: '/envelopes' }]"
+                :tabs="billsTabs"
             />
         </div>
 

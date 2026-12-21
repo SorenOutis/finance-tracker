@@ -24,6 +24,7 @@ import { usePageLoading } from '@/composables/usePageLoading';
 import { useToast } from '@/composables/useToast';
 
 import AppLayout from '@/layouts/AppLayout.vue';
+import { transactionTabs } from '@/lib/sectionTabs';
 import type { BreadcrumbItem } from '@/types';
 import { formatCurrency } from '@/utils/currency';
 
@@ -213,7 +214,7 @@ const simpleGradient = (color: string | null, def: string) => color || def;
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="px-4 pt-4 sm:px-8 sm:pt-6">
             <SectionTabs
-                :tabs="[{ title: 'Expenses', href: '/expenses' }, { title: 'Income', href: '/incomes' }]"
+                :tabs="transactionTabs"
             />
         </div>
 
