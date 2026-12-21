@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, useForm, router, Link } from '@inertiajs/vue3';
+import { Head, useForm, router } from '@inertiajs/vue3';
 import {
     PiggyBank,
     Plus,
@@ -11,14 +11,17 @@ import {
     Heart,
     MapPin,
     ShieldCheck,
-    ChevronRight,
     X,
     ArrowDownRight,
-    CreditCard,
     Check,
 } from 'lucide-vue-next';
 import { ref, computed } from 'vue';
+import PageHeader from '@/components/PageHeader.vue';
 import SectionTabs from '@/components/SectionTabs.vue';
+import CardGridSkeleton from '@/components/Skeletons/CardGridSkeleton.vue';
+import HeroHeaderSkeleton from '@/components/Skeletons/HeroHeaderSkeleton.vue';
+import { useFocusTrap } from '@/composables/useFocusTrap';
+import { usePageLoading } from '@/composables/usePageLoading';
 import { useToast } from '@/composables/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { billsTabs } from '@/lib/sectionTabs';
@@ -119,6 +122,16 @@ const closeForm = () => {
     form.reset();
 };
 
+const formPanelRef = ref<HTMLElement | null>(null);
+const allocatePanelRef = ref<HTMLElement | null>(null);
+
+useFocusTrap(showForm, formPanelRef, closeForm);
+useFocusTrap(
+    showAllocate,
+    allocatePanelRef,
+    () => (showAllocate.value = false),
+);
+
 const saveEnvelope = () => {
     if (!form.name || !form.target_amount) return;
     if (editingEnv.value) {
@@ -185,80 +198,45 @@ const doAllocate = () => {
 
 const getIcon = (icon: string | null) =>
     iconMap[icon || 'PiggyBank'] || PiggyBank;
+
+const { isLoading } = usePageLoading();
 </script>
 
 <template>
     <Head title="Envelopes" />
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="px-4 pt-4 sm:px-8 sm:pt-6">
-            <SectionTabs
-                :tabs="billsTabs"
-            />
+            <SectionTabs :tabs="billsTabs" />
         </div>
 
         <div
+            v-if="isLoading"
+            class="flex h-full flex-1 flex-col gap-5 p-4 pb-24 sm:p-8 md:gap-6 md:pb-8"
+        >
+            <HeroHeaderSkeleton />
+            <CardGridSkeleton :count="6" />
+        </div>
+        <div
+            v-else
             class="flex h-full flex-1 flex-col gap-5 overflow-x-auto p-4 pb-24 sm:p-8 md:gap-6 md:pb-8"
         >
             <!-- Header -->
-            <div
-                class="animate-fade-up stagger-1 relative overflow-hidden rounded-3xl border border-border/50 bg-card p-4 sm:p-5"
+            <PageHeader
+                eyebrow="Savings"
+                title="Savings"
+                accent="Envelopes"
+                :icon="PiggyBank"
+                action-label="New Envelope"
+                :action-icon="Plus"
+                @action="openAddForm"
             >
-                <div
-                    class="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center"
-                >
-                    <div class="flex-1">
-                        <div class="mb-1 flex items-center gap-2">
-                            <div
-                                class="rounded-lg bg-primary/10 p-1 text-primary"
-                            >
-                                <PiggyBank class="h-3.5 w-3.5" />
-                            </div>
-                            <span
-                                class="text-[10px] font-bold text-muted-foreground/80"
-                                >Savings</span
-                            >
-                        </div>
-                        <h1
-                            class="font-display text-xl font-semibold sm:text-2xl"
-                        >
-                            Savings <span class="text-primary">Envelopes</span>
-                        </h1>
-                        <p
-                            class="mt-1 text-[11px] font-medium text-muted-foreground sm:text-xs"
-                        >
-                            Allocate money toward specific goals and track your
-                            progress
-                        </p>
-                    </div>
-                    <button
-                        @click="openAddForm"
-                        class="flex items-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-[10px] font-bold text-primary-foreground shadow-lg transition-colors hover:bg-primary/90"
-                    >
-                        <Plus class="h-3.5 w-3.5" /> New Envelope
-                    </button>
-                </div>
-                <div class="mt-3 flex flex-wrap gap-2">
-                    <Link
-                        href="/wallets"
-                        class="flex items-center gap-1 rounded-full border border-border/60 bg-muted/30 px-2.5 py-1 text-[10px] font-bold transition-colors hover:bg-muted/60"
-                        ><CreditCard class="h-3 w-3" /> Wallets
-                        <ChevronRight class="h-2.5 w-2.5"
-                    /></Link>
-                    <Link
-                        href="/dashboard"
-                        class="flex items-center gap-1 rounded-full border border-border/60 bg-muted/30 px-2.5 py-1 text-[10px] font-bold transition-colors hover:bg-muted/60"
-                        ><Target class="h-3 w-3" /> Goals
-                        <ChevronRight class="h-2.5 w-2.5"
-                    /></Link>
-                </div>
-            </div>
+                Allocate money toward specific goals and track your progress
+            </PageHeader>
 
             <!-- Summary Stats -->
             <div class="animate-fade-up stagger-2 grid grid-cols-3 gap-3">
                 <div class="surface-card p-3 text-center">
-                    <p
-                        class="text-[9px] font-bold text-muted-foreground"
-                    >
+                    <p class="text-[9px] font-bold text-muted-foreground">
                         Envelopes
                     </p>
                     <p class="mt-1 text-lg font-semibold">
@@ -266,9 +244,7 @@ const getIcon = (icon: string | null) =>
                     </p>
                 </div>
                 <div class="surface-card p-3 text-center">
-                    <p
-                        class="text-[9px] font-bold text-muted-foreground"
-                    >
+                    <p class="text-[9px] font-bold text-muted-foreground">
                         Saved
                     </p>
                     <p class="mt-1 text-lg font-semibold text-primary">
@@ -276,9 +252,7 @@ const getIcon = (icon: string | null) =>
                     </p>
                 </div>
                 <div class="surface-card p-3 text-center">
-                    <p
-                        class="text-[9px] font-bold text-muted-foreground"
-                    >
+                    <p class="text-[9px] font-bold text-muted-foreground">
                         Progress
                     </p>
                     <p class="mt-1 text-lg font-semibold">
@@ -336,9 +310,7 @@ const getIcon = (icon: string | null) =>
                                 class="rounded p-1 transition-colors hover:bg-primary/10"
                                 title="Add money"
                             >
-                                <ArrowDownRight
-                                    class="h-3 w-3 text-primary"
-                                />
+                                <ArrowDownRight class="h-3 w-3 text-primary" />
                             </button>
                             <button
                                 @click="openEditForm(env)"
@@ -453,10 +425,15 @@ const getIcon = (icon: string | null) =>
                 class="fixed inset-0 z-[51] flex items-center justify-center p-4"
             >
                 <div
+                    ref="formPanelRef"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="envelope-form-title"
+                    tabindex="-1"
                     class="w-full max-w-md rounded-2xl border border-border/40 bg-card p-5 shadow-2xl"
                 >
                     <div class="mb-4 flex items-center justify-between">
-                        <h3 class="text-sm font-bold">
+                        <h3 id="envelope-form-title" class="text-sm font-bold">
                             {{ editingEnv ? 'Edit Envelope' : 'New Envelope' }}
                         </h3>
                         <button
@@ -604,10 +581,15 @@ const getIcon = (icon: string | null) =>
                 class="fixed inset-0 z-[51] flex items-center justify-center p-4"
             >
                 <div
+                    ref="allocatePanelRef"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="allocate-form-title"
+                    tabindex="-1"
                     class="w-full max-w-sm rounded-2xl border border-border/40 bg-card p-5 shadow-2xl"
                 >
                     <div class="mb-4 flex items-center justify-between">
-                        <h3 class="text-sm font-bold">
+                        <h3 id="allocate-form-title" class="text-sm font-bold">
                             Add to "{{ allocateEnv.name }}"
                         </h3>
                         <button

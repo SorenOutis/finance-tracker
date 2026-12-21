@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, useForm, router, Link } from '@inertiajs/vue3';
+import { Head, useForm, router } from '@inertiajs/vue3';
 import { useStorage } from '@vueuse/core';
 import {
     CreditCard,
@@ -14,11 +14,8 @@ import {
     MoreHorizontal,
     ArrowDownRight,
     ArrowUpRight,
-    CalendarClock,
-    ChevronRight,
-    ReceiptText,
 } from 'lucide-vue-next';
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, watch } from 'vue';
 import OnboardingTour from '@/components/OnboardingTour.vue';
 import WalletsSkeleton from '@/components/Skeletons/WalletsSkeleton.vue';
 import TransactionModal from '@/components/TransactionModal.vue';
@@ -62,7 +59,14 @@ const breadcrumbs: BreadcrumbItem[] = [{ title: 'Wallets', href: '/wallets' }];
 
 const { isLoading } = usePageLoading(500);
 
-const showAddModal = useStorage('wallets-add-modal', false);
+const addModalIntent = useStorage('wallets-add-modal', false);
+const showAddModal = ref(false);
+
+// The quick-add FAB stores an intent flag; open once, then clear it.
+if (addModalIntent.value) {
+    showAddModal.value = true;
+    addModalIntent.value = false;
+}
 const showEditModal = ref(false);
 const showDeleteModal = ref(false);
 const showIncomeModal = ref(false);
@@ -114,6 +118,14 @@ const editForm = useForm({
     holder_name: '',
 });
 
+watch(showAddModal, (open) => {
+    if (open) accountForm.clearErrors();
+});
+
+watch(showEditModal, (open) => {
+    if (open) editForm.clearErrors();
+});
+
 const accountTypes = [
     { value: 'cash', label: 'Cash', icon: Coins },
     { value: 'gcash', label: 'GCash', icon: Smartphone },
@@ -136,7 +148,8 @@ const defaultColors: Record<string, string> = {
     other: '#0f6b52',
 };
 
-const getCardGradient = (type: string, color: string | null) => color || defaultColors[type] || '#0f6b52';
+const getCardGradient = (type: string, color: string | null) =>
+    color || defaultColors[type] || '#0f6b52';
 
 const getTypeIcon = (type: string) => {
     return accountTypes.find((t) => t.value === type)?.icon || Wallet;
@@ -282,25 +295,28 @@ const addExpense = (data: any) => {
 };
 
 // Onboarding
-const tour = useOnboarding([
-    {
-        title: 'Your Wallets',
-        description:
-            'Manage all your accounts in one place — GCash, Maya, bank accounts, credit cards, and more.',
-        targetSelector: '.tour-wallets-hero',
-    },
-    {
-        title: 'Wallet Cards',
-        description:
-            'Each wallet card shows your balance, account type, and monthly inflows/outflows at a glance.',
-        targetSelector: '.tour-wallets-grid',
-    },
-    {
-        title: 'Add Wallet',
-        description:
-            'Tap the Add Wallet button to connect a new account and track its balance and transactions.',
-    },
-], 'seen-tour-wallets');
+const tour = useOnboarding(
+    [
+        {
+            title: 'Your Wallets',
+            description:
+                'Manage all your accounts in one place — GCash, Maya, bank accounts, credit cards, and more.',
+            targetSelector: '.tour-wallets-hero',
+        },
+        {
+            title: 'Wallet Cards',
+            description:
+                'Each wallet card shows your balance, account type, and monthly inflows/outflows at a glance.',
+            targetSelector: '.tour-wallets-grid',
+        },
+        {
+            title: 'Add Wallet',
+            description:
+                'Tap the Add Wallet button to connect a new account and track its balance and transactions.',
+        },
+    ],
+    'seen-tour-wallets',
+);
 
 onMounted(() => {
     tour.startIfUnseen();
@@ -374,46 +390,6 @@ onMounted(() => {
                             </button>
                         </div>
                     </div>
-
-                    <!-- Quick links: Bills, Expenses, Income -->
-                    <div class="mt-3 flex flex-wrap gap-2">
-                        <Link
-                            href="/bills"
-                            class="group flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/30 px-3 py-1.5 text-[11px] font-bold text-foreground transition-colors hover:bg-muted/60"
-                        >
-                            <CalendarClock
-                                class="h-3.5 w-3.5 text-muted-foreground"
-                            />
-                            <span>Bills</span>
-                            <ChevronRight
-                                class="h-3 w-3 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-                            />
-                        </Link>
-                        <Link
-                            href="/expenses"
-                            class="group flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/30 px-3 py-1.5 text-[11px] font-bold text-foreground transition-colors hover:bg-muted/60"
-                        >
-                            <ReceiptText
-                                class="h-3.5 w-3.5 text-muted-foreground"
-                            />
-                            <span>Expenses</span>
-                            <ChevronRight
-                                class="h-3 w-3 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-                            />
-                        </Link>
-                        <Link
-                            href="/incomes"
-                            class="group flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/30 px-3 py-1.5 text-[11px] font-bold text-foreground transition-colors hover:bg-muted/60"
-                        >
-                            <ArrowDownRight
-                                class="h-3.5 w-3.5 text-muted-foreground"
-                            />
-                            <span>Income</span>
-                            <ChevronRight
-                                class="h-3 w-3 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-                            />
-                        </Link>
-                    </div>
                 </div>
 
                 <!-- Wallet Cards Grid -->
@@ -480,10 +456,7 @@ onMounted(() => {
                                     <p
                                         class="mb-0.5 truncate text-[8px] font-semibold opacity-60 sm:text-[10px]"
                                     >
-                                        {{
-                                            account.holder_name ||
-                                            'Account'
-                                        }}
+                                        {{ account.holder_name || 'Account' }}
                                     </p>
                                     <h3
                                         class="truncate text-xs leading-none font-semibold sm:text-xl"
@@ -648,6 +621,7 @@ onMounted(() => {
     <WalletEntryModal
         v-model:open="showAddModal"
         title="Create Wallet"
+        :errors="accountForm.errors"
         @submit="addAccount"
     />
 
@@ -655,6 +629,7 @@ onMounted(() => {
         v-model:open="showEditModal"
         title="Save Changes"
         :initialData="(editingAccount as any) || {}"
+        :errors="editForm.errors"
         @submit="updateAccount"
     />
 
@@ -709,6 +684,7 @@ onMounted(() => {
         type="income"
         title="Add Income"
         :initialAccountId="selectedAccountForTransaction?.id"
+        :errors="incomeForm.errors"
         @submit="addIncome"
     />
 
@@ -717,6 +693,7 @@ onMounted(() => {
         type="expense"
         title="Add Expense"
         :initialAccountId="selectedAccountForTransaction?.id"
+        :errors="expenseForm.errors"
         @submit="addExpense"
     />
 </template>

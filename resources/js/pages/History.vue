@@ -152,25 +152,28 @@ const refreshHistory = () => {
 };
 
 // Onboarding
-const tour = useOnboarding([
-    {
-        title: 'Transaction History',
-        description:
-            'View all your income and expenses in one place, grouped by date for easy browsing.',
-        targetSelector: '.tour-history-hero',
-    },
-    {
-        title: 'Search & Stats',
-        description:
-            'Use the search bar to find transactions by category or description. The stats strip shows totals at a glance.',
-        targetSelector: '.tour-history-search',
-    },
-    {
-        title: 'Transaction List',
-        description:
-            'Each entry shows the type, amount, category, and date. Swipe to delete or use the trash icon on desktop.',
-    },
-], 'seen-tour-history');
+const tour = useOnboarding(
+    [
+        {
+            title: 'Transaction History',
+            description:
+                'View all your income and expenses in one place, grouped by date for easy browsing.',
+            targetSelector: '.tour-history-hero',
+        },
+        {
+            title: 'Search & Stats',
+            description:
+                'Use the search bar to find transactions by category or description. The stats strip shows totals at a glance.',
+            targetSelector: '.tour-history-search',
+        },
+        {
+            title: 'Transaction List',
+            description:
+                'Each entry shows the type, amount, category, and date. Swipe to delete or use the trash icon on desktop.',
+        },
+    ],
+    'seen-tour-history',
+);
 
 onMounted(() => {
     tour.startIfUnseen();
@@ -181,9 +184,7 @@ onMounted(() => {
     <Head title="History" />
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="px-4 pt-4 sm:px-8 sm:pt-6">
-            <SectionTabs
-                :tabs="overviewTabs"
-            />
+            <SectionTabs :tabs="overviewTabs" />
         </div>
 
         <div class="flex h-full flex-1 flex-col gap-4 p-4 pb-24 sm:p-8 md:pb-8">
@@ -204,9 +205,7 @@ onMounted(() => {
                             >Transactions</span
                         >
                     </div>
-                    <h1
-                        class="font-display text-xl font-semibold sm:text-2xl"
-                    >
+                    <h1 class="font-display text-xl font-semibold sm:text-2xl">
                         Your <span class="text-primary">History</span>
                     </h1>
                 </div>
@@ -224,9 +223,7 @@ onMounted(() => {
             <!-- Stat strip -->
             <div class="grid grid-cols-3 gap-2 sm:gap-3">
                 <div class="rounded-2xl border border-border/50 bg-card p-3">
-                    <p
-                        class="text-[9px] font-bold text-muted-foreground"
-                    >
+                    <p class="text-[9px] font-bold text-muted-foreground">
                         Total In
                     </p>
                     <p
@@ -236,9 +233,7 @@ onMounted(() => {
                     </p>
                 </div>
                 <div class="rounded-2xl border border-border/50 bg-card p-3">
-                    <p
-                        class="text-[9px] font-bold text-muted-foreground"
-                    >
+                    <p class="text-[9px] font-bold text-muted-foreground">
                         Total Out
                     </p>
                     <p
@@ -248,9 +243,7 @@ onMounted(() => {
                     </p>
                 </div>
                 <div class="rounded-2xl border border-border/50 bg-card p-3">
-                    <p
-                        class="text-[9px] font-bold text-muted-foreground"
-                    >
+                    <p class="text-[9px] font-bold text-muted-foreground">
                         Entries
                     </p>
                     <p class="mt-0.5 text-sm font-semibold sm:text-base">
@@ -273,6 +266,7 @@ onMounted(() => {
                     v-model="search"
                     type="search"
                     placeholder="Search transactions"
+                    aria-label="Search transactions"
                     class="w-full rounded-2xl border border-border/50 bg-card py-3 pr-4 pl-11 text-sm font-medium transition-colors placeholder:text-muted-foreground/50 focus:border-primary/40 focus:ring-2 focus:ring-primary/20 focus:outline-none"
                 />
             </div>

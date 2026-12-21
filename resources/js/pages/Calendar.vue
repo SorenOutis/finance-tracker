@@ -1,17 +1,18 @@
 <script setup lang="ts">
-import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { Head, router, useForm } from '@inertiajs/vue3';
 import {
     CalendarDays,
     ChevronRight,
-    CalendarClock,
-    CreditCard,
     ChevronLeft,
     Plus,
     X,
 } from 'lucide-vue-next';
 import { ref, computed } from 'vue';
 import SectionTabs from '@/components/SectionTabs.vue';
+import CardGridSkeleton from '@/components/Skeletons/CardGridSkeleton.vue';
+import HeroHeaderSkeleton from '@/components/Skeletons/HeroHeaderSkeleton.vue';
 import TransactionModal from '@/components/TransactionModal.vue';
+import { usePageLoading } from '@/composables/usePageLoading';
 import { useToast } from '@/composables/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { overviewTabs } from '@/lib/sectionTabs';
@@ -247,18 +248,26 @@ const addExpense = (data: any) => {
     expenseForm.account_id = data.account_id;
     expenseForm.post('/expenses', { preserveScroll: true, onSuccess });
 };
+
+const { isLoading } = usePageLoading();
 </script>
 
 <template>
     <Head title="Calendar" />
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="px-4 pt-4 sm:px-8 sm:pt-6">
-            <SectionTabs
-                :tabs="overviewTabs"
-            />
+            <SectionTabs :tabs="overviewTabs" />
         </div>
 
         <div
+            v-if="isLoading"
+            class="flex h-full flex-1 flex-col gap-4 p-4 pb-24 sm:gap-6 sm:p-8 md:pb-8"
+        >
+            <HeroHeaderSkeleton />
+            <CardGridSkeleton :count="6" />
+        </div>
+        <div
+            v-else
             class="flex h-full flex-1 flex-col gap-4 overflow-x-hidden p-4 pb-24 sm:gap-6 sm:p-8 md:pb-8"
         >
             <!-- Header -->
@@ -330,20 +339,6 @@ const addExpense = (data: any) => {
                         </span>
                     </div>
                 </div>
-                <div class="mt-3 flex flex-wrap gap-2">
-                    <Link
-                        href="/wallets"
-                        class="flex items-center gap-1 rounded-full border border-border/60 bg-muted/30 px-2.5 py-1 text-[10px] font-semibold transition-colors hover:bg-muted/60"
-                        ><CreditCard class="h-3 w-3" /> Wallets
-                        <ChevronRight class="h-2.5 w-2.5"
-                    /></Link>
-                    <Link
-                        href="/bills"
-                        class="flex items-center gap-1 rounded-full border border-border/60 bg-muted/30 px-2.5 py-1 text-[10px] font-semibold transition-colors hover:bg-muted/60"
-                        ><CalendarClock class="h-3 w-3" /> Bills
-                        <ChevronRight class="h-2.5 w-2.5"
-                    /></Link>
-                </div>
             </div>
 
             <div
@@ -361,9 +356,7 @@ const addExpense = (data: any) => {
                                 class="h-4 w-4 text-muted-foreground"
                             />
                         </button>
-                        <h3
-                            class="text-sm font-semibold sm:text-base"
-                        >
+                        <h3 class="text-sm font-semibold sm:text-base">
                             {{ currentMonth }}
                         </h3>
                         <button
