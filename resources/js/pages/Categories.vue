@@ -29,6 +29,9 @@ import {
     Building,
 } from 'lucide-vue-next';
 import { ref, computed } from 'vue';
+import CardGridSkeleton from '@/components/Skeletons/CardGridSkeleton.vue';
+import HeroHeaderSkeleton from '@/components/Skeletons/HeroHeaderSkeleton.vue';
+import { usePageLoading } from '@/composables/usePageLoading';
 import { useToast } from '@/composables/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
@@ -177,12 +180,22 @@ const iconComponents: Record<string, any> = {
 const getIcon = (iconName: string | null) => {
     return iconComponents[iconName || 'MoreHorizontal'] || MoreHorizontal;
 };
+
+const { isLoading } = usePageLoading();
 </script>
 
 <template>
     <Head title="Categories" />
     <AppLayout :breadcrumbs="breadcrumbs">
         <div
+            v-if="isLoading"
+            class="flex h-full flex-1 flex-col gap-4 p-4 pb-24 sm:p-8 md:gap-5 md:pb-8"
+        >
+            <HeroHeaderSkeleton />
+            <CardGridSkeleton :count="6" />
+        </div>
+        <div
+            v-else
             class="flex h-full flex-1 flex-col gap-4 overflow-x-auto p-4 pb-24 sm:p-8 md:gap-5 md:pb-8"
         >
             <!-- Header -->

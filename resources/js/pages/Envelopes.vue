@@ -16,7 +16,11 @@ import {
     Check,
 } from 'lucide-vue-next';
 import { ref, computed } from 'vue';
+import PageHeader from '@/components/PageHeader.vue';
 import SectionTabs from '@/components/SectionTabs.vue';
+import CardGridSkeleton from '@/components/Skeletons/CardGridSkeleton.vue';
+import HeroHeaderSkeleton from '@/components/Skeletons/HeroHeaderSkeleton.vue';
+import { usePageLoading } from '@/composables/usePageLoading';
 import { useToast } from '@/composables/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { billsTabs } from '@/lib/sectionTabs';
@@ -183,6 +187,8 @@ const doAllocate = () => {
 
 const getIcon = (icon: string | null) =>
     iconMap[icon || 'PiggyBank'] || PiggyBank;
+
+const { isLoading } = usePageLoading();
 </script>
 
 <template>
@@ -193,47 +199,28 @@ const getIcon = (icon: string | null) =>
         </div>
 
         <div
+            v-if="isLoading"
+            class="flex h-full flex-1 flex-col gap-4 p-4 pb-24 sm:p-8 md:gap-5 md:pb-8"
+        >
+            <HeroHeaderSkeleton />
+            <CardGridSkeleton :count="6" />
+        </div>
+        <div
+            v-else
             class="flex h-full flex-1 flex-col gap-4 overflow-x-auto p-4 pb-24 sm:p-8 md:gap-5 md:pb-8"
         >
             <!-- Header -->
-            <div
-                class="animate-fade-up stagger-1 relative overflow-hidden rounded-3xl border border-border/50 bg-card p-4 sm:p-5"
+            <PageHeader
+                eyebrow="Savings"
+                title="Savings"
+                accent="Envelopes"
+                :icon="PiggyBank"
+                action-label="New Envelope"
+                :action-icon="Plus"
+                @action="openAddForm"
             >
-                <div
-                    class="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center"
-                >
-                    <div class="flex-1">
-                        <div class="mb-1 flex items-center gap-2">
-                            <div
-                                class="rounded-lg bg-primary/10 p-1 text-primary"
-                            >
-                                <PiggyBank class="h-3.5 w-3.5" />
-                            </div>
-                            <span
-                                class="text-[10px] font-bold text-muted-foreground/80"
-                                >Savings</span
-                            >
-                        </div>
-                        <h1
-                            class="font-display text-xl font-semibold sm:text-2xl"
-                        >
-                            Savings <span class="text-primary">Envelopes</span>
-                        </h1>
-                        <p
-                            class="mt-1 text-[11px] font-medium text-muted-foreground sm:text-xs"
-                        >
-                            Allocate money toward specific goals and track your
-                            progress
-                        </p>
-                    </div>
-                    <button
-                        @click="openAddForm"
-                        class="flex items-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-[10px] font-bold text-primary-foreground shadow-lg transition-colors hover:bg-primary/90"
-                    >
-                        <Plus class="h-3.5 w-3.5" /> New Envelope
-                    </button>
-                </div>
-            </div>
+                Allocate money toward specific goals and track your progress
+            </PageHeader>
 
             <!-- Summary Stats -->
             <div class="animate-fade-up stagger-2 grid grid-cols-3 gap-3">

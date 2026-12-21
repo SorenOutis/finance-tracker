@@ -11,6 +11,7 @@ import {
 } from 'lucide-vue-next';
 import { ref, onMounted } from 'vue';
 import OnboardingTour from '@/components/OnboardingTour.vue';
+import PageHeader from '@/components/PageHeader.vue';
 import PullToRefresh from '@/components/PullToRefresh.vue';
 import RecurringEntryModal from '@/components/RecurringEntryModal.vue';
 import SectionTabs from '@/components/SectionTabs.vue';
@@ -242,77 +243,36 @@ const refreshBills = () => {
                 class="flex h-full flex-1 flex-col gap-4 overflow-x-auto p-4 pb-24 sm:p-8 md:gap-5 md:pb-8"
             >
                 <!-- Header Section (Compact Hero) -->
-                <div
-                    :class="[
-                        'animate-fade-up stagger-1 tour-bills-hero relative mb-1.5 overflow-hidden rounded-3xl border border-border/50 bg-card p-4 sm:mb-2 sm:p-5',
-                        tour.highlightClass(1),
-                    ]"
+                <PageHeader
+                    eyebrow="Recurring"
+                    title="My"
+                    accent="Bills"
+                    :icon="CalendarClock"
+                    action-label="Add Bill"
+                    :action-icon="Plus"
+                    :class="['tour-bills-hero', tour.highlightClass(1)]"
+                    @action="showAddModal = true"
                 >
-                    <!-- Background abstract shapes -->
-
-                    <div
-                        class="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center"
-                    >
-                        <div class="flex-1">
-                            <div class="mb-1 flex items-center gap-2">
-                                <div
-                                    class="rounded-lg bg-primary/10 p-1 text-primary"
-                                >
-                                    <CalendarClock class="h-3.5 w-3.5" />
-                                </div>
-                                <span
-                                    class="font-sans text-[10px] font-bold text-muted-foreground/80"
-                                    >Recurring</span
-                                >
-                            </div>
-                            <h1
-                                class="font-display text-xl font-semibold text-foreground sm:text-2xl"
-                            >
-                                My <span class="text-primary">Bills</span>
-                            </h1>
-                            <p
-                                class="mt-1 max-w-xl text-[11px] leading-relaxed font-medium text-muted-foreground sm:text-xs"
-                            >
-                                You have
-                                <span class="font-bold text-foreground">{{
-                                    bills.filter(
-                                        (b) =>
-                                            b.type === 'expense' && b.is_active,
-                                    ).length
-                                }}</span>
-                                upcoming bills this month totaling
-                                <span class="font-bold text-foreground">{{
-                                    formatCurrency(
-                                        bills
-                                            .filter(
-                                                (b) =>
-                                                    b.type === 'expense' &&
-                                                    b.is_active &&
-                                                    b.frequency === 'monthly',
-                                            )
-                                            .reduce(
-                                                (acc, b) => acc + b.amount,
-                                                0,
-                                            ),
-                                    )
-                                }}</span
-                                >.
-                            </p>
-                        </div>
-
-                        <div class="flex flex-shrink-0 items-center gap-3">
-                            <button
-                                @click="showAddModal = true"
-                                class="group flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-lg transition-colors hover:bg-primary/90 active:scale-[0.98]"
-                            >
-                                <Plus
-                                    class="h-3.5 w-3.5 transition-transform group-hover:rotate-90"
-                                />
-                                Add Bill
-                            </button>
-                        </div>
-                    </div>
-                </div>
+                    You have
+                    <span class="font-bold text-foreground">{{
+                        bills.filter((b) => b.type === 'expense' && b.is_active)
+                            .length
+                    }}</span>
+                    upcoming bills this month totaling
+                    <span class="font-bold text-foreground">{{
+                        formatCurrency(
+                            bills
+                                .filter(
+                                    (b) =>
+                                        b.type === 'expense' &&
+                                        b.is_active &&
+                                        b.frequency === 'monthly',
+                                )
+                                .reduce((acc, b) => acc + b.amount, 0),
+                        )
+                    }}</span
+                    >.
+                </PageHeader>
 
                 <!-- Bills Grid -->
                 <div

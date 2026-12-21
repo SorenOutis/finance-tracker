@@ -9,7 +9,10 @@ import {
 } from 'lucide-vue-next';
 import { ref, computed } from 'vue';
 import SectionTabs from '@/components/SectionTabs.vue';
+import CardGridSkeleton from '@/components/Skeletons/CardGridSkeleton.vue';
+import HeroHeaderSkeleton from '@/components/Skeletons/HeroHeaderSkeleton.vue';
 import TransactionModal from '@/components/TransactionModal.vue';
+import { usePageLoading } from '@/composables/usePageLoading';
 import { useToast } from '@/composables/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { overviewTabs } from '@/lib/sectionTabs';
@@ -245,6 +248,8 @@ const addExpense = (data: any) => {
     expenseForm.account_id = data.account_id;
     expenseForm.post('/expenses', { preserveScroll: true, onSuccess });
 };
+
+const { isLoading } = usePageLoading();
 </script>
 
 <template>
@@ -255,6 +260,14 @@ const addExpense = (data: any) => {
         </div>
 
         <div
+            v-if="isLoading"
+            class="flex h-full flex-1 flex-col gap-4 p-4 pb-24 sm:gap-6 sm:p-8 md:pb-8"
+        >
+            <HeroHeaderSkeleton />
+            <CardGridSkeleton :count="6" />
+        </div>
+        <div
+            v-else
             class="flex h-full flex-1 flex-col gap-4 overflow-x-hidden p-4 pb-24 sm:gap-6 sm:p-8 md:pb-8"
         >
             <!-- Header -->
