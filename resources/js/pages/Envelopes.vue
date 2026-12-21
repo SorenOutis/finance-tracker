@@ -20,6 +20,7 @@ import PageHeader from '@/components/PageHeader.vue';
 import SectionTabs from '@/components/SectionTabs.vue';
 import CardGridSkeleton from '@/components/Skeletons/CardGridSkeleton.vue';
 import HeroHeaderSkeleton from '@/components/Skeletons/HeroHeaderSkeleton.vue';
+import { useFocusTrap } from '@/composables/useFocusTrap';
 import { usePageLoading } from '@/composables/usePageLoading';
 import { useToast } from '@/composables/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -120,6 +121,16 @@ const closeForm = () => {
     editingEnv.value = null;
     form.reset();
 };
+
+const formPanelRef = ref<HTMLElement | null>(null);
+const allocatePanelRef = ref<HTMLElement | null>(null);
+
+useFocusTrap(showForm, formPanelRef, closeForm);
+useFocusTrap(
+    showAllocate,
+    allocatePanelRef,
+    () => (showAllocate.value = false),
+);
 
 const saveEnvelope = () => {
     if (!form.name || !form.target_amount) return;
@@ -414,10 +425,15 @@ const { isLoading } = usePageLoading();
                 class="fixed inset-0 z-[51] flex items-center justify-center p-4"
             >
                 <div
+                    ref="formPanelRef"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="envelope-form-title"
+                    tabindex="-1"
                     class="w-full max-w-md rounded-2xl border border-border/40 bg-card p-5 shadow-2xl"
                 >
                     <div class="mb-4 flex items-center justify-between">
-                        <h3 class="text-sm font-bold">
+                        <h3 id="envelope-form-title" class="text-sm font-bold">
                             {{ editingEnv ? 'Edit Envelope' : 'New Envelope' }}
                         </h3>
                         <button
@@ -565,10 +581,15 @@ const { isLoading } = usePageLoading();
                 class="fixed inset-0 z-[51] flex items-center justify-center p-4"
             >
                 <div
+                    ref="allocatePanelRef"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="allocate-form-title"
+                    tabindex="-1"
                     class="w-full max-w-sm rounded-2xl border border-border/40 bg-card p-5 shadow-2xl"
                 >
                     <div class="mb-4 flex items-center justify-between">
-                        <h3 class="text-sm font-bold">
+                        <h3 id="allocate-form-title" class="text-sm font-bold">
                             Add to "{{ allocateEnv.name }}"
                         </h3>
                         <button

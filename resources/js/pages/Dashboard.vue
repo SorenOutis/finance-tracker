@@ -43,6 +43,7 @@ import {
     DialogFooter,
 } from '@/components/ui/dialog';
 import { useChartDefaults } from '@/composables/useChartDefaults';
+import { useFocusTrap } from '@/composables/useFocusTrap';
 import { useNumberAnimation } from '@/composables/useNumberAnimation';
 import { usePageLoading } from '@/composables/usePageLoading';
 import { useToast } from '@/composables/useToast';
@@ -403,6 +404,15 @@ if (expenseModalIntent.value) {
 }
 const showBudgetModal = ref(false);
 const showGoalModal = ref(false);
+const budgetModalRef = ref<HTMLElement | null>(null);
+const goalModalRef = ref<HTMLElement | null>(null);
+
+useFocusTrap(
+    showBudgetModal,
+    budgetModalRef,
+    () => (showBudgetModal.value = false),
+);
+useFocusTrap(showGoalModal, goalModalRef, () => (showGoalModal.value = false));
 const showOnboarding = ref(false);
 const onboardingStep = ref(1);
 const totalOnboardingSteps = 5;
@@ -2656,13 +2666,21 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
                     enter-to-class="opacity-100 scale-100 translate-y-0"
                 >
                     <div
+                        ref="budgetModalRef"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="budget-modal-title"
+                        tabindex="-1"
                         class="surface-elevated mx-4 max-h-[90vh] w-full max-w-sm overflow-y-auto rounded-2xl p-4"
                     >
                         <div class="mb-3 flex items-center gap-2">
                             <div class="rounded-lg bg-primary/10 p-1.5">
                                 <Target class="h-4 w-4 text-primary" />
                             </div>
-                            <h3 class="text-lg font-bold">
+                            <h3
+                                id="budget-modal-title"
+                                class="text-lg font-bold"
+                            >
                                 Set Monthly Budget
                             </h3>
                         </div>
@@ -2718,13 +2736,18 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
                     enter-to-class="opacity-100 scale-100 translate-y-0"
                 >
                     <div
+                        ref="goalModalRef"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="goal-modal-title"
+                        tabindex="-1"
                         class="surface-elevated mx-4 max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl p-4"
                     >
                         <div class="mb-3 flex items-center gap-2">
                             <div class="rounded-lg bg-primary/10 p-1.5">
                                 <Zap class="h-4 w-4 text-primary" />
                             </div>
-                            <h3 class="text-lg font-bold">
+                            <h3 id="goal-modal-title" class="text-lg font-bold">
                                 Add Financial Goal
                             </h3>
                         </div>

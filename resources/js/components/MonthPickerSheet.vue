@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ChevronLeft, ChevronRight, Calendar, X } from 'lucide-vue-next';
 import { ref, computed, watch } from 'vue';
+import { useFocusTrap } from '@/composables/useFocusTrap';
 import { useHaptic } from '@/composables/useHaptic';
 
 const props = defineProps<{
@@ -95,6 +96,13 @@ const close = () => {
     emit('update:open', false);
 };
 
+const panelRef = ref<HTMLElement | null>(null);
+useFocusTrap(
+    computed(() => props.open),
+    panelRef,
+    close,
+);
+
 // Check if a month is "current" (today's month)
 const currentYear = new Date().getFullYear();
 const currentMonth = new Date().getMonth();
@@ -133,6 +141,11 @@ const isCurrentMonth = (year: number, monthIndex: number) => {
         >
             <div
                 v-if="open"
+                ref="panelRef"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Select month"
+                tabindex="-1"
                 class="fixed right-0 bottom-0 left-0 z-50 mx-auto w-full max-w-lg rounded-t-[24px] border border-border/40 bg-background shadow-2xl md:top-1/2 md:bottom-auto md:max-w-md md:-translate-y-1/2 md:rounded-[24px]"
                 style="padding-bottom: max(1rem, env(safe-area-inset-bottom))"
             >

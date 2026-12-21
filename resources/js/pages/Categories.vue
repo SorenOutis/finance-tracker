@@ -31,6 +31,7 @@ import {
 import { ref, computed } from 'vue';
 import CardGridSkeleton from '@/components/Skeletons/CardGridSkeleton.vue';
 import HeroHeaderSkeleton from '@/components/Skeletons/HeroHeaderSkeleton.vue';
+import { useFocusTrap } from '@/composables/useFocusTrap';
 import { usePageLoading } from '@/composables/usePageLoading';
 import { useToast } from '@/composables/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -95,6 +96,10 @@ const closeForm = () => {
     editingCat.value = null;
     form.reset();
 };
+
+const formPanelRef = ref<HTMLElement | null>(null);
+
+useFocusTrap(showForm, formPanelRef, closeForm);
 
 const saveCategory = () => {
     if (!form.name.trim()) return;
@@ -395,10 +400,15 @@ const { isLoading } = usePageLoading();
                 class="fixed inset-0 z-[51] flex items-center justify-center p-4"
             >
                 <div
+                    ref="formPanelRef"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="category-form-title"
+                    tabindex="-1"
                     class="w-full max-w-md rounded-2xl border border-border/40 bg-card p-5 shadow-2xl"
                 >
                     <div class="mb-4 flex items-center justify-between">
-                        <h3 class="text-sm font-bold">
+                        <h3 id="category-form-title" class="text-sm font-bold">
                             {{ editingCat ? 'Edit Category' : 'Add Category' }}
                         </h3>
                         <button
