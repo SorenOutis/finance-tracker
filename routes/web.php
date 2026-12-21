@@ -1,17 +1,12 @@
 <?php
 
-use App\Http\Controllers\Auth\GoogleAuthenticationController;
+use App\Http\Controllers\Auth\SocialAuthenticationController;
 use App\Http\Controllers\OnboardingController;
 use Illuminate\Support\Facades\Route;
-use Laravel\Fortify\Features;
 
-Route::inertia('/', 'Welcome', [
-    'canRegister' => Features::enabled(Features::registration()),
-])->name('home');
+Route::inertia('/', 'Welcome')->name('home');
 
-Route::inertia('/pricing', 'Pricing', [
-    'canRegister' => Features::enabled(Features::registration()),
-])->name('pricing');
+Route::inertia('/pricing', 'Pricing')->name('pricing');
 
 Route::inertia('/privacy', 'PrivacyPolicy')->name('privacy');
 
@@ -28,14 +23,14 @@ Route::get('/robots.txt', [
 ])->name('robots');
 
 Route::middleware('guest')->group(function () {
-    Route::get('auth/google', [GoogleAuthenticationController::class, 'redirectForLogin'])
-        ->name('google.login');
-    Route::post('auth/google/register', [GoogleAuthenticationController::class, 'redirectForRegistration'])
-        ->middleware('throttle:registration')
-        ->name('google.register');
-    Route::get('auth/google/callback', [GoogleAuthenticationController::class, 'callback'])
+    Route::get('auth/{provider}/redirect', [SocialAuthenticationController::class, 'redirect'])
+        ->whereIn('provider', ['google', 'github'])
+        ->middleware('throttle:30,1')
+        ->name('social.redirect');
+    Route::get('auth/{provider}/callback', [SocialAuthenticationController::class, 'callback'])
+        ->whereIn('provider', ['google', 'github'])
         ->middleware('throttle:10,1')
-        ->name('google.callback');
+        ->name('social.callback');
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {

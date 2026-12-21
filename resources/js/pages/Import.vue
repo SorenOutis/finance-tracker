@@ -199,9 +199,7 @@ const resetImport = () => {
                             >Data Import</span
                         >
                     </div>
-                    <h1
-                        class="font-display text-xl font-semibold sm:text-2xl"
-                    >
+                    <h1 class="font-display text-xl font-semibold sm:text-2xl">
                         Import <span class="text-primary">Transactions</span>
                     </h1>
                     <p
@@ -268,14 +266,14 @@ const resetImport = () => {
                     </p>
 
                     <label
-                        class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-[10px] font-bold text-primary-foreground shadow-lg transition-colors hover:bg-primary/90"
+                        class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-[10px] font-bold text-primary-foreground shadow-lg transition-colors focus-within:ring-2 focus-within:ring-primary/50 focus-within:ring-offset-2 hover:bg-primary/90"
                     >
                         <Upload class="h-3.5 w-3.5" /> Choose File
                         <input
                             type="file"
                             accept=".csv,.txt,.ofx,.qfx"
                             @change="handleFileSelect"
-                            class="hidden"
+                            class="sr-only"
                         />
                     </label>
 

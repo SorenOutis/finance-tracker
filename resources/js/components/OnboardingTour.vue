@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { X } from 'lucide-vue-next';
+import { onBeforeUnmount, onMounted } from 'vue';
 
 interface OnboardingStep {
     title: string;
@@ -7,7 +8,7 @@ interface OnboardingStep {
     targetClass?: string;
 }
 
-defineProps<{
+const props = defineProps<{
     show: boolean;
     step: number;
     total: number;
@@ -21,6 +22,15 @@ const emit = defineEmits<{
     prev: [];
     close: [];
 }>();
+
+const handleKeydown = (event: KeyboardEvent) => {
+    if (event.key === 'Escape' && props.show) {
+        emit('close');
+    }
+};
+
+onMounted(() => window.addEventListener('keydown', handleKeydown));
+onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown));
 </script>
 
 <template>
@@ -33,7 +43,7 @@ const emit = defineEmits<{
     >
         <div
             v-if="show && step > 0"
-            class="fixed inset-0 bg-black/80 backdrop-blur-[2px] z-[50] pointer-events-auto"
+            class="pointer-events-auto fixed inset-0 z-[50] bg-black/80 backdrop-blur-[2px]"
             @click="emit('close')"
         ></div>
     </Transition>
@@ -42,63 +52,75 @@ const emit = defineEmits<{
     <Teleport to="body">
         <Transition
             enter-active-class="transition duration-300 ease-out"
-            enter-from-class="opacity-0 scale-95"
+            enter-from-class="scale-95 opacity-0"
             leave-active-class="transition duration-200 ease-in"
-            leave-to-class="opacity-0 scale-95"
+            leave-to-class="scale-95 opacity-0"
         >
             <div
                 v-if="show"
                 :style="tooltipStyle"
-                class="fixed z-[200] w-full transition-colors duration-500 ease-in-out px-6 sm:px-0"
+                class="fixed z-[200] w-full px-6 transition-colors duration-500 ease-in-out sm:px-0"
             >
                 <div
-                    class="bg-card text-foreground shadow-lg rounded-xl overflow-visible mx-auto relative p-6 max-w-full"
+                    class="relative mx-auto max-w-full overflow-visible rounded-xl bg-card p-6 text-foreground shadow-lg"
                 >
                     <!-- Arrow/Beak -->
                     <div
                         v-if="step !== 1 && step !== total"
                         :class="[
-                            'absolute left-1/2 -translate-x-1/2 w-4 h-4 bg-card rotate-45 transition-colors duration-500',
+                            'absolute left-1/2 h-4 w-4 -translate-x-1/2 rotate-45 bg-card transition-colors duration-500',
                             tooltipSide === 'top' ? '-top-2' : '-bottom-2',
                         ]"
                     ></div>
 
                     <!-- Close button -->
                     <button
+                        type="button"
+                        aria-label="Close tour"
                         @click="emit('close')"
-                        class="absolute top-4 right-4 text-muted-foreground hover:text-foreground transition-colors"
+                        class="absolute top-4 right-4 text-muted-foreground transition-colors hover:text-foreground"
                     >
-                        <X class="w-4 h-4" />
+                        <X class="h-4 w-4" />
                     </button>
 
                     <div class="text-left">
                         <div class="animate-fade-up">
-                            <h2 class="text-xl font-bold mb-2 pr-6">
+                            <h2 class="mb-2 pr-6 text-xl font-bold">
                                 {{ currentStep.title }}
                             </h2>
-                            <p class="text-sm text-muted-foreground leading-relaxed">
+                            <p
+                                class="text-sm leading-relaxed text-muted-foreground"
+                            >
                                 {{ currentStep.description }}
                             </p>
                         </div>
 
                         <div class="mt-8 flex items-center justify-between">
-                            <span class="text-xs font-bold text-muted-foreground">
+                            <span
+                                class="text-xs font-bold text-muted-foreground"
+                            >
                                 {{ step }} of {{ total }}
                             </span>
 
                             <div class="flex gap-2">
                                 <button
                                     v-if="step > 1"
+                                    type="button"
                                     @click="emit('prev')"
-                                    class="px-4 py-2 rounded-lg border border-border text-xs font-bold hover:bg-muted transition-colors"
+                                    class="rounded-lg border border-border px-4 py-2 text-xs font-bold transition-colors hover:bg-muted"
                                 >
                                     ← Previous
                                 </button>
                                 <button
+                                    type="button"
                                     @click="emit('next')"
-                                    class="px-6 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-bold hover:bg-primary/90 transition-colors border-none"
+                                    class="rounded-lg border-none bg-primary px-6 py-2 text-xs font-bold text-primary-foreground transition-colors hover:bg-primary/90"
                                 >
-                                    {{ step === total ? 'Get Started' : 'Next →' }}
+                                    {{
+                                        step === total
+                                            ? 'Get Started'
+                                            : 'Next →'
+                                    }}
                                 </button>
                             </div>
                         </div>

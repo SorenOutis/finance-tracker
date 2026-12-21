@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { usePage } from '@inertiajs/vue3';
-import { useStorage } from '@vueuse/core';
 import { Chart as ChartJS, registerables } from 'chart.js';
 import gsap from 'gsap';
 import {
@@ -219,8 +217,6 @@ const categoryBarColors = [
 ];
 
 // Onboarding
-const page = usePage();
-const seenTour = useStorage('seen-tour-analytics', false, sessionStorage);
 const tour = useOnboarding([
     {
         title: 'Financial Analytics',
@@ -239,16 +235,10 @@ const tour = useOnboarding([
         description:
             'See where your money is going with category breakdowns and top spending analysis.',
     },
-]);
+], 'seen-tour-analytics', 600);
 
 onMounted(() => {
-    // Start onboarding after charts render
-    if (!seenTour.value && !(page.props.auth?.user as any)?.is_onboarded) {
-        setTimeout(() => {
-            tour.showOnboarding.value = true;
-            setTimeout(tour.updateTooltipPosition, 300);
-        }, 600);
-    }
+    tour.startIfUnseen();
 
     gsap.from('.animate-bar-fill', {
         scaleX: 0,

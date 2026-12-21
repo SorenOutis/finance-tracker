@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, useForm } from '@inertiajs/vue3';
+import { Head, useForm, usePage } from '@inertiajs/vue3';
 import { router } from '@inertiajs/vue3';
 import { useStorage } from '@vueuse/core';
 import { Chart as ChartJS, registerables } from 'chart.js';
@@ -32,7 +32,6 @@ import { Line as LineChart } from 'vue-chartjs';
 import MonthPickerSheet from '@/components/MonthPickerSheet.vue';
 import PullToRefresh from '@/components/PullToRefresh.vue';
 import RecurringEntryModal from '@/components/RecurringEntryModal.vue';
-import SectionTabs from '@/components/SectionTabs.vue';
 import DashboardSkeleton from '@/components/Skeletons/DashboardSkeleton.vue';
 import TransactionModal from '@/components/TransactionModal.vue';
 import {
@@ -48,10 +47,10 @@ import { useNumberAnimation } from '@/composables/useNumberAnimation';
 import { usePageLoading } from '@/composables/usePageLoading';
 import { useToast } from '@/composables/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { overviewTabs } from '@/lib/sectionTabs';
 import { dashboard as dashboardRoute } from '@/routes';
 import type { BreadcrumbItem } from '@/types';
 import { formatCurrency } from '@/utils/currency';
+import { formatDateOnly } from '@/utils/date';
 
 ChartJS.register(...registerables);
 
@@ -172,6 +171,11 @@ interface Props {
 }
 
 const props = defineProps<Props>();
+const page = usePage();
+const justOnboarded = computed(
+    () => page.props.flash?.onboarding_completed === true,
+);
+const tourSeen = useStorage('seen-tour-dashboard', false);
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Dashboard', href: dashboardRoute() },
 ];
@@ -354,9 +358,7 @@ const sparkOpts = computed(() => ({
     plugins: {
         legend: { display: false },
         tooltip: {
-            backgroundColor: isDark.value
-                ? '#161a18'
-                : '#0f6b52',
+            backgroundColor: isDark.value ? '#161a18' : '#0f6b52',
             titleColor: '#eef1ed',
             bodyColor: '#eef1ed',
             borderColor: isDark.value ? '#2a312d' : '#dfe2dc',
@@ -396,6 +398,9 @@ const tooltipStyle = ref<Record<string, string>>({
     top: '50%',
     left: '50%',
     transform: 'translate(-50%, -50%)',
+    width: 'calc(100vw - 48px)',
+    maxWidth: '400px',
+    position: 'fixed',
 });
 const tooltipSide = ref<'top' | 'bottom'>('bottom');
 
@@ -407,6 +412,9 @@ const updateTooltipPosition = () => {
             top: '50%',
             left: '50%',
             transform: 'translate(-50%, -50%)',
+            width: 'calc(100vw - 48px)',
+            maxWidth: '400px',
+            position: 'fixed',
         };
         tooltipSide.value = 'bottom';
         return;
@@ -437,19 +445,9 @@ const updateTooltipPosition = () => {
 };
 
 const completeOnboarding = () => {
-    const routeFunc = (window as any).route;
-    const url = routeFunc
-        ? routeFunc('onboarding.complete')
-        : '/onboarding/complete';
-    router.post(
-        url,
-        {},
-        {
-            onSuccess: () => {
-                showOnboarding.value = false;
-            },
-        },
-    );
+    showOnboarding.value = false;
+    onboardingStep.value = 1;
+    tourSeen.value = true;
 };
 
 const nextOnboardingStep = () => {
@@ -479,6 +477,11 @@ watch(onboardingStep, (newStep) => {
 });
 
 const handleDashboardResize = () => updateTooltipPosition();
+const handleDashboardKeydown = (event: KeyboardEvent) => {
+    if (event.key === 'Escape' && showOnboarding.value) {
+        completeOnboarding();
+    }
+};
 let handleDashboardScroll: (() => void) | null = null;
 
 onMounted(() => {
@@ -508,9 +511,16 @@ onMounted(() => {
         }
     };
     window.addEventListener('scroll', handleDashboardScroll, { passive: true });
+    window.addEventListener('keydown', handleDashboardKeydown);
 
-    // Sequence: Show onboarding only if welcome modal is closed and user is not onboarded
-    if (!showWelcomeModal.value && !props.user.is_onboarded) {
+    // Freshly onboarded users go straight into the guided tour.
+    if (justOnboarded.value) {
+        showWelcomeModal.value = false;
+        onboardingStep.value = 1;
+        showOnboarding.value = true;
+        setTimeout(updateTooltipPosition, 400);
+    } else if (!tourSeen.value && !showWelcomeModal.value) {
+        onboardingStep.value = 1;
         showOnboarding.value = true;
         updateTooltipPosition();
     }
@@ -518,6 +528,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
     window.removeEventListener('resize', handleDashboardResize);
+    window.removeEventListener('keydown', handleDashboardKeydown);
     if (handleDashboardScroll) {
         window.removeEventListener('scroll', handleDashboardScroll);
     }
@@ -525,10 +536,9 @@ onBeforeUnmount(() => {
 
 const startOnboardingFromWelcome = () => {
     showWelcomeModal.value = false;
-    if (!props.user.is_onboarded) {
-        showOnboarding.value = true;
-        setTimeout(updateTooltipPosition, 300);
-    }
+    onboardingStep.value = 1;
+    showOnboarding.value = true;
+    setTimeout(updateTooltipPosition, 300);
 };
 
 const highlightClass = (targetStep: number) => {
@@ -537,11 +547,7 @@ const highlightClass = (targetStep: number) => {
 };
 
 // Remove getTooltipPosition computed as we now use tooltipStyle
-const showWelcomeModal = useStorage(
-    'show-welcome-modal-v1',
-    true,
-    sessionStorage,
-);
+const showWelcomeModal = useStorage('show-welcome-modal-v1', true);
 const showRecurringModal = ref(false);
 const showMonthPicker = ref(false);
 
@@ -550,7 +556,6 @@ const sectionStates = useStorage('dash-sections', {
     wallets: false,
     incomes: false,
     bills: false,
-    transactions: false,
     spending: false,
     budget: false,
     categories: false,
@@ -595,7 +600,8 @@ const walletDefColors: Record<string, string> = {
     crypto: '#55605b',
     other: '#0f6b52',
 };
-const walletGradient = (type: string, color: string | null) => color || walletDefColors[type] || '#0f6b52';
+const walletGradient = (type: string, color: string | null) =>
+    color || walletDefColors[type] || '#0f6b52';
 const simpleGradient = (color: string | null, def: string) => color || def;
 const walletIcon = (type: string) =>
     ({
@@ -705,6 +711,7 @@ const addGoal = () => {
     });
 };
 const deleteGoal = (id: number) => {
+    if (!confirm('Delete this financial goal?')) return;
     router.delete(`/financial-goals/${id}`, {
         preserveScroll: true,
         onSuccess: () => {
@@ -739,6 +746,7 @@ const addRecurring = (data: any) => {
     });
 };
 const deleteEntry = (id: number, type: 'income' | 'expense') => {
+    if (!confirm(`Delete this ${type}?`)) return;
     router.delete(`/${type}s/${id}`, {
         preserveScroll: true,
         onSuccess: () => {
@@ -797,27 +805,38 @@ const budgetUsedPct = computed(() =>
           )
         : 0,
 );
+const budgetRemaining = computed(() =>
+    props.budget
+        ? props.budget.monthly_limit - props.dashboard.totalExpense
+        : 0,
+);
+const daysLeftInMonth = computed(() => {
+    const date = currentMonth.value;
+    const today = new Date();
+    const isCurrentMonth =
+        date.getFullYear() === today.getFullYear() &&
+        date.getMonth() === today.getMonth();
+    const lastDay = new Date(
+        date.getFullYear(),
+        date.getMonth() + 1,
+        0,
+    ).getDate();
 
-const formatDate = (dateStr: string) => {
-    if (!dateStr) return '';
-    return new Date(dateStr).toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-    });
-};
+    return Math.max(
+        1,
+        lastDay - (isCurrentMonth ? today.getDate() : date.getDate()),
+    );
+});
+const safeToSpendPerDay = computed(
+    () => Math.max(0, budgetRemaining.value) / daysLeftInMonth.value,
+);
 
+const formatDate = (dateStr: string) => formatDateOnly(dateStr);
 </script>
 
 <template>
     <Head title="Dashboard" />
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="px-4 pt-4 sm:px-8 sm:pt-6">
-            <SectionTabs
-                :tabs="overviewTabs"
-            />
-        </div>
-
         <template v-if="isLoading">
             <DashboardSkeleton />
         </template>
@@ -884,9 +903,7 @@ const formatDate = (dateStr: string) => {
                                         v-if="onboardingStep === 1"
                                         class="animate-fade-up"
                                     >
-                                        <h2
-                                            class="mb-2 pr-6 text-xl font-bold"
-                                        >
+                                        <h2 class="mb-2 pr-6 text-xl font-bold">
                                             Welcome to Dashboard
                                         </h2>
                                         <p
@@ -902,9 +919,7 @@ const formatDate = (dateStr: string) => {
                                         v-if="onboardingStep === 2"
                                         class="animate-fade-up"
                                     >
-                                        <h2
-                                            class="mb-2 pr-6 text-xl font-bold"
-                                        >
+                                        <h2 class="mb-2 pr-6 text-xl font-bold">
                                             Live Stats
                                         </h2>
                                         <p
@@ -920,9 +935,7 @@ const formatDate = (dateStr: string) => {
                                         v-if="onboardingStep === 3"
                                         class="animate-fade-up"
                                     >
-                                        <h2
-                                            class="mb-2 pr-6 text-xl font-bold"
-                                        >
+                                        <h2 class="mb-2 pr-6 text-xl font-bold">
                                             Account Wallets
                                         </h2>
                                         <p
@@ -938,9 +951,7 @@ const formatDate = (dateStr: string) => {
                                         v-if="onboardingStep === 4"
                                         class="animate-fade-up"
                                     >
-                                        <h2
-                                            class="mb-2 pr-6 text-xl font-bold"
-                                        >
+                                        <h2 class="mb-2 pr-6 text-xl font-bold">
                                             Health Score
                                         </h2>
                                         <p
@@ -956,9 +967,7 @@ const formatDate = (dateStr: string) => {
                                         v-if="onboardingStep === 5"
                                         class="animate-fade-up"
                                     >
-                                        <h2
-                                            class="mb-2 pr-6 text-xl font-bold"
-                                        >
+                                        <h2 class="mb-2 pr-6 text-xl font-bold">
                                             You're All Set!
                                         </h2>
                                         <p
@@ -1027,9 +1036,9 @@ const formatDate = (dateStr: string) => {
                             </div>
                             <h1
                                 class="font-display text-xl font-semibold text-foreground sm:text-2xl"
-                                >
-                                    Finances overview
-                                </h1>
+                            >
+                                Finances overview
+                            </h1>
                             <p
                                 class="mt-1 max-w-xl text-[11px] leading-relaxed font-medium text-muted-foreground sm:text-xs"
                             >
@@ -1051,12 +1060,28 @@ const formatDate = (dateStr: string) => {
                                 >
                                 of your income.
                             </p>
+                            <div class="mt-3 flex items-center gap-2">
+                                <button
+                                    type="button"
+                                    @click="showExpenseModal = true"
+                                    class="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 active:scale-[0.98]"
+                                >
+                                    <Plus class="h-3.5 w-3.5" />
+                                    Add Expense
+                                </button>
+                                <button
+                                    type="button"
+                                    @click="showIncomeModal = true"
+                                    class="inline-flex items-center gap-1.5 rounded-xl border border-border/60 bg-card px-3.5 py-2 text-xs font-bold text-foreground transition-colors hover:border-primary/40 hover:text-primary active:scale-[0.98]"
+                                >
+                                    <ArrowDownRight class="h-3.5 w-3.5" />
+                                    Add Income
+                                </button>
+                            </div>
                         </div>
 
                         <!-- Integrated Tip/Insight - Smaller & Horizontal -->
-                        <div
-                            class="w-full flex-shrink-0 sm:w-auto sm:max-w-60"
-                        >
+                        <div class="w-full flex-shrink-0 sm:w-auto sm:max-w-60">
                             <div
                                 class="group relative cursor-default overflow-hidden rounded-xl border border-border/40 bg-muted/30 p-2.5 transition-colors hover:border-primary/30 hover:bg-card"
                             >
@@ -1539,57 +1564,10 @@ const formatDate = (dateStr: string) => {
                 </div>
 
                 <!-- Transaction Chips + Income vs Expense Bar -->
-                <div
-                    class="animate-fade-up stagger-5 mt-1 grid gap-2.5 md:grid-cols-2"
-                >
-                    <button
-                        @click="toggleSection('transactions')"
-                        class="group col-span-full mb-1 flex w-full items-center justify-between px-1 md:hidden"
-                    >
-                        <p
-                            class="font-sans text-[9px] font-bold text-muted-foreground/80 sm:text-[10px]"
-                        >
-                            Transactions
-                        </p>
-                        <ChevronDown
-                            class="h-3.5 w-3.5 text-muted-foreground/50 transition-transform duration-200"
-                            :class="
-                                sectionStates.transactions ? 'rotate-180' : ''
-                            "
-                        />
-                    </button>
-                    <!-- Transaction Stats Chips (Pills layout) -->
-                    <div
-                        class="flex flex-wrap items-center justify-center gap-1.5 rounded-2xl border border-border/40 bg-card/20 p-3.5 sm:rounded-[20px] sm:p-4"
-                    >
-                        <span
-                            class="py-0.8 inline-flex items-center gap-1 rounded-full border border-border/30 bg-card/40 px-2.5 text-[10px] font-bold text-muted-foreground transition-colors sm:text-[11px]"
-                        >
-                            <Activity class="h-2.5 w-2.5 sm:h-3 sm:w-3" />
-                            {{ transactionStats.total }} transactions
-                        </span>
-                        <span
-                            class="py-0.8 inline-flex items-center gap-1 rounded-full border border-border/30 bg-card/40 px-2.5 text-[10px] font-bold text-foreground sm:text-[11px]"
-                        >
-                            {{ transactionStats.incomeCount }} income
-                        </span>
-                        <span
-                            class="py-0.8 inline-flex items-center gap-1 rounded-full border border-border/30 bg-card/40 px-2.5 text-[10px] font-bold text-foreground sm:text-[11px]"
-                        >
-                            {{ transactionStats.expenseCount }} expenses
-                        </span>
-                        <span
-                            v-if="transactionStats.avgExpense > 0"
-                            class="py-0.8 inline-flex items-center gap-1 rounded-full border border-border/30 bg-card/40 px-2.5 text-[10px] font-bold text-muted-foreground/80 sm:text-[11px]"
-                        >
-                            Avg
-                            {{ formatCurrency(transactionStats.avgExpense) }}
-                        </span>
-                    </div>
-
+                <div class="animate-fade-up stagger-5 mt-1 grid gap-2.5">
                     <!-- Income vs Expense Comparison Bar -->
                     <div
-                        class="surface-card rounded-2xl p-3.5 sm:rounded-[20px] sm:p-4"
+                        class="surface-card rounded-2xl p-4 sm:rounded-[20px] sm:p-5"
                     >
                         <p
                             class="mb-1.5 font-sans text-[8px] font-semibold text-muted-foreground sm:text-[9px]"
@@ -1633,7 +1611,6 @@ const formatDate = (dateStr: string) => {
 
                 <!-- Rings Row: Savings + Health + Year Progress -->
                 <div
-                    v-show="!sectionStates.transactions"
                     :class="[
                         'animate-fade-up stagger-5 grid grid-cols-2 gap-2.5 px-1 lg:grid-cols-3',
                         showOnboarding && onboardingStep === 4
@@ -1684,7 +1661,7 @@ const formatDate = (dateStr: string) => {
                                 class="absolute inset-0 flex items-center justify-center"
                             >
                                 <span
-                                    class="font-mono text-base font-bolder sm:text-lg"
+                                    class="font-bolder font-mono text-base sm:text-lg"
                                     :class="
                                         savingsRate >= 0
                                             ? 'text-fin-gain'
@@ -1749,7 +1726,7 @@ const formatDate = (dateStr: string) => {
                                 class="absolute inset-0 flex items-center justify-center"
                             >
                                 <span
-                                    class="font-mono text-base font-bolder sm:text-lg"
+                                    class="font-bolder font-mono text-base sm:text-lg"
                                     >{{ animatedHS.toFixed(0) }}</span
                                 >
                             </div>
@@ -1835,7 +1812,6 @@ const formatDate = (dateStr: string) => {
 
                 <!-- Sparkline + Top Expense + Streak -->
                 <div
-                    v-show="!sectionStates.transactions"
                     class="animate-fade-up stagger-5 grid gap-2.5 px-1 md:grid-cols-3"
                 >
                     <!-- Daily Spending Sparkline -->
@@ -1950,35 +1926,47 @@ const formatDate = (dateStr: string) => {
                     </div>
                 </div>
 
-                <!-- Budget Tracker -->
+                <!-- Monthly Budget -->
                 <div
-                    v-if="budget"
-                    class="surface-card premium-hover animate-fade-up stagger-5 rounded-2xl p-3.5 sm:rounded-[20px] sm:p-4"
+                    class="surface-card premium-hover animate-fade-up stagger-5 rounded-2xl p-4 sm:rounded-[20px] sm:p-5"
                 >
-                    <button
-                        @click="toggleSection('budget')"
-                        class="group mb-2 flex w-full items-center justify-between"
-                    >
-                        <div class="flex items-center gap-1.5">
-                            <Target
-                                class="h-3 w-3 text-primary sm:h-3.5 sm:w-3.5"
-                            />
-                            <p
-                                class="font-sans text-[9px] font-semibold text-muted-foreground sm:text-[10px]"
-                            >
-                                Monthly Budget
-                            </p>
+                    <div class="mb-3 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="rounded-lg bg-primary/10 p-1.5">
+                                <Target class="h-4 w-4 text-primary" />
+                            </span>
+                            <div>
+                                <h2
+                                    class="font-display text-sm font-bold text-foreground"
+                                >
+                                    Monthly budget
+                                </h2>
+                                <p class="text-[10px] text-muted-foreground">
+                                    {{ fmtMonthYear(currentMonth) }}
+                                </p>
+                            </div>
                         </div>
-                        <ChevronDown
-                            class="h-3.5 w-3.5 text-muted-foreground/50 transition-transform duration-200"
-                            :class="sectionStates.budget ? 'rotate-180' : ''"
-                        />
-                    </button>
-                    <div v-show="!sectionStates.budget" class="space-y-2">
-                        <div class="flex items-center justify-between">
+                        <button
+                            v-if="budget"
+                            type="button"
+                            @click="showBudgetModal = true"
+                            class="text-xs font-semibold text-primary hover:underline"
+                        >
+                            Edit
+                        </button>
+                    </div>
+
+                    <template v-if="budget">
+                        <div class="mb-2 flex items-center justify-between">
+                            <p
+                                class="font-mono text-xs text-muted-foreground sm:text-[13px]"
+                            >
+                                {{ formatCurrency(animatedExpense) }} of
+                                {{ formatCurrency(budget.monthly_limit) }}
+                            </p>
                             <span
                                 :class="[
-                                    'rounded-full px-1.5 py-0.5 text-[9px] font-bold sm:px-2 sm:text-[10px]',
+                                    'rounded-full px-2 py-0.5 text-[10px] font-bold',
                                     budgetUsedPct > 100
                                         ? 'bg-fin-loss/12 text-fin-loss'
                                         : budgetUsedPct > 80
@@ -1990,7 +1978,7 @@ const formatDate = (dateStr: string) => {
                             </span>
                         </div>
                         <div
-                            class="h-2 w-full overflow-hidden rounded-full bg-muted/30 sm:h-2.5"
+                            class="h-2.5 w-full overflow-hidden rounded-full bg-muted/30"
                         >
                             <div
                                 class="h-full rounded-full transition-colors duration-700"
@@ -2006,23 +1994,64 @@ const formatDate = (dateStr: string) => {
                                 }"
                             ></div>
                         </div>
-                        <div
-                            class="flex justify-between font-mono text-[9px] sm:text-[10px]"
-                        >
-                            <span class="text-muted-foreground"
-                                >{{
-                                    formatCurrency(animatedExpense)
-                                }}
-                                spent</span
+                        <div class="mt-3 grid grid-cols-2 gap-2">
+                            <div
+                                class="rounded-xl border border-border/40 bg-muted/20 p-2.5"
                             >
-                            <span class="font-semibold text-foreground"
-                                >{{
-                                    formatCurrency(budget.monthly_limit)
-                                }}
-                                limit</span
+                                <p
+                                    class="text-[10px] font-semibold text-muted-foreground"
+                                >
+                                    Left to spend
+                                </p>
+                                <p
+                                    class="font-mono text-base font-bold"
+                                    :class="
+                                        budgetRemaining >= 0
+                                            ? 'text-foreground'
+                                            : 'text-fin-loss'
+                                    "
+                                >
+                                    {{ formatCurrency(budgetRemaining) }}
+                                </p>
+                            </div>
+                            <div
+                                class="rounded-xl border border-border/40 bg-muted/20 p-2.5"
                             >
+                                <p
+                                    class="text-[10px] font-semibold text-muted-foreground"
+                                >
+                                    Safe to spend / day
+                                </p>
+                                <p
+                                    class="font-mono text-base font-bold text-foreground"
+                                >
+                                    {{ formatCurrency(safeToSpendPerDay) }}
+                                </p>
+                                <p class="text-[10px] text-muted-foreground">
+                                    {{ daysLeftInMonth }}
+                                    day{{ daysLeftInMonth === 1 ? '' : 's' }}
+                                    left
+                                </p>
+                            </div>
                         </div>
-                    </div>
+                    </template>
+
+                    <template v-else>
+                        <p
+                            class="text-xs leading-relaxed text-muted-foreground"
+                        >
+                            Set a monthly limit to see what is left and how much
+                            you can spend each day.
+                        </p>
+                        <button
+                            type="button"
+                            @click="showBudgetModal = true"
+                            class="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground transition-colors hover:bg-primary/90 active:scale-[0.98]"
+                        >
+                            <Plus class="h-3.5 w-3.5" />
+                            Set budget
+                        </button>
+                    </template>
                 </div>
 
                 <!-- Category Breakdown -->
@@ -2203,7 +2232,7 @@ const formatDate = (dateStr: string) => {
                                         v-if="goal.deadline"
                                         class="mt-0.5 text-[8px] text-muted-foreground sm:text-[9px]"
                                     >
-                                        Due {{ goal.deadline }}
+                                        Due {{ formatDateOnly(goal.deadline) }}
                                     </p>
                                 </div>
                             </div>
@@ -2230,10 +2259,20 @@ const formatDate = (dateStr: string) => {
                                 Recent Activity
                             </h2>
                         </div>
-                        <ChevronDown
-                            class="h-3.5 w-3.5 shrink-0 text-muted-foreground/50 transition-transform duration-200"
-                            :class="sectionStates.activity ? 'rotate-180' : ''"
-                        />
+                        <div class="flex items-center gap-2">
+                            <a
+                                href="/history"
+                                @click.stop
+                                class="text-[10px] font-semibold text-primary hover:underline"
+                                >View all</a
+                            >
+                            <ChevronDown
+                                class="h-3.5 w-3.5 shrink-0 text-muted-foreground/50 transition-transform duration-200"
+                                :class="
+                                    sectionStates.activity ? 'rotate-180' : ''
+                                "
+                            />
+                        </div>
                     </button>
                     <div
                         v-show="!sectionStates.activity"

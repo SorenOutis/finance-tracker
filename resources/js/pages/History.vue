@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
-import { usePage } from '@inertiajs/vue3';
-import { useStorage } from '@vueuse/core';
 import {
     Search,
     ArrowDownRight,
@@ -9,6 +7,7 @@ import {
     History as HistoryIcon,
     Trash2,
     Inbox,
+    Download,
 } from 'lucide-vue-next';
 import { ref, computed, watch, onMounted } from 'vue';
 import OnboardingTour from '@/components/OnboardingTour.vue';
@@ -153,8 +152,6 @@ const refreshHistory = () => {
 };
 
 // Onboarding
-const page = usePage();
-const seenTour = useStorage('seen-tour-history', false, sessionStorage);
 const tour = useOnboarding([
     {
         title: 'Transaction History',
@@ -173,13 +170,10 @@ const tour = useOnboarding([
         description:
             'Each entry shows the type, amount, category, and date. Swipe to delete or use the trash icon on desktop.',
     },
-]);
+], 'seen-tour-history');
 
 onMounted(() => {
-    if (!seenTour.value && !(page.props.auth?.user as any)?.is_onboarded) {
-        tour.showOnboarding.value = true;
-        setTimeout(tour.updateTooltipPosition, 300);
-    }
+    tour.startIfUnseen();
 });
 </script>
 
@@ -216,6 +210,15 @@ onMounted(() => {
                         Your <span class="text-primary">History</span>
                     </h1>
                 </div>
+                <a
+                    href="/export/csv"
+                    download
+                    title="Export this month's transactions as CSV"
+                    class="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-border/60 bg-card px-3.5 py-2 text-xs font-semibold text-foreground shadow-xs transition-colors hover:bg-muted"
+                >
+                    <Download class="h-3.5 w-3.5" />
+                    Export CSV
+                </a>
             </div>
 
             <!-- Stat strip -->

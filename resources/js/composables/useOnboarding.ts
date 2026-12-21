@@ -1,5 +1,5 @@
-import { router } from '@inertiajs/vue3';
-import { ref, computed, watch } from 'vue';
+import { useStorage } from '@vueuse/core';
+import { ref, computed, watch, onBeforeUnmount } from 'vue';
 
 export interface OnboardingStep {
     title: string;
@@ -8,59 +8,103 @@ export interface OnboardingStep {
     targetSelector?: string;
 }
 
-/** Manages step navigation, tooltip positioning, and highlight class generation for onboarding tours. */
-export function useOnboarding(steps: OnboardingStep[]) {
+/**
+ * Manages step navigation, tooltip positioning, highlight class generation,
+ * and one-time "seen" persistence for contextual page tours.
+ */
+export function useOnboarding(
+    steps: OnboardingStep[],
+    storageKey: string,
+    delay = 0,
+) {
+    const seen = useStorage(storageKey, false, localStorage);
     const showOnboarding = ref(false);
     const onboardingStep = ref(1);
     const totalSteps = steps.length;
 
-    const tooltipStyle = ref<Record<string, string>>({ top: '50%', left: '50%', transform: 'translate(-50%, -50%)' });
+    const tooltipStyle = ref<Record<string, string>>({
+        top: '50%',
+        left: '50%',
+        transform: 'translate(-50%, -50%)',
+        width: 'calc(100vw - 48px)',
+        maxWidth: '400px',
+        position: 'fixed',
+    });
     const tooltipSide = ref<'top' | 'bottom'>('bottom');
 
     const currentStep = computed(() => steps[onboardingStep.value - 1]);
+
+    const centerTooltip = () => {
+        tooltipStyle.value = {
+            top: '50%',
+            left: '50%',
+            transform: 'translate(-50%, -50%)',
+            width: 'calc(100vw - 48px)',
+            maxWidth: '400px',
+            position: 'fixed',
+        };
+        tooltipSide.value = 'bottom';
+    };
 
     /** Recompute tooltip position relative to the current step's target. Falls back to center if no target. */
     const updateTooltipPosition = () => {
         if (!showOnboarding.value) return;
 
         const step = steps[onboardingStep.value - 1];
-        if (!step?.targetSelector || onboardingStep.value === 1 || onboardingStep.value === totalSteps) {
-            tooltipStyle.value = { top: '50%', left: '50%', transform: 'translate(-50%, -50%)' };
-            tooltipSide.value = 'bottom';
+        if (
+            !step?.targetSelector ||
+            onboardingStep.value === 1 ||
+            onboardingStep.value === totalSteps
+        ) {
+            centerTooltip();
             return;
         }
 
         const target = document.querySelector(step.targetSelector);
-        if (target) {
-            const rect = target.getBoundingClientRect();
-            const isSmallScreen = window.innerWidth < 640;
-            const spaceBelow = window.innerHeight - rect.bottom;
-            const positionAbove = spaceBelow < 250;
-            tooltipSide.value = positionAbove ? 'bottom' : 'top';
-
-            const topPx = positionAbove ? `${rect.top - 20}px` : `${rect.bottom + 20}px`;
-            const leftVal = isSmallScreen ? '50%' : `${rect.left + rect.width / 2}px`;
-            const xform = `translate(-50%, ${positionAbove ? '-100%' : '0'})`;
-
-            tooltipStyle.value = {
-                top: topPx,
-                left: leftVal,
-                transform: xform as any,
-                maxWidth: isSmallScreen ? 'calc(100vw - 48px)' : '320px',
-                position: 'fixed' as any,
-            };
+        if (!target) {
+            centerTooltip();
+            return;
         }
+
+        const rect = target.getBoundingClientRect();
+        const isSmallScreen = window.innerWidth < 640;
+        const spaceBelow = window.innerHeight - rect.bottom;
+        const positionAbove = spaceBelow < 250;
+        tooltipSide.value = positionAbove ? 'bottom' : 'top';
+
+        const topPx = positionAbove
+            ? `${rect.top - 20}px`
+            : `${rect.bottom + 20}px`;
+        const leftVal = isSmallScreen
+            ? '50%'
+            : `${rect.left + rect.width / 2}px`;
+        const xform = `translate(-50%, ${positionAbove ? '-100%' : '0'})`;
+
+        tooltipStyle.value = {
+            top: topPx,
+            left: leftVal,
+            transform: xform,
+            maxWidth: isSmallScreen ? 'calc(100vw - 48px)' : '320px',
+            position: 'fixed',
+        };
     };
 
+    /** Dismiss the tour and remember that this page's tour was seen. */
     const completeOnboarding = () => {
         showOnboarding.value = false;
-        const routeFunc = (window as any).route;
-        const url = routeFunc ? routeFunc('onboarding.complete') : '/onboarding/complete';
-        router.post(url, {}, {
-            onError: () => {
-                // Silently fail — the tour is already hidden locally
-            },
-        });
+        onboardingStep.value = 1;
+        seen.value = true;
+    };
+
+    /** Start the tour on first visit (per browser), after an optional delay. */
+    const startIfUnseen = () => {
+        if (seen.value) return;
+        window.setTimeout(() => {
+            if (seen.value) return;
+            onboardingStep.value = 1;
+            showOnboarding.value = true;
+            window.setTimeout(updateTooltipPosition, 300);
+        }, delay);
     };
 
     const nextStep = () => {
@@ -83,7 +127,10 @@ export function useOnboarding(steps: OnboardingStep[]) {
             if (step?.targetSelector) {
                 const target = document.querySelector(step.targetSelector);
                 if (target) {
-                    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'center',
+                    });
                     setTimeout(updateTooltipPosition, 400);
                     return;
                 }
@@ -92,13 +139,22 @@ export function useOnboarding(steps: OnboardingStep[]) {
         }, 100);
     });
 
+    if (typeof window !== 'undefined') {
+        window.addEventListener('resize', updateTooltipPosition);
+        onBeforeUnmount(() => {
+            window.removeEventListener('resize', updateTooltipPosition);
+        });
+    }
+
     /** Returns a class string that highlights the element for the given step index. */
     const highlightClass = (stepIndex: number) => {
-        if (!showOnboarding.value || onboardingStep.value !== stepIndex) return '';
+        if (!showOnboarding.value || onboardingStep.value !== stepIndex)
+            return '';
         return 'relative z-[100] rounded-[20px] bg-background ring-2 ring-primary ring-offset-4 ring-offset-background pointer-events-auto';
     };
 
     return {
+        seen,
         showOnboarding,
         onboardingStep,
         totalSteps,
@@ -106,6 +162,7 @@ export function useOnboarding(steps: OnboardingStep[]) {
         tooltipStyle,
         tooltipSide,
         completeOnboarding,
+        startIfUnseen,
         nextStep,
         prevStep,
         highlightClass,

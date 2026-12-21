@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, useForm, router, Link, usePage } from '@inertiajs/vue3';
+import { Head, useForm, router, Link } from '@inertiajs/vue3';
 import { useStorage } from '@vueuse/core';
 import {
     CreditCard,
@@ -282,8 +282,6 @@ const addExpense = (data: any) => {
 };
 
 // Onboarding
-const page = usePage();
-const seenTour = useStorage('seen-tour-wallets', false, sessionStorage);
 const tour = useOnboarding([
     {
         title: 'Your Wallets',
@@ -302,13 +300,10 @@ const tour = useOnboarding([
         description:
             'Tap the Add Wallet button to connect a new account and track its balance and transactions.',
     },
-]);
+], 'seen-tour-wallets');
 
 onMounted(() => {
-    if (!seenTour.value && !(page.props.auth?.user as any)?.is_onboarded) {
-        tour.showOnboarding.value = true;
-        setTimeout(tour.updateTooltipPosition, 300);
-    }
+    tour.startIfUnseen();
 });
 </script>
 
@@ -487,7 +482,7 @@ onMounted(() => {
                                     >
                                         {{
                                             account.holder_name ||
-                                            'Account Holder'
+                                            'Account'
                                         }}
                                     </p>
                                     <h3

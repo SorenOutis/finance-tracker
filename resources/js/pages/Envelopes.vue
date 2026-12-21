@@ -24,6 +24,7 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { billsTabs } from '@/lib/sectionTabs';
 import type { BreadcrumbItem } from '@/types';
 import { formatCurrency } from '@/utils/currency';
+import { formatDateOnly, toDateInputValue } from '@/utils/date';
 
 interface AccountRef {
     id: number;
@@ -107,7 +108,7 @@ const openEditForm = (env: Envelope) => {
     form.current_amount = String(env.current_amount);
     form.color = env.color || '#0f6b52';
     form.icon = env.icon || 'PiggyBank';
-    form.deadline = env.deadline || '';
+    form.deadline = toDateInputValue(env.deadline);
     form.account_id = env.account_id ? String(env.account_id) : '';
     showForm.value = true;
 };
@@ -323,7 +324,7 @@ const getIcon = (icon: string | null) =>
                                     v-if="env.deadline"
                                     class="text-[8px] text-muted-foreground"
                                 >
-                                    Due {{ env.deadline }}
+                                    Due {{ formatDateOnly(env.deadline) }}
                                 </p>
                             </div>
                         </div>

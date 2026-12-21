@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { usePage } from '@inertiajs/vue3';
-import { useStorage } from '@vueuse/core';
 import {
     ChevronRight,
     KeyRound,
@@ -33,8 +31,6 @@ const { isLoading } = usePageLoading(400);
 const logoutForm = useForm({});
 
 // Onboarding
-const page = usePage();
-const seenTour = useStorage('seen-tour-settings', false, sessionStorage);
 const tour = useOnboarding([
     {
         title: 'Account Settings',
@@ -47,15 +43,10 @@ const tour = useOnboarding([
         description:
             'Access your profile, security settings like two-factor authentication, and logout when needed.',
     },
-]);
+], 'seen-tour-settings', 400);
 
 onMounted(() => {
-    if (!seenTour.value && !(page.props.auth?.user as any)?.is_onboarded) {
-        setTimeout(() => {
-            tour.showOnboarding.value = true;
-            setTimeout(tour.updateTooltipPosition, 300);
-        }, 400);
-    }
+    tour.startIfUnseen();
 });
 
 const handleLogout = () => {

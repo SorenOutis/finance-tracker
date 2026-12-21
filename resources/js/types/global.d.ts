@@ -19,6 +19,9 @@ declare module '@inertiajs/core' {
             name: string;
             auth: Auth;
             sidebarOpen: boolean;
+            flash: {
+                onboarding_completed?: boolean;
+            };
             [key: string]: unknown;
         };
     }
