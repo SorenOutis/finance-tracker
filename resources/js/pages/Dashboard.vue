@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, useForm, usePage } from '@inertiajs/vue3';
+import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import { router } from '@inertiajs/vue3';
 import { useStorage } from '@vueuse/core';
 import { Chart as ChartJS, registerables } from 'chart.js';
@@ -1230,30 +1230,31 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
                             : '',
                     ]"
                 >
-                    <button
-                        @click="toggleSection('wallets')"
-                        class="group mb-2 flex w-full items-center justify-between px-1"
+                    <div
+                        class="mb-2 flex w-full items-center justify-between px-1"
                     >
-                        <p
-                            class="font-sans text-[9px] font-bold text-muted-foreground/80 sm:text-[10px]"
+                        <button
+                            @click="toggleSection('wallets')"
+                            class="group flex items-center gap-2"
                         >
-                            My Wallets
-                        </p>
-                        <div class="flex items-center gap-2">
-                            <a
-                                href="/wallets"
-                                @click.stop
-                                class="text-[9px] font-semibold text-primary hover:underline sm:text-[10px]"
-                                >View all</a
+                            <p
+                                class="font-sans text-[9px] font-bold text-muted-foreground/80 sm:text-[10px]"
                             >
+                                My Wallets
+                            </p>
                             <ChevronDown
                                 class="h-3.5 w-3.5 text-muted-foreground/50 transition-transform duration-200"
                                 :class="
                                     sectionStates.wallets ? 'rotate-180' : ''
                                 "
                             />
-                        </div>
-                    </button>
+                        </button>
+                        <Link
+                            href="/wallets"
+                            class="text-[9px] font-semibold text-primary hover:underline sm:text-[10px]"
+                            >View all</Link
+                        >
+                    </div>
                     <div
                         v-show="!sectionStates.wallets"
                         class="scrollbar-hide flex snap-x snap-mandatory gap-2.5 overflow-x-auto pb-2"
@@ -1345,7 +1346,7 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
                             </div>
                         </div>
                         <!-- Add wallet card -->
-                        <a
+                        <Link
                             href="/wallets"
                             class="flex w-25 flex-shrink-0 cursor-pointer snap-start flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border/40 bg-card/10 text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary sm:w-30 sm:rounded-2xl"
                         >
@@ -1353,7 +1354,7 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
                             <span class="text-[9px] font-bold sm:text-[10px]"
                                 >Add Wallet</span
                             >
-                        </a>
+                        </Link>
                     </div>
                 </div>
 
@@ -1362,30 +1363,31 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
                     v-if="recurringIncomes?.length"
                     class="animate-fade-up stagger-3 mt-2"
                 >
-                    <button
-                        @click="toggleSection('incomes')"
-                        class="group mb-2 flex w-full items-center justify-between px-1"
+                    <div
+                        class="mb-2 flex w-full items-center justify-between px-1"
                     >
-                        <p
-                            class="font-sans text-[9px] font-bold text-muted-foreground/80 sm:text-[10px]"
+                        <button
+                            @click="toggleSection('incomes')"
+                            class="group flex items-center gap-2"
                         >
-                            Monthly Incomes
-                        </p>
-                        <div class="flex items-center gap-2">
-                            <a
-                                href="/incomes"
-                                @click.stop
-                                class="text-[9px] font-semibold text-primary hover:underline sm:text-[10px]"
-                                >View all</a
+                            <p
+                                class="font-sans text-[9px] font-bold text-muted-foreground/80 sm:text-[10px]"
                             >
+                                Monthly Incomes
+                            </p>
                             <ChevronDown
                                 class="h-3.5 w-3.5 text-muted-foreground/50 transition-transform duration-200"
                                 :class="
                                     sectionStates.incomes ? 'rotate-180' : ''
                                 "
                             />
-                        </div>
-                    </button>
+                        </button>
+                        <Link
+                            href="/incomes"
+                            class="text-[9px] font-semibold text-primary hover:underline sm:text-[10px]"
+                            >View all</Link
+                        >
+                    </div>
                     <div
                         v-show="!sectionStates.incomes"
                         class="scrollbar-hide flex snap-x snap-mandatory gap-2.5 overflow-x-auto pb-2"
@@ -1445,7 +1447,7 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
                             </div>
                         </div>
                         <!-- Add income card -->
-                        <a
+                        <Link
                             href="/incomes"
                             class="flex w-25 flex-shrink-0 cursor-pointer snap-start flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border/60 bg-card text-muted-foreground shadow-sm transition-colors hover:border-primary/50 hover:text-primary sm:w-30 sm:rounded-2xl"
                         >
@@ -1453,7 +1455,7 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
                             <span class="text-[9px] font-bold sm:text-[10px]"
                                 >Add Income</span
                             >
-                        </a>
+                        </Link>
                     </div>
                 </div>
 
@@ -1462,28 +1464,29 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
                     v-if="upcomingBills?.length"
                     class="animate-fade-up stagger-4 mt-2"
                 >
-                    <button
-                        @click="toggleSection('bills')"
-                        class="group mb-2 flex w-full items-center justify-between px-1"
+                    <div
+                        class="mb-2 flex w-full items-center justify-between px-1"
                     >
-                        <p
-                            class="font-sans text-[9px] font-bold text-muted-foreground/80 sm:text-[10px]"
+                        <button
+                            @click="toggleSection('bills')"
+                            class="group flex items-center gap-2"
                         >
-                            My Bills
-                        </p>
-                        <div class="flex items-center gap-2">
-                            <a
-                                href="/bills"
-                                @click.stop
-                                class="text-[9px] font-semibold text-primary hover:underline sm:text-[10px]"
-                                >View all</a
+                            <p
+                                class="font-sans text-[9px] font-bold text-muted-foreground/80 sm:text-[10px]"
                             >
+                                My Bills
+                            </p>
                             <ChevronDown
                                 class="h-3.5 w-3.5 text-muted-foreground/50 transition-transform duration-200"
                                 :class="sectionStates.bills ? 'rotate-180' : ''"
                             />
-                        </div>
-                    </button>
+                        </button>
+                        <Link
+                            href="/bills"
+                            class="text-[9px] font-semibold text-primary hover:underline sm:text-[10px]"
+                            >View all</Link
+                        >
+                    </div>
                     <div
                         v-show="!sectionStates.bills"
                         class="scrollbar-hide flex snap-x snap-mandatory gap-2.5 overflow-x-auto pb-2"
@@ -1551,7 +1554,7 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
                             </div>
                         </div>
                         <!-- Add bill card -->
-                        <a
+                        <Link
                             href="/bills"
                             class="flex w-25 flex-shrink-0 cursor-pointer snap-start flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border/60 bg-card text-muted-foreground shadow-sm transition-colors hover:border-primary/50 hover:text-primary sm:w-30 sm:rounded-2xl"
                         >
@@ -1559,7 +1562,7 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
                             <span class="text-[9px] font-bold sm:text-[10px]"
                                 >Add Bill</span
                             >
-                        </a>
+                        </Link>
                     </div>
                 </div>
 
@@ -2128,23 +2131,32 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
 
                 <!-- Financial Goals -->
                 <div
-                    v-if="financialGoals?.length"
                     class="surface-card animate-fade-up stagger-5 mx-1 rounded-2xl p-3.5 sm:rounded-[20px] sm:p-4"
                 >
-                    <button
-                        @click="toggleSection('goals')"
-                        class="group mb-2 flex w-full items-center justify-between"
-                    >
-                        <h2
-                            class="font-display text-left text-xs font-bold text-foreground sm:text-sm"
+                    <div class="mb-2 flex w-full items-center justify-between">
+                        <button
+                            @click="toggleSection('goals')"
+                            class="group flex items-center gap-2"
                         >
-                            Financial Goals
-                        </h2>
-                        <ChevronDown
-                            class="h-3.5 w-3.5 shrink-0 text-muted-foreground/50 transition-transform duration-200"
-                            :class="sectionStates.goals ? 'rotate-180' : ''"
-                        />
-                    </button>
+                            <h2
+                                class="font-display text-left text-xs font-bold text-foreground sm:text-sm"
+                            >
+                                Financial Goals
+                            </h2>
+                            <ChevronDown
+                                class="h-3.5 w-3.5 shrink-0 text-muted-foreground/50 transition-transform duration-200"
+                                :class="sectionStates.goals ? 'rotate-180' : ''"
+                            />
+                        </button>
+                        <button
+                            v-if="financialGoals?.length"
+                            @click="showGoalModal = true"
+                            class="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-[9px] font-bold text-primary transition-colors hover:bg-primary/20 sm:text-[10px]"
+                        >
+                            <Plus class="h-3 w-3" />
+                            Add goal
+                        </button>
+                    </div>
                     <div
                         v-show="!sectionStates.goals"
                         class="grid gap-2.5 sm:gap-3 md:grid-cols-2"
@@ -2155,7 +2167,9 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
                             class="group relative rounded-xl border border-border/30 bg-muted/20 p-2.5 sm:p-3"
                         >
                             <button
+                                type="button"
                                 @click="deleteGoal(goal.id)"
+                                :aria-label="`Delete ${goal.name} goal`"
                                 class="absolute top-2 right-2 rounded p-1 text-muted-foreground opacity-100 transition-colors hover:bg-destructive/10 hover:text-destructive md:opacity-0 md:group-hover:opacity-100"
                             >
                                 <X class="h-3 w-3" />
@@ -2238,6 +2252,25 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
                             </div>
                         </div>
                     </div>
+
+                    <button
+                        v-if="!financialGoals?.length"
+                        type="button"
+                        @click="showGoalModal = true"
+                        class="flex w-full flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-border/60 px-4 py-6 text-center transition-colors hover:border-primary/40 hover:bg-primary/5"
+                    >
+                        <span
+                            class="mb-1 flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-primary"
+                        >
+                            <Target class="h-4 w-4" />
+                        </span>
+                        <span class="text-[11px] font-bold text-foreground"
+                            >No goals yet</span
+                        >
+                        <span class="text-[10px] text-muted-foreground"
+                            >Set a target and watch your progress.</span
+                        >
+                    </button>
                 </div>
 
                 <!-- Recent Activity Timeline -->
@@ -2245,11 +2278,11 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
                     v-if="recentActivity?.length"
                     class="surface-card premium-hover animate-fade-up stagger-5 mx-1 mt-1 rounded-2xl p-3.5 sm:rounded-[20px] sm:p-4"
                 >
-                    <button
-                        @click="toggleSection('activity')"
-                        class="group mb-2 flex w-full items-center justify-between"
-                    >
-                        <div class="flex items-center gap-1.5">
+                    <div class="mb-2 flex w-full items-center justify-between">
+                        <button
+                            @click="toggleSection('activity')"
+                            class="group flex items-center gap-1.5"
+                        >
                             <Activity
                                 class="h-3 w-3 text-primary sm:h-3.5 sm:w-3.5"
                             />
@@ -2258,22 +2291,19 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
                             >
                                 Recent Activity
                             </h2>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <a
-                                href="/history"
-                                @click.stop
-                                class="text-[10px] font-semibold text-primary hover:underline"
-                                >View all</a
-                            >
                             <ChevronDown
                                 class="h-3.5 w-3.5 shrink-0 text-muted-foreground/50 transition-transform duration-200"
                                 :class="
                                     sectionStates.activity ? 'rotate-180' : ''
                                 "
                             />
-                        </div>
-                    </button>
+                        </button>
+                        <Link
+                            href="/history"
+                            class="text-[10px] font-semibold text-primary hover:underline"
+                            >View all</Link
+                        >
+                    </div>
                     <div
                         v-show="!sectionStates.activity"
                         class="space-y-0 divide-y divide-border/20"

@@ -599,6 +599,7 @@ onMounted(() => {
         type="expense"
         title="Add Expense"
         :accounts="accounts"
+        :errors="expenseForm.errors"
         @submit="addExpense"
     />
 </template>

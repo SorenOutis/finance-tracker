@@ -1,7 +1,15 @@
 <script setup lang="ts">
 import {
-    X, ChevronRight, Calendar, FileText, Palette,
-    AlignLeft, ArrowDownRight, ArrowUpRight, Check, Repeat,
+    X,
+    ChevronRight,
+    Calendar,
+    FileText,
+    Palette,
+    AlignLeft,
+    ArrowDownRight,
+    ArrowUpRight,
+    Check,
+    Repeat,
 } from 'lucide-vue-next';
 import { ref, computed, watch, nextTick } from 'vue';
 import DatePickerSheet from '@/components/DatePickerSheet.vue';
@@ -26,6 +34,7 @@ const props = defineProps<{
     title: string;
     initialData?: Partial<RecurringData>;
     fixedType?: 'income' | 'expense';
+    errors?: Record<string, string>;
 }>();
 
 const emit = defineEmits<{
@@ -34,17 +43,33 @@ const emit = defineEmits<{
 }>();
 
 const frequencies = [
-    { value: 'weekly',  label: 'Weekly',  per: 'week'  },
+    { value: 'weekly', label: 'Weekly', per: 'week' },
     { value: 'monthly', label: 'Monthly', per: 'month' },
-    { value: 'yearly',  label: 'Yearly',  per: 'year'  },
+    { value: 'yearly', label: 'Yearly', per: 'year' },
 ];
 
-const presetColors = [
-    '#0f6b52', '#b93a36', '#55605b',
-];
+const presetColors = ['#0f6b52', '#b93a36', '#55605b'];
 
-const expenseCategories = ['Subscription', 'Rent', 'Utilities', 'Internet', 'Insurance', 'Loan', 'Food', 'Transport'];
-const incomeCategories  = ['Salary', 'Freelance', 'Business', 'Investment', 'Allowance', 'Bonus', 'Rental', 'Other'];
+const expenseCategories = [
+    'Subscription',
+    'Rent',
+    'Utilities',
+    'Internet',
+    'Insurance',
+    'Loan',
+    'Food',
+    'Transport',
+];
+const incomeCategories = [
+    'Salary',
+    'Freelance',
+    'Business',
+    'Investment',
+    'Allowance',
+    'Bonus',
+    'Rental',
+    'Other',
+];
 
 const quickAmounts = [100, 500, 1000, 5000];
 
@@ -52,7 +77,13 @@ const nameInput = ref<HTMLInputElement | null>(null);
 const showNote = ref(false);
 const showDatePicker = ref(false);
 
-const { sheetStyle, onHandleTouchStart, onHandleTouchMove, onHandleTouchEnd, registerDismiss } = useSheetDrag();
+const {
+    sheetStyle,
+    onHandleTouchStart,
+    onHandleTouchMove,
+    onHandleTouchEnd,
+    registerDismiss,
+} = useSheetDrag();
 registerDismiss(() => emit('update:open', false));
 
 const form = ref<RecurringData>({
@@ -91,7 +122,9 @@ const categorySuggestions = computed(() =>
 );
 
 const perLabel = computed(
-    () => frequencies.find(f => f.value === form.value.frequency)?.per ?? 'month',
+    () =>
+        frequencies.find((f) => f.value === form.value.frequency)?.per ??
+        'month',
 );
 
 const daysUntilDue = computed(() => {
@@ -110,15 +143,30 @@ const daysUntilDue = computed(() => {
 
 const accent = computed(() =>
     form.value.type === 'income'
-        ? { fg: 'text-primary', soft: 'bg-primary/10', icon: ArrowDownRight, label: 'Recurring Income' }
-        : { fg: 'text-destructive',    soft: 'bg-destructive/10',    icon: ArrowUpRight,   label: 'Recurring Bill'   },
+        ? {
+              fg: 'text-primary',
+              soft: 'bg-primary/10',
+              icon: ArrowDownRight,
+              label: 'Recurring Income',
+          }
+        : {
+              fg: 'text-destructive',
+              soft: 'bg-destructive/10',
+              icon: ArrowUpRight,
+              label: 'Recurring Bill',
+          },
 );
 
 const submitDisabled = computed(
-    () => !form.value.name.trim() || !form.value.amount || parseFloat(form.value.amount) <= 0,
+    () =>
+        !form.value.name.trim() ||
+        !form.value.amount ||
+        parseFloat(form.value.amount) <= 0,
 );
 
 const haptic = useHaptic();
+
+const errorList = computed(() => Object.values(props.errors ?? {}));
 
 const close = () => emit('update:open', false);
 const handleSubmit = () => {
@@ -133,15 +181,19 @@ watch(
         if (!isOpen) return;
         if (props.initialData && Object.keys(props.initialData).length > 0) {
             form.value = {
-                name:           props.initialData.name           ?? '',
-                amount:         props.initialData.amount?.toString() ?? '',
-                type:           props.initialData.type           ?? props.fixedType ?? 'expense',
-                category:       props.initialData.category       ?? '',
-                description:    props.initialData.description    ?? '',
-                frequency:      props.initialData.frequency      ?? 'monthly',
-                next_due_date:  props.initialData.next_due_date  ?? new Date().toISOString().split('T')[0],
-                is_active:      props.initialData.is_active      ?? true,
-                color:          props.initialData.color          ?? (props.fixedType === 'income' ? '#0f6b52' : '#b93a36'),
+                name: props.initialData.name ?? '',
+                amount: props.initialData.amount?.toString() ?? '',
+                type: props.initialData.type ?? props.fixedType ?? 'expense',
+                category: props.initialData.category ?? '',
+                description: props.initialData.description ?? '',
+                frequency: props.initialData.frequency ?? 'monthly',
+                next_due_date:
+                    props.initialData.next_due_date ??
+                    new Date().toISOString().split('T')[0],
+                is_active: props.initialData.is_active ?? true,
+                color:
+                    props.initialData.color ??
+                    (props.fixedType === 'income' ? '#0f6b52' : '#b93a36'),
             };
             showNote.value = !!form.value.description;
         } else {
@@ -167,17 +219,7 @@ watch(
     <Dialog :open="open" @update:open="close">
         <DialogContent
             :showCloseButton="false"
-            class="
-                p-0 gap-0 border-0 bg-background shadow-2xl overflow-hidden
-                duration-300
-                data-[state=open]:zoom-in-100 data-[state=closed]:zoom-out-100
-                data-[state=open]:slide-in-from-bottom data-[state=closed]:slide-out-to-bottom
-                top-auto bottom-0 left-0 right-0 translate-x-0 translate-y-0
-                w-full max-w-none rounded-b-none rounded-t-[24px]
-                md:top-auto md:bottom-6 md:left-[50%] md:right-auto
-                md:translate-x-[-50%] md:translate-y-0
-                md:max-w-140 md:rounded-3xl
-            "
+            class="top-auto right-0 bottom-0 left-0 w-full max-w-none translate-x-0 translate-y-0 gap-0 overflow-hidden rounded-t-[24px] rounded-b-none border-0 bg-background p-0 shadow-2xl duration-300 data-[state=closed]:zoom-out-100 data-[state=closed]:slide-out-to-bottom data-[state=open]:zoom-in-100 data-[state=open]:slide-in-from-bottom md:top-auto md:right-auto md:bottom-6 md:left-[50%] md:max-w-140 md:translate-x-[-50%] md:translate-y-0 md:rounded-3xl"
         >
             <!-- ============================================================
                  MOBILE LAYOUT (default, hidden on md+)
@@ -185,7 +227,10 @@ watch(
                  - Single column, dense, scrollable
                  - Compact spacing, smaller type
                  ============================================================ -->
-            <div class="flex max-h-[92vh] flex-col md:hidden" :style="sheetStyle">
+            <div
+                class="flex max-h-[92vh] flex-col md:hidden"
+                :style="sheetStyle"
+            >
                 <!-- Drag handle -->
                 <div
                     class="flex justify-center pt-2"
@@ -193,13 +238,24 @@ watch(
                     @touchmove="onHandleTouchMove"
                     @touchend="onHandleTouchEnd"
                 >
-                    <span class="h-1.5 w-10 rounded-full bg-muted" aria-hidden="true" />
+                    <span
+                        class="h-1.5 w-10 rounded-full bg-muted"
+                        aria-hidden="true"
+                    />
                 </div>
 
                 <!-- Header chip -->
                 <div class="flex items-center justify-between px-5 pt-3">
-                    <div :class="['flex items-center gap-2 rounded-full px-2.5 py-1', accent.soft]">
-                        <component :is="accent.icon" :class="['h-3.5 w-3.5', accent.fg]" />
+                    <div
+                        :class="[
+                            'flex items-center gap-2 rounded-full px-2.5 py-1',
+                            accent.soft,
+                        ]"
+                    >
+                        <component
+                            :is="accent.icon"
+                            :class="['h-3.5 w-3.5', accent.fg]"
+                        />
                         <span :class="['text-[10px] font-semibold', accent.fg]">
                             {{ accent.label }}
                         </span>
@@ -214,14 +270,25 @@ watch(
                 </div>
 
                 <!-- Scroll body -->
-                <div class="min-h-0 flex-1 overflow-y-auto px-5 pb-3 pt-3 scrollbar-hide">
+                <div
+                    class="scrollbar-hide min-h-0 flex-1 overflow-y-auto px-5 pt-3 pb-3"
+                >
                     <!-- Hero amount (the input itself is the display) -->
-                    <div class="rounded-3xl border border-border/40 bg-muted/20 px-4 py-5 text-center">
-                        <p class="mb-2 text-[10px] font-semibold text-muted-foreground">
+                    <div
+                        class="rounded-3xl border border-border/40 bg-muted/20 px-4 py-5 text-center"
+                    >
+                        <p
+                            class="mb-2 text-[10px] font-semibold text-muted-foreground"
+                        >
                             Amount per {{ perLabel }}
                         </p>
-                        <div class="flex items-baseline justify-center gap-1" :style="{ color: form.color }">
-                            <span class="text-2xl font-light opacity-60">₱</span>
+                        <div
+                            class="flex items-baseline justify-center gap-1"
+                            :style="{ color: form.color }"
+                        >
+                            <span class="text-2xl font-light opacity-60"
+                                >₱</span
+                            >
                             <input
                                 :value="form.amount"
                                 @input="onAmountInput"
@@ -229,11 +296,13 @@ watch(
                                 pattern="[0-9]*\.?[0-9]*"
                                 placeholder="0"
                                 autocomplete="off"
-                                class="w-full max-w-55 bg-transparent text-center text-[40px] font-semibold leading-none tabular-nums outline-none placeholder:opacity-30"
+                                class="w-full max-w-55 bg-transparent text-center text-[40px] leading-none font-semibold tabular-nums outline-none placeholder:opacity-30"
                                 :style="{ color: form.color }"
                             />
                         </div>
-                        <div class="mt-3 flex flex-wrap items-center justify-center gap-1.5">
+                        <div
+                            class="mt-3 flex flex-wrap items-center justify-center gap-1.5"
+                        >
                             <button
                                 v-for="n in quickAmounts"
                                 :key="n"
@@ -263,13 +332,17 @@ watch(
                             <Repeat
                                 :class="[
                                     'h-3.5 w-3.5',
-                                    form.frequency === f.value ? 'text-primary' : 'text-muted-foreground',
+                                    form.frequency === f.value
+                                        ? 'text-primary'
+                                        : 'text-muted-foreground',
                                 ]"
                             />
                             <span
                                 :class="[
                                     'text-[11px] font-bold',
-                                    form.frequency === f.value ? 'text-foreground' : 'text-muted-foreground',
+                                    form.frequency === f.value
+                                        ? 'text-foreground'
+                                        : 'text-muted-foreground',
                                 ]"
                             >
                                 {{ f.label }}
@@ -278,18 +351,30 @@ watch(
                     </div>
 
                     <!-- Name -->
-                    <label class="group relative mt-3 flex items-center gap-3 rounded-2xl border border-border/60 bg-muted/30 px-3.5 py-2.5 transition-colors focus-within:border-primary/60 focus-within:bg-muted/50">
+                    <label
+                        class="group relative mt-3 flex items-center gap-3 rounded-2xl border border-border/60 bg-muted/30 px-3.5 py-2.5 transition-colors focus-within:border-primary/60 focus-within:bg-muted/50"
+                    >
                         <FileText class="h-4 w-4 shrink-0 text-primary" />
                         <div class="min-w-0 flex-1">
-                            <span class="block text-[9px] font-semibold text-muted-foreground/80">
-                                {{ form.type === 'income' ? 'Income Name' : 'Bill Name' }}
+                            <span
+                                class="block text-[9px] font-semibold text-muted-foreground/80"
+                            >
+                                {{
+                                    form.type === 'income'
+                                        ? 'Income Name'
+                                        : 'Bill Name'
+                                }}
                             </span>
                             <input
                                 ref="nameInput"
                                 v-model="form.name"
                                 type="text"
-                                :placeholder="form.type === 'income' ? 'e.g. Monthly Salary' : 'e.g. Netflix'"
-                                class="w-full bg-transparent text-sm font-semibold text-foreground placeholder:text-muted-foreground/50 outline-none"
+                                :placeholder="
+                                    form.type === 'income'
+                                        ? 'e.g. Monthly Salary'
+                                        : 'e.g. Netflix'
+                                "
+                                class="w-full bg-transparent text-sm font-semibold text-foreground outline-none placeholder:text-muted-foreground/50"
                             />
                         </div>
                     </label>
@@ -301,9 +386,21 @@ watch(
                     >
                         <Calendar class="h-4 w-4 shrink-0 text-primary" />
                         <div class="min-w-0 flex-1">
-                            <span class="block text-[9px] font-semibold text-muted-foreground/80">Next Due Date</span>
+                            <span
+                                class="block text-[9px] font-semibold text-muted-foreground/80"
+                                >Next Due Date</span
+                            >
                             <span class="text-sm font-semibold text-foreground">
-                                {{ new Date(form.next_due_date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) }}
+                                {{
+                                    new Date(
+                                        form.next_due_date,
+                                    ).toLocaleDateString('en-US', {
+                                        weekday: 'short',
+                                        month: 'short',
+                                        day: 'numeric',
+                                        year: 'numeric',
+                                    })
+                                }}
                             </span>
                         </div>
                         <span
@@ -315,7 +412,9 @@ watch(
                     </button>
 
                     <!-- Category -->
-                    <p class="mt-4 mb-2 px-0.5 text-[10px] font-semibold text-muted-foreground">
+                    <p
+                        class="mt-4 mb-2 px-0.5 text-[10px] font-semibold text-muted-foreground"
+                    >
                         Category
                     </p>
                     <div class="flex flex-wrap gap-1.5">
@@ -337,12 +436,14 @@ watch(
                             v-model="form.category"
                             type="text"
                             placeholder="Custom…"
-                            class="min-w-0 flex-1 rounded-full border border-dashed border-border/60 bg-transparent px-3 py-1 text-[11px] font-semibold text-foreground placeholder:text-muted-foreground/60 outline-none focus:border-primary/60"
+                            class="min-w-0 flex-1 rounded-full border border-dashed border-border/60 bg-transparent px-3 py-1 text-[11px] font-semibold text-foreground outline-none placeholder:text-muted-foreground/60 focus:border-primary/60"
                         />
                     </div>
 
                     <!-- Color -->
-                    <p class="mt-4 mb-2 px-0.5 text-[10px] font-semibold text-muted-foreground">
+                    <p
+                        class="mt-4 mb-2 px-0.5 text-[10px] font-semibold text-muted-foreground"
+                    >
                         Color
                     </p>
                     <div class="flex flex-wrap items-center gap-1.5">
@@ -353,14 +454,21 @@ watch(
                             @click="form.color = color"
                             :class="[
                                 'flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full border-2 transition-colors',
-                                form.color === color ? 'border-foreground' : 'border-transparent',
+                                form.color === color
+                                    ? 'border-foreground'
+                                    : 'border-transparent',
                             ]"
                             :style="{ backgroundColor: color }"
                             :aria-label="color"
                         >
-                            <Check v-if="form.color === color" class="h-3 w-3 text-white" />
+                            <Check
+                                v-if="form.color === color"
+                                class="h-3 w-3 text-white"
+                            />
                         </button>
-                        <label class="relative flex h-7 w-7 flex-shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-dashed border-border/60 hover:border-primary">
+                        <label
+                            class="relative flex h-7 w-7 flex-shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-dashed border-border/60 hover:border-primary"
+                        >
                             <input
                                 v-model="form.color"
                                 type="color"
@@ -380,33 +488,48 @@ watch(
                             <AlignLeft class="h-3.5 w-3.5" />
                             Add a note (optional)
                         </span>
-                        <ChevronRight :class="['h-4 w-4 transition-transform', showNote ? 'rotate-90' : '']" />
+                        <ChevronRight
+                            :class="[
+                                'h-4 w-4 transition-transform',
+                                showNote ? 'rotate-90' : '',
+                            ]"
+                        />
                     </button>
                     <textarea
                         v-if="showNote"
                         v-model="form.description"
                         rows="2"
                         placeholder="Add a note…"
-                        class="mt-2 w-full resize-none rounded-2xl border border-border/60 bg-muted/30 px-3.5 py-2.5 text-sm font-medium text-foreground placeholder:text-muted-foreground/50 outline-none focus:border-primary/60"
+                        class="mt-2 w-full resize-none rounded-2xl border border-border/60 bg-muted/30 px-3.5 py-2.5 text-sm font-medium text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary/60"
                     />
 
                     <!-- Active toggle + type switch -->
-                    <div class="mt-4 flex items-center justify-between rounded-2xl border border-border/40 bg-muted/20 px-3.5 py-2.5">
+                    <div
+                        class="mt-4 flex items-center justify-between rounded-2xl border border-border/40 bg-muted/20 px-3.5 py-2.5"
+                    >
                         <label class="flex cursor-pointer items-center gap-2">
                             <input
                                 v-model="form.is_active"
                                 type="checkbox"
                                 class="h-4 w-4 cursor-pointer rounded border-border bg-card text-primary"
                             />
-                            <span class="text-[11px] font-semibold text-foreground">Active</span>
+                            <span
+                                class="text-[11px] font-semibold text-foreground"
+                                >Active</span
+                            >
                         </label>
-                        <div v-if="!fixedType" class="flex items-center gap-1 rounded-full bg-muted/40 p-0.5">
+                        <div
+                            v-if="!fixedType"
+                            class="flex items-center gap-1 rounded-full bg-muted/40 p-0.5"
+                        >
                             <button
                                 type="button"
                                 @click="form.type = 'expense'"
                                 :class="[
                                     'rounded-full px-3 py-1 text-[10px] font-bold transition-colors',
-                                    form.type === 'expense' ? 'bg-destructive/15 text-destructive' : 'text-muted-foreground',
+                                    form.type === 'expense'
+                                        ? 'bg-destructive/15 text-destructive'
+                                        : 'text-muted-foreground',
                                 ]"
                             >
                                 Expense
@@ -416,7 +539,9 @@ watch(
                                 @click="form.type = 'income'"
                                 :class="[
                                     'rounded-full px-3 py-1 text-[10px] font-bold transition-colors',
-                                    form.type === 'income' ? 'bg-primary/15 text-primary' : 'text-muted-foreground',
+                                    form.type === 'income'
+                                        ? 'bg-primary/15 text-primary'
+                                        : 'text-muted-foreground',
                                 ]"
                             >
                                 Income
@@ -426,7 +551,9 @@ watch(
                 </div>
 
                 <!-- Sticky submit -->
-                <div class="flex-shrink-0 border-t border-border/40 bg-background px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+                <div
+                    class="flex-shrink-0 border-t border-border/40 bg-background px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+                >
                     <button
                         type="button"
                         @click="handleSubmit"
@@ -447,15 +574,33 @@ watch(
                  ============================================================ -->
             <div class="hidden max-h-[88vh] flex-col md:flex">
                 <!-- Header bar -->
-                <div class="flex items-center justify-between border-b border-border/40 px-7 py-4">
+                <div
+                    class="flex items-center justify-between border-b border-border/40 px-7 py-4"
+                >
                     <div class="flex items-center gap-3">
-                        <div :class="['flex h-9 w-9 items-center justify-center rounded-xl', accent.soft]">
-                            <component :is="accent.icon" :class="['h-4.5 w-4.5', accent.fg]" />
+                        <div
+                            :class="[
+                                'flex h-9 w-9 items-center justify-center rounded-xl',
+                                accent.soft,
+                            ]"
+                        >
+                            <component
+                                :is="accent.icon"
+                                :class="['h-4.5 w-4.5', accent.fg]"
+                            />
                         </div>
                         <div>
-                            <h2 class="text-base font-bold text-foreground">{{ title }}</h2>
-                            <p class="text-[11px] font-medium text-muted-foreground">
-                                {{ form.type === 'income' ? 'Recurring income that lands in your accounts' : 'A bill you pay on a schedule' }}
+                            <h2 class="text-base font-bold text-foreground">
+                                {{ title }}
+                            </h2>
+                            <p
+                                class="text-[11px] font-medium text-muted-foreground"
+                            >
+                                {{
+                                    form.type === 'income'
+                                        ? 'Recurring income that lands in your accounts'
+                                        : 'A bill you pay on a schedule'
+                                }}
                             </p>
                         </div>
                     </div>
@@ -471,13 +616,22 @@ watch(
                 <!-- Body: two-column -->
                 <div class="grid min-h-0 flex-1 grid-cols-5 gap-0">
                     <!-- LEFT: hero amount + frequency -->
-                    <div class="col-span-2 flex flex-col gap-4 border-r border-border/40 bg-muted/15 p-6">
+                    <div
+                        class="col-span-2 flex flex-col gap-4 border-r border-border/40 bg-muted/15 p-6"
+                    >
                         <div>
-                            <p class="text-[10px] font-semibold text-muted-foreground">
+                            <p
+                                class="text-[10px] font-semibold text-muted-foreground"
+                            >
                                 Amount per {{ perLabel }}
                             </p>
-                            <div class="mt-2 flex items-baseline gap-1" :style="{ color: form.color }">
-                                <span class="text-2xl font-light opacity-60">₱</span>
+                            <div
+                                class="mt-2 flex items-baseline gap-1"
+                                :style="{ color: form.color }"
+                            >
+                                <span class="text-2xl font-light opacity-60"
+                                    >₱</span
+                                >
                                 <input
                                     :value="form.amount"
                                     @input="onAmountInput"
@@ -485,7 +639,7 @@ watch(
                                     pattern="[0-9]*\.?[0-9]*"
                                     placeholder="0"
                                     autocomplete="off"
-                                    class="w-full bg-transparent text-[44px] font-semibold leading-none tabular-nums outline-none placeholder:opacity-30"
+                                    class="w-full bg-transparent text-[44px] leading-none font-semibold tabular-nums outline-none placeholder:opacity-30"
                                     :style="{ color: form.color }"
                                 />
                             </div>
@@ -504,7 +658,9 @@ watch(
                         </div>
 
                         <div>
-                            <p class="mb-2 text-[10px] font-semibold text-muted-foreground">
+                            <p
+                                class="mb-2 text-[10px] font-semibold text-muted-foreground"
+                            >
                                 Frequency
                             </p>
                             <div class="flex flex-col gap-1.5">
@@ -524,26 +680,35 @@ watch(
                                         <Repeat
                                             :class="[
                                                 'h-3.5 w-3.5',
-                                                form.frequency === f.value ? 'text-primary' : 'text-muted-foreground',
+                                                form.frequency === f.value
+                                                    ? 'text-primary'
+                                                    : 'text-muted-foreground',
                                             ]"
                                         />
                                         <span
                                             :class="[
                                                 'text-[12px] font-bold',
-                                                form.frequency === f.value ? 'text-foreground' : 'text-muted-foreground',
+                                                form.frequency === f.value
+                                                    ? 'text-foreground'
+                                                    : 'text-muted-foreground',
                                             ]"
                                         >
                                             {{ f.label }}
                                         </span>
                                     </span>
-                                    <span class="text-[10px] text-muted-foreground/80">per {{ f.per }}</span>
+                                    <span
+                                        class="text-[10px] text-muted-foreground/80"
+                                        >per {{ f.per }}</span
+                                    >
                                 </button>
                             </div>
                         </div>
 
                         <!-- Color (compact in left rail) -->
                         <div class="mt-auto">
-                            <p class="mb-2 text-[10px] font-semibold text-muted-foreground">
+                            <p
+                                class="mb-2 text-[10px] font-semibold text-muted-foreground"
+                            >
                                 Color
                             </p>
                             <div class="flex flex-wrap items-center gap-1.5">
@@ -554,51 +719,79 @@ watch(
                                     @click="form.color = color"
                                     :class="[
                                         'flex h-6 w-6 items-center justify-center rounded-full border-2 transition-colors',
-                                        form.color === color ? 'border-foreground' : 'border-transparent',
+                                        form.color === color
+                                            ? 'border-foreground'
+                                            : 'border-transparent',
                                     ]"
                                     :style="{ backgroundColor: color }"
                                     :aria-label="color"
                                 >
-                                    <Check v-if="form.color === color" class="h-2.5 w-2.5 text-white" />
+                                    <Check
+                                        v-if="form.color === color"
+                                        class="h-2.5 w-2.5 text-white"
+                                    />
                                 </button>
-                                <label class="relative flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border-2 border-dashed border-border/60 hover:border-primary">
+                                <label
+                                    class="relative flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border-2 border-dashed border-border/60 hover:border-primary"
+                                >
                                     <input
                                         v-model="form.color"
                                         type="color"
                                         class="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                                     />
-                                    <Palette class="h-3 w-3 text-muted-foreground" />
+                                    <Palette
+                                        class="h-3 w-3 text-muted-foreground"
+                                    />
                                 </label>
                             </div>
                         </div>
                     </div>
 
                     <!-- RIGHT: form fields -->
-                    <div class="col-span-3 flex flex-col overflow-y-auto p-6 scrollbar-hide">
-                        <label class="group relative flex items-center gap-3 rounded-xl border border-border/60 bg-background px-3.5 py-2.5 transition-colors focus-within:border-primary/60">
+                    <div
+                        class="scrollbar-hide col-span-3 flex flex-col overflow-y-auto p-6"
+                    >
+                        <label
+                            class="group relative flex items-center gap-3 rounded-xl border border-border/60 bg-background px-3.5 py-2.5 transition-colors focus-within:border-primary/60"
+                        >
                             <FileText class="h-4 w-4 shrink-0 text-primary" />
                             <div class="min-w-0 flex-1">
-                                <span class="block text-[9px] font-semibold text-muted-foreground/80">
-                                    {{ form.type === 'income' ? 'Income Name' : 'Bill Name' }}
+                                <span
+                                    class="block text-[9px] font-semibold text-muted-foreground/80"
+                                >
+                                    {{
+                                        form.type === 'income'
+                                            ? 'Income Name'
+                                            : 'Bill Name'
+                                    }}
                                 </span>
                                 <input
                                     ref="nameInput"
                                     v-model="form.name"
                                     type="text"
-                                    :placeholder="form.type === 'income' ? 'e.g. Monthly Salary' : 'e.g. Netflix Subscription'"
-                                    class="w-full bg-transparent text-sm font-semibold text-foreground placeholder:text-muted-foreground/50 outline-none"
+                                    :placeholder="
+                                        form.type === 'income'
+                                            ? 'e.g. Monthly Salary'
+                                            : 'e.g. Netflix Subscription'
+                                    "
+                                    class="w-full bg-transparent text-sm font-semibold text-foreground outline-none placeholder:text-muted-foreground/50"
                                 />
                             </div>
                         </label>
 
-                        <label class="group relative mt-3 flex items-center gap-3 rounded-xl border border-border/60 bg-background px-3.5 py-2.5 transition-colors focus-within:border-primary/60">
+                        <label
+                            class="group relative mt-3 flex items-center gap-3 rounded-xl border border-border/60 bg-background px-3.5 py-2.5 transition-colors focus-within:border-primary/60"
+                        >
                             <Calendar class="h-4 w-4 shrink-0 text-primary" />
                             <div class="min-w-0 flex-1">
-                                <span class="block text-[9px] font-semibold text-muted-foreground/80">Next Due Date</span>
+                                <span
+                                    class="block text-[9px] font-semibold text-muted-foreground/80"
+                                    >Next Due Date</span
+                                >
                                 <input
                                     v-model="form.next_due_date"
                                     type="date"
-                                    class="w-full bg-transparent text-sm font-semibold text-foreground outline-none [color-scheme:light] dark:[color-scheme:dark]"
+                                    class="w-full bg-transparent text-sm font-semibold text-foreground [color-scheme:light] outline-none dark:[color-scheme:dark]"
                                 />
                             </div>
                             <span
@@ -609,7 +802,9 @@ watch(
                             </span>
                         </label>
 
-                        <p class="mt-4 mb-2 text-[10px] font-semibold text-muted-foreground">
+                        <p
+                            class="mt-4 mb-2 text-[10px] font-semibold text-muted-foreground"
+                        >
                             Category
                         </p>
                         <div class="flex flex-wrap gap-1.5">
@@ -631,41 +826,59 @@ watch(
                                 v-model="form.category"
                                 type="text"
                                 placeholder="Custom…"
-                                class="min-w-25 flex-1 rounded-full border border-dashed border-border/60 bg-transparent px-3 py-1 text-[11px] font-semibold text-foreground placeholder:text-muted-foreground/60 outline-none focus:border-primary/60"
+                                class="min-w-25 flex-1 rounded-full border border-dashed border-border/60 bg-transparent px-3 py-1 text-[11px] font-semibold text-foreground outline-none placeholder:text-muted-foreground/60 focus:border-primary/60"
                             />
                         </div>
 
                         <!-- Note (always visible on desktop, more spacious) -->
-                        <p class="mt-4 mb-2 text-[10px] font-semibold text-muted-foreground">
-                            Note <span class="font-normal normal-case text-muted-foreground/70">(optional)</span>
+                        <p
+                            class="mt-4 mb-2 text-[10px] font-semibold text-muted-foreground"
+                        >
+                            Note
+                            <span
+                                class="font-normal text-muted-foreground/70 normal-case"
+                                >(optional)</span
+                            >
                         </p>
                         <textarea
                             v-model="form.description"
                             rows="3"
                             placeholder="Add any extra context…"
-                            class="w-full resize-none rounded-xl border border-border/60 bg-background px-3.5 py-2.5 text-sm font-medium text-foreground placeholder:text-muted-foreground/50 outline-none focus:border-primary/60"
+                            class="w-full resize-none rounded-xl border border-border/60 bg-background px-3.5 py-2.5 text-sm font-medium text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary/60"
                         />
 
                         <!-- Active + Type -->
-                        <div class="mt-4 flex items-center justify-between rounded-xl border border-border/40 bg-muted/20 px-3.5 py-2.5">
-                            <label class="flex cursor-pointer items-center gap-2">
+                        <div
+                            class="mt-4 flex items-center justify-between rounded-xl border border-border/40 bg-muted/20 px-3.5 py-2.5"
+                        >
+                            <label
+                                class="flex cursor-pointer items-center gap-2"
+                            >
                                 <input
                                     v-model="form.is_active"
                                     type="checkbox"
                                     class="h-4 w-4 cursor-pointer rounded border-border bg-card text-primary"
                                 />
-                                <span class="text-[11px] font-semibold text-foreground">Active</span>
+                                <span
+                                    class="text-[11px] font-semibold text-foreground"
+                                    >Active</span
+                                >
                                 <span class="text-[10px] text-muted-foreground">
                                     Counts toward your dashboard
                                 </span>
                             </label>
-                            <div v-if="!fixedType" class="flex items-center gap-1 rounded-full bg-muted/40 p-0.5">
+                            <div
+                                v-if="!fixedType"
+                                class="flex items-center gap-1 rounded-full bg-muted/40 p-0.5"
+                            >
                                 <button
                                     type="button"
                                     @click="form.type = 'expense'"
                                     :class="[
                                         'rounded-full px-3 py-1 text-[10px] font-bold transition-colors',
-                                        form.type === 'expense' ? 'bg-destructive/15 text-destructive' : 'text-muted-foreground',
+                                        form.type === 'expense'
+                                            ? 'bg-destructive/15 text-destructive'
+                                            : 'text-muted-foreground',
                                     ]"
                                 >
                                     Expense
@@ -675,7 +888,9 @@ watch(
                                     @click="form.type = 'income'"
                                     :class="[
                                         'rounded-full px-3 py-1 text-[10px] font-bold transition-colors',
-                                        form.type === 'income' ? 'bg-primary/15 text-primary' : 'text-muted-foreground',
+                                        form.type === 'income'
+                                            ? 'bg-primary/15 text-primary'
+                                            : 'text-muted-foreground',
                                     ]"
                                 >
                                     Income
@@ -685,11 +900,33 @@ watch(
                     </div>
                 </div>
 
+                <!-- Validation errors -->
+                <div
+                    v-if="errorList.length"
+                    class="border-t border-destructive/20 bg-destructive/5 px-7 py-2.5"
+                    role="alert"
+                >
+                    <p
+                        v-for="message in errorList"
+                        :key="message"
+                        class="text-[11px] font-medium text-destructive"
+                    >
+                        {{ message }}
+                    </p>
+                </div>
+
                 <!-- Footer with submit -->
-                <div class="flex items-center justify-between gap-3 border-t border-border/40 bg-background px-7 py-4">
+                <div
+                    class="flex items-center justify-between gap-3 border-t border-border/40 bg-background px-7 py-4"
+                >
                     <p class="text-[11px] text-muted-foreground">
                         <span class="font-semibold text-foreground">Tip:</span>
-                        press <kbd class="mx-1 rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-medium">Esc</kbd> to close
+                        press
+                        <kbd
+                            class="mx-1 rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-medium"
+                            >Esc</kbd
+                        >
+                        to close
                     </p>
                     <div class="flex items-center gap-2">
                         <button
@@ -713,13 +950,18 @@ watch(
             </div>
         </DialogContent>
         <DatePickerSheet
-        v-model:open="showDatePicker"
-        v-model="form.next_due_date"
-    />
-</Dialog>
+            v-model:open="showDatePicker"
+            v-model="form.next_due_date"
+        />
+    </Dialog>
 </template>
 
 <style scoped>
-.scrollbar-hide::-webkit-scrollbar { display: none; }
-.scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+.scrollbar-hide::-webkit-scrollbar {
+    display: none;
+}
+.scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
 </style>

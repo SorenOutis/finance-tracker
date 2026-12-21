@@ -18,7 +18,7 @@ import {
     ChevronRight,
     ReceiptText,
 } from 'lucide-vue-next';
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, watch } from 'vue';
 import OnboardingTour from '@/components/OnboardingTour.vue';
 import WalletsSkeleton from '@/components/Skeletons/WalletsSkeleton.vue';
 import TransactionModal from '@/components/TransactionModal.vue';
@@ -114,6 +114,14 @@ const editForm = useForm({
     holder_name: '',
 });
 
+watch(showAddModal, (open) => {
+    if (open) accountForm.clearErrors();
+});
+
+watch(showEditModal, (open) => {
+    if (open) editForm.clearErrors();
+});
+
 const accountTypes = [
     { value: 'cash', label: 'Cash', icon: Coins },
     { value: 'gcash', label: 'GCash', icon: Smartphone },
@@ -136,7 +144,8 @@ const defaultColors: Record<string, string> = {
     other: '#0f6b52',
 };
 
-const getCardGradient = (type: string, color: string | null) => color || defaultColors[type] || '#0f6b52';
+const getCardGradient = (type: string, color: string | null) =>
+    color || defaultColors[type] || '#0f6b52';
 
 const getTypeIcon = (type: string) => {
     return accountTypes.find((t) => t.value === type)?.icon || Wallet;
@@ -282,25 +291,28 @@ const addExpense = (data: any) => {
 };
 
 // Onboarding
-const tour = useOnboarding([
-    {
-        title: 'Your Wallets',
-        description:
-            'Manage all your accounts in one place — GCash, Maya, bank accounts, credit cards, and more.',
-        targetSelector: '.tour-wallets-hero',
-    },
-    {
-        title: 'Wallet Cards',
-        description:
-            'Each wallet card shows your balance, account type, and monthly inflows/outflows at a glance.',
-        targetSelector: '.tour-wallets-grid',
-    },
-    {
-        title: 'Add Wallet',
-        description:
-            'Tap the Add Wallet button to connect a new account and track its balance and transactions.',
-    },
-], 'seen-tour-wallets');
+const tour = useOnboarding(
+    [
+        {
+            title: 'Your Wallets',
+            description:
+                'Manage all your accounts in one place — GCash, Maya, bank accounts, credit cards, and more.',
+            targetSelector: '.tour-wallets-hero',
+        },
+        {
+            title: 'Wallet Cards',
+            description:
+                'Each wallet card shows your balance, account type, and monthly inflows/outflows at a glance.',
+            targetSelector: '.tour-wallets-grid',
+        },
+        {
+            title: 'Add Wallet',
+            description:
+                'Tap the Add Wallet button to connect a new account and track its balance and transactions.',
+        },
+    ],
+    'seen-tour-wallets',
+);
 
 onMounted(() => {
     tour.startIfUnseen();
@@ -480,10 +492,7 @@ onMounted(() => {
                                     <p
                                         class="mb-0.5 truncate text-[8px] font-semibold opacity-60 sm:text-[10px]"
                                     >
-                                        {{
-                                            account.holder_name ||
-                                            'Account'
-                                        }}
+                                        {{ account.holder_name || 'Account' }}
                                     </p>
                                     <h3
                                         class="truncate text-xs leading-none font-semibold sm:text-xl"
@@ -648,6 +657,7 @@ onMounted(() => {
     <WalletEntryModal
         v-model:open="showAddModal"
         title="Create Wallet"
+        :errors="accountForm.errors"
         @submit="addAccount"
     />
 
@@ -655,6 +665,7 @@ onMounted(() => {
         v-model:open="showEditModal"
         title="Save Changes"
         :initialData="(editingAccount as any) || {}"
+        :errors="editForm.errors"
         @submit="updateAccount"
     />
 
@@ -709,6 +720,7 @@ onMounted(() => {
         type="income"
         title="Add Income"
         :initialAccountId="selectedAccountForTransaction?.id"
+        :errors="incomeForm.errors"
         @submit="addIncome"
     />
 
@@ -717,6 +729,7 @@ onMounted(() => {
         type="expense"
         title="Add Expense"
         :initialAccountId="selectedAccountForTransaction?.id"
+        :errors="expenseForm.errors"
         @submit="addExpense"
     />
 </template>

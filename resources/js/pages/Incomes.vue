@@ -84,25 +84,28 @@ const editForm = useForm({
 });
 
 // Onboarding
-const tour = useOnboarding([
-    {
-        title: 'Welcome to Incomes',
-        description:
-            'Manage all your recurring income sources here. Each card shows the amount, frequency, and next payout date.',
-        targetSelector: '.tour-incomes-hero',
-    },
-    {
-        title: 'Income Cards',
-        description:
-            'Each income source displays the amount, frequency, and next payout date. Edit or delete using the icons on hover.',
-        targetSelector: '.tour-incomes-grid',
-    },
-    {
-        title: 'Add Income',
-        description:
-            'Tap the Add Income button to create a new recurring income source like salary, freelance, or investments.',
-    },
-], 'seen-tour-incomes');
+const tour = useOnboarding(
+    [
+        {
+            title: 'Welcome to Incomes',
+            description:
+                'Manage all your recurring income sources here. Each card shows the amount, frequency, and next payout date.',
+            targetSelector: '.tour-incomes-hero',
+        },
+        {
+            title: 'Income Cards',
+            description:
+                'Each income source displays the amount, frequency, and next payout date. Edit or delete using the icons on hover.',
+            targetSelector: '.tour-incomes-grid',
+        },
+        {
+            title: 'Add Income',
+            description:
+                'Tap the Add Income button to create a new recurring income source like salary, freelance, or investments.',
+        },
+    ],
+    'seen-tour-incomes',
+);
 
 onMounted(() => {
     tour.startIfUnseen();
@@ -202,9 +205,7 @@ const simpleGradient = (color: string | null, def: string) => color || def;
     <Head title="Incomes" />
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="px-4 pt-4 sm:px-8 sm:pt-6">
-            <SectionTabs
-                :tabs="transactionTabs"
-            />
+            <SectionTabs :tabs="transactionTabs" />
         </div>
 
         <template v-if="isLoading">
@@ -467,6 +468,7 @@ const simpleGradient = (color: string | null, def: string) => color || def;
         v-model:open="showAddModal"
         title="Create Income"
         fixedType="income"
+        :errors="incomeForm.errors"
         @submit="addIncome"
     />
 
@@ -475,6 +477,7 @@ const simpleGradient = (color: string | null, def: string) => color || def;
         title="Save Changes"
         fixedType="income"
         :initialData="(editingIncome as any) || {}"
+        :errors="editForm.errors"
         @submit="updateIncome"
     />
 </template>

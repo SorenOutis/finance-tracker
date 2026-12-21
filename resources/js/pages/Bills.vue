@@ -166,25 +166,28 @@ const deleteBill = (id: number) => {
 };
 
 // Onboarding
-const tour = useOnboarding([
-    {
-        title: 'Welcome to Bills',
-        description:
-            'Track all your recurring payments here. Each bill card shows the amount, frequency, and due date status.',
-        targetSelector: '.tour-bills-hero',
-    },
-    {
-        title: 'Bill Cards',
-        description:
-            'Each bill displays the amount, frequency, and due date. Overdue and upcoming bills are color-coded for easy scanning.',
-        targetSelector: '.tour-bills-grid',
-    },
-    {
-        title: 'Add Bills',
-        description:
-            'Tap the Add Bill button to create a new recurring payment like rent, subscriptions, or utilities.',
-    },
-], 'seen-tour-bills');
+const tour = useOnboarding(
+    [
+        {
+            title: 'Welcome to Bills',
+            description:
+                'Track all your recurring payments here. Each bill card shows the amount, frequency, and due date status.',
+            targetSelector: '.tour-bills-hero',
+        },
+        {
+            title: 'Bill Cards',
+            description:
+                'Each bill displays the amount, frequency, and due date. Overdue and upcoming bills are color-coded for easy scanning.',
+            targetSelector: '.tour-bills-grid',
+        },
+        {
+            title: 'Add Bills',
+            description:
+                'Tap the Add Bill button to create a new recurring payment like rent, subscriptions, or utilities.',
+        },
+    ],
+    'seen-tour-bills',
+);
 
 onMounted(() => {
     tour.startIfUnseen();
@@ -219,9 +222,7 @@ const refreshBills = () => {
     <Head title="Bills" />
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="px-4 pt-4 sm:px-8 sm:pt-6">
-            <SectionTabs
-                :tabs="billsTabs"
-            />
+            <SectionTabs :tabs="billsTabs" />
         </div>
 
         <template v-if="isLoading">
@@ -524,6 +525,7 @@ const refreshBills = () => {
         v-model:open="showAddModal"
         title="Create Bill"
         fixedType="expense"
+        :errors="billForm.errors"
         @submit="addBill"
     />
 
@@ -532,6 +534,7 @@ const refreshBills = () => {
         title="Save Changes"
         fixedType="expense"
         :initialData="(editingBill as any) || {}"
+        :errors="editForm.errors"
         @submit="updateBill"
     />
 </template>
