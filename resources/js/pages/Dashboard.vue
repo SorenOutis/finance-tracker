@@ -1170,7 +1170,7 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
                 <!-- Stat Cards -->
                 <div
                     :class="[
-                        'grid grid-cols-2 gap-2.5 md:grid-cols-4 lg:gap-4',
+                        'grid grid-cols-2 gap-3 md:grid-cols-4 lg:gap-4',
                         highlightClass(2),
                         showOnboarding && onboardingStep === 2
                             ? 'relative z-[100]'
@@ -1589,7 +1589,7 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
                 </div>
 
                 <!-- Transaction Chips + Income vs Expense Bar -->
-                <div class="animate-fade-up stagger-5 mt-1 grid gap-2.5">
+                <div class="animate-fade-up stagger-5 mt-1 grid gap-3 sm:gap-4">
                     <!-- Income vs Expense Comparison Bar -->
                     <div
                         class="surface-card rounded-2xl p-4 sm:rounded-[20px] sm:p-5"
@@ -1637,7 +1637,7 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
                 <!-- Rings Row: Savings + Health + Year Progress -->
                 <div
                     :class="[
-                        'animate-fade-up stagger-5 grid grid-cols-2 gap-2.5 px-1 lg:grid-cols-3',
+                        'animate-fade-up stagger-5 grid grid-cols-2 gap-3 px-1 sm:gap-4 lg:grid-cols-3',
                         showOnboarding && onboardingStep === 4
                             ? 'relative z-[100]'
                             : '',
@@ -1837,7 +1837,7 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
 
                 <!-- Sparkline + Top Expense + Streak -->
                 <div
-                    class="animate-fade-up stagger-5 grid gap-2.5 px-1 md:grid-cols-3"
+                    class="animate-fade-up stagger-5 grid gap-3 px-1 sm:gap-4 md:grid-cols-3"
                 >
                     <!-- Daily Spending Sparkline -->
                     <div
@@ -1882,7 +1882,7 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
                     </div>
 
                     <!-- Top Expense + Streak -->
-                    <div class="grid grid-cols-2 gap-2.5 md:block md:space-y-3">
+                    <div class="grid grid-cols-2 gap-3 md:block md:space-y-3">
                         <!-- Top Expense Spotlight -->
                         <div
                             v-if="topExpense"
@@ -2181,7 +2181,7 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
                     </div>
                     <div
                         v-show="!sectionStates.goals"
-                        class="grid gap-2.5 sm:gap-3 md:grid-cols-2"
+                        class="grid gap-3 sm:gap-4 md:grid-cols-2"
                     >
                         <div
                             v-for="goal in financialGoals"
@@ -2378,7 +2378,7 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
 
                 <!-- Income & Expense Entry Lists -->
                 <div
-                    class="animate-fade-up stagger-5 grid grid-cols-2 gap-2.5 px-1 sm:gap-3"
+                    class="animate-fade-up stagger-5 grid grid-cols-2 gap-3 px-1 sm:gap-4"
                 >
                     <div
                         class="surface-card premium-hover rounded-2xl p-3.5 sm:rounded-[20px] sm:p-4"
