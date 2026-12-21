@@ -213,7 +213,7 @@ const simpleGradient = (color: string | null, def: string) => color || def;
 
         <template v-if="isLoading">
             <div
-                class="flex h-full flex-1 flex-col gap-5 p-4 pb-24 sm:p-8 md:gap-6 md:pb-8"
+                class="flex h-full flex-1 flex-col gap-4 p-4 pb-24 sm:p-8 md:gap-5 md:pb-8"
             >
                 <HeroHeaderSkeleton />
                 <CardGridSkeleton :count="6" />
@@ -221,7 +221,7 @@ const simpleGradient = (color: string | null, def: string) => color || def;
         </template>
         <template v-else>
             <div
-                class="flex h-full flex-1 flex-col gap-5 overflow-x-auto p-4 pb-24 sm:p-8 md:gap-6 md:pb-8"
+                class="flex h-full flex-1 flex-col gap-4 overflow-x-auto p-4 pb-24 sm:p-8 md:gap-5 md:pb-8"
             >
                 <!-- Header Section (Compact Hero) -->
                 <div

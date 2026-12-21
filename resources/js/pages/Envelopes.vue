@@ -193,7 +193,7 @@ const getIcon = (icon: string | null) =>
         </div>
 
         <div
-            class="flex h-full flex-1 flex-col gap-5 overflow-x-auto p-4 pb-24 sm:p-8 md:gap-6 md:pb-8"
+            class="flex h-full flex-1 flex-col gap-4 overflow-x-auto p-4 pb-24 sm:p-8 md:gap-5 md:pb-8"
         >
             <!-- Header -->
             <div
