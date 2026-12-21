@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, useForm, router, Link } from '@inertiajs/vue3';
+import { Head, useForm, router } from '@inertiajs/vue3';
 import {
     PiggyBank,
     Plus,
@@ -11,10 +11,8 @@ import {
     Heart,
     MapPin,
     ShieldCheck,
-    ChevronRight,
     X,
     ArrowDownRight,
-    CreditCard,
     Check,
 } from 'lucide-vue-next';
 import { ref, computed } from 'vue';
@@ -191,9 +189,7 @@ const getIcon = (icon: string | null) =>
     <Head title="Envelopes" />
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="px-4 pt-4 sm:px-8 sm:pt-6">
-            <SectionTabs
-                :tabs="billsTabs"
-            />
+            <SectionTabs :tabs="billsTabs" />
         </div>
 
         <div
@@ -237,28 +233,12 @@ const getIcon = (icon: string | null) =>
                         <Plus class="h-3.5 w-3.5" /> New Envelope
                     </button>
                 </div>
-                <div class="mt-3 flex flex-wrap gap-2">
-                    <Link
-                        href="/wallets"
-                        class="flex items-center gap-1 rounded-full border border-border/60 bg-muted/30 px-2.5 py-1 text-[10px] font-bold transition-colors hover:bg-muted/60"
-                        ><CreditCard class="h-3 w-3" /> Wallets
-                        <ChevronRight class="h-2.5 w-2.5"
-                    /></Link>
-                    <Link
-                        href="/dashboard"
-                        class="flex items-center gap-1 rounded-full border border-border/60 bg-muted/30 px-2.5 py-1 text-[10px] font-bold transition-colors hover:bg-muted/60"
-                        ><Target class="h-3 w-3" /> Goals
-                        <ChevronRight class="h-2.5 w-2.5"
-                    /></Link>
-                </div>
             </div>
 
             <!-- Summary Stats -->
             <div class="animate-fade-up stagger-2 grid grid-cols-3 gap-3">
                 <div class="surface-card p-3 text-center">
-                    <p
-                        class="text-[9px] font-bold text-muted-foreground"
-                    >
+                    <p class="text-[9px] font-bold text-muted-foreground">
                         Envelopes
                     </p>
                     <p class="mt-1 text-lg font-semibold">
@@ -266,9 +246,7 @@ const getIcon = (icon: string | null) =>
                     </p>
                 </div>
                 <div class="surface-card p-3 text-center">
-                    <p
-                        class="text-[9px] font-bold text-muted-foreground"
-                    >
+                    <p class="text-[9px] font-bold text-muted-foreground">
                         Saved
                     </p>
                     <p class="mt-1 text-lg font-semibold text-primary">
@@ -276,9 +254,7 @@ const getIcon = (icon: string | null) =>
                     </p>
                 </div>
                 <div class="surface-card p-3 text-center">
-                    <p
-                        class="text-[9px] font-bold text-muted-foreground"
-                    >
+                    <p class="text-[9px] font-bold text-muted-foreground">
                         Progress
                     </p>
                     <p class="mt-1 text-lg font-semibold">
@@ -336,9 +312,7 @@ const getIcon = (icon: string | null) =>
                                 class="rounded p-1 transition-colors hover:bg-primary/10"
                                 title="Add money"
                             >
-                                <ArrowDownRight
-                                    class="h-3 w-3 text-primary"
-                                />
+                                <ArrowDownRight class="h-3 w-3 text-primary" />
                             </button>
                             <button
                                 @click="openEditForm(env)"

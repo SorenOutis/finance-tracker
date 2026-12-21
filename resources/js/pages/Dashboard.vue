@@ -387,8 +387,20 @@ const catColors = [
 ];
 
 // Modals
-const showIncomeModal = useStorage('dashboard-income-modal', false);
-const showExpenseModal = useStorage('dashboard-expense-modal', false);
+const incomeModalIntent = useStorage('dashboard-income-modal', false);
+const expenseModalIntent = useStorage('dashboard-expense-modal', false);
+const showIncomeModal = ref(false);
+const showExpenseModal = ref(false);
+
+// The command palette stores an intent flag; open once, then clear it.
+if (incomeModalIntent.value) {
+    showIncomeModal.value = true;
+    incomeModalIntent.value = false;
+}
+if (expenseModalIntent.value) {
+    showExpenseModal.value = true;
+    expenseModalIntent.value = false;
+}
 const showBudgetModal = ref(false);
 const showGoalModal = ref(false);
 const showOnboarding = ref(false);

@@ -59,7 +59,14 @@ const breadcrumbs: BreadcrumbItem[] = [{ title: 'Wallets', href: '/wallets' }];
 
 const { isLoading } = usePageLoading(500);
 
-const showAddModal = useStorage('wallets-add-modal', false);
+const addModalIntent = useStorage('wallets-add-modal', false);
+const showAddModal = ref(false);
+
+// The quick-add FAB stores an intent flag; open once, then clear it.
+if (addModalIntent.value) {
+    showAddModal.value = true;
+    addModalIntent.value = false;
+}
 const showEditModal = ref(false);
 const showDeleteModal = ref(false);
 const showIncomeModal = ref(false);

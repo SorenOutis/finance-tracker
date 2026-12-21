@@ -1,10 +1,8 @@
 <script setup lang="ts">
-import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { Head, router, useForm } from '@inertiajs/vue3';
 import {
     CalendarDays,
     ChevronRight,
-    CalendarClock,
-    CreditCard,
     ChevronLeft,
     Plus,
     X,
@@ -253,9 +251,7 @@ const addExpense = (data: any) => {
     <Head title="Calendar" />
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="px-4 pt-4 sm:px-8 sm:pt-6">
-            <SectionTabs
-                :tabs="overviewTabs"
-            />
+            <SectionTabs :tabs="overviewTabs" />
         </div>
 
         <div
@@ -330,20 +326,6 @@ const addExpense = (data: any) => {
                         </span>
                     </div>
                 </div>
-                <div class="mt-3 flex flex-wrap gap-2">
-                    <Link
-                        href="/wallets"
-                        class="flex items-center gap-1 rounded-full border border-border/60 bg-muted/30 px-2.5 py-1 text-[10px] font-semibold transition-colors hover:bg-muted/60"
-                        ><CreditCard class="h-3 w-3" /> Wallets
-                        <ChevronRight class="h-2.5 w-2.5"
-                    /></Link>
-                    <Link
-                        href="/bills"
-                        class="flex items-center gap-1 rounded-full border border-border/60 bg-muted/30 px-2.5 py-1 text-[10px] font-semibold transition-colors hover:bg-muted/60"
-                        ><CalendarClock class="h-3 w-3" /> Bills
-                        <ChevronRight class="h-2.5 w-2.5"
-                    /></Link>
-                </div>
             </div>
 
             <div
@@ -361,9 +343,7 @@ const addExpense = (data: any) => {
                                 class="h-4 w-4 text-muted-foreground"
                             />
                         </button>
-                        <h3
-                            class="text-sm font-semibold sm:text-base"
-                        >
+                        <h3 class="text-sm font-semibold sm:text-base">
                             {{ currentMonth }}
                         </h3>
                         <button

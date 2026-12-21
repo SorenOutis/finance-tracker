@@ -1,14 +1,10 @@
 <script setup lang="ts">
-import { Head, useForm, router, Link } from '@inertiajs/vue3';
+import { Head, useForm, router } from '@inertiajs/vue3';
 import { useStorage } from '@vueuse/core';
 import {
     Plus,
     Trash2,
     ArrowUpRight,
-    CalendarClock,
-    CreditCard,
-    ArrowDownRight,
-    ChevronRight,
     ReceiptText,
     Inbox,
     Camera,
@@ -58,7 +54,14 @@ const breadcrumbs: BreadcrumbItem[] = [
 
 const { isLoading } = usePageLoading(500);
 
-const showAddModal = useStorage('expenses-add-modal', false);
+const addModalIntent = useStorage('expenses-add-modal', false);
+const showAddModal = ref(false);
+
+// The quick-add FAB stores an intent flag; open once, then clear it.
+if (addModalIntent.value) {
+    showAddModal.value = true;
+    addModalIntent.value = false;
+}
 const expandedReceipt = ref<number | null>(null);
 const uploadingReceipt = ref<number | null>(null);
 
@@ -295,46 +298,6 @@ onMounted(() => {
                                 Add Expense
                             </button>
                         </div>
-                    </div>
-
-                    <!-- Quick links -->
-                    <div class="mt-3 flex flex-wrap gap-2">
-                        <Link
-                            href="/wallets"
-                            class="group flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/30 px-3 py-1.5 text-[11px] font-bold text-foreground transition-colors hover:bg-muted/60"
-                        >
-                            <CreditCard
-                                class="h-3.5 w-3.5 text-muted-foreground"
-                            />
-                            <span>Wallets</span>
-                            <ChevronRight
-                                class="h-3 w-3 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-                            />
-                        </Link>
-                        <Link
-                            href="/bills"
-                            class="group flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/30 px-3 py-1.5 text-[11px] font-bold text-foreground transition-colors hover:bg-muted/60"
-                        >
-                            <CalendarClock
-                                class="h-3.5 w-3.5 text-muted-foreground"
-                            />
-                            <span>Bills</span>
-                            <ChevronRight
-                                class="h-3 w-3 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-                            />
-                        </Link>
-                        <Link
-                            href="/incomes"
-                            class="group flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/30 px-3 py-1.5 text-[11px] font-bold text-foreground transition-colors hover:bg-muted/60"
-                        >
-                            <ArrowDownRight
-                                class="h-3.5 w-3.5 text-muted-foreground"
-                            />
-                            <span>Income</span>
-                            <ChevronRight
-                                class="h-3 w-3 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-                            />
-                        </Link>
                     </div>
                 </div>
 
