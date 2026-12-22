@@ -363,12 +363,12 @@ onMounted(() => {
                                                             backgroundColor:
                                                                 (item.account
                                                                     .color ||
-                                                                    '#0f6b52') +
+                                                                    '#3c4d3d') +
                                                                 '20',
                                                             color:
                                                                 item.account
                                                                     .color ||
-                                                                '#0f6b52',
+                                                                '#3c4d3d',
                                                         }"
                                                         >{{
                                                             item.account.name

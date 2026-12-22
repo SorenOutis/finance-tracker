@@ -63,7 +63,7 @@ const showAllocate = ref(false);
 const allocateEnv = ref<Envelope | null>(null);
 const editingEnv = ref<Envelope | null>(null);
 
-const colorPalette = ['#0f6b52', '#55605b'];
+const colorPalette = ['#3c4d3d', '#6d7767'];
 
 const { addToast } = useToast();
 const iconMap: Record<string, any> = {
@@ -81,7 +81,7 @@ const form = useForm({
     name: '',
     target_amount: '',
     current_amount: '',
-    color: '#0f6b52',
+    color: '#3c4d3d',
     icon: 'PiggyBank',
     deadline: '',
     account_id: '',
@@ -99,7 +99,7 @@ const totalTarget = computed(() =>
 const openAddForm = () => {
     editingEnv.value = null;
     form.reset();
-    form.color = '#0f6b52';
+    form.color = '#3c4d3d';
     form.icon = 'PiggyBank';
     showForm.value = true;
 };
@@ -109,7 +109,7 @@ const openEditForm = (env: Envelope) => {
     form.name = env.name;
     form.target_amount = String(env.target_amount);
     form.current_amount = String(env.current_amount);
-    form.color = env.color || '#0f6b52';
+    form.color = env.color || '#3c4d3d';
     form.icon = env.icon || 'PiggyBank';
     form.deadline = toDateInputValue(env.deadline);
     form.account_id = env.account_id ? String(env.account_id) : '';
@@ -280,7 +280,7 @@ const { isLoading } = usePageLoading();
                             <div
                                 class="flex h-8 w-8 items-center justify-center rounded-lg text-white"
                                 :style="{
-                                    backgroundColor: env.color || '#0f6b52',
+                                    backgroundColor: env.color || '#3c4d3d',
                                 }"
                             >
                                 <component
@@ -341,7 +341,7 @@ const { isLoading } = usePageLoading();
                     </div>
                     <p
                         class="font-mono text-lg font-semibold"
-                        :style="{ color: env.color || '#0f6b52' }"
+                        :style="{ color: env.color || '#3c4d3d' }"
                     >
                         {{ formatCurrency(env.current_amount) }}
                     </p>
@@ -358,7 +358,7 @@ const { isLoading } = usePageLoading();
                                             Math.max(1, env.target_amount)) *
                                             100,
                                     ) + '%',
-                                backgroundColor: env.color || '#0f6b52',
+                                backgroundColor: env.color || '#3c4d3d',
                             }"
                         ></div>
                     </div>

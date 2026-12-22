@@ -53,17 +53,17 @@ const accountTypes = [
     { value: 'other', label: 'Other', icon: MoreHorizontal },
 ];
 
-const presetColors = ['#0f6b52', '#55605b'];
+const presetColors = ['#3c4d3d', '#6d7767'];
 
 const defaultColors: Record<string, string> = {
-    cash: '#55605b',
-    gcash: '#0f6b52',
-    maya: '#0f6b52',
-    paypal: '#55605b',
-    bank: '#55605b',
-    credit_card: '#2f3834',
-    crypto: '#55605b',
-    other: '#0f6b52',
+    cash: '#6d7767',
+    gcash: '#3c4d3d',
+    maya: '#3c4d3d',
+    paypal: '#6d7767',
+    bank: '#6d7767',
+    credit_card: '#304333',
+    crypto: '#6d7767',
+    other: '#3c4d3d',
 };
 
 const currencies = [
@@ -89,7 +89,7 @@ registerDismiss(() => emit('update:open', false));
 const form = ref<WalletData>({
     name: '',
     type: 'cash',
-    color: '#55605b',
+    color: '#6d7767',
     initial_balance: '',
     credit_limit: '',
     currency: 'PHP',
@@ -127,7 +127,7 @@ const pickColor = (color: string) => {
 const pickType = (type: string) => {
     form.value.type = type;
     if (!colorManuallySet.value) {
-        form.value.color = defaultColors[type] || '#0f6b52';
+        form.value.color = defaultColors[type] || '#3c4d3d';
     }
 };
 
@@ -176,7 +176,7 @@ watch(
                 color:
                     props.initialData.color ??
                     defaultColors[props.initialData.type ?? 'cash'] ??
-                    '#0f6b52',
+                    '#3c4d3d',
                 initial_balance:
                     props.initialData.initial_balance?.toString() ?? '',
                 credit_limit: props.initialData.credit_limit?.toString() ?? '',
