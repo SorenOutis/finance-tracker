@@ -1,0 +1,596 @@
+<script setup lang="ts">
+import { Head, Link, router } from '@inertiajs/vue3';
+import {
+    AlertTriangle,
+    Bot,
+    CheckCircle2,
+    Lightbulb,
+    MessageSquarePlus,
+    Send,
+    Sparkles,
+    Trash2,
+    User,
+    WifiOff,
+} from 'lucide-vue-next';
+import { computed, nextTick, ref, watch } from 'vue';
+import AppLayout from '@/layouts/AppLayout.vue';
+import type { BreadcrumbItem } from '@/types';
+import { formatCurrency } from '@/utils/currency';
+
+interface ReplyMetadata {
+    answer?: string;
+    explanation?: string;
+    figures?: { label: string; value: string }[];
+    actions?: string[];
+    risks?: string[];
+    suggested_questions?: string[];
+    source?: 'ai' | 'offline';
+    grounded_on?: string[];
+    disclaimer?: string;
+}
+
+interface ChatMessage {
+    id: number;
+    role: 'user' | 'assistant';
+    content: string;
+    metadata?: ReplyMetadata | null;
+    created_at?: string | null;
+}
+
+interface ConversationSummary {
+    id: number;
+    title: string;
+    updated_at?: string;
+    preview?: string | null;
+}
+
+interface Props {
+    conversations: ConversationSummary[];
+    activeConversation: {
+        id: number;
+        title?: string | null;
+        messages: ChatMessage[];
+    } | null;
+    suggestedQuestions: string[];
+    aiEnabled: boolean;
+    overview: {
+        balance: number;
+        month_net: number;
+    };
+}
+
+const props = defineProps<Props>();
+
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'Copilot', href: '/copilot' }];
+
+const draft = ref('');
+const processing = ref(false);
+const messagesEnd = ref<HTMLElement | null>(null);
+const messages = computed(() => props.activeConversation?.messages ?? []);
+
+const scrollToBottom = async () => {
+    await nextTick();
+    messagesEnd.value?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+};
+
+watch(
+    () => props.activeConversation?.messages.length,
+    () => {
+        scrollToBottom();
+    },
+    { immediate: true },
+);
+
+const send = (text?: string) => {
+    const message = (text ?? draft.value).trim();
+    if (!message || processing.value) return;
+
+    router.post(
+        '/copilot/messages',
+        {
+            message,
+            conversation_id: props.activeConversation?.id ?? null,
+        },
+        {
+            preserveState: true,
+            preserveScroll: true,
+            onStart: () => {
+                processing.value = true;
+            },
+            onFinish: () => {
+                processing.value = false;
+            },
+        },
+    );
+
+    if (!text) draft.value = '';
+};
+
+const handleKeydown = (event: KeyboardEvent) => {
+    if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        send();
+    }
+};
+
+const newChat = () => {
+    router.get('/copilot', {}, { preserveScroll: false });
+};
+
+const deleteConversation = (id: number) => {
+    if (!confirm('Delete this conversation?')) return;
+    router.delete(`/copilot/conversations/${id}`, { preserveScroll: true });
+};
+
+const openConversation = (id: number) => {
+    router.get('/copilot', { conversation: id }, { preserveState: false });
+};
+</script>
+
+<template>
+    <Head title="AI Financial Copilot" />
+
+    <AppLayout :breadcrumbs="breadcrumbs">
+        <div
+            class="flex h-full flex-1 flex-col gap-4 p-3 pb-28 sm:p-8 md:gap-6 md:pb-8"
+        >
+            <!-- Hero -->
+            <div
+                class="animate-fade-up stagger-1 relative overflow-hidden rounded-3xl border border-border/50 bg-card p-4 sm:p-5"
+            >
+                <div
+                    class="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center"
+                >
+                    <div class="flex-1">
+                        <div class="mb-1 flex items-center gap-2">
+                            <span
+                                class="rounded-lg bg-primary/10 p-1 text-primary"
+                            >
+                                <Sparkles class="h-3.5 w-3.5" />
+                            </span>
+                            <span
+                                class="font-sans text-[10px] font-bold text-muted-foreground/80"
+                                >Financial Intelligence</span
+                            >
+                        </div>
+                        <h1
+                            class="font-display text-xl font-semibold text-foreground sm:text-2xl"
+                        >
+                            AI Financial
+                            <span class="text-primary">Copilot</span>
+                        </h1>
+                        <p
+                            class="mt-1 max-w-xl text-[11px] leading-relaxed font-medium text-muted-foreground sm:text-xs"
+                        >
+                            Ask about your real numbers. Answers use your
+                            recorded transactions, budgets, goals, bills, and
+                            forecasts.
+                        </p>
+                    </div>
+
+                    <div class="flex shrink-0 flex-wrap items-center gap-2">
+                        <span
+                            class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold"
+                            :class="
+                                aiEnabled
+                                    ? 'border-primary/30 bg-primary/10 text-primary'
+                                    : 'border-border/60 bg-muted/50 text-muted-foreground'
+                            "
+                        >
+                            <component
+                                :is="aiEnabled ? CheckCircle2 : WifiOff"
+                                class="h-3 w-3"
+                            />
+                            {{
+                                aiEnabled
+                                    ? 'AI provider connected'
+                                    : 'Offline calculations mode'
+                            }}
+                        </span>
+                        <button
+                            type="button"
+                            class="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 active:scale-[0.98]"
+                            @click="newChat"
+                        >
+                            <MessageSquarePlus class="h-3.5 w-3.5" />
+                            New chat
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid gap-4 md:gap-6 lg:grid-cols-[260px_1fr]">
+                <!-- Conversations -->
+                <aside
+                    class="surface-card animate-fade-up stagger-2 flex flex-col p-3 sm:p-4"
+                >
+                    <p
+                        class="mb-2 px-1 font-sans text-[10px] font-bold text-muted-foreground"
+                    >
+                        Conversations
+                    </p>
+                    <div
+                        v-if="conversations.length"
+                        class="scrollbar-hide flex max-h-48 gap-2 overflow-x-auto pb-1 lg:max-h-[420px] lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto lg:pb-0"
+                    >
+                        <div
+                            v-for="conversation in conversations"
+                            :key="conversation.id"
+                            class="group flex w-48 shrink-0 items-center gap-1 rounded-xl border transition-colors lg:w-full"
+                            :class="
+                                activeConversation?.id === conversation.id
+                                    ? 'border-primary/30 bg-primary/10 text-primary'
+                                    : 'border-transparent text-foreground hover:bg-muted/50'
+                            "
+                        >
+                            <button
+                                type="button"
+                                class="min-w-0 flex-1 px-2.5 py-2 text-left"
+                                @click="openConversation(conversation.id)"
+                            >
+                                <span
+                                    class="block truncate text-[11px] font-semibold"
+                                    >{{
+                                        conversation.title || 'New conversation'
+                                    }}</span
+                                >
+                                <span
+                                    class="block truncate text-[9px] text-muted-foreground"
+                                    >{{
+                                        conversation.preview ||
+                                        'No messages yet'
+                                    }}</span
+                                >
+                            </button>
+                            <button
+                                type="button"
+                                class="mr-1 rounded-lg p-1.5 text-muted-foreground opacity-100 transition-colors hover:bg-destructive/10 hover:text-destructive lg:opacity-0 lg:group-hover:opacity-100"
+                                :aria-label="`Delete ${conversation.title}`"
+                                @click="deleteConversation(conversation.id)"
+                            >
+                                <Trash2 class="h-3 w-3" />
+                            </button>
+                        </div>
+                    </div>
+                    <p v-else class="px-1 text-[11px] text-muted-foreground">
+                        No conversations yet. Ask your first question to start.
+                    </p>
+
+                    <div
+                        class="mt-3 hidden rounded-xl border border-border/40 bg-muted/20 p-3 lg:block"
+                    >
+                        <p class="text-[9px] font-bold text-muted-foreground">
+                            This month
+                        </p>
+                        <div class="mt-1.5 space-y-1">
+                            <div class="flex justify-between text-[10px]">
+                                <span class="text-muted-foreground"
+                                    >Balance</span
+                                >
+                                <span class="font-mono font-bold">{{
+                                    formatCurrency(overview.balance)
+                                }}</span>
+                            </div>
+                            <div class="flex justify-between text-[10px]">
+                                <span class="text-muted-foreground">Net</span>
+                                <span
+                                    class="font-mono font-bold"
+                                    :class="
+                                        overview.month_net >= 0
+                                            ? 'text-fin-gain'
+                                            : 'text-fin-loss'
+                                    "
+                                    >{{
+                                        formatCurrency(overview.month_net)
+                                    }}</span
+                                >
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- Chat -->
+                <section
+                    class="surface-card animate-fade-up stagger-3 flex min-h-[62vh] flex-col overflow-hidden"
+                >
+                    <div
+                        class="flex items-center justify-between gap-2 border-b border-border/40 px-4 py-3"
+                    >
+                        <div class="flex items-center gap-2">
+                            <span
+                                class="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10 text-primary"
+                            >
+                                <Bot class="h-4 w-4" />
+                            </span>
+                            <div>
+                                <p class="text-xs font-bold text-foreground">
+                                    Financial Copilot
+                                </p>
+                                <p class="text-[9px] text-muted-foreground">
+                                    Grounded in your recorded data
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div
+                        class="flex-1 space-y-3 overflow-y-auto px-3 py-4 sm:px-4"
+                        aria-live="polite"
+                    >
+                        <!-- Empty state -->
+                        <div
+                            v-if="!messages.length && !processing"
+                            class="flex flex-col items-center justify-center px-4 py-8 text-center"
+                        >
+                            <span
+                                class="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary"
+                            >
+                                <Sparkles class="h-6 w-6" />
+                            </span>
+                            <h2 class="text-base font-bold text-foreground">
+                                Ask about your money
+                            </h2>
+                            <p
+                                class="mt-1 max-w-md text-[11px] leading-relaxed text-muted-foreground"
+                            >
+                                I can explain spending, savings, budgets, goals,
+                                bills, forecasts, and what-if scenarios. I never
+                                invent numbers.
+                            </p>
+                            <div
+                                class="mt-4 flex flex-wrap justify-center gap-2"
+                            >
+                                <button
+                                    v-for="question in suggestedQuestions.slice(
+                                        0,
+                                        4,
+                                    )"
+                                    :key="question"
+                                    type="button"
+                                    class="rounded-full border border-border/60 bg-card px-3 py-1.5 text-[10px] font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                                    @click="send(question)"
+                                >
+                                    {{ question }}
+                                </button>
+                            </div>
+                        </div>
+
+                        <template v-for="message in messages" :key="message.id">
+                            <!-- User message -->
+                            <div
+                                v-if="message.role === 'user'"
+                                class="animate-message-in flex justify-end gap-2"
+                            >
+                                <div
+                                    class="max-w-[85%] rounded-2xl rounded-br-md bg-primary px-3.5 py-2.5 text-xs leading-relaxed font-medium text-primary-foreground shadow-sm"
+                                >
+                                    {{ message.content }}
+                                </div>
+                                <span
+                                    class="mt-0.5 hidden h-7 w-7 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground sm:flex"
+                                >
+                                    <User class="h-3.5 w-3.5" />
+                                </span>
+                            </div>
+
+                            <!-- Assistant message -->
+                            <div v-else class="animate-message-in flex gap-2">
+                                <span
+                                    class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"
+                                >
+                                    <Bot class="h-3.5 w-3.5" />
+                                </span>
+                                <div
+                                    class="max-w-[92%] min-w-0 flex-1 rounded-2xl rounded-bl-md border border-border/50 bg-muted/25 px-3.5 py-3 sm:max-w-[85%]"
+                                >
+                                    <p
+                                        class="text-xs leading-relaxed font-bold text-foreground"
+                                    >
+                                        {{
+                                            message.metadata?.answer ||
+                                            message.content
+                                        }}
+                                    </p>
+                                    <p
+                                        v-if="message.metadata?.explanation"
+                                        class="mt-1.5 text-[11px] leading-relaxed text-muted-foreground"
+                                    >
+                                        {{ message.metadata.explanation }}
+                                    </p>
+
+                                    <!-- Figures -->
+                                    <div
+                                        v-if="message.metadata?.figures?.length"
+                                        class="mt-2.5 grid grid-cols-2 gap-1.5 sm:grid-cols-3"
+                                    >
+                                        <div
+                                            v-for="figure in message.metadata
+                                                .figures"
+                                            :key="figure.label"
+                                            class="rounded-xl border border-border/40 bg-card px-2.5 py-1.5"
+                                        >
+                                            <p
+                                                class="text-[8px] leading-tight font-semibold text-muted-foreground"
+                                            >
+                                                {{ figure.label }}
+                                            </p>
+                                            <p
+                                                class="font-mono text-[11px] leading-tight font-bold break-words text-foreground"
+                                            >
+                                                {{ figure.value }}
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Risks -->
+                                    <div
+                                        v-if="message.metadata?.risks?.length"
+                                        class="mt-2 space-y-1"
+                                    >
+                                        <p
+                                            v-for="risk in message.metadata
+                                                .risks"
+                                            :key="risk"
+                                            class="flex items-start gap-1.5 text-[10px] leading-snug text-fin-loss"
+                                        >
+                                            <AlertTriangle
+                                                class="mt-0.5 h-3 w-3 shrink-0"
+                                            />
+                                            {{ risk }}
+                                        </p>
+                                    </div>
+
+                                    <!-- Actions -->
+                                    <div
+                                        v-if="message.metadata?.actions?.length"
+                                        class="mt-2 space-y-1"
+                                    >
+                                        <p
+                                            v-for="action in message.metadata
+                                                .actions"
+                                            :key="action"
+                                            class="flex items-start gap-1.5 text-[10px] leading-snug text-foreground"
+                                        >
+                                            <Lightbulb
+                                                class="mt-0.5 h-3 w-3 shrink-0 text-primary"
+                                            />
+                                            {{ action }}
+                                        </p>
+                                    </div>
+
+                                    <div
+                                        class="mt-2.5 flex flex-wrap items-center gap-1.5"
+                                    >
+                                        <span
+                                            class="inline-flex items-center gap-1 rounded-full bg-card px-2 py-0.5 text-[8px] font-bold text-muted-foreground ring-1 ring-border/50"
+                                        >
+                                            <Sparkles class="h-2.5 w-2.5" />
+                                            {{
+                                                message.metadata?.source ===
+                                                'ai'
+                                                    ? 'AI + verified data'
+                                                    : 'Verified calculations'
+                                            }}
+                                        </span>
+                                        <span
+                                            v-for="source in message.metadata
+                                                ?.grounded_on"
+                                            :key="source"
+                                            class="rounded-full bg-card px-2 py-0.5 text-[8px] font-semibold text-muted-foreground ring-1 ring-border/50"
+                                        >
+                                            {{ source.replace(/_/g, ' ') }}
+                                        </span>
+                                    </div>
+                                    <p
+                                        v-if="message.metadata?.disclaimer"
+                                        class="mt-2 text-[8px] leading-snug text-muted-foreground/80"
+                                    >
+                                        {{ message.metadata.disclaimer }}
+                                    </p>
+                                </div>
+                            </div>
+                        </template>
+
+                        <!-- Typing indicator -->
+                        <div
+                            v-if="processing"
+                            class="animate-message-in flex items-center gap-2"
+                            role="status"
+                            aria-label="Copilot is thinking"
+                        >
+                            <span
+                                class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"
+                            >
+                                <Bot class="h-3.5 w-3.5" />
+                            </span>
+                            <div
+                                class="flex items-center gap-1 rounded-2xl rounded-bl-md border border-border/50 bg-muted/25 px-3.5 py-3"
+                            >
+                                <span class="typing-dot"></span>
+                                <span
+                                    class="typing-dot"
+                                    style="animation-delay: 0.15s"
+                                ></span>
+                                <span
+                                    class="typing-dot"
+                                    style="animation-delay: 0.3s"
+                                ></span>
+                            </div>
+                        </div>
+
+                        <div ref="messagesEnd"></div>
+                    </div>
+
+                    <!-- Composer -->
+                    <div
+                        class="border-t border-border/40 bg-card px-3 py-3 sm:px-4"
+                    >
+                        <div
+                            v-if="
+                                messages.length &&
+                                !processing &&
+                                suggestedQuestions.length
+                            "
+                            class="scrollbar-hide mb-2 flex gap-1.5 overflow-x-auto pb-1"
+                        >
+                            <button
+                                v-for="question in suggestedQuestions.slice(
+                                    2,
+                                    6,
+                                )"
+                                :key="question"
+                                type="button"
+                                class="shrink-0 rounded-full border border-border/50 bg-muted/30 px-2.5 py-1 text-[9px] font-semibold text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                                @click="send(question)"
+                            >
+                                {{ question }}
+                            </button>
+                        </div>
+                        <form
+                            class="flex items-end gap-2"
+                            @submit.prevent="send()"
+                        >
+                            <label for="copilot-input" class="sr-only"
+                                >Ask the financial copilot</label
+                            >
+                            <textarea
+                                id="copilot-input"
+                                v-model="draft"
+                                rows="1"
+                                maxlength="1000"
+                                placeholder="Ask about spending, savings, budgets, or what-if scenarios…"
+                                class="max-h-28 min-h-10 flex-1 resize-none rounded-xl border border-border/70 bg-background px-3 py-2.5 text-xs text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
+                                @keydown="handleKeydown"
+                            ></textarea>
+                            <button
+                                type="submit"
+                                :disabled="processing || !draft.trim()"
+                                aria-label="Send message"
+                                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                <Send class="h-4 w-4" />
+                            </button>
+                        </form>
+                        <p
+                            class="mt-1.5 text-[8px] leading-snug text-muted-foreground"
+                        >
+                            {{
+                                aiEnabled
+                                    ? 'AI answers are limited to your verified financial context. Educational information only — not guaranteed advice.'
+                                    : 'No AI key is configured, so answers use local calculations. Set AI_API_KEY, AI_API_ENDPOINT, and AI_MODEL to enable the AI provider.'
+                            }}
+                        </p>
+                    </div>
+                </section>
+            </div>
+
+            <div class="px-1 text-center">
+                <Link
+                    href="/insights"
+                    class="text-[10px] font-semibold text-primary hover:underline"
+                    >View all financial insights →</Link
+                >
+            </div>
+        </div>
+    </AppLayout>
+</template>

@@ -10,11 +10,15 @@ import {
     History,
     Landmark,
     LayoutGrid,
+    Lightbulb,
     LineChart,
     PiggyBank,
     ReceiptText,
     Settings,
+    SlidersHorizontal,
+    Sparkles,
     Tags,
+    TrendingUp,
     Wallet,
 } from 'lucide-vue-next';
 import type { LucideIcon } from 'lucide-vue-next';
@@ -83,6 +87,15 @@ const moreGroups: { title: string; items: BottomNavItem[] }[] = [
         ],
     },
     {
+        title: 'AI',
+        items: [
+            { title: 'Copilot', href: '/copilot', icon: Sparkles },
+            { title: 'AI Insights', href: '/insights', icon: Lightbulb },
+            { title: 'Forecast', href: '/forecast', icon: TrendingUp },
+            { title: 'Simulator', href: '/simulator', icon: SlidersHorizontal },
+        ],
+    },
+    {
         title: 'Insights',
         items: [
             { title: 'Analytics', href: analytics().url, icon: LineChart },
@@ -100,10 +113,7 @@ const moreGroups: { title: string; items: BottomNavItem[] }[] = [
     },
 ];
 
-const bottomNavItems = [
-    ...primaryNavItems,
-    ...rightNavItems,
-];
+const bottomNavItems = [...primaryNavItems, ...rightNavItems];
 
 const moreItems = moreGroups
     .flatMap((group) => group.items)
@@ -319,7 +329,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown));
                     <span
                         class="pointer-events-none absolute w-max max-w-[70px] truncate text-center text-[10px] font-semibold whitespace-nowrap text-foreground"
                         :class="
-                            item.labelAbove ? 'bottom-full mb-1' : 'top-full mt-1'
+                            item.labelAbove
+                                ? 'bottom-full mb-1'
+                                : 'top-full mt-1'
                         "
                         >{{ item.title }}</span
                     >

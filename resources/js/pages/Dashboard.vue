@@ -26,6 +26,10 @@ import {
     Bitcoin,
     MoreHorizontal,
     ChevronDown,
+    Sparkles,
+    ArrowRight,
+    Lightbulb,
+    TrendingUp,
 } from 'lucide-vue-next';
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
 import { Line as LineChart } from 'vue-chartjs';
@@ -147,6 +151,32 @@ interface AccountItem {
     month_expense: number;
 }
 
+interface InsightItem {
+    id: string;
+    type: string;
+    severity: 'danger' | 'warning' | 'info' | 'success';
+    title: string;
+    message: string;
+    metric?: string | null;
+    action_label?: string | null;
+    action_url?: string | null;
+}
+interface IntelligenceData {
+    insights: InsightItem[];
+    forecast: {
+        days: number;
+        projected_balance: number;
+        expected_income: number;
+        expected_expenses: number;
+        lowest_balance: number;
+        lowest_balance_date: string;
+        negative_balance_dates: string[];
+        risk: 'low' | 'medium' | 'high';
+        has_sufficient_data: boolean;
+    };
+    aiEnabled: boolean;
+}
+
 interface Props {
     user: User;
     dashboard: DashboardData;
@@ -169,6 +199,7 @@ interface Props {
     recurringIncomes: RecurringIncome[];
     upcomingBills: BillItem[];
     accounts: AccountItem[];
+    intelligence: IntelligenceData;
 }
 
 const props = defineProps<Props>();
@@ -1238,6 +1269,257 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
                             >
                                 {{ stat.value }}
                             </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Financial Intelligence -->
+                <div
+                    class="animate-fade-up stagger-4 grid min-w-0 gap-3 sm:gap-4 lg:grid-cols-3"
+                >
+                    <!-- AI Insights -->
+                    <div
+                        class="surface-card min-w-0 rounded-2xl p-4 sm:rounded-[20px] sm:p-5 lg:col-span-2"
+                    >
+                        <div
+                            class="mb-3 flex flex-wrap items-center justify-between gap-2"
+                        >
+                            <div class="flex min-w-0 items-center gap-2">
+                                <span
+                                    class="rounded-lg bg-primary/10 p-1.5 text-primary"
+                                >
+                                    <Sparkles class="h-4 w-4" />
+                                </span>
+                                <div>
+                                    <h2
+                                        class="font-display text-sm font-bold text-foreground"
+                                    >
+                                        Your Financial Intelligence
+                                    </h2>
+                                    <p class="text-[10px] text-muted-foreground">
+                                        Generated from your recorded data
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="flex shrink-0 items-center gap-2">
+                                <Link
+                                    href="/insights"
+                                    class="text-[10px] font-semibold text-primary hover:underline sm:text-[11px]"
+                                    >View all</Link
+                                >
+                                <Link
+                                    href="/copilot"
+                                    class="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-[10px] font-bold text-primary-foreground transition-colors hover:bg-primary/90"
+                                >
+                                    <Sparkles class="h-3 w-3" />
+                                    Ask Copilot
+                                </Link>
+                            </div>
+                        </div>
+
+                        <div v-if="intelligence?.insights?.length" class="space-y-2">
+                            <Link
+                                v-for="insight in intelligence.insights.slice(
+                                    0,
+                                    3,
+                                )"
+                                :key="insight.id"
+                                :href="insight.action_url || '/insights'"
+                                class="group flex items-start gap-2.5 rounded-xl border border-border/40 bg-muted/20 p-2.5 transition-colors hover:border-primary/30 hover:bg-card"
+                            >
+                                <span
+                                    class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-card text-primary ring-1 ring-border/50"
+                                    :class="
+                                        insight.severity === 'danger'
+                                            ? 'text-fin-loss'
+                                            : insight.severity === 'warning'
+                                              ? 'text-primary'
+                                              : insight.severity === 'success'
+                                                ? 'text-fin-gain'
+                                                : 'text-muted-foreground'
+                                    "
+                                >
+                                    <component
+                                        :is="
+                                            insight.severity === 'danger' ||
+                                            insight.severity === 'warning'
+                                                ? AlertCircle
+                                                : insight.type === 'forecast'
+                                                  ? TrendingDown
+                                                  : insight.type === 'savings'
+                                                    ? TrendingUp
+                                                    : Lightbulb
+                                        "
+                                        class="h-3.5 w-3.5"
+                                    />
+                                </span>
+                                <span class="min-w-0 flex-1">
+                                    <span
+                                        class="block truncate text-[11px] font-bold text-foreground sm:text-xs"
+                                        >{{ insight.title }}</span
+                                    >
+                                    <span
+                                        class="line-clamp-2 block text-[10px] leading-snug text-muted-foreground"
+                                        >{{ insight.message }}</span
+                                    >
+                                </span>
+                                <ArrowRight
+                                    class="mt-1 h-3 w-3 shrink-0 text-muted-foreground/50 transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+                                />
+                            </Link>
+                        </div>
+                        <div
+                            v-else
+                            class="flex flex-col items-start gap-1 rounded-xl border border-dashed border-border/60 p-3"
+                        >
+                            <p class="text-[11px] font-bold text-foreground">
+                                No insights yet
+                            </p>
+                            <p class="text-[10px] text-muted-foreground">
+                                Add income and expenses to see explainable
+                                insights about your spending.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Forecast summary -->
+                    <div
+                        class="surface-card flex min-w-0 flex-col rounded-2xl p-4 sm:rounded-[20px] sm:p-5"
+                    >
+                        <div class="mb-3 flex items-center justify-between gap-2">
+                            <div class="flex min-w-0 items-center gap-2">
+                                <span
+                                    class="rounded-lg bg-primary/10 p-1.5 text-primary"
+                                >
+                                    <TrendingDown class="h-4 w-4" />
+                                </span>
+                                <div>
+                                    <h2
+                                        class="font-display text-sm font-bold text-foreground"
+                                    >
+                                        Cash Flow Forecast
+                                    </h2>
+                                    <p class="text-[10px] text-muted-foreground">
+                                        Next
+                                        {{ intelligence?.forecast?.days ?? 30 }}
+                                        days · estimate
+                                    </p>
+                                </div>
+                            </div>
+                            <span
+                                class="rounded-full px-2 py-0.5 text-[8px] font-bold"
+                                :class="
+                                    intelligence?.forecast?.risk === 'high'
+                                        ? 'bg-fin-loss/12 text-fin-loss'
+                                        : intelligence?.forecast?.risk ===
+                                            'medium'
+                                          ? 'bg-primary/12 text-primary'
+                                          : 'bg-fin-gain/12 text-fin-gain'
+                                "
+                            >
+                                {{
+                                    intelligence?.forecast?.risk === 'high'
+                                        ? 'At risk'
+                                        : intelligence?.forecast?.risk ===
+                                            'medium'
+                                          ? 'Watch'
+                                          : 'Stable'
+                                }}
+                            </span>
+                        </div>
+                        <div class="space-y-1.5 text-[11px]">
+                            <div class="flex justify-between gap-2">
+                                <span class="text-muted-foreground"
+                                    >Projected balance</span
+                                >
+                                <span
+                                    class="font-mono font-bold text-foreground"
+                                    >{{
+                                        formatCurrency(
+                                            intelligence?.forecast
+                                                ?.projected_balance ?? 0,
+                                        )
+                                    }}</span
+                                >
+                            </div>
+                            <div class="flex justify-between gap-2">
+                                <span class="text-muted-foreground"
+                                    >Expected income</span
+                                >
+                                <span
+                                    class="font-mono font-semibold text-fin-gain"
+                                    >{{
+                                        formatCurrency(
+                                            intelligence?.forecast
+                                                ?.expected_income ?? 0,
+                                        )
+                                    }}</span
+                                >
+                            </div>
+                            <div class="flex justify-between gap-2">
+                                <span class="text-muted-foreground"
+                                    >Expected expenses</span
+                                >
+                                <span
+                                    class="font-mono font-semibold text-fin-loss"
+                                    >{{
+                                        formatCurrency(
+                                            intelligence?.forecast
+                                                ?.expected_expenses ?? 0,
+                                        )
+                                    }}</span
+                                >
+                            </div>
+                            <div
+                                class="flex justify-between gap-2 border-t border-border/30 pt-1.5"
+                            >
+                                <span class="text-muted-foreground"
+                                    >Lowest projected</span
+                                >
+                                <span
+                                    class="font-mono font-bold text-foreground"
+                                    >{{
+                                        formatCurrency(
+                                            intelligence?.forecast
+                                                ?.lowest_balance ?? 0,
+                                        )
+                                    }}</span
+                                >
+                            </div>
+                        </div>
+                        <p
+                            v-if="
+                                intelligence?.forecast?.negative_balance_dates
+                                    ?.length
+                            "
+                            class="mt-2.5 rounded-lg border border-fin-loss/25 bg-fin-loss/[0.05] px-2.5 py-1.5 text-[9px] leading-snug font-semibold text-fin-loss"
+                        >
+                            Possible negative balance on
+                            {{
+                                new Date(
+                                    intelligence.forecast
+                                        .negative_balance_dates[0],
+                                ).toLocaleDateString('en-US', {
+                                    month: 'short',
+                                    day: 'numeric',
+                                })
+                            }}
+                        </p>
+                        <div
+                            class="mt-auto flex items-center justify-between gap-2 pt-3"
+                        >
+                            <Link
+                                href="/forecast"
+                                class="inline-flex items-center gap-1 text-[10px] font-bold text-primary hover:underline"
+                            >
+                                Open forecast
+                                <ArrowRight class="h-3 w-3" />
+                            </Link>
+                            <Link
+                                href="/simulator"
+                                class="text-[10px] font-semibold text-muted-foreground hover:text-primary"
+                                >Simulate →</Link
+                            >
                         </div>
                     </div>
                 </div>
