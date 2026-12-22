@@ -66,7 +66,7 @@ class OnboardingController extends Controller
                     'frequency' => 'monthly',
                     'next_due_date' => now()->toDateString(),
                     'is_active' => true,
-                    'color' => '#0f6b52',
+                    'color' => '#3c4d3d',
                 ]);
             }
 

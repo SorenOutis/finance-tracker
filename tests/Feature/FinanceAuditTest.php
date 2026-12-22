@@ -350,6 +350,28 @@ class FinanceAuditTest extends TestCase
         $this->assertSame('#0f6b52', $goal->fresh()->color);
     }
 
+    public function test_cream_beige_palette_migration_updates_stored_colors(): void
+    {
+        $category = Category::create([
+            'user_id' => $this->user->id,
+            'name' => 'Food',
+            'type' => 'expense',
+            'color' => '#0f6b52',
+        ]);
+        $goal = FinancialGoal::create([
+            'user_id' => $this->user->id,
+            'name' => 'Emergency Fund',
+            'target_amount' => 10000,
+            'color' => '#55605b',
+        ]);
+
+        $migration = require database_path('migrations/2026_12_22_021400_update_palette_to_cream_beige.php');
+        $migration->up();
+
+        $this->assertSame('#3c4d3d', $category->fresh()->color);
+        $this->assertSame('#6d7767', $goal->fresh()->color);
+    }
+
     public function test_import_process_uses_preview_file_and_creates_transactions(): void
     {
         $csv = "Date,Description,Amount,Category\n2026-12-18,Lunch,-12.34,Dining\n2026-12-19,Refund,500,Other";

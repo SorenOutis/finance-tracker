@@ -74,7 +74,7 @@ const billForm = useForm({
     description: '',
     frequency: 'monthly',
     next_due_date: getYYYYMMDD(new Date()),
-    color: '#0f6b52',
+    color: '#3c4d3d',
 });
 
 const editForm = useForm({
@@ -86,7 +86,7 @@ const editForm = useForm({
     frequency: 'monthly',
     next_due_date: '',
     is_active: true,
-    color: '#0f6b52',
+    color: '#3c4d3d',
 });
 
 const addBill = (data: any) => {
@@ -123,7 +123,7 @@ const openEdit = (bill: BillItem) => {
     editForm.frequency = bill.frequency;
     editForm.next_due_date = toDateInputValue(bill.next_due_date);
     editForm.is_active = bill.is_active;
-    editForm.color = bill.color || '#0f6b52';
+    editForm.color = bill.color || '#3c4d3d';
     showEditModal.value = true;
 };
 

@@ -138,18 +138,18 @@ const accountTypes = [
 ];
 
 const defaultColors: Record<string, string> = {
-    gcash: '#0f6b52',
-    maya: '#0f6b52',
-    paypal: '#55605b',
-    bank: '#55605b',
-    cash: '#55605b',
-    credit_card: '#2f3834',
-    crypto: '#55605b',
-    other: '#0f6b52',
+    gcash: '#3c4d3d',
+    maya: '#3c4d3d',
+    paypal: '#6d7767',
+    bank: '#6d7767',
+    cash: '#6d7767',
+    credit_card: '#304333',
+    crypto: '#6d7767',
+    other: '#3c4d3d',
 };
 
 const getCardGradient = (type: string, color: string | null) =>
-    color || defaultColors[type] || '#0f6b52';
+    color || defaultColors[type] || '#3c4d3d';
 
 const getTypeIcon = (type: string) => {
     return accountTypes.find((t) => t.value === type)?.icon || Wallet;
@@ -186,7 +186,7 @@ const openEdit = (account: AccountItem) => {
     editingAccount.value = account;
     editForm.name = account.name;
     editForm.type = account.type;
-    editForm.color = account.color || defaultColors[account.type] || '#0f6b52';
+    editForm.color = account.color || defaultColors[account.type] || '#3c4d3d';
     editForm.initial_balance = account.initial_balance.toString();
     editForm.credit_limit = account.credit_limit?.toString() || '';
     editForm.currency = account.currency;

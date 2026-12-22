@@ -97,76 +97,76 @@
   Ink (neutral ramp) and Evergreen (accent). Red is kept for loss and error meaning.
 */
 :root {
-    --background: #f6f6f3;
-    --foreground: #16181a;
-    --card: #ffffff;
-    --card-foreground: #16181a;
-    --popover: #ffffff;
-    --popover-foreground: #16181a;
-    --primary: #0f6b52;
-    --primary-foreground: #ffffff;
-    --secondary: #eceee9;
-    --secondary-foreground: #16181a;
-    --muted: #eef0eb;
-    --muted-foreground: #5f6662;
-    --accent: #e4f0ea;
-    --accent-foreground: #0f5a45;
+    --background: #f8eddc;
+    --foreground: #3c4d3d;
+    --card: #fff6e5;
+    --card-foreground: #3c4d3d;
+    --popover: #fff6e5;
+    --popover-foreground: #3c4d3d;
+    --primary: #3c4d3d;
+    --primary-foreground: #fbf6ef;
+    --secondary: #e5dfce;
+    --secondary-foreground: #3c4d3d;
+    --muted: #efe5d3;
+    --muted-foreground: #6d7767;
+    --accent: #e5dfce;
+    --accent-foreground: #304333;
     --destructive: #b93a36;
     --destructive-foreground: #ffffff;
-    --border: #dfe2dc;
-    --input: #dfe2dc;
-    --ring: #0f6b52;
-    --chart-1: #0f6b52;
-    --chart-2: #55605b;
-    --chart-3: #7fa99b;
-    --chart-4: #b8c0ba;
-    --chart-5: #d8dcd7;
+    --border: #d6d2c1;
+    --input: #d6d2c1;
+    --ring: #3c4d3d;
+    --chart-1: #3c4d3d;
+    --chart-2: #4f5e4e;
+    --chart-3: #8c9282;
+    --chart-4: #a9ac9b;
+    --chart-5: #c3c2b1;
     --radius: 0.75rem;
-    --sidebar: #f2f3ef;
-    --sidebar-foreground: #16181a;
-    --sidebar-primary: #0f6b52;
-    --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #e4f0ea;
-    --sidebar-accent-foreground: #0f5a45;
-    --sidebar-border: #dfe2dc;
-    --sidebar-ring: #0f6b52;
+    --sidebar: #f3e8d5;
+    --sidebar-foreground: #3c4d3d;
+    --sidebar-primary: #3c4d3d;
+    --sidebar-primary-foreground: #fbf6ef;
+    --sidebar-accent: #e5dfce;
+    --sidebar-accent-foreground: #304333;
+    --sidebar-border: #d6d2c1;
+    --sidebar-ring: #3c4d3d;
 
     /* Gain/Loss indicators */
-    --fin-gain: #0f6b52;
+    --fin-gain: #3c4d3d;
     --fin-loss: #b93a36;
 }
 
 .dark {
-    --background: #0e1110;
-    --foreground: #eef1ed;
-    --card: #161a18;
-    --card-foreground: #eef1ed;
-    --popover: #161a18;
-    --popover-foreground: #eef1ed;
-    --primary: #63cfa8;
-    --primary-foreground: #07150f;
-    --secondary: #1f2522;
-    --secondary-foreground: #eef1ed;
-    --muted: #1c211f;
-    --muted-foreground: #9aa39d;
-    --accent: #1b2a23;
-    --accent-foreground: #8fe0c1;
+    --background: #000000;
+    --foreground: #f8eddc;
+    --card: #0c0c0c;
+    --card-foreground: #f8eddc;
+    --popover: #0c0c0c;
+    --popover-foreground: #f8eddc;
+    --primary: #e5dfce;
+    --primary-foreground: #1a1f18;
+    --secondary: #161616;
+    --secondary-foreground: #f8eddc;
+    --muted: #121212;
+    --muted-foreground: #c3c2b1;
+    --accent: #1f1b14;
+    --accent-foreground: #f8eddc;
     --destructive: #e26a65;
     --destructive-foreground: #1b0b0a;
-    --border: #2a312d;
-    --input: #2a312d;
-    --ring: #63cfa8;
-    --sidebar: #0a0d0c;
-    --sidebar-foreground: #eef1ed;
-    --sidebar-primary: #63cfa8;
-    --sidebar-primary-foreground: #07150f;
-    --sidebar-accent: #1b2a23;
-    --sidebar-accent-foreground: #8fe0c1;
-    --sidebar-border: #2a312d;
-    --sidebar-ring: #63cfa8;
+    --border: #262626;
+    --input: #262626;
+    --ring: #e5dfce;
+    --sidebar: #000000;
+    --sidebar-foreground: #f8eddc;
+    --sidebar-primary: #e5dfce;
+    --sidebar-primary-foreground: #1a1f18;
+    --sidebar-accent: #1f1b14;
+    --sidebar-accent-foreground: #f8eddc;
+    --sidebar-border: #1f1f1f;
+    --sidebar-ring: #e5dfce;
 
     /* Gain/Loss dark mode */
-    --fin-gain: #63cfa8;
+    --fin-gain: #e5dfce;
     --fin-loss: #e26a65;
 }
 
