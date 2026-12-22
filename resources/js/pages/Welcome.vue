@@ -200,9 +200,15 @@ const toggleTheme = (event: MouseEvent) => {
         <meta property="og:site_name" content="Finance Tracker" />
         <meta property="og:locale" content="en_US" />
 
-        <script type="application/ld+json" v-html="ldWebsite"></script>
-        <script type="application/ld+json" v-html="ldOrganization"></script>
-        <script type="application/ld+json" v-html="ldBreadcrumb"></script>
+        <component :is="'script'" type="application/ld+json">
+            {{ ldWebsite }}
+        </component>
+        <component :is="'script'" type="application/ld+json">
+            {{ ldOrganization }}
+        </component>
+        <component :is="'script'" type="application/ld+json">
+            {{ ldBreadcrumb }}
+        </component>
     </Head>
 
     <div class="flex min-h-screen flex-col overflow-x-hidden bg-background">

@@ -188,7 +188,9 @@ onMounted(() => {
         />
 
         <!-- JSON-LD -->
-        <script type="application/ld+json" v-html="ldWebsite"></script>
+        <component :is="'script'" type="application/ld+json">
+            {{ ldWebsite }}
+        </component>
     </Head>
 
     <div class="flex min-h-screen flex-col overflow-x-hidden bg-background">
