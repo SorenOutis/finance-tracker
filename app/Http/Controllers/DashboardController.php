@@ -10,12 +10,21 @@ use App\Models\FinancialGoal;
 use App\Models\Income;
 use App\Models\Liability;
 use App\Models\RecurringTransaction;
+use App\Services\Ai\FinancialCopilotService;
+use App\Services\Finance\ForecastService;
+use App\Services\Finance\InsightsService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class DashboardController extends Controller
 {
+    public function __construct(
+        private readonly InsightsService $insights,
+        private readonly ForecastService $forecasts,
+        private readonly FinancialCopilotService $copilot,
+    ) {}
+
     public function __invoke(Request $request)
     {
         $user = auth()->user();
@@ -343,6 +352,11 @@ class DashboardController extends Controller
                     'color' => $rt->color,
                 ]),
             'accounts' => $accounts->values(),
+            'intelligence' => [
+                'insights' => $this->insights->forUser($user, $selectedDate, 4),
+                'forecast' => $this->forecasts->summary($user, 30, $selectedDate),
+                'aiEnabled' => $this->copilot->isAiConfigured(),
+            ],
         ]);
     }
 }

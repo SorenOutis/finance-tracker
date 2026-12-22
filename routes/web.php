@@ -51,6 +51,17 @@ Route::middleware(['auth', 'verified', 'onboarded'])->group(function () {
     Route::get('incomes', [\App\Http\Controllers\RecurringTransactionController::class, 'incomes'])->name('incomes');
     Route::get('expenses', [\App\Http\Controllers\ExpenseController::class, 'page'])->name('expenses');
 
+    // ============================================================
+    // Financial Intelligence: Copilot, Insights, Forecast, Simulator
+    // ============================================================
+    Route::get('copilot', [\App\Http\Controllers\CopilotController::class, 'index'])->name('copilot');
+    Route::post('copilot/messages', [\App\Http\Controllers\CopilotController::class, 'store'])->name('copilot.messages');
+    Route::delete('copilot/conversations/{conversation}', [\App\Http\Controllers\CopilotController::class, 'destroy'])->name('copilot.conversations.destroy');
+    Route::get('insights', \App\Http\Controllers\InsightsController::class)->name('insights');
+    Route::get('forecast', \App\Http\Controllers\ForecastController::class)->name('forecast');
+    Route::get('simulator', [\App\Http\Controllers\SimulatorController::class, 'index'])->name('simulator');
+    Route::post('simulator', [\App\Http\Controllers\SimulatorController::class, 'store'])->name('simulator.store');
+
     Route::resource('incomes', \App\Http\Controllers\IncomeController::class)->only(['store', 'destroy']);
     Route::resource('expenses', \App\Http\Controllers\ExpenseController::class)->only(['store', 'destroy']);
     Route::resource('assets', \App\Http\Controllers\AssetController::class)->only(['store', 'destroy', 'update']);
