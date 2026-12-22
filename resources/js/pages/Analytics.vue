@@ -190,8 +190,8 @@ const categoryChart = computed(() => {
                     (_, i) => categoryColors[i % categoryColors.length],
                 ),
                 borderColor: isDark.value
-                    ? '#2a312d'
-                    : '#dfe2dc',
+                    ? '#262626'
+                    : '#d6d2c1',
                 borderWidth: 2,
                 hoverOffset: 4,
             },

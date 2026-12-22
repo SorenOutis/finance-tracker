@@ -248,9 +248,9 @@ const healthLabel = computed(() => {
     return 'Needs Work';
 });
 const healthColor = computed(() => {
-    if (healthScore.value >= 80) return '#0f6b52';
-    if (healthScore.value >= 60) return '#3f7a66';
-    if (healthScore.value >= 40) return '#55605b';
+    if (healthScore.value >= 80) return '#3c4d3d';
+    if (healthScore.value >= 60) return '#6d7767';
+    if (healthScore.value >= 40) return '#6d7767';
     return '#b93a36';
 });
 const healthSummary = computed(() => {
@@ -359,10 +359,10 @@ const sparkOpts = computed(() => ({
     plugins: {
         legend: { display: false },
         tooltip: {
-            backgroundColor: isDark.value ? '#161a18' : '#0f6b52',
-            titleColor: '#eef1ed',
-            bodyColor: '#eef1ed',
-            borderColor: isDark.value ? '#2a312d' : '#dfe2dc',
+            backgroundColor: isDark.value ? '#0c0c0c' : '#3c4d3d',
+            titleColor: '#f8eddc',
+            bodyColor: '#f8eddc',
+            borderColor: isDark.value ? '#262626' : '#d6d2c1',
             borderWidth: 1,
             cornerRadius: 8,
             padding: 10,
@@ -613,17 +613,17 @@ const { addToast } = useToast();
 
 // Wallet card helpers
 const walletDefColors: Record<string, string> = {
-    gcash: '#0f6b52',
-    maya: '#0f6b52',
-    paypal: '#55605b',
-    bank: '#55605b',
-    cash: '#55605b',
-    credit_card: '#2f3834',
-    crypto: '#55605b',
-    other: '#0f6b52',
+    gcash: '#3c4d3d',
+    maya: '#3c4d3d',
+    paypal: '#6d7767',
+    bank: '#6d7767',
+    cash: '#6d7767',
+    credit_card: '#304333',
+    crypto: '#6d7767',
+    other: '#3c4d3d',
 };
 const walletGradient = (type: string, color: string | null) =>
-    color || walletDefColors[type] || '#0f6b52';
+    color || walletDefColors[type] || '#3c4d3d';
 const simpleGradient = (color: string | null, def: string) => color || def;
 const walletIcon = (type: string) =>
     ({
@@ -653,7 +653,7 @@ const goalForm = useForm({
     target_amount: '',
     current_amount: '',
     deadline: '',
-    color: '#14b8a6',
+    color: '#c9a227',
 });
 const recurringForm = useForm({
     name: '',
@@ -722,7 +722,7 @@ const addGoal = () => {
     goalForm.post('/financial-goals', {
         onSuccess: () => {
             goalForm.reset();
-            goalForm.color = '#14b8a6';
+            goalForm.color = '#c9a227';
             showGoalModal.value = false;
             addToast({
                 type: 'success',
@@ -1422,7 +1422,7 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
                             :style="{
                                 background: simpleGradient(
                                     income.color,
-                                    '#0f6b52',
+                                    '#3c4d3d',
                                 ),
                             }"
                         >

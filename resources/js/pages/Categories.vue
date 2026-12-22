@@ -61,12 +61,12 @@ const showForm = ref(false);
 const editingCat = ref<Category | null>(null);
 const searchQuery = ref('');
 
-const colorPalette = ['#0f6b52', '#55605b'];
+const colorPalette = ['#3c4d3d', '#6d7767'];
 
 const form = useForm({
     name: '',
     type: 'expense' as 'income' | 'expense',
-    color: '#0f6b52',
+    color: '#3c4d3d',
     icon: 'MoreHorizontal',
     sort_order: 0,
 });
@@ -77,7 +77,7 @@ const openAddForm = (type: 'income' | 'expense') => {
     editingCat.value = null;
     form.reset();
     form.type = type;
-    form.color = '#0f6b52';
+    form.color = '#3c4d3d';
     showForm.value = true;
 };
 
@@ -85,7 +85,7 @@ const openEditForm = (cat: Category) => {
     editingCat.value = cat;
     form.name = cat.name;
     form.type = cat.type;
-    form.color = cat.color || '#0f6b52';
+    form.color = cat.color || '#3c4d3d';
     form.icon = cat.icon || 'MoreHorizontal';
     form.sort_order = cat.sort_order;
     showForm.value = true;
@@ -309,7 +309,7 @@ const { isLoading } = usePageLoading();
                     <div class="mb-2 flex items-center gap-2.5">
                         <div
                             class="flex h-8 w-8 items-center justify-center rounded-lg text-white"
-                            :style="{ backgroundColor: cat.color || '#0f6b52' }"
+                            :style="{ backgroundColor: cat.color || '#3c4d3d' }"
                         >
                             <component
                                 :is="getIcon(cat.icon)"
@@ -346,7 +346,7 @@ const { isLoading } = usePageLoading();
                     <div class="flex items-center gap-1">
                         <span
                             class="h-3 w-3 rounded-full"
-                            :style="{ backgroundColor: cat.color || '#0f6b52' }"
+                            :style="{ backgroundColor: cat.color || '#3c4d3d' }"
                         ></span>
                         <span class="text-[8px] text-muted-foreground"
                             >Order: {{ cat.sort_order }}</span

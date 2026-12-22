@@ -48,7 +48,7 @@ const frequencies = [
     { value: 'yearly', label: 'Yearly', per: 'year' },
 ];
 
-const presetColors = ['#0f6b52', '#b93a36', '#55605b'];
+const presetColors = ['#3c4d3d', '#b93a36', '#6d7767'];
 
 const expenseCategories = [
     'Subscription',
@@ -95,7 +95,7 @@ const form = ref<RecurringData>({
     frequency: 'monthly',
     next_due_date: new Date().toISOString().split('T')[0],
     is_active: true,
-    color: props.fixedType === 'income' ? '#0f6b52' : '#b93a36',
+    color: props.fixedType === 'income' ? '#3c4d3d' : '#b93a36',
 });
 
 const sanitizeAmount = (raw: string) => {
@@ -193,7 +193,7 @@ watch(
                 is_active: props.initialData.is_active ?? true,
                 color:
                     props.initialData.color ??
-                    (props.fixedType === 'income' ? '#0f6b52' : '#b93a36'),
+                    (props.fixedType === 'income' ? '#3c4d3d' : '#b93a36'),
             };
             showNote.value = !!form.value.description;
         } else {
@@ -206,7 +206,7 @@ watch(
                 frequency: 'monthly',
                 next_due_date: new Date().toISOString().split('T')[0],
                 is_active: true,
-                color: props.fixedType === 'income' ? '#0f6b52' : '#b93a36',
+                color: props.fixedType === 'income' ? '#3c4d3d' : '#b93a36',
             };
             showNote.value = false;
         }

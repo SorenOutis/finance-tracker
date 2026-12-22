@@ -72,7 +72,7 @@ const incomeForm = useForm({
     description: '',
     frequency: 'monthly',
     next_due_date: getYYYYMMDD(new Date()),
-    color: '#0f6b52',
+    color: '#3c4d3d',
 });
 
 const editForm = useForm({
@@ -84,7 +84,7 @@ const editForm = useForm({
     frequency: 'monthly',
     next_due_date: '',
     is_active: true,
-    color: '#0f6b52',
+    color: '#3c4d3d',
 });
 
 // Onboarding
@@ -149,7 +149,7 @@ const openEdit = (income: IncomeItem) => {
     editForm.frequency = income.frequency;
     editForm.next_due_date = toDateInputValue(income.next_due_date);
     editForm.is_active = income.is_active;
-    editForm.color = income.color || '#0f6b52';
+    editForm.color = income.color || '#3c4d3d';
     showEditModal.value = true;
 };
 
@@ -267,7 +267,7 @@ const simpleGradient = (color: string | null, def: string) => color || def;
                         :key="income.id"
                         class="group relative overflow-hidden rounded-2xl p-3 text-white shadow-lg transition-colors duration-300 hover:shadow-xl sm:rounded-3xl sm:p-5"
                         :style="{
-                            background: simpleGradient(income.color, '#0f6b52'),
+                            background: simpleGradient(income.color, '#3c4d3d'),
                         }"
                     >
                         <div
