@@ -113,10 +113,12 @@ class EnvelopeController extends Controller
             $envelope->increment('current_amount', $amount);
 
             if ($fromAccountId) {
+                $account = Account::where('user_id', auth()->id())->find($fromAccountId);
                 Expense::create([
                     'user_id' => auth()->id(),
                     'account_id' => $fromAccountId,
                     'amount' => $amount,
+                    'currency' => strtoupper($account?->currency ?: app(\App\Services\Finance\CurrencyService::class)->baseCurrency(auth()->user())),
                     'date' => now()->toDateString(),
                     'category' => 'Savings',
                     'description' => 'Allocated to '.$envelope->name,
@@ -147,10 +149,12 @@ class EnvelopeController extends Controller
             $envelope->decrement('current_amount', $amount);
 
             if ($envelope->account_id && Account::where('id', $envelope->account_id)->where('user_id', auth()->id())->exists()) {
+                $account = Account::where('user_id', auth()->id())->find($envelope->account_id);
                 Income::create([
                     'user_id' => auth()->id(),
                     'account_id' => $envelope->account_id,
                     'amount' => $amount,
+                    'currency' => strtoupper($account?->currency ?: app(\App\Services\Finance\CurrencyService::class)->baseCurrency(auth()->user())),
                     'date' => now()->toDateString(),
                     'category' => 'Savings',
                     'description' => 'Withdrawn from '.$envelope->name,

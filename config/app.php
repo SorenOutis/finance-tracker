@@ -69,6 +69,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | User Local Timezone
+    |--------------------------------------------------------------------------
+    |
+    | Filled per request from the browser timezone cookie or header so date
+    | calculations use the user's local calendar day instead of UTC.
+    |
+    */
+
+    'user_timezone' => null,
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------
     |

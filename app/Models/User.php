@@ -22,6 +22,8 @@ class User extends Authenticatable implements MustVerifyEmail
     protected $fillable = [
         'name',
         'email',
+        'base_currency',
+        'minimum_cash_buffer',
         'password',
         'pin',
         'is_onboarded',
@@ -58,6 +60,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'two_factor_confirmed_at' => 'datetime',
             'terms_accepted_at' => 'datetime',
             'must_reset_password' => 'boolean',
+            'minimum_cash_buffer' => 'decimal:2',
         ];
     }
 
@@ -65,5 +68,23 @@ class User extends Authenticatable implements MustVerifyEmail
     public function socialAccounts(): HasMany
     {
         return $this->hasMany(SocialAccount::class);
+    }
+
+    /** @return HasMany<PaydaySchedule, $this> */
+    public function paydaySchedules(): HasMany
+    {
+        return $this->hasMany(PaydaySchedule::class);
+    }
+
+    /** @return HasMany<ExchangeRate, $this> */
+    public function exchangeRates(): HasMany
+    {
+        return $this->hasMany(ExchangeRate::class);
+    }
+
+    /** @return \Illuminate\Database\Eloquent\Relations\HasOne<AiSetting, $this> */
+    public function aiSetting(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(AiSetting::class);
     }
 }

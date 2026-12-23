@@ -3,9 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\AiConversation;
+use App\Services\Ai\AiConfigService;
 use App\Services\Ai\FinancialCopilotService;
 use App\Services\Finance\FinancialSnapshotService;
-use Carbon\Carbon;
+use App\Services\Finance\LocalClock;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -14,6 +15,7 @@ class CopilotController extends Controller
     public function __construct(
         private readonly FinancialCopilotService $copilot,
         private readonly FinancialSnapshotService $snapshots,
+        private readonly AiConfigService $aiConfig,
     ) {}
 
     public function index(Request $request)
@@ -51,16 +53,18 @@ class CopilotController extends Controller
             }
         }
 
-        $snapshot = $this->snapshots->build($user, Carbon::now());
+        $snapshot = $this->snapshots->build($user, LocalClock::now());
 
         return Inertia::render('Copilot', [
             'conversations' => $conversations,
             'activeConversation' => $active,
-            'suggestedQuestions' => $this->copilot->suggestedQuestions(),
-            'aiEnabled' => $this->copilot->isAiConfigured(),
+            'suggestedQuestions' => $this->copilot->suggestedQuestions($user),
+            'aiEnabled' => $this->aiConfig->isConfigured($user),
+            'aiStatus' => $this->aiConfig->status($user),
             'overview' => [
                 'balance' => $snapshot['balance']['total'],
-                'month_net' => $snapshot['month']['net'],
+                'month_net' => $snapshot['month']['actual_net'],
+                'projected_month_net' => $snapshot['month']['projected_net'],
             ],
         ]);
     }

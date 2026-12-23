@@ -3,8 +3,15 @@ import { ref, watch, onMounted } from 'vue';
 export function useNumberAnimation(sourceValue: () => number, duration: number = 1000) {
     // Start at 0 for initial load effect
     const displayValue = ref(0);
+    const prefersReducedMotion =
+        typeof window !== 'undefined' &&
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     
     const animateTo = (target: number) => {
+        if (prefersReducedMotion) {
+            displayValue.value = target;
+            return;
+        }
         const startValue = displayValue.value;
         const change = target - startValue;
         if (change === 0) {

@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import {
+    Bot,
     ChevronRight,
+    Coins,
     KeyRound,
     LockKeyhole,
     LogOut,
@@ -179,6 +181,36 @@ const handleLogout = () => {
                                         class="h-4 w-4 text-muted-foreground"
                                     /><span class="text-sm font-semibold"
                                         >Transaction PIN</span
+                                    ></span
+                                >
+                                <ChevronRight
+                                    class="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+                                />
+                            </Link>
+                            <Link
+                                href="/settings/currency"
+                                class="group flex items-center justify-between rounded-xl border border-border/40 px-4 py-3 transition-colors hover:bg-muted/30"
+                            >
+                                <span class="flex items-center gap-3"
+                                    ><Coins
+                                        class="h-4 w-4 text-muted-foreground"
+                                    /><span class="text-sm font-semibold"
+                                        >Currency &amp; Payday Buffer</span
+                                    ></span
+                                >
+                                <ChevronRight
+                                    class="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+                                />
+                            </Link>
+                            <Link
+                                href="/settings/ai"
+                                class="group flex items-center justify-between rounded-xl border border-border/40 px-4 py-3 transition-colors hover:bg-muted/30"
+                            >
+                                <span class="flex items-center gap-3"
+                                    ><Bot
+                                        class="h-4 w-4 text-muted-foreground"
+                                    /><span class="text-sm font-semibold"
+                                        >AI Provider</span
                                     ></span
                                 >
                                 <ChevronRight

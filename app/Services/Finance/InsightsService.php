@@ -13,17 +13,24 @@ class InsightsService
     public function __construct(
         private readonly FinancialSnapshotService $snapshots,
         private readonly ForecastService $forecasts,
+        private readonly PaydayService $paydays,
     ) {}
 
     /**
+     * @param  array<string, mixed>|null  $snapshot
+     * @param  array<string, mixed>|null  $forecast
+     * @param  array<string, mixed>|null  $payday
      * @return array<int, array<string, mixed>>
      */
-    public function forUser(User $user, ?Carbon $asOf = null, int $limit = 10, ?array $snapshot = null, ?array $forecast = null): array
+    public function forUser(User $user, ?Carbon $asOf = null, int $limit = 10, ?array $snapshot = null, ?array $forecast = null, ?array $payday = null): array
     {
         $snapshot ??= $this->snapshots->build($user, $asOf);
-        $forecast ??= $this->forecasts->forecast($user, 30, $asOf);
+        $forecast ??= $this->forecasts->forecast($user, 30, $asOf, $snapshot);
+        $payday ??= $this->paydays->build($user, $asOf, $snapshot);
 
         $asOfDate = Carbon::parse($snapshot['as_of'])->startOfDay();
+        $symbol = Money::symbol($user->base_currency ?? 'PHP');
+        $fmt = fn (float|int|string|null $value): string => Money::format($value, $symbol);
         $insights = [];
 
         // Month-over-month category changes.
@@ -41,8 +48,8 @@ class InsightsService
                 'type' => 'spending_trend',
                 'severity' => $row['change_percent'] >= 30 ? 'warning' : 'info',
                 'title' => $row['category'].' spending is up '.number_format(abs($row['change_percent']), 0).'%',
-                'message' => 'You spent '.Money::format($row['current']).' on '.$row['category'].' this month, compared with '.Money::format($row['previous']).' last month — an increase of '.Money::format($row['change']).'.',
-                'metric' => Money::format($row['change']),
+                'message' => 'You spent '.$fmt($row['current']).' on '.$row['category'].' this month, compared with '.$fmt($row['previous']).' last month — an increase of '.$fmt($row['change']).'.',
+                'metric' => $fmt($row['change']),
                 'action_label' => 'View expenses',
                 'action_url' => '/expenses',
             ];
@@ -62,8 +69,8 @@ class InsightsService
                 'type' => 'spending_trend',
                 'severity' => 'success',
                 'title' => $row['category'].' spending is down '.number_format(abs($row['change_percent']), 0).'%',
-                'message' => 'You spent '.Money::format($row['current']).' on '.$row['category'].' this month, down from '.Money::format($row['previous']).' last month. That is '.Money::format(abs($row['change'])).' less.',
-                'metric' => Money::format(abs($row['change'])),
+                'message' => 'You spent '.$fmt($row['current']).' on '.$row['category'].' this month, down from '.$fmt($row['previous']).' last month. That is '.$fmt(abs($row['change'])).' less.',
+                'metric' => $fmt(abs($row['change'])),
                 'action_label' => 'View expenses',
                 'action_url' => '/expenses',
             ];
@@ -79,7 +86,7 @@ class InsightsService
                     'type' => 'spending_behavior',
                     'severity' => $top['percentage'] >= 50 ? 'warning' : 'info',
                     'title' => $top['category'].' is your biggest spending category',
-                    'message' => $top['category'].' accounts for '.number_format($top['percentage'], 1).'% of your '.$snapshot['month']['label'].' spending ('.Money::format($top['amount']).').',
+                    'message' => $top['category'].' accounts for '.number_format($top['percentage'], 1).'% of your '.$snapshot['month']['label'].' spending ('.$fmt($top['amount']).').',
                     'metric' => number_format($top['percentage'], 1).'%',
                     'action_label' => 'View analytics',
                     'action_url' => '/analytics',
@@ -96,8 +103,8 @@ class InsightsService
                     'type' => 'budget',
                     'severity' => 'danger',
                     'title' => 'You are over your monthly budget',
-                    'message' => 'You have spent '.Money::format($budget['spent']).' against a '.Money::format($budget['monthly_limit']).' budget, which is '.number_format($budget['used_percent'] - 100, 1).'% over the limit.',
-                    'metric' => Money::format(abs($budget['remaining'])),
+                    'message' => 'You have spent '.$fmt($budget['spent']).' against a '.$fmt($budget['monthly_limit']).' budget, which is '.number_format($budget['used_percent'] - 100, 1).'% over the limit.',
+                    'metric' => $fmt(abs($budget['remaining'])),
                     'action_label' => 'Review budget',
                     'action_url' => '/dashboard',
                 ];
@@ -107,7 +114,7 @@ class InsightsService
                     'type' => 'budget',
                     'severity' => 'warning',
                     'title' => 'You are approaching your monthly budget',
-                    'message' => 'You have used '.number_format($budget['used_percent'], 1).'% of your budget, with '.Money::format(max(0, $budget['remaining'])).' left for the rest of '.$snapshot['month']['label'].'.',
+                    'message' => 'You have used '.number_format($budget['used_percent'], 1).'% of your budget, with '.$fmt(max(0, $budget['remaining'])).' left for the rest of '.$snapshot['month']['label'].'.',
                     'metric' => number_format($budget['used_percent'], 1).'%',
                     'action_label' => 'Review budget',
                     'action_url' => '/dashboard',
@@ -118,7 +125,7 @@ class InsightsService
                     'type' => 'budget',
                     'severity' => 'success',
                     'title' => 'You are on track with your budget',
-                    'message' => 'You have used '.number_format($budget['used_percent'], 1).'% of your '.Money::format($budget['monthly_limit']).' budget and have '.Money::format(max(0, $budget['remaining'])).' left.',
+                    'message' => 'You have used '.number_format($budget['used_percent'], 1).'% of your '.$fmt($budget['monthly_limit']).' budget and have '.$fmt(max(0, $budget['remaining'])).' left.',
                     'metric' => number_format($budget['used_percent'], 1).'%',
                     'action_label' => 'Review budget',
                     'action_url' => '/dashboard',
@@ -130,7 +137,7 @@ class InsightsService
                 'type' => 'budget',
                 'severity' => 'info',
                 'title' => 'Set a monthly budget to track your limit',
-                'message' => 'You have recorded '.Money::format($snapshot['month']['actual_expense']).' in expenses this month, but you do not have a monthly budget yet.',
+                'message' => 'You have recorded '.$fmt($snapshot['month']['actual_expense']).' in expenses this month, but you do not have a monthly budget yet.',
                 'metric' => null,
                 'action_label' => 'Set budget',
                 'action_url' => '/dashboard',
@@ -146,7 +153,7 @@ class InsightsService
                     'type' => 'savings',
                     'severity' => 'danger',
                     'title' => 'Spending is higher than income this month',
-                    'message' => 'You spent '.Money::format($snapshot['month']['expense']).' against '.Money::format($snapshot['month']['income']).' of income in '.$snapshot['month']['label'].'.',
+                    'message' => 'You spent '.$fmt($snapshot['month']['expense']).' against '.$fmt($snapshot['month']['income']).' of income in '.$snapshot['month']['label'].'.',
                     'metric' => number_format($savingsRate, 1).'%',
                     'action_label' => 'View expenses',
                     'action_url' => '/expenses',
@@ -157,7 +164,7 @@ class InsightsService
                     'type' => 'savings',
                     'severity' => 'warning',
                     'title' => 'Your savings rate is '.number_format($savingsRate, 1).'%',
-                    'message' => 'You kept '.Money::format($snapshot['month']['net']).' of '.Money::format($snapshot['month']['income']).' income in '.$snapshot['month']['label'].'. A common target is 20%.',
+                    'message' => 'You kept '.$fmt($snapshot['month']['net']).' of '.$fmt($snapshot['month']['income']).' income in '.$snapshot['month']['label'].'. A common target is 20%.',
                     'metric' => number_format($savingsRate, 1).'%',
                     'action_label' => 'Open simulator',
                     'action_url' => '/simulator',
@@ -168,7 +175,7 @@ class InsightsService
                     'type' => 'savings',
                     'severity' => 'success',
                     'title' => 'You are saving '.number_format($savingsRate, 1).'% of your income',
-                    'message' => 'You kept '.Money::format($snapshot['month']['net']).' of '.Money::format($snapshot['month']['income']).' income in '.$snapshot['month']['label'].'.',
+                    'message' => 'You kept '.$fmt($snapshot['month']['net']).' of '.$fmt($snapshot['month']['income']).' income in '.$snapshot['month']['label'].'.',
                     'metric' => number_format($savingsRate, 1).'%',
                     'action_label' => 'Open copilot',
                     'action_url' => '/copilot',
@@ -183,9 +190,9 @@ class InsightsService
                 'id' => 'recurring-total',
                 'type' => 'recurring',
                 'severity' => 'info',
-                'title' => 'Your recurring payments total '.Money::format($snapshot['recurring_expense_monthly']).' per month',
-                'message' => count($recurringExpenses).' active recurring payments add up to '.Money::format($snapshot['recurring_expense_monthly']).' per month. Review them to find subscriptions you no longer need.',
-                'metric' => Money::format($snapshot['recurring_expense_monthly']),
+                'title' => 'Your recurring payments total '.$fmt($snapshot['recurring_expense_monthly']).' per month',
+                'message' => count($recurringExpenses).' active recurring payments add up to '.$fmt($snapshot['recurring_expense_monthly']).' per month. Review them to find subscriptions you no longer need.',
+                'metric' => $fmt($snapshot['recurring_expense_monthly']),
                 'action_label' => 'View bills',
                 'action_url' => '/bills',
             ];
@@ -214,9 +221,9 @@ class InsightsService
                     'id' => 'unusual-'.$top['id'],
                     'type' => 'unusual_transaction',
                     'severity' => 'warning',
-                    'title' => 'Unusual expense: '.Money::format($top['amount']),
-                    'message' => 'Your '.Money::format($top['amount']).' expense in '.$label.' on '.Carbon::parse($top['date'])->format('M j').' is much higher than your typical expense of about '.Money::format(Money::fromCents((int) round($mean))).' over the last 30 days.',
-                    'metric' => Money::format($top['amount']),
+                    'title' => 'Unusual expense: '.$fmt($top['amount']),
+                    'message' => 'Your '.$fmt($top['amount']).' expense in '.$label.' on '.Carbon::parse($top['date'])->format('M j').' is much higher than your typical expense of about '.$fmt(Money::fromCents((int) round($mean))).' over the last 30 days.',
+                    'metric' => $fmt($top['amount']),
                     'action_label' => 'View expenses',
                     'action_url' => '/expenses',
                     'transactions' => array_slice($unusual, 0, 3),
@@ -250,8 +257,8 @@ class InsightsService
                 'type' => 'duplicate',
                 'severity' => 'info',
                 'title' => 'Possible duplicate transaction',
-                'message' => 'Two '.($duplicates[0]['category'] ?: 'Uncategorized').' expenses of '.Money::format($duplicates[0]['amount']).' were recorded on '.Carbon::parse($duplicates[0]['date'])->format('M j').' and '.Carbon::parse($duplicates[1]['date'])->format('M j').'. Check that both are correct.',
-                'metric' => Money::format($duplicates[0]['amount']),
+                'message' => 'Two '.($duplicates[0]['category'] ?: 'Uncategorized').' expenses of '.$fmt($duplicates[0]['amount']).' were recorded on '.Carbon::parse($duplicates[0]['date'])->format('M j').' and '.Carbon::parse($duplicates[1]['date'])->format('M j').'. Check that both are correct.',
+                'metric' => $fmt($duplicates[0]['amount']),
                 'action_label' => 'Review expenses',
                 'action_url' => '/expenses',
                 'transactions' => $duplicates,
@@ -276,8 +283,8 @@ class InsightsService
                     'type' => 'frequent_small_purchases',
                     'severity' => 'info',
                     'title' => 'Frequent small purchases in '.$name,
-                    'message' => 'You made '.$group['count'].' small purchases (₱250 or less) in '.$name.' over the last 30 days, totaling '.Money::format(Money::fromCents($group['total'])).'.',
-                    'metric' => Money::format(Money::fromCents($group['total'])),
+                    'message' => 'You made '.$group['count'].' small purchases (₱250 or less) in '.$name.' over the last 30 days, totaling '.$fmt(Money::fromCents($group['total'])).'.',
+                    'metric' => $fmt(Money::fromCents($group['total'])),
                     'action_label' => 'View expenses',
                     'action_url' => '/expenses',
                 ];
@@ -292,7 +299,7 @@ class InsightsService
                     'type' => 'goal',
                     'severity' => 'success',
                     'title' => 'Goal reached: '.$goal['name'],
-                    'message' => 'You have saved '.Money::format($goal['current_amount']).' toward your '.Money::format($goal['target_amount']).' target.',
+                    'message' => 'You have saved '.$fmt($goal['current_amount']).' toward your '.$fmt($goal['target_amount']).' target.',
                     'metric' => '100%',
                     'action_label' => 'View dashboard',
                     'action_url' => '/dashboard',
@@ -303,12 +310,12 @@ class InsightsService
                     'id' => 'goal-required-'.$goal['id'],
                     'type' => 'goal',
                     'severity' => $severity,
-                    'title' => 'Save '.Money::format($goal['required_monthly']).' per month for '.$goal['name'],
-                    'message' => 'You have '.Money::format($goal['remaining']).' left to reach your '.Money::format($goal['target_amount']).' goal by '.Carbon::parse($goal['deadline'])->format('M j, Y').'.'
+                    'title' => 'Save '.$fmt($goal['required_monthly']).' per month for '.$goal['name'],
+                    'message' => 'You have '.$fmt($goal['remaining']).' left to reach your '.$fmt($goal['target_amount']).' goal by '.Carbon::parse($goal['deadline'])->format('M j, Y').'.'
                         .($goal['on_track'] === false && $goal['projected_completion']
                             ? ' At your current monthly net, the projected completion is '.Carbon::parse($goal['projected_completion'])->format('M j, Y').'.'
                             : ''),
-                    'metric' => Money::format($goal['required_monthly']).'/mo',
+                    'metric' => $fmt($goal['required_monthly']).'/mo',
                     'action_label' => 'Open simulator',
                     'action_url' => '/simulator',
                 ];
@@ -323,8 +330,8 @@ class InsightsService
                 'type' => 'forecast',
                 'severity' => 'danger',
                 'title' => 'Projected negative balance on '.Carbon::parse($firstNegative)->format('M j'),
-                'message' => 'With your current recurring bills and spending pattern, your balance may drop below '.Money::format(0).' around '.Carbon::parse($firstNegative)->format('M j, Y').'. The lowest projected balance is '.Money::format($forecast['lowest_balance']).'.',
-                'metric' => Money::format($forecast['lowest_balance']),
+                'message' => 'With your current recurring bills and spending pattern, your balance may drop below '.$fmt(0).' around '.Carbon::parse($firstNegative)->format('M j, Y').'. The lowest projected balance is '.$fmt($forecast['lowest_balance']).'.',
+                'metric' => $fmt($forecast['lowest_balance']),
                 'action_label' => 'View forecast',
                 'action_url' => '/forecast',
             ];
@@ -336,8 +343,8 @@ class InsightsService
                 'title' => $forecast['risk'] === 'medium'
                     ? 'Projected balance may decrease over the next '.$forecast['days'].' days'
                     : 'Your projected balance stays positive for the next '.$forecast['days'].' days',
-                'message' => 'Projected balance on '.Carbon::parse($forecast['as_of'])->addDays($forecast['days'])->format('M j, Y').' is '.Money::format($forecast['projected_balance']).'. Expected income is '.Money::format($forecast['expected_income']).' and expected expenses are '.Money::format($forecast['expected_expenses']).'. This is an estimate.',
-                'metric' => Money::format($forecast['projected_balance']),
+                'message' => 'Projected balance on '.Carbon::parse($forecast['as_of'])->addDays($forecast['days'])->format('M j, Y').' is '.$fmt($forecast['projected_balance']).'. Expected income is '.$fmt($forecast['expected_income']).' and expected expenses are '.$fmt($forecast['expected_expenses']).'. This is an estimate.',
+                'metric' => $fmt($forecast['projected_balance']),
                 'action_label' => 'View forecast',
                 'action_url' => '/forecast',
             ];
@@ -353,11 +360,37 @@ class InsightsService
                 'id' => 'bills-due-soon',
                 'type' => 'upcoming_bills',
                 'severity' => 'info',
-                'title' => Money::format(Money::fromCents($dueTotal)).' in bills due in the next 7 days',
-                'message' => 'Next up: '.$first['name'].' ('.Money::format($first['amount']).') on '.Carbon::parse($first['date'])->format('M j').'.',
-                'metric' => Money::format(Money::fromCents($dueTotal)),
+                'title' => $fmt(Money::fromCents($dueTotal)).' in bills due in the next 7 days',
+                'message' => 'Next up: '.$first['name'].' ('.$fmt($first['amount']).') on '.Carbon::parse($first['date'])->format('M j').'.',
+                'metric' => $fmt(Money::fromCents($dueTotal)),
                 'action_label' => 'View bills',
                 'action_url' => '/bills',
+            ];
+        }
+
+        // Payday intelligence alerts.
+        if (($payday['has_schedule'] ?? false) && ($payday['risk'] ?? 'low') === 'high') {
+            $insights[] = [
+                'id' => 'payday-shortfall',
+                'type' => 'payday',
+                'severity' => 'danger',
+                'title' => 'Upcoming bills exceed your balance before payday',
+                'message' => 'Your available balance is '.$fmt($payday['available_balance']).' and bills due before '.Carbon::parse($payday['next_payday'])->format('M j').' total '.$fmt($payday['obligations_total']).'. Expected income on payday is '.$fmt($payday['expected_income']).'.',
+                'metric' => $fmt($payday['obligations_total']),
+                'action_label' => 'View payday breakdown',
+                'action_url' => '/payday',
+            ];
+        } elseif (($payday['has_schedule'] ?? false) && $payday['safe_to_spend_per_day'] !== null) {
+            $daysUntil = (int) ($payday['days_until'] ?? 0);
+            $insights[] = [
+                'id' => 'payday-safe-to-spend',
+                'type' => 'payday',
+                'severity' => $daysUntil <= 3 ? 'info' : 'success',
+                'title' => 'Safe to spend about '.$fmt($payday['safe_to_spend_per_day']).' per day until payday',
+                'message' => 'Your next expected payday is '.Carbon::parse($payday['next_payday'])->format('M j, Y').' ('.$daysUntil.' day'.($daysUntil === 1 ? '' : 's').' away) with expected income of '.$fmt($payday['expected_income']).'. This allowance reserves bills and goal contributions before payday.',
+                'metric' => $fmt($payday['safe_to_spend_per_day']).'/day',
+                'action_label' => 'Open payday',
+                'action_url' => '/payday',
             ];
         }
 

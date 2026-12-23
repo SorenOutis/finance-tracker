@@ -31,8 +31,9 @@ class SimulationService
         $categoryCutName = trim((string) ($inputs['category_cut_category'] ?? ''));
 
         $startingCents = (int) $snapshot['balance']['total_cents'];
-        $baseIncomeCents = Money::toCents($snapshot['month']['income']);
-        $baseExpenseCents = Money::toCents($snapshot['month']['expense']);
+        $baseIncomeCents = Money::toCents($snapshot['month']['projected_income']);
+        $baseExpenseCents = Money::toCents($snapshot['month']['projected_expense']);
+        $symbol = Money::symbol($user->base_currency ?? 'PHP');
 
         $baseline = $this->run($startingCents, $baseIncomeCents, $baseExpenseCents, 0, 0, 0, 0, 0, $months, $asOfDate);
         $scenario = $this->run(
@@ -80,8 +81,9 @@ class SimulationService
             'summary' => $summary,
             'assumptions' => [
                 'This is a hypothetical simulation and does not change your recorded finances.',
-                'Monthly income starts at '.Money::format($snapshot['month']['income']).' and monthly expenses at '.Money::format($snapshot['month']['expense']).' (recorded transactions plus monthly recurring items for '.$snapshot['month']['label'].').',
+                'Monthly income starts at '.Money::format($snapshot['month']['projected_income'], $symbol).' and monthly expenses at '.Money::format($snapshot['month']['projected_expense'], $symbol).' (actual recorded transactions plus scheduled recurring items still due in '.$snapshot['month']['label'].').',
                 'Results assume the same income, expenses, and adjustments every month for '.$months.' month'.($months === 1 ? '' : 's').'.',
+                'All amounts are converted to '.($snapshot['currency'] ?? 'PHP').'.',
             ],
             'is_simulation' => true,
         ];

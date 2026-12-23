@@ -30,6 +30,11 @@ import {
     ArrowRight,
     Lightbulb,
     TrendingUp,
+    Banknote,
+    ShieldCheck,
+    PiggyBank,
+    AlertTriangle,
+    Info,
 } from 'lucide-vue-next';
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
 import { Line as LineChart } from 'vue-chartjs';
@@ -144,7 +149,10 @@ interface AccountItem {
     name: string;
     type: string;
     color: string | null;
+    currency?: string;
     balance: number;
+    balance_base?: number | null;
+    converted?: boolean;
     last4: string | null;
     holder_name: string | null;
     month_income: number;
@@ -161,6 +169,21 @@ interface InsightItem {
     action_label?: string | null;
     action_url?: string | null;
 }
+interface PaydaySummary {
+    has_schedule: boolean;
+    next_payday: string | null;
+    days_until: number | null;
+    expected_income: number;
+    available_balance: number;
+    obligations_total: number;
+    required_savings_before_payday: number;
+    buffer: number;
+    safe_to_spend_total: number | null;
+    safe_to_spend_per_day: number | null;
+    projected_balance_after_payday: number | null;
+    risk: string;
+    warnings: string[];
+}
 interface IntelligenceData {
     insights: InsightItem[];
     forecast: {
@@ -168,11 +191,30 @@ interface IntelligenceData {
         projected_balance: number;
         expected_income: number;
         expected_expenses: number;
+        fixed_expenses?: number;
+        variable_expenses?: number;
         lowest_balance: number;
         lowest_balance_date: string;
         negative_balance_dates: string[];
         risk: 'low' | 'medium' | 'high';
         has_sufficient_data: boolean;
+        confidence?: string;
+        confidence_label?: string;
+        uses_payday_schedules?: boolean;
+    };
+    payday?: PaydaySummary;
+    recommendations?: {
+        id: string;
+        severity: string;
+        title: string;
+        reasoning: string;
+        action_label: string;
+        action_url: string;
+    }[];
+    dataQuality?: {
+        missing_rates: string[];
+        has_missing_rates: boolean;
+        notes: string[];
     };
     aiEnabled: boolean;
 }
@@ -400,8 +442,7 @@ const sparkOpts = computed(() => ({
             displayColors: false,
             callbacks: {
                 title: (i: any[]) => `Day ${i[0].label}`,
-                label: (i: any) =>
-                    `₱${Number(i.raw).toLocaleString('en-US', { minimumFractionDigits: 2 })}`,
+                label: (i: any) => formatCurrency(Number(i.raw)),
             },
         },
     },
@@ -711,7 +752,7 @@ const addIncome = (data: any) => {
             addToast({
                 type: 'success',
                 title: 'Income Added',
-                message: `₱${Number(data.amount).toLocaleString()} recorded`,
+                message: `${formatCurrency(Number(data.amount))} recorded`,
             });
         },
     });
@@ -730,7 +771,7 @@ const addExpense = (data: any) => {
             addToast({
                 type: 'success',
                 title: 'Expense Added',
-                message: `₱${Number(data.amount).toLocaleString()} · ${data.category || 'Uncategorized'}`,
+                message: `${formatCurrency(Number(data.amount))} · ${data.category || 'Uncategorized'}`,
             });
         },
     });
@@ -743,7 +784,7 @@ const saveBudget = () => {
             addToast({
                 type: 'success',
                 title: 'Budget Saved',
-                message: `₱${Number(budgetForm.monthly_limit).toLocaleString()} monthly limit set`,
+                message: `${formatCurrency(Number(budgetForm.monthly_limit))} monthly limit set`,
             });
         },
     });
@@ -793,7 +834,7 @@ const addRecurring = (data: any) => {
             addToast({
                 type: 'success',
                 title: data.type === 'income' ? 'Income Added' : 'Bill Created',
-                message: `${data.name} · ₱${Number(data.amount).toLocaleString()}`,
+                message: `${data.name} · ${formatCurrency(Number(data.amount))}`,
             });
         },
     });
@@ -1273,6 +1314,188 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
                     </div>
                 </div>
 
+                <!-- Data quality notice -->
+                <div
+                    v-if="intelligence?.dataQuality?.notes?.length"
+                    class="flex items-start gap-2 rounded-2xl border border-fin-loss/25 bg-fin-loss/[0.04] p-3 text-[11px] leading-relaxed text-foreground"
+                    role="status"
+                >
+                    <AlertTriangle
+                        class="mt-0.5 h-4 w-4 shrink-0 text-fin-loss"
+                    />
+                    <div class="space-y-0.5">
+                        <p
+                            v-for="note in intelligence.dataQuality.notes"
+                            :key="note"
+                        >
+                            {{ note }}
+                        </p>
+                        <Link
+                            href="/settings/currency"
+                            class="inline-block font-bold text-primary hover:underline"
+                            >Set exchange rates →</Link
+                        >
+                    </div>
+                </div>
+
+                <!-- Payday Intelligence summary -->
+                <Link
+                    v-if="intelligence?.payday"
+                    href="/payday"
+                    class="surface-card premium-hover animate-fade-up stagger-4 group block rounded-2xl p-4 sm:rounded-[20px] sm:p-5"
+                >
+                    <div
+                        class="flex flex-wrap items-start justify-between gap-3"
+                    >
+                        <div class="flex min-w-0 items-center gap-2">
+                            <span
+                                class="rounded-lg bg-primary/10 p-1.5 text-primary"
+                            >
+                                <Banknote class="h-4 w-4" />
+                            </span>
+                            <div>
+                                <h2
+                                    class="font-display text-sm font-bold text-foreground"
+                                >
+                                    Payday Intelligence
+                                </h2>
+                                <p class="text-[10px] text-muted-foreground">
+                                    <template
+                                        v-if="intelligence.payday.has_schedule"
+                                    >
+                                        Next payday
+                                        {{
+                                            intelligence.payday.next_payday
+                                                ? formatDateOnly(
+                                                      intelligence.payday
+                                                          .next_payday,
+                                                      {
+                                                          month: 'short',
+                                                          day: 'numeric',
+                                                      },
+                                                  )
+                                                : '—'
+                                        }}
+                                        ·
+                                        {{
+                                            intelligence.payday.days_until === 0
+                                                ? 'today'
+                                                : `in ${intelligence.payday.days_until} day${intelligence.payday.days_until === 1 ? '' : 's'}`
+                                        }}
+                                    </template>
+                                    <template v-else>
+                                        Set up your payday schedule to unlock
+                                        safe-to-spend
+                                    </template>
+                                </p>
+                            </div>
+                        </div>
+                        <span
+                            class="rounded-full px-2 py-0.5 text-[8px] font-bold"
+                            :class="
+                                intelligence.payday.risk === 'high'
+                                    ? 'bg-fin-loss/12 text-fin-loss'
+                                    : intelligence.payday.risk === 'low'
+                                      ? 'bg-fin-gain/12 text-fin-gain'
+                                      : 'bg-primary/12 text-primary'
+                            "
+                        >
+                            {{
+                                intelligence.payday.risk === 'high'
+                                    ? 'Shortfall risk'
+                                    : intelligence.payday.risk === 'low'
+                                      ? 'On track'
+                                      : intelligence.payday.risk === 'medium'
+                                        ? 'Tight'
+                                        : 'Not set'
+                            }}
+                        </span>
+                    </div>
+                    <div
+                        class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4"
+                    >
+                        <div class="rounded-xl border border-border/40 bg-muted/20 p-2.5">
+                            <p
+                                class="flex items-center gap-1 text-[9px] font-semibold text-muted-foreground"
+                            >
+                                <ShieldCheck class="h-3 w-3" /> Safe / day
+                            </p>
+                            <p
+                                class="mt-1 font-mono text-sm font-bold text-primary"
+                            >
+                                {{
+                                    intelligence.payday.safe_to_spend_per_day !==
+                                    null
+                                        ? formatCurrency(
+                                              intelligence.payday
+                                                  .safe_to_spend_per_day,
+                                          )
+                                        : '—'
+                                }}
+                            </p>
+                        </div>
+                        <div class="rounded-xl border border-border/40 bg-muted/20 p-2.5">
+                            <p
+                                class="flex items-center gap-1 text-[9px] font-semibold text-muted-foreground"
+                            >
+                                <Wallet class="h-3 w-3" /> Available
+                            </p>
+                            <p class="mt-1 font-mono text-sm font-bold text-foreground">
+                                {{
+                                    formatCurrency(
+                                        intelligence.payday.available_balance,
+                                    )
+                                }}
+                            </p>
+                        </div>
+                        <div class="rounded-xl border border-border/40 bg-muted/20 p-2.5">
+                            <p
+                                class="flex items-center gap-1 text-[9px] font-semibold text-muted-foreground"
+                            >
+                                <CalendarClock class="h-3 w-3" /> Bills before
+                            </p>
+                            <p class="mt-1 font-mono text-sm font-bold text-fin-loss">
+                                {{
+                                    formatCurrency(
+                                        intelligence.payday.obligations_total,
+                                    )
+                                }}
+                            </p>
+                        </div>
+                        <div class="rounded-xl border border-border/40 bg-muted/20 p-2.5">
+                            <p
+                                class="flex items-center gap-1 text-[9px] font-semibold text-muted-foreground"
+                            >
+                                <PiggyBank class="h-3 w-3" /> Reserved
+                            </p>
+                            <p class="mt-1 font-mono text-sm font-bold text-foreground">
+                                {{
+                                    formatCurrency(
+                                        intelligence.payday
+                                            .required_savings_before_payday +
+                                            intelligence.payday.buffer,
+                                    )
+                                }}
+                            </p>
+                        </div>
+                    </div>
+                    <div
+                        class="mt-3 flex items-center justify-between gap-2 text-[10px] font-semibold text-primary"
+                    >
+                        <span>Open Payday Intelligence <ArrowRight class="inline h-3 w-3" /></span>
+                        <span
+                            v-if="
+                                intelligence.payday.warnings?.length &&
+                                intelligence.payday.has_schedule
+                            "
+                            class="flex items-center gap-1 text-[9px] text-muted-foreground"
+                        >
+                            <Info class="h-3 w-3" />
+                            {{ intelligence.payday.warnings[0] }}
+                        </span>
+                    </div>
+                </Link>
+
                 <!-- Financial Intelligence -->
                 <div
                     class="animate-fade-up stagger-4 grid min-w-0 gap-3 sm:gap-4 lg:grid-cols-3"
@@ -1402,7 +1625,12 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
                                     <p class="text-[10px] text-muted-foreground">
                                         Next
                                         {{ intelligence?.forecast?.days ?? 30 }}
-                                        days · estimate
+                                        days ·
+                                        {{
+                                            intelligence?.forecast
+                                                ?.confidence_label ??
+                                            'estimate'
+                                        }}
                                     </p>
                                 </div>
                             </div>
@@ -1470,6 +1698,32 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
                                     }}</span
                                 >
                             </div>
+                            <div class="flex justify-between gap-2">
+                                <span class="text-muted-foreground"
+                                    >Fixed bills</span
+                                >
+                                <span class="font-mono font-semibold text-foreground">
+                                    {{
+                                        formatCurrency(
+                                            intelligence?.forecast
+                                                ?.fixed_expenses ?? 0,
+                                        )
+                                    }}
+                                </span>
+                            </div>
+                            <div class="flex justify-between gap-2">
+                                <span class="text-muted-foreground"
+                                    >Variable spending</span
+                                >
+                                <span class="font-mono font-semibold text-foreground">
+                                    {{
+                                        formatCurrency(
+                                            intelligence?.forecast
+                                                ?.variable_expenses ?? 0,
+                                        )
+                                    }}
+                                </span>
+                            </div>
                             <div
                                 class="flex justify-between gap-2 border-t border-border/30 pt-1.5"
                             >
@@ -1496,13 +1750,14 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
                         >
                             Possible negative balance on
                             {{
-                                new Date(
+                                formatDateOnly(
                                     intelligence.forecast
                                         .negative_balance_dates[0],
-                                ).toLocaleDateString('en-US', {
-                                    month: 'short',
-                                    day: 'numeric',
-                                })
+                                    {
+                                        month: 'short',
+                                        day: 'numeric',
+                                    },
+                                )
                             }}
                         </p>
                         <div
@@ -1601,9 +1856,20 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
                                 </div>
 
                                 <p
-                                    class="mb-2.5 font-mono text-base leading-none font-semibold sm:text-xl"
+                                    class="mb-1.5 flex flex-wrap items-center gap-1.5 font-mono text-base leading-none font-semibold sm:text-xl"
                                 >
-                                    {{ formatCurrency(account.balance) }}
+                                    {{ formatCurrency(account.balance, account.currency) }}
+                                    <span
+                                        v-if="account.currency && account.currency !== (intelligence?.payday as any)?.currency"
+                                        class="rounded-full bg-white/20 px-1.5 py-0.5 font-sans text-[7px] font-bold"
+                                        >{{ account.currency }}</span
+                                    >
+                                </p>
+                                <p
+                                    v-if="account.converted === false"
+                                    class="mb-1 text-[8px] font-semibold text-amber-100"
+                                >
+                                    Excluded from total — add exchange rate
                                 </p>
 
                                 <div
@@ -1634,7 +1900,10 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
                                     >
                                         <ArrowDownRight class="h-2 w-2" />
                                         {{
-                                            formatCurrency(account.month_income)
+                                            formatCurrency(
+                                                account.month_income,
+                                                account.currency,
+                                            )
                                         }}
                                     </span>
                                     <span
@@ -1644,6 +1913,7 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
                                         {{
                                             formatCurrency(
                                                 account.month_expense,
+                                                account.currency,
                                             )
                                         }}
                                     </span>

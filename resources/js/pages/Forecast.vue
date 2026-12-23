@@ -20,7 +20,8 @@ import { useChartDefaults } from '@/composables/useChartDefaults';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { insightTabs } from '@/lib/sectionTabs';
 import type { BreadcrumbItem } from '@/types';
-import { formatCurrency } from '@/utils/currency';
+import { currencySymbol, formatCurrency } from '@/utils/currency';
+import { formatDateOnly } from '@/utils/date';
 
 ChartJS.register(...registerables);
 
@@ -31,11 +32,17 @@ interface Forecast {
     projected_balance: number;
     expected_income: number;
     expected_expenses: number;
+    fixed_expenses: number;
+    variable_expenses: number;
     lowest_balance: number;
     lowest_balance_date: string;
     negative_balance_dates: string[];
     risk: 'low' | 'medium' | 'high';
     has_sufficient_data: boolean;
+    confidence?: 'low' | 'medium' | 'high';
+    confidence_label?: string;
+    uses_payday_schedules?: boolean;
+    missing_rates?: string[];
     daily_variable_spend: number;
     upcoming_obligations: { name: string; amount: number; date: string }[];
     series: {
@@ -67,6 +74,14 @@ interface Props {
         estimated_interest_saved?: number;
     };
     extraPayment: number;
+    payday?: {
+        has_schedule: boolean;
+        next_payday: string | null;
+        days_until: number | null;
+        expected_income: number;
+        safe_to_spend_per_day: number | null;
+        source: string;
+    };
 }
 
 const props = defineProps<Props>();
@@ -173,7 +188,7 @@ const chartOptions = computed(() => {
                         dataset: { label?: string };
                         parsed: { y: number | null };
                     }) =>
-                        `${context.dataset.label}: ₱${Number(context.parsed.y ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+                        `${context.dataset.label}: ${formatCurrency(Number(context.parsed.y ?? 0))}`,
                 },
             },
         },
@@ -182,7 +197,7 @@ const chartOptions = computed(() => {
                 ticks: {
                     color: tc.text,
                     callback: (value: string | number) =>
-                        `₱${Number(value).toLocaleString('en-US', { maximumFractionDigits: 0 })}`,
+                        `${currencySymbol()}${Number(value).toLocaleString('en-US', { maximumFractionDigits: 0 })}`,
                 },
                 grid: { color: tc.grid, drawBorder: false },
             },
@@ -199,12 +214,7 @@ const chartOptions = computed(() => {
     };
 });
 
-const formatDay = (date: string) =>
-    new Date(date).toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-    });
+const formatDay = (date: string) => formatDateOnly(date);
 </script>
 
 <template>
@@ -315,10 +325,69 @@ const formatDay = (date: string) =>
                         {{ formatCurrency(forecast.expected_expenses) }}
                     </p>
                     <p class="mt-0.5 text-[9px] text-muted-foreground">
-                        Bills + about
+                        Bills {{ formatCurrency(forecast.fixed_expenses) }} +
+                        variable
+                        {{ formatCurrency(forecast.variable_expenses) }}
+                    </p>
+                    <p class="text-[9px] text-muted-foreground">
+                        About
                         {{ formatCurrency(forecast.daily_variable_spend) }}/day
                     </p>
                 </div>
+            </div>
+
+            <!-- Payday snapshot -->
+            <div
+                v-if="payday"
+                class="surface-card flex flex-col gap-3 rounded-2xl p-3.5 sm:flex-row sm:items-center sm:justify-between sm:p-4"
+            >
+                <div class="flex items-center gap-2">
+                    <span class="rounded-lg bg-primary/10 p-1.5 text-primary">
+                        <CalendarClock class="h-4 w-4" />
+                    </span>
+                    <div>
+                        <p class="text-[11px] font-bold text-foreground">
+                            <template v-if="payday.has_schedule">
+                                Safe to spend
+                                {{
+                                    payday.safe_to_spend_per_day !== null
+                                        ? formatCurrency(
+                                              payday.safe_to_spend_per_day,
+                                          )
+                                        : '—'
+                                }}
+                                / day until
+                                {{
+                                    payday.next_payday
+                                        ? formatDay(payday.next_payday)
+                                        : 'payday'
+                                }}
+                            </template>
+                            <template v-else>
+                                Payday schedule not set
+                            </template>
+                        </p>
+                        <p class="text-[10px] text-muted-foreground">
+                            <template v-if="payday.has_schedule">
+                                Expected payday income
+                                {{ formatCurrency(payday.expected_income) }} ·
+                                {{ payday.days_until }} day{{
+                                    payday.days_until === 1 ? '' : 's'
+                                }} away
+                            </template>
+                            <template v-else>
+                                Add a payday schedule for payday-aware safe
+                                spending.
+                            </template>
+                        </p>
+                    </div>
+                </div>
+                <Link
+                    href="/payday"
+                    class="inline-flex shrink-0 items-center gap-1 text-[10px] font-bold text-primary hover:underline"
+                >
+                    Payday Intelligence <ArrowRight class="h-3 w-3" />
+                </Link>
             </div>
 
             <!-- Data limitation banner -->
@@ -349,7 +418,8 @@ const formatDay = (date: string) =>
                     </p>
                     <p class="mt-0.5 text-foreground/80">
                         Based on your current recurring bills and spending
-                        pattern, your balance may drop below ₱0. Lowest
+                        pattern, your balance may drop below
+                        {{ formatCurrency(0) }}. Lowest
                         projected balance is
                         {{ formatCurrency(forecast.lowest_balance) }} on
                         {{ formatDay(forecast.lowest_balance_date) }}.
@@ -372,8 +442,9 @@ const formatDay = (date: string) =>
                     </div>
                     <span
                         class="rounded-full bg-muted/50 px-2 py-0.5 text-[9px] font-semibold text-muted-foreground"
-                        >Estimate</span
                     >
+                        {{ forecast.confidence_label ?? 'Estimate' }}
+                    </span>
                 </div>
                 <div class="relative mt-4 h-64 w-full sm:h-80">
                     <LineChart

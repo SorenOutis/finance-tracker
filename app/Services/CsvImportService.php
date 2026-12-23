@@ -100,10 +100,13 @@ class CsvImportService
                     continue;
                 }
 
+                $currency = strtoupper((string) (\App\Models\User::where('id', $userId)->value('base_currency') ?: 'PHP'));
+
                 if ($amount >= 0) {
                     Income::create([
                         'user_id' => $userId,
                         'amount' => $amount,
+                        'currency' => $currency,
                         'date' => $date,
                         'category' => $category,
                         'description' => $description,
@@ -112,6 +115,7 @@ class CsvImportService
                     Expense::create([
                         'user_id' => $userId,
                         'amount' => abs($amount),
+                        'currency' => $currency,
                         'date' => $date,
                         'category' => $category,
                         'description' => $description,

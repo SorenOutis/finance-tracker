@@ -27,6 +27,12 @@ interface ReplyMetadata {
     source?: 'ai' | 'offline';
     grounded_on?: string[];
     disclaimer?: string;
+    notice?: string | null;
+    period?: string | null;
+    assumptions?: string[];
+    supporting_records?: Record<string, unknown>[];
+    intent?: string;
+    fallback_reason?: string | null;
 }
 
 interface ChatMessage {
@@ -53,9 +59,18 @@ interface Props {
     } | null;
     suggestedQuestions: string[];
     aiEnabled: boolean;
+    aiStatus?: {
+        configured: boolean;
+        source: string;
+        model: string;
+        daily_used: number;
+        daily_message_limit: number;
+        daily_remaining: number;
+    };
     overview: {
         balance: number;
         month_net: number;
+        projected_month_net?: number;
     };
 }
 
@@ -169,8 +184,9 @@ const openConversation = (id: number) => {
                     </div>
 
                     <div class="flex shrink-0 flex-wrap items-center gap-2">
-                        <span
-                            class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold"
+                        <Link
+                            href="/settings/ai"
+                            class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold transition-colors hover:border-primary/50"
                             :class="
                                 aiEnabled
                                     ? 'border-primary/30 bg-primary/10 text-primary'
@@ -183,10 +199,10 @@ const openConversation = (id: number) => {
                             />
                             {{
                                 aiEnabled
-                                    ? 'AI provider connected'
-                                    : 'Offline calculations mode'
+                                    ? `AI connected${aiStatus?.model ? ` · ${aiStatus.model}` : ''}`
+                                    : 'Offline calculations · Configure AI'
                             }}
-                        </span>
+                        </Link>
                         <button
                             type="button"
                             class="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 active:scale-[0.98]"
@@ -286,6 +302,14 @@ const openConversation = (id: number) => {
                                 >
                             </div>
                         </div>
+                        <p
+                            v-if="aiStatus"
+                            class="mt-2 border-t border-border/40 pt-2 text-[9px] text-muted-foreground"
+                        >
+                            AI messages today:
+                            {{ aiStatus.daily_used }} /
+                            {{ aiStatus.daily_message_limit }}
+                        </p>
                     </div>
                 </aside>
 
@@ -398,6 +422,17 @@ const openConversation = (id: number) => {
                                         {{ message.metadata.explanation }}
                                     </p>
 
+                                    <!-- Provider / limit notice -->
+                                    <p
+                                        v-if="message.metadata?.notice"
+                                        class="mt-2 flex items-start gap-1.5 rounded-lg border border-primary/20 bg-primary/[0.04] px-2.5 py-1.5 text-[9px] leading-snug font-semibold text-foreground"
+                                    >
+                                        <AlertTriangle
+                                            class="mt-0.5 h-3 w-3 shrink-0 text-primary"
+                                        />
+                                        {{ message.metadata.notice }}
+                                    </p>
+
                                     <!-- Figures -->
                                     <div
                                         v-if="message.metadata?.figures?.length"
@@ -458,6 +493,61 @@ const openConversation = (id: number) => {
                                         </p>
                                     </div>
 
+                                    <!-- Assumptions -->
+                                    <div
+                                        v-if="message.metadata?.assumptions?.length"
+                                        class="mt-2 space-y-1"
+                                    >
+                                        <p
+                                            class="text-[8px] font-bold text-muted-foreground"
+                                        >
+                                            Assumptions
+                                        </p>
+                                        <p
+                                            v-for="assumption in message.metadata
+                                                .assumptions"
+                                            :key="assumption"
+                                            class="flex items-start gap-1.5 text-[10px] leading-snug text-muted-foreground"
+                                        >
+                                            <span
+                                                class="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-muted-foreground"
+                                            ></span>
+                                            {{ assumption }}
+                                        </p>
+                                    </div>
+
+                                    <!-- Supporting records -->
+                                    <details
+                                        v-if="
+                                            message.metadata?.supporting_records
+                                                ?.length
+                                        "
+                                        class="mt-2 rounded-xl border border-border/40 bg-card px-2.5 py-2"
+                                    >
+                                        <summary
+                                            class="cursor-pointer text-[9px] font-bold text-muted-foreground"
+                                        >
+                                            Supporting records
+                                            {{
+                                                message.metadata
+                                                    .supporting_records.length
+                                            }}
+                                        </summary>
+                                        <div
+                                            class="mt-1.5 space-y-1 text-[9px] leading-snug text-foreground"
+                                        >
+                                            <p
+                                                v-for="(record, index) in message
+                                                    .metadata
+                                                    .supporting_records"
+                                                :key="index"
+                                                class="font-mono break-words"
+                                            >
+                                                {{ JSON.stringify(record) }}
+                                            </p>
+                                        </div>
+                                    </details>
+
                                     <div
                                         class="mt-2.5 flex flex-wrap items-center gap-1.5"
                                     >
@@ -471,6 +561,12 @@ const openConversation = (id: number) => {
                                                     ? 'AI + verified data'
                                                     : 'Verified calculations'
                                             }}
+                                        </span>
+                                        <span
+                                            v-if="message.metadata?.period"
+                                            class="rounded-full bg-card px-2 py-0.5 text-[8px] font-semibold text-muted-foreground ring-1 ring-border/50"
+                                        >
+                                            {{ message.metadata.period }}
                                         </span>
                                         <span
                                             v-for="source in message.metadata
@@ -577,8 +673,14 @@ const openConversation = (id: number) => {
                             {{
                                 aiEnabled
                                     ? 'AI answers are limited to your verified financial context. Educational information only — not guaranteed advice.'
-                                    : 'No AI key is configured, so answers use local calculations. Set AI_API_KEY, AI_API_ENDPOINT, and AI_MODEL to enable the AI provider.'
+                                    : 'No AI key is configured, so answers use local calculations. Add a provider key in Settings to enable AI answers.'
                             }}
+                            <Link
+                                v-if="!aiEnabled"
+                                href="/settings/ai"
+                                class="mt-1 inline-block text-[9px] font-bold text-primary hover:underline"
+                                >Configure AI provider →</Link
+                            >
                         </p>
                     </div>
                 </section>
