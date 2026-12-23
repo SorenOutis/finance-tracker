@@ -520,7 +520,7 @@ onBeforeUnmount(() => {
             >
                 <span
                     aria-hidden="true"
-                    class="font-editorial pointer-events-none absolute top-24 right-[-3rem] hidden text-[28rem] leading-[0.65] text-black/[0.035] italic select-none lg:block dark:text-white/[0.05]"
+                    class="pointer-events-none absolute top-24 right-[-3rem] hidden font-editorial text-[28rem] leading-[0.65] text-black/[0.035] italic select-none lg:block dark:text-white/[0.05]"
                 >
                     &sect;
                 </span>
@@ -723,7 +723,7 @@ onBeforeUnmount(() => {
                                 >
                                     <span
                                         aria-hidden="true"
-                                        class="font-editorial block text-3xl leading-none text-black/25 italic dark:text-white/25"
+                                        class="block font-editorial text-3xl leading-none text-black/25 italic dark:text-white/25"
                                         >01</span
                                     >
                                     <h2>Acceptance of Terms</h2>
@@ -748,7 +748,7 @@ onBeforeUnmount(() => {
                                 >
                                     <span
                                         aria-hidden="true"
-                                        class="font-editorial block text-3xl leading-none text-black/25 italic dark:text-white/25"
+                                        class="block font-editorial text-3xl leading-none text-black/25 italic dark:text-white/25"
                                         >02</span
                                     >
                                     <h2>Description of Service</h2>
@@ -772,7 +772,7 @@ onBeforeUnmount(() => {
                                 >
                                     <span
                                         aria-hidden="true"
-                                        class="font-editorial block text-3xl leading-none text-black/25 italic dark:text-white/25"
+                                        class="block font-editorial text-3xl leading-none text-black/25 italic dark:text-white/25"
                                         >03</span
                                     >
                                     <h2>User Accounts</h2>
@@ -812,7 +812,7 @@ onBeforeUnmount(() => {
                                 >
                                     <span
                                         aria-hidden="true"
-                                        class="font-editorial block text-3xl leading-none text-black/25 italic dark:text-white/25"
+                                        class="block font-editorial text-3xl leading-none text-black/25 italic dark:text-white/25"
                                         >04</span
                                     >
                                     <h2>Subscriptions &amp; Billing</h2>
@@ -852,7 +852,7 @@ onBeforeUnmount(() => {
                                 >
                                     <span
                                         aria-hidden="true"
-                                        class="font-editorial block text-3xl leading-none text-black/25 italic dark:text-white/25"
+                                        class="block font-editorial text-3xl leading-none text-black/25 italic dark:text-white/25"
                                         >05</span
                                     >
                                     <h2>Acceptable Use</h2>
@@ -894,7 +894,7 @@ onBeforeUnmount(() => {
                                 >
                                     <span
                                         aria-hidden="true"
-                                        class="font-editorial block text-3xl leading-none text-black/25 italic dark:text-white/25"
+                                        class="block font-editorial text-3xl leading-none text-black/25 italic dark:text-white/25"
                                         >06</span
                                     >
                                     <h2>Data Ownership</h2>
@@ -919,7 +919,7 @@ onBeforeUnmount(() => {
                                 >
                                     <span
                                         aria-hidden="true"
-                                        class="font-editorial block text-3xl leading-none text-black/25 italic dark:text-white/25"
+                                        class="block font-editorial text-3xl leading-none text-black/25 italic dark:text-white/25"
                                         >07</span
                                     >
                                     <h2>Service Availability</h2>
@@ -944,7 +944,7 @@ onBeforeUnmount(() => {
                                 >
                                     <span
                                         aria-hidden="true"
-                                        class="font-editorial block text-3xl leading-none text-black/25 italic dark:text-white/25"
+                                        class="block font-editorial text-3xl leading-none text-black/25 italic dark:text-white/25"
                                         >08</span
                                     >
                                     <h2>Limitation of Liability</h2>
@@ -971,7 +971,7 @@ onBeforeUnmount(() => {
                                 >
                                     <span
                                         aria-hidden="true"
-                                        class="font-editorial block text-3xl leading-none text-black/25 italic dark:text-white/25"
+                                        class="block font-editorial text-3xl leading-none text-black/25 italic dark:text-white/25"
                                         >09</span
                                     >
                                     <h2>Termination</h2>
@@ -996,7 +996,7 @@ onBeforeUnmount(() => {
                                 >
                                     <span
                                         aria-hidden="true"
-                                        class="font-editorial block text-3xl leading-none text-black/25 italic dark:text-white/25"
+                                        class="block font-editorial text-3xl leading-none text-black/25 italic dark:text-white/25"
                                         >10</span
                                     >
                                     <h2>Changes to Terms</h2>
@@ -1020,7 +1020,7 @@ onBeforeUnmount(() => {
                                 >
                                     <span
                                         aria-hidden="true"
-                                        class="font-editorial block text-3xl leading-none text-black/25 italic dark:text-white/25"
+                                        class="block font-editorial text-3xl leading-none text-black/25 italic dark:text-white/25"
                                         >11</span
                                     >
                                     <h2>Governing Law</h2>
@@ -1041,7 +1041,7 @@ onBeforeUnmount(() => {
                                 >
                                     <span
                                         aria-hidden="true"
-                                        class="font-editorial block text-3xl leading-none text-black/25 italic dark:text-white/25"
+                                        class="block font-editorial text-3xl leading-none text-black/25 italic dark:text-white/25"
                                         >12</span
                                     >
                                     <h2>Contact</h2>
