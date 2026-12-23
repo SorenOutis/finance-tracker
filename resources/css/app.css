@@ -97,42 +97,6 @@
   Ink (neutral ramp) and Evergreen (accent). Red is kept for loss and error meaning.
 */
 :root {
-    --background: #ffffff;
-    --foreground: #000000;
-    --card: #ffffff;
-    --card-foreground: #000000;
-    --popover: #ffffff;
-    --popover-foreground: #000000;
-    --primary: #000000;
-    --primary-foreground: #ffffff;
-    --secondary: #f5f5f5;
-    --secondary-foreground: #000000;
-    --muted: #f5f5f5;
-    --muted-foreground: #666666;
-    --accent: #f5f5f5;
-    --accent-foreground: #000000;
-    --destructive: #b93a36;
-    --destructive-foreground: #ffffff;
-    --border: #e5e5e5;
-    --input: #e5e5e5;
-    --ring: #000000;
-    --chart-1: #000000;
-    --chart-2: #4d4d4d;
-    --chart-3: #808080;
-    --chart-4: #999999;
-    --chart-5: #cccccc;
-    --radius: 0.75rem;
-    --sidebar: #ffffff;
-    --sidebar-foreground: #000000;
-    --sidebar-primary: #000000;
-    --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #f5f5f5;
-    --sidebar-accent-foreground: #000000;
-    --sidebar-border: #e5e5e5;
-    --sidebar-ring: #000000;
-
-    /* Gain/Loss indicators */
-    --fin-gain: #000000;
     --fin-loss: #b93a36;
 }
 

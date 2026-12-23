@@ -657,9 +657,7 @@ const formatDay = (date?: string | null) => {
                                     {{ goal.name }}
                                 </p>
                                 <p class="text-[9px] text-muted-foreground">
-                                    {{
-                                        formatCurrency(goal.required_monthly)
-                                    }}
+                                    {{ formatCurrency(goal.required_monthly) }}
                                     / month
                                     <template v-if="goal.deadline">
                                         · by {{ formatDay(goal.deadline) }}

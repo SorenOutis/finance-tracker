@@ -2432,9 +2432,7 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
                                 class="mb-2 font-sans text-[8px] text-muted-foreground sm:mb-3 sm:text-[10px]"
                             >
                                 {{ yearProgress }}% of
-                                {{
-                                    new Date(selectedDate).getFullYear()
-                                }}
+                                {{ new Date(selectedDate).getFullYear() }}
                                 complete
                             </p>
                             <div class="space-y-1">

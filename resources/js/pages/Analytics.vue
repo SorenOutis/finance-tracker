@@ -63,7 +63,6 @@ const {
     lineChartOptions,
     barChartOptions,
     doughnutChartOptions,
-    isDark,
 } = useChartDefaults();
 
 // Summary stats computed from trend data
@@ -189,7 +188,6 @@ const categoryChart = computed(() => {
                 backgroundColor: props.categoryData.map(
                     (_, i) => categoryColors[i % categoryColors.length],
                 ),
-                borderColor: isDark.value ? '#262626' : '#e5e5e5',
                 borderWidth: 2,
                 hoverOffset: 4,
             },
