@@ -4,10 +4,11 @@ namespace App\Services\Finance;
 
 use App\Models\RecurringTransaction;
 use Carbon\Carbon;
+use Carbon\CarbonInterface;
 
 final class RecurringSchedule
 {
-    public static function advance(Carbon $date, string $frequency): Carbon
+    public static function advance(CarbonInterface $date, string $frequency): CarbonInterface
     {
         $next = $date->copy();
 
@@ -21,9 +22,9 @@ final class RecurringSchedule
     /**
      * List all scheduled occurrences of a recurring transaction inside a date range.
      *
-     * @return array<int, Carbon>
+     * @return array<int, CarbonInterface>
      */
-    public static function occurrencesBetween(RecurringTransaction $recurring, Carbon $from, Carbon $to): array
+    public static function occurrencesBetween(RecurringTransaction $recurring, CarbonInterface $from, CarbonInterface $to): array
     {
         $from = $from->copy()->startOfDay();
         $to = $to->copy()->startOfDay();

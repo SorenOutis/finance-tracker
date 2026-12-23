@@ -196,25 +196,21 @@ class FinancialSnapshotService
         $projectedNetCents = $projectedIncomeCents - $projectedExpenseCents;
 
         // Account balances converted safely to the base currency.
-        $incomeGroups = Income::where('user_id', $userId)
-            ->whereNotNull('account_id')
-            ->selectRaw('account_id, currency, SUM(amount) as total')
-            ->groupBy('account_id', 'currency')
-            ->get();
-        $expenseGroups = Expense::where('user_id', $userId)
-            ->whereNotNull('account_id')
-            ->selectRaw('account_id, currency, SUM(amount) as total')
-            ->groupBy('account_id', 'currency')
-            ->get();
-
+        // Amounts are summed in integer minor units to avoid float drift.
         $flowByAccount = [];
-        foreach ($incomeGroups as $group) {
-            $currencyCode = $resolveCurrency($group->currency, (int) $group->account_id);
-            $flowByAccount[$group->account_id]['in'][$currencyCode] = ($flowByAccount[$group->account_id]['in'][$currencyCode] ?? 0) + Money::toCents($group->total);
+        $incomeRows = Income::where('user_id', $userId)
+            ->whereNotNull('account_id')
+            ->get(['account_id', 'currency', 'amount']);
+        foreach ($incomeRows as $incomeRow) {
+            $currencyCode = $resolveCurrency($incomeRow->currency, (int) $incomeRow->account_id);
+            $flowByAccount[$incomeRow->account_id]['in'][$currencyCode] = ($flowByAccount[$incomeRow->account_id]['in'][$currencyCode] ?? 0) + Money::toCents($incomeRow->amount);
         }
-        foreach ($expenseGroups as $group) {
-            $currencyCode = $resolveCurrency($group->currency, (int) $group->account_id);
-            $flowByAccount[$group->account_id]['out'][$currencyCode] = ($flowByAccount[$group->account_id]['out'][$currencyCode] ?? 0) + Money::toCents($group->total);
+        $expenseRows = Expense::where('user_id', $userId)
+            ->whereNotNull('account_id')
+            ->get(['account_id', 'currency', 'amount']);
+        foreach ($expenseRows as $expenseRow) {
+            $currencyCode = $resolveCurrency($expenseRow->currency, (int) $expenseRow->account_id);
+            $flowByAccount[$expenseRow->account_id]['out'][$currencyCode] = ($flowByAccount[$expenseRow->account_id]['out'][$currencyCode] ?? 0) + Money::toCents($expenseRow->amount);
         }
 
         $totalBalanceCents = 0;
@@ -548,17 +544,21 @@ class FinancialSnapshotService
     ): int {
         $rows = $modelClass::where('user_id', $userId)
             ->whereBetween('date', [$start->copy()->startOfDay(), $end->copy()->endOfDay()])
-            ->selectRaw('account_id, currency, SUM(amount) as total')
-            ->groupBy('account_id', 'currency')
-            ->get();
+            ->get(['account_id', 'currency', 'amount']);
 
-        $total = 0;
+        /** @var array<string, int> $centsByCurrency */
+        $centsByCurrency = [];
         foreach ($rows as $row) {
             $currency = strtoupper(trim((string) ($row->currency ?: '')));
             if ($currency === '') {
                 $currency = $accountCurrencyMap[$row->account_id] ?? $base;
             }
-            $converted = $this->currency->convertCents($user, Money::toCents($row->total), $currency, $base);
+            $centsByCurrency[$currency] = ($centsByCurrency[$currency] ?? 0) + Money::toCents($row->amount);
+        }
+
+        $total = 0;
+        foreach ($centsByCurrency as $currency => $cents) {
+            $converted = $this->currency->convertCents($user, $cents, $currency, $base);
             if ($converted === null) {
                 $missingCurrencies[$currency] = true;
 

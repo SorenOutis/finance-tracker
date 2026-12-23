@@ -4,6 +4,7 @@ namespace App\Services\Finance;
 
 use App\Models\PaydaySchedule;
 use Carbon\Carbon;
+use Carbon\CarbonInterface;
 
 /**
  * Generates payday dates from a user's configured schedule.
@@ -11,9 +12,9 @@ use Carbon\Carbon;
 final class PaydayCalendar
 {
     /**
-     * @return array<int, Carbon>
+     * @return array<int, CarbonInterface>
      */
-    public static function occurrencesBetween(PaydaySchedule $schedule, Carbon $from, Carbon $to): array
+    public static function occurrencesBetween(PaydaySchedule $schedule, CarbonInterface $from, CarbonInterface $to): array
     {
         $from = $from->copy()->startOfDay();
         $to = $to->copy()->startOfDay();
@@ -95,7 +96,7 @@ final class PaydayCalendar
         return array_values($occurrences);
     }
 
-    public static function nextDate(PaydaySchedule $schedule, Carbon $from): ?Carbon
+    public static function nextDate(PaydaySchedule $schedule, CarbonInterface $from): ?CarbonInterface
     {
         $occurrences = self::occurrencesBetween($schedule, $from, $from->copy()->addYear());
 

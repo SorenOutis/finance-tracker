@@ -559,12 +559,26 @@ const prevOnboardingStep = () => {
     }
 };
 
+// Timeouts are tracked so onboarding can never touch a detached component.
+const pendingTimeouts = new Set<ReturnType<typeof setTimeout>>();
+const scheduleTimeout = (callback: () => void, delay: number) => {
+    const id = setTimeout(() => {
+        pendingTimeouts.delete(id);
+        callback();
+    }, delay);
+    pendingTimeouts.add(id);
+};
+const clearPendingTimeouts = () => {
+    pendingTimeouts.forEach((id) => clearTimeout(id));
+    pendingTimeouts.clear();
+};
+
 watch(onboardingStep, (newStep) => {
-    setTimeout(() => {
+    scheduleTimeout(() => {
         const target = document.querySelector(`.onboarding-target-${newStep}`);
         if (target) {
             target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            setTimeout(updateTooltipPosition, 400); // Wait for scroll to finish
+            scheduleTimeout(updateTooltipPosition, 400); // Wait for scroll to finish
         } else {
             updateTooltipPosition();
         }
@@ -613,7 +627,7 @@ onMounted(() => {
         showWelcomeModal.value = false;
         onboardingStep.value = 1;
         showOnboarding.value = true;
-        setTimeout(updateTooltipPosition, 400);
+        scheduleTimeout(updateTooltipPosition, 400);
     } else if (!tourSeen.value && !showWelcomeModal.value) {
         onboardingStep.value = 1;
         showOnboarding.value = true;
@@ -627,13 +641,16 @@ onBeforeUnmount(() => {
     if (handleDashboardScroll) {
         window.removeEventListener('scroll', handleDashboardScroll);
     }
+    gsap.killTweensOf(animatedSR);
+    gsap.killTweensOf(animatedHS);
+    clearPendingTimeouts();
 });
 
 const startOnboardingFromWelcome = () => {
     showWelcomeModal.value = false;
     onboardingStep.value = 1;
     showOnboarding.value = true;
-    setTimeout(updateTooltipPosition, 300);
+    scheduleTimeout(updateTooltipPosition, 300);
 };
 
 const highlightClass = (targetStep: number) => {

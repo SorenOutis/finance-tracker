@@ -266,7 +266,8 @@ class InsightsService
         }
 
         // Frequent small purchases.
-        $small = array_values(array_filter($recentExpenses, fn ($tx) => Money::toCents($tx['amount']) <= 25000));
+        $smallPurchaseCents = 25000;
+        $small = array_values(array_filter($recentExpenses, fn ($tx) => Money::toCents($tx['amount']) <= $smallPurchaseCents));
         if (count($small) >= 5) {
             $smallByCategory = [];
             foreach ($small as $tx) {
@@ -283,7 +284,7 @@ class InsightsService
                     'type' => 'frequent_small_purchases',
                     'severity' => 'info',
                     'title' => 'Frequent small purchases in '.$name,
-                    'message' => 'You made '.$group['count'].' small purchases (₱250 or less) in '.$name.' over the last 30 days, totaling '.$fmt(Money::fromCents($group['total'])).'.',
+                    'message' => 'You made '.$group['count'].' small purchases ('.$fmt(Money::fromCents($smallPurchaseCents)).' or less) in '.$name.' over the last 30 days, totaling '.$fmt(Money::fromCents($group['total'])).'.',
                     'metric' => $fmt(Money::fromCents($group['total'])),
                     'action_label' => 'View expenses',
                     'action_url' => '/expenses',
