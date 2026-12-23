@@ -369,6 +369,19 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+/* Match the Pricing/legal pages: crisp white type in dark mode instead of the
+   app's warm cream, while keeping the shared design tokens elsewhere. */
+.dark .landing {
+    --foreground: #ffffff;
+    --card-foreground: #ffffff;
+    --popover-foreground: #ffffff;
+    --muted-foreground: #a1a1aa;
+    --primary: #ffffff;
+    --primary-foreground: #0a0a0a;
+    --secondary-foreground: #ffffff;
+    --accent-foreground: #ffffff;
+}
+
 .landing :deep(::selection) {
     background: var(--foreground);
     color: var(--background);
