@@ -420,6 +420,7 @@ const { isLoading } = usePageLoading();
             <div
                 v-if="showForm"
                 @click="closeForm"
+                aria-hidden="true"
                 class="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm"
             ></div>
         </Transition>
@@ -579,6 +580,7 @@ const { isLoading } = usePageLoading();
             <div
                 v-if="showAllocate"
                 @click="showAllocate = false"
+                aria-hidden="true"
                 class="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm"
             ></div>
         </Transition>

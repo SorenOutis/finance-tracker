@@ -10,7 +10,7 @@ import {
     Camera,
     X as XIcon,
 } from 'lucide-vue-next';
-import { computed, ref, onMounted } from 'vue';
+import { computed, ref, onMounted, watch, onBeforeUnmount } from 'vue';
 import OnboardingTour from '@/components/OnboardingTour.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import PullToRefresh from '@/components/PullToRefresh.vue';
@@ -65,6 +65,22 @@ if (addModalIntent.value) {
     addModalIntent.value = false;
 }
 const expandedReceipt = ref<number | null>(null);
+
+const onReceiptKeydown = (event: KeyboardEvent) => {
+    if (event.key === 'Escape') expandedReceipt.value = null;
+};
+
+watch(expandedReceipt, (open) => {
+    if (open) {
+        document.addEventListener('keydown', onReceiptKeydown);
+    } else {
+        document.removeEventListener('keydown', onReceiptKeydown);
+    }
+});
+
+onBeforeUnmount(() => {
+    document.removeEventListener('keydown', onReceiptKeydown);
+});
 const uploadingReceipt = ref<number | null>(null);
 
 const { addToast } = useToast();
@@ -403,13 +419,16 @@ onMounted(() => {
                                             "
                                             class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
                                             @click="expandedReceipt = null"
-                                            aria-label="Close receipt"
                                         >
                                             <div
                                                 class="relative w-full max-w-2xl"
+                                                role="dialog"
+                                                aria-modal="true"
+                                                aria-label="Receipt preview"
                                                 @click.stop
                                             >
                                                 <button
+                                                    aria-label="Close receipt"
                                                     @click="
                                                         expandedReceipt = null
                                                     "

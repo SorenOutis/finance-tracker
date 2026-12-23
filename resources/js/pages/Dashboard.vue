@@ -961,6 +961,7 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
                     >
                         <div
                             v-if="showOnboarding && onboardingStep > 0"
+                            aria-hidden="true"
                             class="pointer-events-auto fixed inset-0 z-[50] bg-black/80 backdrop-blur-[2px]"
                             @click="completeOnboarding"
                         ></div>
