@@ -31,6 +31,7 @@ import {
 import { ref, computed } from 'vue';
 import CardGridSkeleton from '@/components/Skeletons/CardGridSkeleton.vue';
 import HeroHeaderSkeleton from '@/components/Skeletons/HeroHeaderSkeleton.vue';
+import { useConfirm } from '@/composables/useConfirm';
 import { useFocusTrap } from '@/composables/useFocusTrap';
 import { usePageLoading } from '@/composables/usePageLoading';
 import { useToast } from '@/composables/useToast';
@@ -72,6 +73,7 @@ const form = useForm({
 });
 
 const { addToast } = useToast();
+const { confirm } = useConfirm();
 
 const openAddForm = (type: 'income' | 'expense') => {
     editingCat.value = null;
@@ -129,8 +131,13 @@ const saveCategory = () => {
     }
 };
 
-const deleteCategory = (cat: Category) => {
-    if (!confirm(`Delete "${cat.name}" category?`)) return;
+const deleteCategory = async (cat: Category) => {
+    const confirmed = await confirm({
+        title: `Delete "${cat.name}" category?`,
+        confirmLabel: 'Delete',
+        destructive: true,
+    });
+    if (!confirmed) return;
     router.delete(`/categories/${cat.id}`, {
         preserveScroll: true,
         onSuccess: () => {
@@ -332,12 +339,14 @@ const { isLoading } = usePageLoading();
                     >
                         <button
                             @click="openEditForm(cat)"
+                            :aria-label="`Edit ${cat.name}`"
                             class="rounded p-1 transition-colors hover:bg-muted/40"
                         >
                             <Pencil class="h-3 w-3 text-muted-foreground" />
                         </button>
                         <button
                             @click="deleteCategory(cat)"
+                            :aria-label="`Delete ${cat.name}`"
                             class="rounded p-1 transition-colors hover:bg-destructive/10"
                         >
                             <Trash2 class="h-3 w-3 text-destructive/70" />
@@ -386,6 +395,7 @@ const { isLoading } = usePageLoading();
             <div
                 v-if="showForm"
                 @click="closeForm"
+                aria-hidden="true"
                 class="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm"
             ></div>
         </Transition>
@@ -413,6 +423,7 @@ const { isLoading } = usePageLoading();
                         </h3>
                         <button
                             @click="closeForm"
+                            aria-label="Close"
                             class="rounded-lg p-1 transition-colors hover:bg-muted/40"
                         >
                             <X class="h-4 w-4 text-muted-foreground" />
@@ -454,6 +465,7 @@ const { isLoading } = usePageLoading();
                                     v-for="c in colorPalette"
                                     :key="c"
                                     @click="form.color = c"
+                                    :aria-label="`Use color ${c}`"
                                     class="h-6 w-6 rounded-full border-2 transition-colors"
                                     :class="
                                         form.color === c
@@ -487,6 +499,7 @@ const { isLoading } = usePageLoading();
                     >
                         <button
                             @click="closeForm"
+                            aria-label="Close"
                             class="rounded-lg border border-border/40 px-3 py-1.5 text-[10px] font-semibold transition-colors hover:bg-muted/50"
                         >
                             Cancel

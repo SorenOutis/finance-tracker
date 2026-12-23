@@ -10,7 +10,7 @@ import {
     Camera,
     X as XIcon,
 } from 'lucide-vue-next';
-import { computed, ref, onMounted } from 'vue';
+import { computed, ref, onMounted, watch, onBeforeUnmount } from 'vue';
 import OnboardingTour from '@/components/OnboardingTour.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import PullToRefresh from '@/components/PullToRefresh.vue';
@@ -19,6 +19,7 @@ import CardGridSkeleton from '@/components/Skeletons/CardGridSkeleton.vue';
 import HeroHeaderSkeleton from '@/components/Skeletons/HeroHeaderSkeleton.vue';
 import SwipeToDelete from '@/components/SwipeToDelete.vue';
 import TransactionModal from '@/components/TransactionModal.vue';
+import { useConfirm } from '@/composables/useConfirm';
 import { useOnboarding } from '@/composables/useOnboarding';
 import { usePageLoading } from '@/composables/usePageLoading';
 import { useToast } from '@/composables/useToast';
@@ -64,9 +65,26 @@ if (addModalIntent.value) {
     addModalIntent.value = false;
 }
 const expandedReceipt = ref<number | null>(null);
+
+const onReceiptKeydown = (event: KeyboardEvent) => {
+    if (event.key === 'Escape') expandedReceipt.value = null;
+};
+
+watch(expandedReceipt, (open) => {
+    if (open) {
+        document.addEventListener('keydown', onReceiptKeydown);
+    } else {
+        document.removeEventListener('keydown', onReceiptKeydown);
+    }
+});
+
+onBeforeUnmount(() => {
+    document.removeEventListener('keydown', onReceiptKeydown);
+});
 const uploadingReceipt = ref<number | null>(null);
 
 const { addToast } = useToast();
+const { confirm } = useConfirm();
 
 const getYYYYMMDD = (d: Date) =>
     `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -125,8 +143,13 @@ const addExpense = (data: any) => {
     }
 };
 
-const deleteExpense = (id: number) => {
-    if (!confirm('Delete this expense?')) return;
+const deleteExpense = async (id: number) => {
+    const confirmed = await confirm({
+        title: 'Delete this expense?',
+        confirmLabel: 'Delete',
+        destructive: true,
+    });
+    if (!confirmed) return;
     router.delete(`/expenses/${id}`, {
         preserveScroll: true,
         onSuccess: () => {
@@ -153,8 +176,13 @@ const uploadReceiptForExpense = (expenseId: number, file: File) => {
     });
 };
 
-const deleteReceiptForExpense = (expenseId: number) => {
-    if (!confirm('Remove receipt photo?')) return;
+const deleteReceiptForExpense = async (expenseId: number) => {
+    const confirmed = await confirm({
+        title: 'Remove receipt photo?',
+        confirmLabel: 'Remove',
+        destructive: true,
+    });
+    if (!confirmed) return;
     router.delete(`/expenses/${expenseId}/receipt`, {
         preserveScroll: true,
         onSuccess: () => {
@@ -329,6 +357,7 @@ onMounted(() => {
                                     >
                                         <button
                                             @click="deleteExpense(expense.id)"
+                                            :aria-label="`Delete ${expense.category || 'expense'}`"
                                             class="rounded-lg p-1.5 transition-colors hover:bg-destructive/40"
                                         >
                                             <Trash2 class="h-3.5 w-3.5" />
@@ -393,9 +422,13 @@ onMounted(() => {
                                         >
                                             <div
                                                 class="relative w-full max-w-2xl"
+                                                role="dialog"
+                                                aria-modal="true"
+                                                aria-label="Receipt preview"
                                                 @click.stop
                                             >
                                                 <button
+                                                    aria-label="Close receipt"
                                                     @click="
                                                         expandedReceipt = null
                                                     "

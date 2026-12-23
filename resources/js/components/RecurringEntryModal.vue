@@ -262,7 +262,7 @@ watch(
                     </div>
                     <button
                         @click="close"
-                        class="rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+                        class="touch-target-min rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
                         aria-label="Close"
                     >
                         <X class="h-4 w-4" />

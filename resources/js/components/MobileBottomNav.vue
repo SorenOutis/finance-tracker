@@ -235,8 +235,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown));
     >
         <div
             v-if="showMoreMenu"
-            class="fixed inset-0 z-40 bg-background/50 backdrop-blur-[2px] md:hidden"
             aria-hidden="true"
+            class="fixed inset-0 z-40 bg-background/50 backdrop-blur-[2px] md:hidden"
             @click="showMoreMenu = false"
         />
     </Transition>

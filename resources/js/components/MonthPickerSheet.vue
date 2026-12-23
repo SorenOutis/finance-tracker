@@ -125,6 +125,7 @@ const isCurrentMonth = (year: number, monthIndex: number) => {
         >
             <div
                 v-if="open"
+                aria-hidden="true"
                 class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm"
                 @click="close"
             />
@@ -169,7 +170,7 @@ const isCurrentMonth = (year: number, monthIndex: number) => {
                     </div>
                     <button
                         @click="close"
-                        class="rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+                        class="touch-target-min rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
                         aria-label="Close"
                     >
                         <X class="h-4 w-4" />

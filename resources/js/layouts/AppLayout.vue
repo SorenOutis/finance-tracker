@@ -2,6 +2,7 @@
 import { usePage } from '@inertiajs/vue3';
 import { useSessionStorage } from '@vueuse/core';
 import { onMounted, ref, computed, watchEffect } from 'vue';
+import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import LoadingScreen from '@/components/LoadingScreen.vue';
 import ToastNotification from '@/components/ToastNotification.vue';
 import AppLayout from '@/layouts/app/AppSidebarLayout.vue';
@@ -56,6 +57,7 @@ onMounted(() => {
         </div>
     </AppLayout>
     <ToastNotification />
+    <ConfirmDialog />
 </template>
 
 <style scoped>

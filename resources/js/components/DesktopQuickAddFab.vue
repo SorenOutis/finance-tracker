@@ -114,8 +114,8 @@ onBeforeUnmount(() => {
             <div
                 v-if="open"
                 @click="close"
-                class="fixed inset-0 z-[55] bg-background/50 backdrop-blur-[2px]"
                 aria-hidden="true"
+                class="fixed inset-0 z-[55] bg-background/50 backdrop-blur-[2px]"
             />
         </Transition>
 

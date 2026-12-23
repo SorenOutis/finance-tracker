@@ -20,6 +20,7 @@ import {
 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import PageHeader from '@/components/PageHeader.vue';
+import { useConfirm } from '@/composables/useConfirm';
 import { useToast } from '@/composables/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
@@ -124,6 +125,7 @@ interface Props {
 const props = defineProps<Props>();
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Payday', href: '/payday' }];
 const { addToast } = useToast();
+const { confirm } = useConfirm();
 
 const getToday = () =>
     `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}-${String(new Date().getDate()).padStart(2, '0')}`;
@@ -217,8 +219,13 @@ const submitSchedule = () => {
     }
 };
 
-const deleteSchedule = (schedule: ScheduleItem) => {
-    if (!confirm(`Delete the payday schedule "${schedule.name}"?`)) return;
+const deleteSchedule = async (schedule: ScheduleItem) => {
+    const confirmed = await confirm({
+        title: `Delete the payday schedule "${schedule.name}"?`,
+        confirmLabel: 'Delete',
+        destructive: true,
+    });
+    if (!confirmed) return;
     router.delete(`/payday-schedules/${schedule.id}`, {
         preserveScroll: true,
         onSuccess: () => {

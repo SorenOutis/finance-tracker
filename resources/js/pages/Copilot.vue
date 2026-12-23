@@ -14,6 +14,7 @@ import {
     WifiOff,
 } from 'lucide-vue-next';
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
+import { useConfirm } from '@/composables/useConfirm';
 import { useToast } from '@/composables/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
@@ -81,6 +82,7 @@ const props = defineProps<Props>();
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Copilot', href: '/copilot' }];
 
 const { addToast } = useToast();
+const { confirm } = useConfirm();
 
 const draft = ref('');
 const processing = ref(false);
@@ -243,9 +245,15 @@ const newChat = () => {
     router.get('/copilot', {}, { preserveState: true, preserveScroll: false });
 };
 
-const deleteConversation = (id: number) => {
-    if (!confirm('Delete this conversation?')) return;
-    router.delete(`/copilot/conversations/${id}`, {
+const deleteConversation = async (conversation: ConversationSummary) => {
+    const confirmed = await confirm({
+        title: 'Delete conversation?',
+        description: `“${conversation.title || 'New conversation'}” will be permanently deleted.`,
+        confirmLabel: 'Delete',
+        destructive: true,
+    });
+    if (!confirmed) return;
+    router.delete(`/copilot/conversations/${conversation.id}`, {
         preserveState: true,
         preserveScroll: true,
     });
@@ -373,7 +381,7 @@ const openConversation = (id: number) => {
                                 type="button"
                                 class="mr-1 rounded-lg p-1.5 text-muted-foreground opacity-100 transition-colors hover:bg-destructive/10 hover:text-destructive lg:opacity-0 lg:group-hover:opacity-100"
                                 :aria-label="`Delete ${conversation.title}`"
-                                @click="deleteConversation(conversation.id)"
+                                @click="deleteConversation(conversation)"
                             >
                                 <Trash2 class="h-3 w-3" />
                             </button>

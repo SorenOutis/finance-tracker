@@ -18,6 +18,7 @@ import SectionTabs from '@/components/SectionTabs.vue';
 import CardGridSkeleton from '@/components/Skeletons/CardGridSkeleton.vue';
 import HeroHeaderSkeleton from '@/components/Skeletons/HeroHeaderSkeleton.vue';
 import SwipeToDelete from '@/components/SwipeToDelete.vue';
+import { useConfirm } from '@/composables/useConfirm';
 import { useOnboarding } from '@/composables/useOnboarding';
 import { usePageLoading } from '@/composables/usePageLoading';
 import { useToast } from '@/composables/useToast';
@@ -51,6 +52,7 @@ const breadcrumbs: BreadcrumbItem[] = [{ title: 'Bills', href: '/bills' }];
 const { isLoading } = usePageLoading(500);
 
 const { addToast } = useToast();
+const { confirm } = useConfirm();
 
 const addModalIntent = useStorage('bills-add-modal', false);
 const showAddModal = ref(false);
@@ -154,8 +156,13 @@ const updateBill = (data: any) => {
     });
 };
 
-const deleteBill = (id: number) => {
-    if (confirm('Delete this recurring bill?')) {
+const deleteBill = async (id: number) => {
+    const confirmed = await confirm({
+        title: 'Delete this recurring bill?',
+        confirmLabel: 'Delete',
+        destructive: true,
+    });
+    if (confirmed) {
         router.delete(`/recurring-transactions/${id}`, {
             preserveScroll: true,
             onSuccess: () => {
@@ -339,12 +346,14 @@ const refreshBills = () => {
                                     >
                                         <button
                                             @click="openEdit(bill)"
+                                            :aria-label="`Edit ${bill.name}`"
                                             class="rounded-lg p-1.5 transition-colors hover:bg-white/20"
                                         >
                                             <Pencil class="h-3.5 w-3.5" />
                                         </button>
                                         <button
                                             @click="deleteBill(bill.id)"
+                                            :aria-label="`Delete ${bill.name}`"
                                             class="rounded-lg p-1.5 transition-colors hover:bg-destructive/40"
                                         >
                                             <Trash2 class="h-3.5 w-3.5" />
