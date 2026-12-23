@@ -22,10 +22,34 @@ interface QuickAddOption {
 }
 
 const quickAddOptions: QuickAddOption[] = [
-    { key: 'wallets-add-modal',  href: '/wallets',  label: 'Wallet',  sub: 'Account or card',   icon: Wallet        },
-    { key: 'expenses-add-modal', href: '/expenses', label: 'Expense', sub: 'One-time spend',    icon: ArrowUpRight  },
-    { key: 'bills-add-modal',    href: '/bills',    label: 'Bill',    sub: 'Recurring expense', icon: CalendarClock },
-    { key: 'incomes-add-modal',  href: '/incomes',  label: 'Income',  sub: 'Recurring earning', icon: ArrowDownRight },
+    {
+        key: 'wallets-add-modal',
+        href: '/wallets',
+        label: 'Wallet',
+        sub: 'Account or card',
+        icon: Wallet,
+    },
+    {
+        key: 'expenses-add-modal',
+        href: '/expenses',
+        label: 'Expense',
+        sub: 'One-time spend',
+        icon: ArrowUpRight,
+    },
+    {
+        key: 'bills-add-modal',
+        href: '/bills',
+        label: 'Bill',
+        sub: 'Recurring expense',
+        icon: CalendarClock,
+    },
+    {
+        key: 'incomes-add-modal',
+        href: '/incomes',
+        label: 'Income',
+        sub: 'Recurring earning',
+        icon: ArrowDownRight,
+    },
 ];
 
 const radialRadius = 140;
@@ -145,7 +169,7 @@ onBeforeUnmount(() => {
                 @click="toggle"
                 :aria-expanded="open"
                 aria-label="Quick add"
-                class="absolute inset-0 flex items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg ring-4 ring-background outline-none transition-transform active:scale-95"
+                class="absolute inset-0 flex items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg ring-4 ring-background transition-transform outline-none active:scale-95"
             >
                 <Plus
                     class="h-5 w-5 transition-transform duration-300"

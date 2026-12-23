@@ -189,9 +189,7 @@ const categoryChart = computed(() => {
                 backgroundColor: props.categoryData.map(
                     (_, i) => categoryColors[i % categoryColors.length],
                 ),
-                borderColor: isDark.value
-                    ? '#262626'
-                    : '#d6d2c1',
+                borderColor: isDark.value ? '#262626' : '#e5e5e5',
                 borderWidth: 2,
                 hoverOffset: 4,
             },
@@ -217,25 +215,29 @@ const categoryBarColors = [
 ];
 
 // Onboarding
-const tour = useOnboarding([
-    {
-        title: 'Financial Analytics',
-        description:
-            'Get insights into your yearly financial performance with interactive charts and breakdowns.',
-        targetSelector: '.tour-analytics-hero',
-    },
-    {
-        title: 'Income vs Expenses',
-        description:
-            'Track your monthly income and expense trends with line and bar charts for the full year.',
-        targetSelector: '.tour-analytics-charts',
-    },
-    {
-        title: 'Category Breakdown',
-        description:
-            'See where your money is going with category breakdowns and top spending analysis.',
-    },
-], 'seen-tour-analytics', 600);
+const tour = useOnboarding(
+    [
+        {
+            title: 'Financial Analytics',
+            description:
+                'Get insights into your yearly financial performance with interactive charts and breakdowns.',
+            targetSelector: '.tour-analytics-hero',
+        },
+        {
+            title: 'Income vs Expenses',
+            description:
+                'Track your monthly income and expense trends with line and bar charts for the full year.',
+            targetSelector: '.tour-analytics-charts',
+        },
+        {
+            title: 'Category Breakdown',
+            description:
+                'See where your money is going with category breakdowns and top spending analysis.',
+        },
+    ],
+    'seen-tour-analytics',
+    600,
+);
 
 onMounted(() => {
     tour.startIfUnseen();
@@ -255,9 +257,7 @@ onMounted(() => {
 
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="px-4 pt-4 sm:px-8 sm:pt-6">
-            <SectionTabs
-                :tabs="insightTabs"
-            />
+            <SectionTabs :tabs="insightTabs" />
         </div>
 
         <template v-if="isLoading">
@@ -312,18 +312,14 @@ onMounted(() => {
                 >
                     <Skeleton class="mb-1 h-5 w-48" />
                     <Skeleton class="mb-6 h-3 w-56" />
-                    <Skeleton
-                        class="h-75 w-full rounded-xl sm:h-100"
-                    />
+                    <Skeleton class="h-75 w-full rounded-xl sm:h-100" />
                 </div>
                 <div
                     class="rounded-[20px] border border-border/40 bg-card p-5 lg:p-6"
                 >
                     <Skeleton class="mb-1 h-5 w-48" />
                     <Skeleton class="mb-6 h-3 w-56" />
-                    <Skeleton
-                        class="h-75 w-full rounded-xl sm:h-100"
-                    />
+                    <Skeleton class="h-75 w-full rounded-xl sm:h-100" />
                 </div>
                 <div class="grid gap-6 md:grid-cols-2">
                     <div
@@ -331,9 +327,7 @@ onMounted(() => {
                     >
                         <Skeleton class="mb-1 h-5 w-48" />
                         <Skeleton class="mb-6 h-3 w-56" />
-                        <Skeleton
-                            class="h-64 w-full rounded-full sm:h-75"
-                        />
+                        <Skeleton class="h-64 w-full rounded-full sm:h-75" />
                     </div>
                     <div
                         class="rounded-[20px] border border-border/40 bg-card p-5 lg:p-6"

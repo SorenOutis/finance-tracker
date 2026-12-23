@@ -8,8 +8,8 @@ import {
     Info,
 } from 'lucide-vue-next';
 import { computed } from 'vue';
-import AppLayout from '@/layouts/AppLayout.vue';
 import { useToast } from '@/composables/useToast';
+import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 
 interface SupportedCurrency {
@@ -105,11 +105,14 @@ const formatRateTime = (iso?: string | null) => {
                         <Coins class="h-5 w-5 text-primary" />
                     </div>
                     <div>
-                        <h1 class="font-display text-2xl font-semibold text-foreground sm:text-3xl">
+                        <h1
+                            class="font-display text-2xl font-semibold text-foreground sm:text-3xl"
+                        >
                             Currency
                         </h1>
                         <p class="mt-0.5 text-xs text-muted-foreground">
-                            Base currency, exchange rates, and preferred cash buffer
+                            Base currency, exchange rates, and preferred cash
+                            buffer
                         </p>
                     </div>
                 </div>
@@ -136,13 +139,20 @@ const formatRateTime = (iso?: string | null) => {
                             :key="currency.value"
                             :value="currency.value"
                         >
-                            {{ currency.value }} · {{ currency.label }} ({{ currency.symbol }})
+                            {{ currency.value }} · {{ currency.label }} ({{
+                                currency.symbol
+                            }})
                         </option>
                     </select>
-                    <p v-if="form.errors.base_currency" class="mt-1 text-[10px] text-fin-loss">
+                    <p
+                        v-if="form.errors.base_currency"
+                        class="mt-1 text-[10px] text-fin-loss"
+                    >
                         {{ form.errors.base_currency }}
                     </p>
-                    <p class="mt-1.5 text-[10px] leading-relaxed text-muted-foreground">
+                    <p
+                        class="mt-1.5 text-[10px] leading-relaxed text-muted-foreground"
+                    >
                         All reports, totals, and insights are shown in this
                         currency. Balances in other currencies are converted
                         using the rates below.
@@ -164,10 +174,15 @@ const formatRateTime = (iso?: string | null) => {
                         step="0.01"
                         class="mt-1 w-full rounded-xl border border-border/70 bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
                     />
-                    <p v-if="form.errors.minimum_cash_buffer" class="mt-1 text-[10px] text-fin-loss">
+                    <p
+                        v-if="form.errors.minimum_cash_buffer"
+                        class="mt-1 text-[10px] text-fin-loss"
+                    >
                         {{ form.errors.minimum_cash_buffer }}
                     </p>
-                    <p class="mt-1.5 text-[10px] leading-relaxed text-muted-foreground">
+                    <p
+                        class="mt-1.5 text-[10px] leading-relaxed text-muted-foreground"
+                    >
                         Payday Intelligence reserves this amount when it
                         calculates safe-to-spend.
                     </p>
@@ -175,15 +190,23 @@ const formatRateTime = (iso?: string | null) => {
 
                 <div class="border-t border-border/40 pt-4">
                     <div class="mb-2 flex items-center gap-2">
-                        <h2 class="font-display text-sm font-bold text-foreground">
+                        <h2
+                            class="font-display text-sm font-bold text-foreground"
+                        >
                             Exchange rates
                         </h2>
-                        <span class="rounded-full bg-muted/50 px-2 py-0.5 text-[9px] font-semibold text-muted-foreground">
+                        <span
+                            class="rounded-full bg-muted/50 px-2 py-0.5 text-[9px] font-semibold text-muted-foreground"
+                        >
                             Manual rates
                         </span>
                     </div>
-                    <p class="mb-3 flex items-start gap-1.5 text-[10px] leading-relaxed text-muted-foreground">
-                        <Info class="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+                    <p
+                        class="mb-3 flex items-start gap-1.5 text-[10px] leading-relaxed text-muted-foreground"
+                    >
+                        <Info
+                            class="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary"
+                        />
                         Each rate is how many units of {{ form.base_currency }}
                         equal 1 unit of the foreign currency. Example: if 1 USD
                         = 58 PHP, enter 58. Accounts without a rate are excluded
@@ -196,15 +219,28 @@ const formatRateTime = (iso?: string | null) => {
                             :key="code"
                             class="rounded-xl border border-border/40 bg-muted/20 p-3"
                         >
-                            <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+                            <div
+                                class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between"
+                            >
                                 <div>
-                                    <p class="text-[11px] font-bold text-foreground">
-                                        {{ code }} · {{ currencyMeta(code).label }}
+                                    <p
+                                        class="text-[11px] font-bold text-foreground"
+                                    >
+                                        {{ code }} ·
+                                        {{ currencyMeta(code).label }}
                                     </p>
                                     <p class="text-[9px] text-muted-foreground">
-                                        1 {{ code }} = ? {{ form.base_currency }}
-                                        <template v-if="rates[code]?.updated_at">
-                                            · updated {{ formatRateTime(rates[code].updated_at) }}
+                                        1 {{ code }} = ?
+                                        {{ form.base_currency }}
+                                        <template
+                                            v-if="rates[code]?.updated_at"
+                                        >
+                                            · updated
+                                            {{
+                                                formatRateTime(
+                                                    rates[code].updated_at,
+                                                )
+                                            }}
                                         </template>
                                     </p>
                                 </div>
@@ -213,7 +249,8 @@ const formatRateTime = (iso?: string | null) => {
                                         :for="`rate-${code}`"
                                         class="block text-[9px] font-bold text-muted-foreground"
                                     >
-                                        Rate ({{ form.base_currency }} per {{ code }})
+                                        Rate ({{ form.base_currency }} per
+                                        {{ code }})
                                     </label>
                                     <input
                                         :id="`rate-${code}`"
@@ -269,7 +306,9 @@ const formatRateTime = (iso?: string | null) => {
             <div
                 class="flex max-w-2xl items-start gap-2 rounded-2xl border border-border/50 bg-card p-3 text-[10px] leading-relaxed text-muted-foreground"
             >
-                <AlertTriangle class="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+                <AlertTriangle
+                    class="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary"
+                />
                 <span>
                     When no rate is set for a currency, totals clearly exclude
                     those balances and transactions. The app never assumes an

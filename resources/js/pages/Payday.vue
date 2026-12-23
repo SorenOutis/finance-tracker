@@ -2,7 +2,6 @@
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import {
     AlertTriangle,
-    ArrowDownRight,
     ArrowRight,
     Banknote,
     CalendarClock,
@@ -21,9 +20,9 @@ import {
 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import PageHeader from '@/components/PageHeader.vue';
+import { useToast } from '@/composables/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
-import { useToast } from '@/composables/useToast';
 import { formatCurrency, formatMoney } from '@/utils/currency';
 import { formatDateOnly } from '@/utils/date';
 
@@ -201,7 +200,9 @@ const submitSchedule = () => {
         onSuccess: () => {
             addToast({
                 type: 'success' as const,
-                title: editingId.value ? 'Payday schedule updated' : 'Payday schedule added',
+                title: editingId.value
+                    ? 'Payday schedule updated'
+                    : 'Payday schedule added',
                 message: 'Your safe-to-spend allowance has been recalculated.',
             });
             resetScheduleForm();
@@ -332,7 +333,9 @@ const formatDay = (date?: string | null) => {
             <section
                 class="animate-fade-up stagger-1 grid gap-3 sm:gap-4 lg:grid-cols-[1.2fr_1fr]"
             >
-                <div class="surface-card relative overflow-hidden rounded-2xl p-4 sm:rounded-[20px] sm:p-6">
+                <div
+                    class="surface-card relative overflow-hidden rounded-2xl p-4 sm:rounded-[20px] sm:p-6"
+                >
                     <div class="relative z-10 flex flex-col gap-4">
                         <div class="flex items-start justify-between gap-3">
                             <div>
@@ -342,7 +345,7 @@ const formatDay = (date?: string | null) => {
                                     Safe to spend before next payday
                                 </p>
                                 <p
-                                    class="mt-2 font-display text-3xl leading-none font-semibold text-primary sm:text-5xl"
+                                    class="font-display mt-2 text-3xl leading-none font-semibold text-primary sm:text-5xl"
                                 >
                                     {{
                                         payday.safe_to_spend_per_day !== null
@@ -356,16 +359,32 @@ const formatDay = (date?: string | null) => {
                                         >/ day</span
                                     >
                                 </p>
-                                <p class="mt-2 text-[11px] text-muted-foreground">
+                                <p
+                                    class="mt-2 text-[11px] text-muted-foreground"
+                                >
                                     <template v-if="payday.has_schedule">
-                                        {{ formatCurrency(payday.safe_to_spend_total ?? 0) }}
+                                        {{
+                                            formatCurrency(
+                                                payday.safe_to_spend_total ?? 0,
+                                            )
+                                        }}
                                         total for the
-                                        {{ Math.max(1, payday.days_until ?? 0) }}
-                                        day{{ Math.max(1, payday.days_until ?? 0) === 1 ? '' : 's' }}
+                                        {{
+                                            Math.max(1, payday.days_until ?? 0)
+                                        }}
+                                        day{{
+                                            Math.max(
+                                                1,
+                                                payday.days_until ?? 0,
+                                            ) === 1
+                                                ? ''
+                                                : 's'
+                                        }}
                                         before payday.
                                     </template>
                                     <template v-else>
-                                        Add a payday schedule to calculate a safe allowance.
+                                        Add a payday schedule to calculate a
+                                        safe allowance.
                                     </template>
                                 </p>
                             </div>
@@ -380,10 +399,14 @@ const formatDay = (date?: string | null) => {
                             class="grid grid-cols-2 gap-2 border-t border-border/40 pt-3 sm:grid-cols-3"
                         >
                             <div>
-                                <p class="text-[9px] font-semibold text-muted-foreground">
+                                <p
+                                    class="text-[9px] font-semibold text-muted-foreground"
+                                >
                                     Next payday
                                 </p>
-                                <p class="mt-0.5 text-xs font-bold text-foreground sm:text-sm">
+                                <p
+                                    class="mt-0.5 text-xs font-bold text-foreground sm:text-sm"
+                                >
                                     {{
                                         payday.next_payday
                                             ? formatDay(payday.next_payday)
@@ -402,7 +425,9 @@ const formatDay = (date?: string | null) => {
                                 </p>
                             </div>
                             <div>
-                                <p class="text-[9px] font-semibold text-muted-foreground">
+                                <p
+                                    class="text-[9px] font-semibold text-muted-foreground"
+                                >
                                     Expected income
                                 </p>
                                 <p
@@ -415,19 +440,23 @@ const formatDay = (date?: string | null) => {
                                 </p>
                             </div>
                             <div class="col-span-2 sm:col-span-1">
-                                <p class="text-[9px] font-semibold text-muted-foreground">
+                                <p
+                                    class="text-[9px] font-semibold text-muted-foreground"
+                                >
                                     Projected after payday
                                 </p>
                                 <p
                                     class="mt-0.5 font-mono text-xs font-bold sm:text-sm"
                                     :class="
-                                        (payday.projected_balance_after_payday ?? 0) >= 0
+                                        (payday.projected_balance_after_payday ??
+                                            0) >= 0
                                             ? 'text-foreground'
                                             : 'text-fin-loss'
                                     "
                                 >
                                     {{
-                                        payday.projected_balance_after_payday !== null
+                                        payday.projected_balance_after_payday !==
+                                        null
                                             ? formatCurrency(
                                                   payday.projected_balance_after_payday,
                                               )
@@ -461,10 +490,14 @@ const formatDay = (date?: string | null) => {
                 <!-- Breakdown -->
                 <div class="grid grid-cols-2 gap-3 sm:gap-4">
                     <div class="surface-card premium-hover p-3.5 sm:p-4">
-                        <p class="flex items-center gap-1 text-[9px] font-semibold text-muted-foreground">
+                        <p
+                            class="flex items-center gap-1 text-[9px] font-semibold text-muted-foreground"
+                        >
                             <Wallet class="h-3 w-3" /> Available balance
                         </p>
-                        <p class="mt-1 font-mono text-sm font-bold text-foreground sm:text-base">
+                        <p
+                            class="mt-1 font-mono text-sm font-bold text-foreground sm:text-base"
+                        >
                             {{ formatCurrency(payday.available_balance) }}
                         </p>
                         <p class="mt-0.5 text-[9px] text-muted-foreground">
@@ -472,32 +505,56 @@ const formatDay = (date?: string | null) => {
                         </p>
                     </div>
                     <div class="surface-card premium-hover p-3.5 sm:p-4">
-                        <p class="flex items-center gap-1 text-[9px] font-semibold text-muted-foreground">
+                        <p
+                            class="flex items-center gap-1 text-[9px] font-semibold text-muted-foreground"
+                        >
                             <ReceiptText class="h-3 w-3" /> Bills before payday
                         </p>
-                        <p class="mt-1 font-mono text-sm font-bold text-fin-loss sm:text-base">
+                        <p
+                            class="mt-1 font-mono text-sm font-bold text-fin-loss sm:text-base"
+                        >
                             {{ formatCurrency(payday.obligations_total) }}
                         </p>
                         <p class="mt-0.5 text-[9px] text-muted-foreground">
-                            {{ payday.obligations_before_payday.length }} due item{{ payday.obligations_before_payday.length === 1 ? '' : 's' }}
+                            {{ payday.obligations_before_payday.length }} due
+                            item{{
+                                payday.obligations_before_payday.length === 1
+                                    ? ''
+                                    : 's'
+                            }}
                         </p>
                     </div>
                     <div class="surface-card premium-hover p-3.5 sm:p-4">
-                        <p class="flex items-center gap-1 text-[9px] font-semibold text-muted-foreground">
+                        <p
+                            class="flex items-center gap-1 text-[9px] font-semibold text-muted-foreground"
+                        >
                             <Target class="h-3 w-3" /> Savings reserve
                         </p>
-                        <p class="mt-1 font-mono text-sm font-bold text-foreground sm:text-base">
-                            {{ formatCurrency(payday.required_savings_before_payday) }}
+                        <p
+                            class="mt-1 font-mono text-sm font-bold text-foreground sm:text-base"
+                        >
+                            {{
+                                formatCurrency(
+                                    payday.required_savings_before_payday,
+                                )
+                            }}
                         </p>
                         <p class="mt-0.5 text-[9px] text-muted-foreground">
-                            {{ formatCurrency(payday.required_savings_monthly) }} / month goals
+                            {{
+                                formatCurrency(payday.required_savings_monthly)
+                            }}
+                            / month goals
                         </p>
                     </div>
                     <div class="surface-card premium-hover p-3.5 sm:p-4">
-                        <p class="flex items-center gap-1 text-[9px] font-semibold text-muted-foreground">
+                        <p
+                            class="flex items-center gap-1 text-[9px] font-semibold text-muted-foreground"
+                        >
                             <PiggyBank class="h-3 w-3" /> Cash buffer
                         </p>
-                        <p class="mt-1 font-mono text-sm font-bold text-foreground sm:text-base">
+                        <p
+                            class="mt-1 font-mono text-sm font-bold text-foreground sm:text-base"
+                        >
                             {{ formatCurrency(payday.buffer) }}
                         </p>
                         <p class="mt-0.5 text-[9px] text-muted-foreground">
@@ -511,11 +568,15 @@ const formatDay = (date?: string | null) => {
             <section class="grid gap-3 sm:gap-4 lg:grid-cols-3">
                 <div class="surface-card p-4 sm:rounded-[20px] sm:p-5">
                     <div class="mb-3 flex items-center gap-2">
-                        <span class="rounded-lg bg-primary/10 p-1.5 text-primary">
+                        <span
+                            class="rounded-lg bg-primary/10 p-1.5 text-primary"
+                        >
                             <CalendarClock class="h-4 w-4" />
                         </span>
                         <div>
-                            <h2 class="font-display text-sm font-bold text-foreground">
+                            <h2
+                                class="font-display text-sm font-bold text-foreground"
+                            >
                                 Upcoming obligations
                             </h2>
                             <p class="text-[10px] text-muted-foreground">
@@ -528,20 +589,30 @@ const formatDay = (date?: string | null) => {
                         class="divide-y divide-border/30"
                     >
                         <div
-                            v-for="(item, index) in payday.obligations_before_payday"
+                            v-for="(
+                                item, index
+                            ) in payday.obligations_before_payday"
                             :key="`${item.name}-${item.date}-${index}`"
                             class="flex items-center justify-between gap-2 py-2 first:pt-0 last:pb-0"
                         >
                             <div class="min-w-0">
-                                <p class="truncate text-[11px] font-semibold text-foreground">
+                                <p
+                                    class="truncate text-[11px] font-semibold text-foreground"
+                                >
                                     {{ item.name }}
                                 </p>
                                 <p class="text-[9px] text-muted-foreground">
                                     {{ formatDay(item.date) }} ·
-                                    {{ item.days_until === 0 ? 'today' : `in ${item.days_until}d` }}
+                                    {{
+                                        item.days_until === 0
+                                            ? 'today'
+                                            : `in ${item.days_until}d`
+                                    }}
                                 </p>
                             </div>
-                            <span class="shrink-0 font-mono text-[11px] font-bold text-foreground">
+                            <span
+                                class="shrink-0 font-mono text-[11px] font-bold text-foreground"
+                            >
                                 {{ formatCurrency(item.amount) }}
                             </span>
                         </div>
@@ -557,11 +628,15 @@ const formatDay = (date?: string | null) => {
 
                 <div class="surface-card p-4 sm:rounded-[20px] sm:p-5">
                     <div class="mb-3 flex items-center gap-2">
-                        <span class="rounded-lg bg-primary/10 p-1.5 text-primary">
+                        <span
+                            class="rounded-lg bg-primary/10 p-1.5 text-primary"
+                        >
                             <Target class="h-4 w-4" />
                         </span>
                         <div>
-                            <h2 class="font-display text-sm font-bold text-foreground">
+                            <h2
+                                class="font-display text-sm font-bold text-foreground"
+                            >
                                 Savings contributions
                             </h2>
                             <p class="text-[10px] text-muted-foreground">
@@ -569,27 +644,31 @@ const formatDay = (date?: string | null) => {
                             </p>
                         </div>
                     </div>
-                    <div
-                        v-if="payday.savings_goals.length"
-                        class="space-y-2"
-                    >
+                    <div v-if="payday.savings_goals.length" class="space-y-2">
                         <div
                             v-for="goal in payday.savings_goals"
                             :key="goal.id"
                             class="flex items-center justify-between gap-2 rounded-xl border border-border/40 bg-muted/20 p-2.5"
                         >
                             <div class="min-w-0">
-                                <p class="truncate text-[11px] font-semibold text-foreground">
+                                <p
+                                    class="truncate text-[11px] font-semibold text-foreground"
+                                >
                                     {{ goal.name }}
                                 </p>
                                 <p class="text-[9px] text-muted-foreground">
-                                    {{ formatCurrency(goal.required_monthly) }} / month
+                                    {{
+                                        formatCurrency(goal.required_monthly)
+                                    }}
+                                    / month
                                     <template v-if="goal.deadline">
                                         · by {{ formatDay(goal.deadline) }}
                                     </template>
                                 </p>
                             </div>
-                            <span class="shrink-0 font-mono text-[11px] font-bold text-foreground">
+                            <span
+                                class="shrink-0 font-mono text-[11px] font-bold text-foreground"
+                            >
                                 {{ formatCurrency(goal.reserve_before_payday) }}
                             </span>
                         </div>
@@ -602,11 +681,15 @@ const formatDay = (date?: string | null) => {
 
                 <div class="surface-card p-4 sm:rounded-[20px] sm:p-5">
                     <div class="mb-3 flex items-center gap-2">
-                        <span class="rounded-lg bg-primary/10 p-1.5 text-primary">
+                        <span
+                            class="rounded-lg bg-primary/10 p-1.5 text-primary"
+                        >
                             <Info class="h-4 w-4" />
                         </span>
                         <div>
-                            <h2 class="font-display text-sm font-bold text-foreground">
+                            <h2
+                                class="font-display text-sm font-bold text-foreground"
+                            >
                                 How this is calculated
                             </h2>
                             <p class="text-[10px] text-muted-foreground">
@@ -620,7 +703,9 @@ const formatDay = (date?: string | null) => {
                             :key="assumption"
                             class="flex items-start gap-2 text-[11px] leading-relaxed text-muted-foreground"
                         >
-                            <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"></span>
+                            <span
+                                class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
+                            ></span>
                             {{ assumption }}
                         </li>
                     </ul>
@@ -637,11 +722,15 @@ const formatDay = (date?: string | null) => {
                     class="surface-card p-4 sm:rounded-[20px] sm:p-5"
                 >
                     <div class="mb-3 flex items-center gap-2">
-                        <span class="rounded-lg bg-primary/10 p-1.5 text-primary">
+                        <span
+                            class="rounded-lg bg-primary/10 p-1.5 text-primary"
+                        >
                             <Banknote class="h-4 w-4" />
                         </span>
                         <div>
-                            <h2 class="font-display text-sm font-bold text-foreground">
+                            <h2
+                                class="font-display text-sm font-bold text-foreground"
+                            >
                                 Upcoming paydays
                             </h2>
                             <p class="text-[10px] text-muted-foreground">
@@ -656,7 +745,9 @@ const formatDay = (date?: string | null) => {
                             class="flex items-center justify-between gap-2 py-2 first:pt-0 last:pb-0"
                         >
                             <div class="min-w-0">
-                                <p class="truncate text-[11px] font-semibold text-foreground">
+                                <p
+                                    class="truncate text-[11px] font-semibold text-foreground"
+                                >
                                     {{ item.name }}
                                 </p>
                                 <p class="text-[9px] text-muted-foreground">
@@ -664,7 +755,9 @@ const formatDay = (date?: string | null) => {
                                     {{ frequencyLabel(item.frequency) }}
                                 </p>
                             </div>
-                            <span class="shrink-0 font-mono text-[11px] font-bold text-fin-gain">
+                            <span
+                                class="shrink-0 font-mono text-[11px] font-bold text-fin-gain"
+                            >
                                 +{{ formatCurrency(item.amount) }}
                             </span>
                         </div>
@@ -676,11 +769,15 @@ const formatDay = (date?: string | null) => {
                     class="surface-card p-4 sm:rounded-[20px] sm:p-5"
                 >
                     <div class="mb-3 flex items-center gap-2">
-                        <span class="rounded-lg bg-primary/10 p-1.5 text-primary">
+                        <span
+                            class="rounded-lg bg-primary/10 p-1.5 text-primary"
+                        >
                             <Sparkles class="h-4 w-4" />
                         </span>
                         <div>
-                            <h2 class="font-display text-sm font-bold text-foreground">
+                            <h2
+                                class="font-display text-sm font-bold text-foreground"
+                            >
                                 Recommended actions
                             </h2>
                             <p class="text-[10px] text-muted-foreground">
@@ -704,10 +801,14 @@ const formatDay = (date?: string | null) => {
                                 "
                             />
                             <span class="min-w-0 flex-1">
-                                <span class="block text-[11px] font-bold text-foreground">
+                                <span
+                                    class="block text-[11px] font-bold text-foreground"
+                                >
                                     {{ rec.title }}
                                 </span>
-                                <span class="line-clamp-2 block text-[10px] leading-snug text-muted-foreground">
+                                <span
+                                    class="line-clamp-2 block text-[10px] leading-snug text-muted-foreground"
+                                >
                                     {{ rec.reasoning }}
                                 </span>
                             </span>
@@ -726,15 +827,24 @@ const formatDay = (date?: string | null) => {
             >
                 <div class="mb-3 flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2">
-                        <span class="rounded-lg bg-primary/10 p-1.5 text-primary">
+                        <span
+                            class="rounded-lg bg-primary/10 p-1.5 text-primary"
+                        >
                             <Plus class="h-4 w-4" />
                         </span>
                         <div>
-                            <h2 class="font-display text-sm font-bold text-foreground">
-                                {{ editingId ? 'Edit payday schedule' : 'Add payday schedule' }}
+                            <h2
+                                class="font-display text-sm font-bold text-foreground"
+                            >
+                                {{
+                                    editingId
+                                        ? 'Edit payday schedule'
+                                        : 'Add payday schedule'
+                                }}
                             </h2>
                             <p class="text-[10px] text-muted-foreground">
-                                Expected income dates are used to calculate safe-to-spend
+                                Expected income dates are used to calculate
+                                safe-to-spend
                             </p>
                         </div>
                     </div>
@@ -751,9 +861,15 @@ const formatDay = (date?: string | null) => {
                     </button>
                 </div>
 
-                <form class="grid gap-3 sm:grid-cols-2" @submit.prevent="submitSchedule">
+                <form
+                    class="grid gap-3 sm:grid-cols-2"
+                    @submit.prevent="submitSchedule"
+                >
                     <div>
-                        <label for="payday-name" class="block text-[10px] font-bold text-foreground">
+                        <label
+                            for="payday-name"
+                            class="block text-[10px] font-bold text-foreground"
+                        >
                             Name
                         </label>
                         <input
@@ -763,12 +879,18 @@ const formatDay = (date?: string | null) => {
                             placeholder="e.g. Salary"
                             class="mt-1 w-full rounded-xl border border-border/70 bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
                         />
-                        <p v-if="scheduleForm.errors.name" class="mt-1 text-[10px] text-fin-loss">
+                        <p
+                            v-if="scheduleForm.errors.name"
+                            class="mt-1 text-[10px] text-fin-loss"
+                        >
                             {{ scheduleForm.errors.name }}
                         </p>
                     </div>
                     <div>
-                        <label for="payday-amount" class="block text-[10px] font-bold text-foreground">
+                        <label
+                            for="payday-amount"
+                            class="block text-[10px] font-bold text-foreground"
+                        >
                             Expected net amount per payday
                         </label>
                         <input
@@ -779,12 +901,18 @@ const formatDay = (date?: string | null) => {
                             min="0"
                             class="mt-1 w-full rounded-xl border border-border/70 bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
                         />
-                        <p v-if="scheduleForm.errors.amount" class="mt-1 text-[10px] text-fin-loss">
+                        <p
+                            v-if="scheduleForm.errors.amount"
+                            class="mt-1 text-[10px] text-fin-loss"
+                        >
                             {{ scheduleForm.errors.amount }}
                         </p>
                     </div>
                     <div>
-                        <label for="payday-frequency" class="block text-[10px] font-bold text-foreground">
+                        <label
+                            for="payday-frequency"
+                            class="block text-[10px] font-bold text-foreground"
+                        >
                             Frequency
                         </label>
                         <select
@@ -800,12 +928,18 @@ const formatDay = (date?: string | null) => {
                                 {{ option.label }}
                             </option>
                         </select>
-                        <p v-if="scheduleForm.errors.frequency" class="mt-1 text-[10px] text-fin-loss">
+                        <p
+                            v-if="scheduleForm.errors.frequency"
+                            class="mt-1 text-[10px] text-fin-loss"
+                        >
                             {{ scheduleForm.errors.frequency }}
                         </p>
                     </div>
                     <div>
-                        <label for="payday-account" class="block text-[10px] font-bold text-foreground">
+                        <label
+                            for="payday-account"
+                            class="block text-[10px] font-bold text-foreground"
+                        >
                             Wallet (optional)
                         </label>
                         <select
@@ -813,7 +947,9 @@ const formatDay = (date?: string | null) => {
                             v-model="scheduleForm.account_id"
                             class="mt-1 w-full rounded-xl border border-border/70 bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
                         >
-                            <option value="">Use base currency ({{ baseCurrency }})</option>
+                            <option value="">
+                                Use base currency ({{ baseCurrency }})
+                            </option>
                             <option
                                 v-for="account in accounts"
                                 :key="account.id"
@@ -822,13 +958,19 @@ const formatDay = (date?: string | null) => {
                                 {{ account.name }} ({{ account.currency }})
                             </option>
                         </select>
-                        <p v-if="scheduleForm.errors.account_id" class="mt-1 text-[10px] text-fin-loss">
+                        <p
+                            v-if="scheduleForm.errors.account_id"
+                            class="mt-1 text-[10px] text-fin-loss"
+                        >
                             {{ scheduleForm.errors.account_id }}
                         </p>
                     </div>
 
                     <div v-if="usesDayOfMonth">
-                        <label for="payday-day" class="block text-[10px] font-bold text-foreground">
+                        <label
+                            for="payday-day"
+                            class="block text-[10px] font-bold text-foreground"
+                        >
                             Day of month
                         </label>
                         <input
@@ -840,12 +982,18 @@ const formatDay = (date?: string | null) => {
                             placeholder="e.g. 15"
                             class="mt-1 w-full rounded-xl border border-border/70 bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
                         />
-                        <p v-if="scheduleForm.errors.day_of_month" class="mt-1 text-[10px] text-fin-loss">
+                        <p
+                            v-if="scheduleForm.errors.day_of_month"
+                            class="mt-1 text-[10px] text-fin-loss"
+                        >
                             {{ scheduleForm.errors.day_of_month }}
                         </p>
                     </div>
                     <div v-if="scheduleForm.frequency === 'semi_monthly'">
-                        <label for="payday-day2" class="block text-[10px] font-bold text-foreground">
+                        <label
+                            for="payday-day2"
+                            class="block text-[10px] font-bold text-foreground"
+                        >
                             Second day of month
                         </label>
                         <input
@@ -857,13 +1005,23 @@ const formatDay = (date?: string | null) => {
                             placeholder="e.g. 30"
                             class="mt-1 w-full rounded-xl border border-border/70 bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
                         />
-                        <p v-if="scheduleForm.errors.second_day_of_month" class="mt-1 text-[10px] text-fin-loss">
+                        <p
+                            v-if="scheduleForm.errors.second_day_of_month"
+                            class="mt-1 text-[10px] text-fin-loss"
+                        >
                             {{ scheduleForm.errors.second_day_of_month }}
                         </p>
                     </div>
                     <div>
-                        <label for="payday-next" class="block text-[10px] font-bold text-foreground">
-                            {{ requiresDate ? 'Next pay date' : 'Next pay date (optional anchor)' }}
+                        <label
+                            for="payday-next"
+                            class="block text-[10px] font-bold text-foreground"
+                        >
+                            {{
+                                requiresDate
+                                    ? 'Next pay date'
+                                    : 'Next pay date (optional anchor)'
+                            }}
                         </label>
                         <input
                             id="payday-next"
@@ -871,15 +1029,25 @@ const formatDay = (date?: string | null) => {
                             type="date"
                             class="mt-1 w-full rounded-xl border border-border/70 bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
                         />
-                        <p v-if="scheduleForm.errors.next_pay_date" class="mt-1 text-[10px] text-fin-loss">
+                        <p
+                            v-if="scheduleForm.errors.next_pay_date"
+                            class="mt-1 text-[10px] text-fin-loss"
+                        >
                             {{ scheduleForm.errors.next_pay_date }}
                         </p>
-                        <p v-if="!requiresDate" class="mt-0.5 text-[9px] text-muted-foreground">
-                            Next occurrence is calculated from your day of month.
+                        <p
+                            v-if="!requiresDate"
+                            class="mt-0.5 text-[9px] text-muted-foreground"
+                        >
+                            Next occurrence is calculated from your day of
+                            month.
                         </p>
                     </div>
                     <div class="sm:col-span-2">
-                        <label for="payday-notes" class="block text-[10px] font-bold text-foreground">
+                        <label
+                            for="payday-notes"
+                            class="block text-[10px] font-bold text-foreground"
+                        >
                             Notes (optional)
                         </label>
                         <input
@@ -889,7 +1057,9 @@ const formatDay = (date?: string | null) => {
                             class="mt-1 w-full rounded-xl border border-border/70 bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
                         />
                     </div>
-                    <div class="flex flex-wrap items-center gap-2 sm:col-span-2">
+                    <div
+                        class="flex flex-wrap items-center gap-2 sm:col-span-2"
+                    >
                         <button
                             type="submit"
                             :disabled="scheduleForm.processing"
@@ -917,11 +1087,15 @@ const formatDay = (date?: string | null) => {
                 <div class="surface-card p-4 sm:rounded-[20px] sm:p-5">
                     <div class="mb-3 flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
-                            <span class="rounded-lg bg-primary/10 p-1.5 text-primary">
+                            <span
+                                class="rounded-lg bg-primary/10 p-1.5 text-primary"
+                            >
                                 <CalendarClock class="h-4 w-4" />
                             </span>
                             <div>
-                                <h2 class="font-display text-sm font-bold text-foreground">
+                                <h2
+                                    class="font-display text-sm font-bold text-foreground"
+                                >
                                     Your payday schedules
                                 </h2>
                                 <p class="text-[10px] text-muted-foreground">
@@ -946,8 +1120,12 @@ const formatDay = (date?: string | null) => {
                             :class="!schedule.is_active ? 'opacity-60' : ''"
                         >
                             <div class="min-w-0">
-                                <div class="flex flex-wrap items-center gap-1.5">
-                                    <p class="truncate text-[11px] font-bold text-foreground sm:text-xs">
+                                <div
+                                    class="flex flex-wrap items-center gap-1.5"
+                                >
+                                    <p
+                                        class="truncate text-[11px] font-bold text-foreground sm:text-xs"
+                                    >
                                         {{ schedule.name }}
                                     </p>
                                     <span
@@ -961,10 +1139,25 @@ const formatDay = (date?: string | null) => {
                                         >Paused</span
                                     >
                                 </div>
-                                <p class="mt-0.5 text-[10px] text-muted-foreground">
-                                    {{ formatMoney(schedule.amount, schedule.currency) }} per payday ·
-                                    next {{ formatDay(schedule.next_occurrence ?? schedule.next_pay_date) }}
-                                    <template v-if="schedule.notes"> · {{ schedule.notes }}</template>
+                                <p
+                                    class="mt-0.5 text-[10px] text-muted-foreground"
+                                >
+                                    {{
+                                        formatMoney(
+                                            schedule.amount,
+                                            schedule.currency,
+                                        )
+                                    }}
+                                    per payday · next
+                                    {{
+                                        formatDay(
+                                            schedule.next_occurrence ??
+                                                schedule.next_pay_date,
+                                        )
+                                    }}
+                                    <template v-if="schedule.notes">
+                                        · {{ schedule.notes }}</template
+                                    >
                                 </p>
                             </div>
                             <div class="flex shrink-0 items-center gap-1">
@@ -1011,11 +1204,15 @@ const formatDay = (date?: string | null) => {
 
                 <div class="surface-card p-4 sm:rounded-[20px] sm:p-5">
                     <div class="mb-3 flex items-center gap-2">
-                        <span class="rounded-lg bg-primary/10 p-1.5 text-primary">
+                        <span
+                            class="rounded-lg bg-primary/10 p-1.5 text-primary"
+                        >
                             <PiggyBank class="h-4 w-4" />
                         </span>
                         <div>
-                            <h2 class="font-display text-sm font-bold text-foreground">
+                            <h2
+                                class="font-display text-sm font-bold text-foreground"
+                            >
                                 Preferred cash buffer
                             </h2>
                             <p class="text-[10px] text-muted-foreground">
@@ -1038,12 +1235,17 @@ const formatDay = (date?: string | null) => {
                             step="0.01"
                             class="mt-1 w-full rounded-xl border border-border/70 bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
                         />
-                        <p v-if="bufferForm.errors.minimum_cash_buffer" class="mt-1 text-[10px] text-fin-loss">
+                        <p
+                            v-if="bufferForm.errors.minimum_cash_buffer"
+                            class="mt-1 text-[10px] text-fin-loss"
+                        >
                             {{ bufferForm.errors.minimum_cash_buffer }}
                         </p>
-                        <p class="mt-1.5 text-[10px] leading-relaxed text-muted-foreground">
-                            Safe-to-spend reserves this amount so your balance does
-                            not fall below your preferred minimum.
+                        <p
+                            class="mt-1.5 text-[10px] leading-relaxed text-muted-foreground"
+                        >
+                            Safe-to-spend reserves this amount so your balance
+                            does not fall below your preferred minimum.
                         </p>
                         <button
                             type="submit"

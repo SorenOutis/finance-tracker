@@ -11,8 +11,8 @@ import {
     Trash2,
     WifiOff,
 } from 'lucide-vue-next';
-import AppLayout from '@/layouts/AppLayout.vue';
 import { useToast } from '@/composables/useToast';
+import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 
 interface AiStatus {
@@ -84,7 +84,8 @@ const removeKey = () => {
             addToast({
                 type: 'info',
                 title: 'API key removed',
-                message: 'The copilot will use local calculations unless a server key exists.',
+                message:
+                    'The copilot will use local calculations unless a server key exists.',
             });
         },
     });
@@ -92,7 +93,8 @@ const removeKey = () => {
 
 const sourceLabel = () => {
     if (props.status.source === 'user') return 'Your saved provider settings';
-    if (props.status.source === 'env') return 'Server environment configuration';
+    if (props.status.source === 'env')
+        return 'Server environment configuration';
     return 'No provider key configured';
 };
 </script>
@@ -117,18 +119,23 @@ const sourceLabel = () => {
                         <Bot class="h-5 w-5 text-primary" />
                     </div>
                     <div>
-                        <h1 class="font-display text-2xl font-semibold text-foreground sm:text-3xl">
+                        <h1
+                            class="font-display text-2xl font-semibold text-foreground sm:text-3xl"
+                        >
                             AI Provider
                         </h1>
                         <p class="mt-0.5 text-xs text-muted-foreground">
-                            Connect any OpenAI-compatible provider for the Financial Copilot
+                            Connect any OpenAI-compatible provider for the
+                            Financial Copilot
                         </p>
                     </div>
                 </div>
             </div>
 
             <!-- Status -->
-            <section class="surface-card max-w-2xl rounded-2xl p-4 sm:rounded-[20px] sm:p-5">
+            <section
+                class="surface-card max-w-2xl rounded-2xl p-4 sm:rounded-[20px] sm:p-5"
+            >
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2">
                         <span
@@ -166,27 +173,48 @@ const sourceLabel = () => {
                 </div>
 
                 <div class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                    <div class="rounded-xl border border-border/40 bg-muted/20 p-2.5">
+                    <div
+                        class="rounded-xl border border-border/40 bg-muted/20 p-2.5"
+                    >
                         <p class="text-[9px] text-muted-foreground">Model</p>
-                        <p class="mt-0.5 truncate text-[11px] font-bold text-foreground">
+                        <p
+                            class="mt-0.5 truncate text-[11px] font-bold text-foreground"
+                        >
                             {{ status.model }}
                         </p>
                     </div>
-                    <div class="rounded-xl border border-border/40 bg-muted/20 p-2.5">
-                        <p class="text-[9px] text-muted-foreground">Daily usage</p>
-                        <p class="mt-0.5 font-mono text-[11px] font-bold text-foreground">
-                            {{ status.daily_used }} / {{ status.daily_message_limit }}
+                    <div
+                        class="rounded-xl border border-border/40 bg-muted/20 p-2.5"
+                    >
+                        <p class="text-[9px] text-muted-foreground">
+                            Daily usage
+                        </p>
+                        <p
+                            class="mt-0.5 font-mono text-[11px] font-bold text-foreground"
+                        >
+                            {{ status.daily_used }} /
+                            {{ status.daily_message_limit }}
                         </p>
                     </div>
-                    <div class="rounded-xl border border-border/40 bg-muted/20 p-2.5">
+                    <div
+                        class="rounded-xl border border-border/40 bg-muted/20 p-2.5"
+                    >
                         <p class="text-[9px] text-muted-foreground">Timeout</p>
-                        <p class="mt-0.5 font-mono text-[11px] font-bold text-foreground">
+                        <p
+                            class="mt-0.5 font-mono text-[11px] font-bold text-foreground"
+                        >
                             {{ status.timeout }}s
                         </p>
                     </div>
-                    <div class="rounded-xl border border-border/40 bg-muted/20 p-2.5">
-                        <p class="text-[9px] text-muted-foreground">Temperature</p>
-                        <p class="mt-0.5 font-mono text-[11px] font-bold text-foreground">
+                    <div
+                        class="rounded-xl border border-border/40 bg-muted/20 p-2.5"
+                    >
+                        <p class="text-[9px] text-muted-foreground">
+                            Temperature
+                        </p>
+                        <p
+                            class="mt-0.5 font-mono text-[11px] font-bold text-foreground"
+                        >
                             {{ status.temperature }}
                         </p>
                     </div>
@@ -206,7 +234,10 @@ const sourceLabel = () => {
                 </div>
 
                 <div>
-                    <label for="ai-endpoint" class="block text-[11px] font-bold text-foreground">
+                    <label
+                        for="ai-endpoint"
+                        class="block text-[11px] font-bold text-foreground"
+                    >
                         API endpoint
                     </label>
                     <input
@@ -216,19 +247,25 @@ const sourceLabel = () => {
                         placeholder="https://api.openai.com/v1"
                         class="mt-1 w-full rounded-xl border border-border/70 bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
                     />
-                    <p v-if="form.errors.api_endpoint" class="mt-1 text-[10px] text-fin-loss">
+                    <p
+                        v-if="form.errors.api_endpoint"
+                        class="mt-1 text-[10px] text-fin-loss"
+                    >
                         {{ form.errors.api_endpoint }}
                     </p>
                     <p class="mt-1 text-[9px] text-muted-foreground">
                         Leave blank to use the server default. Only public HTTPS
-                        URLs are allowed; localhost, private addresses, and internal
-                        host names are rejected. The app appends /chat/completions
-                        when needed.
+                        URLs are allowed; localhost, private addresses, and
+                        internal host names are rejected. The app appends
+                        /chat/completions when needed.
                     </p>
                 </div>
 
                 <div>
-                    <label for="ai-key" class="block text-[11px] font-bold text-foreground">
+                    <label
+                        for="ai-key"
+                        class="block text-[11px] font-bold text-foreground"
+                    >
                         API key
                     </label>
                     <input
@@ -243,11 +280,18 @@ const sourceLabel = () => {
                         "
                         class="mt-1 w-full rounded-xl border border-border/70 bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
                     />
-                    <p v-if="form.errors.api_key" class="mt-1 text-[10px] text-fin-loss">
+                    <p
+                        v-if="form.errors.api_key"
+                        class="mt-1 text-[10px] text-fin-loss"
+                    >
                         {{ form.errors.api_key }}
                     </p>
-                    <div class="mt-1.5 flex items-start gap-1.5 text-[9px] leading-relaxed text-muted-foreground">
-                        <ShieldCheck class="mt-0.5 h-3 w-3 shrink-0 text-primary" />
+                    <div
+                        class="mt-1.5 flex items-start gap-1.5 text-[9px] leading-relaxed text-muted-foreground"
+                    >
+                        <ShieldCheck
+                            class="mt-0.5 h-3 w-3 shrink-0 text-primary"
+                        />
                         Keys are stored encrypted on the server and never shown
                         in page data, browser storage, or logs.
                     </div>
@@ -255,7 +299,10 @@ const sourceLabel = () => {
 
                 <div class="grid gap-3 sm:grid-cols-2">
                     <div>
-                        <label for="ai-model" class="block text-[11px] font-bold text-foreground">
+                        <label
+                            for="ai-model"
+                            class="block text-[11px] font-bold text-foreground"
+                        >
                             Model
                         </label>
                         <input
@@ -265,12 +312,18 @@ const sourceLabel = () => {
                             placeholder="gpt-4o-mini"
                             class="mt-1 w-full rounded-xl border border-border/70 bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
                         />
-                        <p v-if="form.errors.model" class="mt-1 text-[10px] text-fin-loss">
+                        <p
+                            v-if="form.errors.model"
+                            class="mt-1 text-[10px] text-fin-loss"
+                        >
                             {{ form.errors.model }}
                         </p>
                     </div>
                     <div>
-                        <label for="ai-timeout" class="block text-[11px] font-bold text-foreground">
+                        <label
+                            for="ai-timeout"
+                            class="block text-[11px] font-bold text-foreground"
+                        >
                             Timeout (seconds)
                         </label>
                         <input
@@ -282,12 +335,18 @@ const sourceLabel = () => {
                             placeholder="20"
                             class="mt-1 w-full rounded-xl border border-border/70 bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
                         />
-                        <p v-if="form.errors.timeout" class="mt-1 text-[10px] text-fin-loss">
+                        <p
+                            v-if="form.errors.timeout"
+                            class="mt-1 text-[10px] text-fin-loss"
+                        >
                             {{ form.errors.timeout }}
                         </p>
                     </div>
                     <div>
-                        <label for="ai-max-tokens" class="block text-[11px] font-bold text-foreground">
+                        <label
+                            for="ai-max-tokens"
+                            class="block text-[11px] font-bold text-foreground"
+                        >
                             Max tokens
                         </label>
                         <input
@@ -299,12 +358,18 @@ const sourceLabel = () => {
                             placeholder="900"
                             class="mt-1 w-full rounded-xl border border-border/70 bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
                         />
-                        <p v-if="form.errors.max_tokens" class="mt-1 text-[10px] text-fin-loss">
+                        <p
+                            v-if="form.errors.max_tokens"
+                            class="mt-1 text-[10px] text-fin-loss"
+                        >
                             {{ form.errors.max_tokens }}
                         </p>
                     </div>
                     <div>
-                        <label for="ai-temperature" class="block text-[11px] font-bold text-foreground">
+                        <label
+                            for="ai-temperature"
+                            class="block text-[11px] font-bold text-foreground"
+                        >
                             Temperature (0 – 2)
                         </label>
                         <input
@@ -317,12 +382,18 @@ const sourceLabel = () => {
                             placeholder="0.2"
                             class="mt-1 w-full rounded-xl border border-border/70 bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
                         />
-                        <p v-if="form.errors.temperature" class="mt-1 text-[10px] text-fin-loss">
+                        <p
+                            v-if="form.errors.temperature"
+                            class="mt-1 text-[10px] text-fin-loss"
+                        >
                             {{ form.errors.temperature }}
                         </p>
                     </div>
                     <div>
-                        <label for="ai-daily-limit" class="block text-[11px] font-bold text-foreground">
+                        <label
+                            for="ai-daily-limit"
+                            class="block text-[11px] font-bold text-foreground"
+                        >
                             Daily message limit
                         </label>
                         <input
@@ -334,7 +405,10 @@ const sourceLabel = () => {
                             placeholder="100"
                             class="mt-1 w-full rounded-xl border border-border/70 bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
                         />
-                        <p v-if="form.errors.daily_message_limit" class="mt-1 text-[10px] text-fin-loss">
+                        <p
+                            v-if="form.errors.daily_message_limit"
+                            class="mt-1 text-[10px] text-fin-loss"
+                        >
                             {{ form.errors.daily_message_limit }}
                         </p>
                     </div>
@@ -354,8 +428,12 @@ const sourceLabel = () => {
                     </label>
                 </div>
 
-                <p class="flex items-start gap-1.5 rounded-xl border border-border/40 bg-muted/20 p-2.5 text-[10px] leading-relaxed text-muted-foreground">
-                    <AlertTriangle class="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+                <p
+                    class="flex items-start gap-1.5 rounded-xl border border-border/40 bg-muted/20 p-2.5 text-[10px] leading-relaxed text-muted-foreground"
+                >
+                    <AlertTriangle
+                        class="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary"
+                    />
                     If the provider is disabled, unreachable, or over the daily
                     limit, the Copilot uses verified local calculations and says
                     so clearly. It never fakes an AI response.

@@ -66,7 +66,9 @@ const rightNavItems: NavItem[] = [];
 </script>
 
 <template>
-    <header class="sticky top-0 z-40 w-full bg-background/80 backdrop-blur-md supports-[backdrop-filter]:bg-background/60">
+    <header
+        class="sticky top-0 z-40 w-full bg-background/80 backdrop-blur-md supports-[backdrop-filter]:bg-background/60"
+    >
         <div class="border-b border-border/40">
             <div class="mx-auto flex h-16 items-center px-4 md:max-w-7xl">
                 <!-- Mobile Menu -->
@@ -181,7 +183,7 @@ const rightNavItems: NavItem[] = [];
                 <div class="ml-auto flex items-center space-x-2">
                     <div class="relative flex items-center space-x-1">
                         <NotificationBell />
-                        
+
                         <Button
                             variant="ghost"
                             size="icon"

@@ -625,6 +625,41 @@ class FinancialCopilotService
             ], $actions, $risks);
         }
 
+        // Expense reduction suggestions.
+        if (($has(['reduce', 'cut', 'lower']) && $has(['expense', 'expenses', 'spending', 'spend', 'cost', 'costs']))
+            || $has(['what can i cut', 'what should i cut', 'where can i cut'])) {
+            $categories = $snapshot['categories']['current'];
+            if ($categories === []) {
+                return $this->replyPayload(
+                    'You have no recorded expenses in '.$month['label'].' yet.',
+                    'Add your expenses so I can identify categories to reduce.',
+                    $figures,
+                    ['Record your recent expenses.'],
+                    []
+                );
+            }
+
+            $top = $categories[0];
+            $topThree = array_slice($categories, 0, 3);
+            $topThreeText = implode(', ', array_map(fn ($cat) => $cat['category'].' ('.$fmt($cat['amount']).', '.number_format($cat['percentage'], 1).'%)', $topThree));
+            $potential = Money::fromCents((int) round(Money::toCents($top['amount']) * 0.10));
+            $answer = 'Start with '.$top['category'].': '.$fmt($top['amount']).' ('.number_format($top['percentage'], 1).'% of recorded expenses) is your largest category in '.$month['label'].'.';
+            $explanation = 'Largest spending categories: '.$topThreeText.'. Reducing '.$top['category'].' by 10% would free about '.$fmt($potential).' per month.';
+            $actions[] = 'Open Analytics to review '.$top['category'].' transactions.';
+            $actions[] = 'Test a 10% category cut for '.$top['category'].' in the What-If Simulator.';
+            if ($month['net'] < 0) {
+                $risks[] = 'Spending is higher than income this month.';
+            }
+
+            return $this->replyPayload($answer, $explanation, [
+                ['label' => 'Top category', 'value' => $top['category']],
+                ['label' => 'Top category amount', 'value' => $fmt($top['amount'])],
+                ['label' => 'Share of spending', 'value' => number_format($top['percentage'], 1).'%'],
+                ['label' => 'Recorded expenses', 'value' => $fmt($month['actual_expense'])],
+                ['label' => 'Potential 10% saving', 'value' => $fmt($potential)],
+            ], $actions, $risks);
+        }
+
         // Saved this month / savings rate.
         if ($has(['how much did i save', 'how much have i saved', 'save this month', 'savings rate', 'saved this month'])) {
             $answer = $month['net'] >= 0

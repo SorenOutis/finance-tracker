@@ -29,9 +29,7 @@ defineProps<{
                     <div
                         class="flex h-10 w-10 items-center justify-center rounded-xl bg-primary shadow-sm"
                     >
-                        <ArrowUpRight
-                            class="size-5 text-primary-foreground"
-                        />
+                        <ArrowUpRight class="size-5 text-primary-foreground" />
                     </div>
                     <span class="font-display text-lg font-semibold">
                         Finance Tracker

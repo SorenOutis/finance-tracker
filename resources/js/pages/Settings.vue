@@ -33,19 +33,23 @@ const { isLoading } = usePageLoading(400);
 const logoutForm = useForm({});
 
 // Onboarding
-const tour = useOnboarding([
-    {
-        title: 'Account Settings',
-        description:
-            'Manage your account preferences, security, and profile settings in one place.',
-        targetSelector: '.tour-settings-hero',
-    },
-    {
-        title: 'Account Section',
-        description:
-            'Access your profile, security settings like two-factor authentication, and logout when needed.',
-    },
-], 'seen-tour-settings', 400);
+const tour = useOnboarding(
+    [
+        {
+            title: 'Account Settings',
+            description:
+                'Manage your account preferences, security, and profile settings in one place.',
+            targetSelector: '.tour-settings-hero',
+        },
+        {
+            title: 'Account Section',
+            description:
+                'Access your profile, security settings like two-factor authentication, and logout when needed.',
+        },
+    ],
+    'seen-tour-settings',
+    400,
+);
 
 onMounted(() => {
     tour.startIfUnseen();

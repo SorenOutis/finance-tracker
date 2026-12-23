@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\Account;
+use App\Models\AiConversation;
+use App\Models\AiMessage;
 use App\Models\Budget;
 use App\Models\Expense;
 use App\Models\Income;
@@ -229,6 +231,22 @@ class FinancialIntelligenceTest extends TestCase
         $this->assertEquals(2, $simulation['summary']['negative_months']);
     }
 
+    public function test_simulation_treats_extra_debt_payment_as_monthly_outflow(): void
+    {
+        $this->account($this->user, 1000);
+        Income::create(['user_id' => $this->user->id, 'amount' => 5000, 'date' => '2026-12-05']);
+        Expense::create(['user_id' => $this->user->id, 'amount' => 3000, 'date' => '2026-12-10']);
+
+        $simulation = app(SimulationService::class)->simulate($this->user, [
+            'months' => 3,
+            'extra_debt_payment' => 500,
+        ], Carbon::parse('2026-12-21'));
+
+        $this->assertEquals(3500.0, $simulation['summary']['monthly_expenses']);
+        $this->assertEquals(5500.0, $simulation['summary']['scenario_final_balance']);
+        $this->assertEquals(-1500.0, $simulation['summary']['difference']);
+    }
+
     // ─── Debt intelligence ──────────────────────────────────────
 
     public function test_debt_service_compares_snowball_and_avalanche(): void
@@ -295,6 +313,75 @@ class FinancialIntelligenceTest extends TestCase
         $this->assertContains('Balance after purchase', $labels);
         $after = collect($result['reply']['figures'])->firstWhere('label', 'Balance after purchase');
         $this->assertSame('₱-5,000.00', $after['value']);
+    }
+
+    public function test_copilot_suggests_largest_expense_categories_to_reduce(): void
+    {
+        $this->account($this->user, 10000);
+        Expense::create(['user_id' => $this->user->id, 'amount' => 600, 'date' => '2026-12-10', 'category' => 'Grocery']);
+        Expense::create(['user_id' => $this->user->id, 'amount' => 150, 'date' => '2026-12-11', 'category' => 'Dining']);
+        config(['services.ai.key' => null]);
+
+        $result = app(FinancialCopilotService::class)->ask($this->user, 'What expenses should I reduce?');
+
+        $this->assertStringContainsString('Grocery', $result['reply']['answer']);
+        $this->assertStringContainsString('₱600.00', $result['reply']['answer']);
+        $this->assertStringContainsString('₱60.00', $result['reply']['explanation']);
+    }
+
+    public function test_copilot_conversation_list_uses_latest_message_as_preview(): void
+    {
+        $conversation = AiConversation::create([
+            'user_id' => $this->user->id,
+            'title' => 'Spending chat',
+        ]);
+        AiMessage::create([
+            'ai_conversation_id' => $conversation->id,
+            'role' => 'user',
+            'content' => 'First question',
+        ]);
+        AiMessage::create([
+            'ai_conversation_id' => $conversation->id,
+            'role' => 'assistant',
+            'content' => 'Latest answer from the copilot',
+        ]);
+
+        $response = $this->actingAs($this->user)->get('/copilot');
+        $response->assertOk();
+
+        $props = $response->original->getData()['page']['props'];
+        $row = collect($props['conversations'])->firstWhere('id', $conversation->id);
+
+        $this->assertSame('Spending chat', $row['title']);
+        $this->assertSame('Latest answer from the copilot', $row['preview']);
+    }
+
+    public function test_copilot_active_conversation_returns_messages_in_chronological_order(): void
+    {
+        $conversation = AiConversation::create([
+            'user_id' => $this->user->id,
+            'title' => 'Ordered chat',
+        ]);
+        AiMessage::create([
+            'ai_conversation_id' => $conversation->id,
+            'role' => 'user',
+            'content' => 'First message',
+        ]);
+        AiMessage::create([
+            'ai_conversation_id' => $conversation->id,
+            'role' => 'assistant',
+            'content' => 'Second message',
+        ]);
+
+        $response = $this->actingAs($this->user)->get('/copilot?conversation='.$conversation->id);
+        $response->assertOk();
+
+        $active = $response->original->getData()['page']['props']['activeConversation'];
+
+        $this->assertSame($conversation->id, $active['id']);
+        $this->assertCount(2, $active['messages']);
+        $this->assertSame('First message', $active['messages'][0]['content']);
+        $this->assertSame('Second message', $active['messages'][1]['content']);
     }
 
     public function test_copilot_uses_configured_ai_provider_and_parses_structured_reply(): void

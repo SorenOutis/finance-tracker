@@ -31,7 +31,8 @@ type PatternKey = keyof typeof patterns;
 export function useHaptic(options: HapticOptions = {}) {
     const { enabled = true } = options;
 
-    const canVibrate = typeof navigator !== 'undefined' && 'vibrate' in navigator;
+    const canVibrate =
+        typeof navigator !== 'undefined' && 'vibrate' in navigator;
 
     const vibrate = (pattern: PatternKey) => {
         if (!enabled || !canVibrate) return;
@@ -60,7 +61,11 @@ export function useHaptic(options: HapticOptions = {}) {
         /** Raw vibrate call with custom pattern */
         raw: (ms: number | number[]) => {
             if (!enabled || !canVibrate) return;
-            try { navigator.vibrate(ms); } catch { /* noop */ }
+            try {
+                navigator.vibrate(ms);
+            } catch {
+                /* noop */
+            }
         },
         /** Whether haptic is supported */
         supported: canVibrate,

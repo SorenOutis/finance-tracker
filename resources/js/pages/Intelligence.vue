@@ -605,9 +605,7 @@ const riskClass = computed(() => {
                                 class="mt-0.5 text-[10px] text-muted-foreground"
                             >
                                 Projected completion:
-                                {{
-                                    formatDateOnly(goal.projected_completion)
-                                }}
+                                {{ formatDateOnly(goal.projected_completion) }}
                             </p>
                         </div>
                     </div>

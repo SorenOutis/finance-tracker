@@ -179,7 +179,7 @@ const chartOptions = computed(() => {
                 backgroundColor: tc.tooltipBg,
                 titleColor: tc.tooltipText,
                 bodyColor: tc.tooltipText,
-                borderColor: isDark.value ? '#262626' : '#d6d2c1',
+                borderColor: isDark.value ? '#262626' : '#e5e5e5',
                 borderWidth: 1,
                 cornerRadius: 8,
                 padding: 10,

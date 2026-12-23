@@ -179,7 +179,7 @@ const chartOptions = computed(() => {
                 backgroundColor: tc.tooltipBg,
                 titleColor: tc.tooltipText,
                 bodyColor: tc.tooltipText,
-                borderColor: isDark.value ? '#262626' : '#d6d2c1',
+                borderColor: isDark.value ? '#262626' : '#e5e5e5',
                 borderWidth: 1,
                 cornerRadius: 8,
                 padding: 10,
@@ -373,7 +373,8 @@ const formatDay = (date: string) => formatDateOnly(date);
                                 {{ formatCurrency(payday.expected_income) }} ·
                                 {{ payday.days_until }} day{{
                                     payday.days_until === 1 ? '' : 's'
-                                }} away
+                                }}
+                                away
                             </template>
                             <template v-else>
                                 Add a payday schedule for payday-aware safe
@@ -419,8 +420,7 @@ const formatDay = (date: string) => formatDateOnly(date);
                     <p class="mt-0.5 text-foreground/80">
                         Based on your current recurring bills and spending
                         pattern, your balance may drop below
-                        {{ formatCurrency(0) }}. Lowest
-                        projected balance is
+                        {{ formatCurrency(0) }}. Lowest projected balance is
                         {{ formatCurrency(forecast.lowest_balance) }} on
                         {{ formatDay(forecast.lowest_balance_date) }}.
                     </p>

@@ -268,7 +268,7 @@ const refreshBills = () => {
                                         b.is_active &&
                                         b.frequency === 'monthly',
                                 )
-                                .reduce((acc, b) => acc + b.amount, 0),
+                                .reduce((acc, b) => acc + Number(b.amount), 0),
                         )
                     }}</span
                     >.

@@ -60,7 +60,7 @@ interface Props {
     missingRates: string[];
 }
 
-const props = defineProps<Props>();
+defineProps<Props>();
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Wallets', href: '/wallets' }];
 
 const { isLoading } = usePageLoading(500);
@@ -171,6 +171,7 @@ const addAccount = (data: any) => {
     accountForm.color = data.color;
     accountForm.initial_balance = data.initial_balance;
     accountForm.credit_limit = data.credit_limit;
+    accountForm.currency = data.currency;
     accountForm.last4 = data.last4;
     accountForm.holder_name = data.holder_name;
 
@@ -209,6 +210,7 @@ const updateAccount = (data: any) => {
     editForm.color = data.color;
     editForm.initial_balance = data.initial_balance;
     editForm.credit_limit = data.credit_limit;
+    editForm.currency = data.currency;
     editForm.last4 = data.last4;
     editForm.holder_name = data.holder_name;
 
@@ -408,8 +410,11 @@ onMounted(() => {
                         <span class="font-bold text-fin-loss">!</span>
                         <span>
                             Total balance in {{ baseCurrency }} excludes
-                            {{ unconvertedAccounts.map((a) => a.name).join(', ') ||
-                                missingRates.join(', ') }}
+                            {{
+                                unconvertedAccounts
+                                    .map((a) => a.name)
+                                    .join(', ') || missingRates.join(', ')
+                            }}
                             because no exchange rate is set for
                             {{ missingRates.join(', ') }}. Wallet balances still
                             show in their own currency.
@@ -500,7 +505,12 @@ onMounted(() => {
                             <p
                                 class="font-mono text-base leading-none font-semibold sm:text-3xl"
                             >
-                                {{ formatCurrency(account.balance, account.currency) }}
+                                {{
+                                    formatCurrency(
+                                        account.balance,
+                                        account.currency,
+                                    )
+                                }}
                             </p>
                             <p
                                 v-if="account.converted === false"

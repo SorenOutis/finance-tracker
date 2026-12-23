@@ -35,15 +35,15 @@ let activeCurrency: CurrencyConfig = {
     decimals: 2,
 };
 
-export function setCurrencyConfig(config?: Partial<CurrencyConfig> | null): void {
+export function setCurrencyConfig(
+    config?: Partial<CurrencyConfig> | null,
+): void {
     if (!config?.code) return;
     const code = String(config.code).toUpperCase();
     activeCurrency = {
         code,
         symbol: config.symbol || SYMBOLS[code] || `${code} `,
-        decimals:
-            config.decimals ??
-            (ZERO_DECIMAL.includes(code) ? 0 : 2),
+        decimals: config.decimals ?? (ZERO_DECIMAL.includes(code) ? 0 : 2),
     };
 }
 
@@ -67,7 +67,8 @@ export function formatCurrency(
     amount: number | string | null,
     currencyCode?: string | null,
 ): string {
-    const num = typeof amount === 'string' ? parseFloat(amount) : Number(amount);
+    const num =
+        typeof amount === 'string' ? parseFloat(amount) : Number(amount);
 
     if (amount === null || amount === undefined || isNaN(num)) {
         const fallbackSymbol = currencyCode
@@ -81,7 +82,9 @@ export function formatCurrency(
         return `${fallbackSymbol}${(0).toFixed(fallbackDecimals)}`;
     }
 
-    const symbol = currencyCode ? currencySymbol(currencyCode) : activeCurrency.symbol;
+    const symbol = currencyCode
+        ? currencySymbol(currencyCode)
+        : activeCurrency.symbol;
     const decimals = currencyCode
         ? ZERO_DECIMAL.includes(currencyCode.toUpperCase())
             ? 0

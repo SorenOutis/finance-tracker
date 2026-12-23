@@ -35,7 +35,7 @@ class SimulationService
         $baseExpenseCents = Money::toCents($snapshot['month']['projected_expense']);
         $symbol = Money::symbol($user->base_currency ?? 'PHP');
 
-        $baseline = $this->run($startingCents, $baseIncomeCents, $baseExpenseCents, 0, 0, 0, 0, 0, $months, $asOfDate);
+        $baseline = $this->run($startingCents, $baseIncomeCents, $baseExpenseCents, 0, 0, 0, 0, 0, 0, $months, $asOfDate);
         $scenario = $this->run(
             $startingCents,
             $baseIncomeCents,
@@ -44,7 +44,8 @@ class SimulationService
             $expenseChangePercent,
             $monthlySavingsCents,
             $oneTimePurchaseCents,
-            $extraDebtPaymentCents + $categoryCutCents,
+            $extraDebtPaymentCents,
+            $categoryCutCents,
             $months,
             $asOfDate,
         );
@@ -58,7 +59,9 @@ class SimulationService
             'negative_months' => $scenario['negative_months'],
             'lowest_balance' => Money::fromCents($scenario['lowest_cents']),
             'monthly_income' => Money::fromCents((int) round($baseIncomeCents * (1 + $incomeChangePercent / 100))),
-            'monthly_expenses' => Money::fromCents(max(0, (int) round($baseExpenseCents * (1 + $expenseChangePercent / 100)) - $monthlySavingsCents - $categoryCutCents + $extraDebtPaymentCents)),
+            'monthly_expenses' => Money::fromCents(
+                max(0, (int) round($baseExpenseCents * (1 + $expenseChangePercent / 100)) - $monthlySavingsCents - $categoryCutCents) + $extraDebtPaymentCents
+            ),
             'one_time_purchase' => Money::fromCents($oneTimePurchaseCents),
             'extra_debt_payment' => Money::fromCents($extraDebtPaymentCents),
             'category_cut' => Money::fromCents($categoryCutCents),
@@ -100,12 +103,13 @@ class SimulationService
         float $expenseChangePercent,
         int $monthlySavingsCents,
         int $oneTimePurchaseCents,
-        int $debtAndCutCents,
+        int $extraDebtPaymentCents,
+        int $categoryCutCents,
         int $months,
         Carbon $asOf,
     ): array {
         $income = (int) round($baseIncomeCents * (1 + $incomeChangePercent / 100));
-        $expense = max(0, (int) round($baseExpenseCents * (1 + $expenseChangePercent / 100)) - $monthlySavingsCents - $debtAndCutCents);
+        $expense = max(0, (int) round($baseExpenseCents * (1 + $expenseChangePercent / 100)) - $monthlySavingsCents - $categoryCutCents) + $extraDebtPaymentCents;
 
         $balance = $startingCents;
         $lowest = $startingCents;

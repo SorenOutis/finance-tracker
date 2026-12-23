@@ -9,7 +9,6 @@ import { useLocalStorage } from '@/plugins/localStorage';
 import type { BreadcrumbItem } from '@/types';
 import { setCurrencyConfig } from '@/utils/currency';
 
-
 type Props = {
     breadcrumbs?: BreadcrumbItem[];
 };
@@ -30,8 +29,9 @@ watchEffect(() => {
     }
 });
 
-// Page transition key — changes on every navigation to restart CSS slide-in animation
-const pageKey = computed(() => page.url);
+// Page transition key — changes when the path changes to restart CSS slide-in animation.
+// Query-only updates (e.g. switching Copilot conversations) keep the page mounted.
+const pageKey = computed(() => page.url.split(/[?#]/)[0]);
 
 // Only show loading screen once per session
 const showLoading = useSessionStorage('has-seen-loading', false);
@@ -42,7 +42,6 @@ const onLoadingComplete = () => {
     isLoadingVisible.value = false;
 };
 
-
 // Save current page to local storage
 onMounted(() => {
     useLocalStorage.setCurrentPage(page.url);
@@ -52,7 +51,7 @@ onMounted(() => {
 <template>
     <AppLayout :breadcrumbs="breadcrumbs">
         <LoadingScreen v-if="isLoadingVisible" @complete="onLoadingComplete" />
-        <div class="contents page-enter" :key="pageKey">
+        <div class="page-enter contents" :key="pageKey">
             <slot />
         </div>
     </AppLayout>

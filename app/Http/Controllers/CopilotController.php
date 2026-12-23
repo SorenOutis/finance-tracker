@@ -22,15 +22,16 @@ class CopilotController extends Controller
     {
         $user = $request->user();
         $conversations = AiConversation::where('user_id', $user->id)
-            ->with(['messages' => fn ($query) => $query->latest('id')->limit(1)])
+            ->with('latestMessage')
             ->orderByDesc('updated_at')
+            ->orderByDesc('id')
             ->limit(30)
             ->get()
             ->map(fn (AiConversation $conversation) => [
                 'id' => $conversation->id,
                 'title' => $conversation->title ?: 'New conversation',
                 'updated_at' => $conversation->updated_at?->toISOString(),
-                'preview' => $conversation->messages->first()?->content,
+                'preview' => $conversation->latestMessage?->content,
             ]);
 
         $active = null;
