@@ -11,6 +11,7 @@ import {
     Trash2,
     WifiOff,
 } from 'lucide-vue-next';
+import { useConfirm } from '@/composables/useConfirm';
 import { useToast } from '@/composables/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
@@ -49,6 +50,7 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'AI Provider', href: '/settings/ai' },
 ];
 const { addToast } = useToast();
+const { confirm } = useConfirm();
 
 const form = useForm({
     api_endpoint: props.values.api_endpoint ?? '',
@@ -76,8 +78,13 @@ const save = () => {
     });
 };
 
-const removeKey = () => {
-    if (!confirm('Remove the saved API key for this account?')) return;
+const removeKey = async () => {
+    const confirmed = await confirm({
+        title: 'Remove the saved API key for this account?',
+        confirmLabel: 'Remove',
+        destructive: true,
+    });
+    if (!confirmed) return;
     router.delete('/settings/ai/key', {
         preserveScroll: true,
         onSuccess: () => {

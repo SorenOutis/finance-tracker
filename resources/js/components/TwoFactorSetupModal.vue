@@ -221,6 +221,7 @@ watch(
                                     />
                                     <button
                                         @click="copy(manualSetupKey || '')"
+                                        aria-label="Copy setup key"
                                         class="relative block h-auto border-l border-border px-3 hover:bg-muted"
                                     >
                                         <Check

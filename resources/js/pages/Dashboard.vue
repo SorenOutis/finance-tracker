@@ -52,6 +52,7 @@ import {
     DialogFooter,
 } from '@/components/ui/dialog';
 import { useChartDefaults } from '@/composables/useChartDefaults';
+import { useConfirm } from '@/composables/useConfirm';
 import { useFocusTrap } from '@/composables/useFocusTrap';
 import { useNumberAnimation } from '@/composables/useNumberAnimation';
 import { usePageLoading } from '@/composables/usePageLoading';
@@ -682,6 +683,7 @@ const expenseForm = useForm({
 });
 
 const { addToast } = useToast();
+const { confirm } = useConfirm();
 
 // Wallet card helpers
 const walletDefColors: Record<string, string> = {
@@ -804,8 +806,13 @@ const addGoal = () => {
         },
     });
 };
-const deleteGoal = (id: number) => {
-    if (!confirm('Delete this financial goal?')) return;
+const deleteGoal = async (id: number) => {
+    const confirmed = await confirm({
+        title: 'Delete this financial goal?',
+        confirmLabel: 'Delete',
+        destructive: true,
+    });
+    if (!confirmed) return;
     router.delete(`/financial-goals/${id}`, {
         preserveScroll: true,
         onSuccess: () => {
@@ -839,8 +846,13 @@ const addRecurring = (data: any) => {
         },
     });
 };
-const deleteEntry = (id: number, type: 'income' | 'expense') => {
-    if (!confirm(`Delete this ${type}?`)) return;
+const deleteEntry = async (id: number, type: 'income' | 'expense') => {
+    const confirmed = await confirm({
+        title: `Delete this ${type}?`,
+        confirmLabel: 'Delete',
+        destructive: true,
+    });
+    if (!confirmed) return;
     router.delete(`/${type}s/${id}`, {
         preserveScroll: true,
         onSuccess: () => {
@@ -987,6 +999,7 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
                                     <!-- Close button -->
                                     <button
                                         @click="completeOnboarding"
+                                        aria-label="Dismiss onboarding"
                                         class="absolute top-4 right-4 text-muted-foreground transition-colors hover:text-foreground"
                                     >
                                         <X class="h-4 w-4" />

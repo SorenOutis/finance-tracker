@@ -13,6 +13,7 @@ import { ref, computed, onMounted } from 'vue';
 import OnboardingTour from '@/components/OnboardingTour.vue';
 import SectionTabs from '@/components/SectionTabs.vue';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useConfirm } from '@/composables/useConfirm';
 import { useOnboarding } from '@/composables/useOnboarding';
 import { usePageLoading } from '@/composables/usePageLoading';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -128,15 +129,27 @@ const addLiability = () => {
     });
 };
 
-const deleteAsset = (id: number) => {
-    if (!confirm('Delete this asset?')) return;
+const { confirm } = useConfirm();
+
+const deleteAsset = async (id: number) => {
+    const confirmed = await confirm({
+        title: 'Delete this asset?',
+        confirmLabel: 'Delete',
+        destructive: true,
+    });
+    if (!confirmed) return;
     router.delete(`/assets/${id}`, {
         preserveScroll: true,
     });
 };
 
-const deleteLiability = (id: number) => {
-    if (!confirm('Delete this liability?')) return;
+const deleteLiability = async (id: number) => {
+    const confirmed = await confirm({
+        title: 'Delete this liability?',
+        confirmLabel: 'Delete',
+        destructive: true,
+    });
+    if (!confirmed) return;
     router.delete(`/liabilities/${id}`, {
         preserveScroll: true,
     });
@@ -565,6 +578,7 @@ onMounted(() => {
                                 <div class="flex flex-1 items-start gap-3">
                                     <button
                                         @click="toggleAsset(asset.id)"
+                                        :aria-label="`Toggle ${asset.name}`"
                                         :class="[
                                             'mt-0.5 flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-md border-2 transition-colors duration-200',
                                             asset.checked
@@ -603,6 +617,7 @@ onMounted(() => {
                                 </div>
                                 <button
                                     @click="deleteAsset(asset.id)"
+                                    :aria-label="`Delete ${asset.name}`"
                                     class="ml-4 rounded-lg p-1.5 text-muted-foreground opacity-100 transition-colors hover:bg-destructive/10 hover:text-destructive md:opacity-0 md:group-hover:opacity-100"
                                 >
                                     <Trash2 class="h-4 w-4" />
@@ -745,6 +760,7 @@ onMounted(() => {
                                 <div class="flex flex-1 items-start gap-3">
                                     <button
                                         @click="toggleLiability(liability.id)"
+                                        :aria-label="`Toggle ${liability.name}`"
                                         :class="[
                                             'mt-0.5 flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-md border-2 transition-colors duration-200',
                                             liability.checked
@@ -785,6 +801,7 @@ onMounted(() => {
                                 </div>
                                 <button
                                     @click="deleteLiability(liability.id)"
+                                    :aria-label="`Delete ${liability.name}`"
                                     class="ml-4 rounded-lg p-1.5 text-muted-foreground opacity-100 transition-colors hover:bg-destructive/10 hover:text-destructive md:opacity-0 md:group-hover:opacity-100"
                                 >
                                     <Trash2 class="h-4 w-4" />

@@ -19,6 +19,7 @@ import CardGridSkeleton from '@/components/Skeletons/CardGridSkeleton.vue';
 import HeroHeaderSkeleton from '@/components/Skeletons/HeroHeaderSkeleton.vue';
 import SwipeToDelete from '@/components/SwipeToDelete.vue';
 import TransactionModal from '@/components/TransactionModal.vue';
+import { useConfirm } from '@/composables/useConfirm';
 import { useOnboarding } from '@/composables/useOnboarding';
 import { usePageLoading } from '@/composables/usePageLoading';
 import { useToast } from '@/composables/useToast';
@@ -67,6 +68,7 @@ const expandedReceipt = ref<number | null>(null);
 const uploadingReceipt = ref<number | null>(null);
 
 const { addToast } = useToast();
+const { confirm } = useConfirm();
 
 const getYYYYMMDD = (d: Date) =>
     `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -125,8 +127,13 @@ const addExpense = (data: any) => {
     }
 };
 
-const deleteExpense = (id: number) => {
-    if (!confirm('Delete this expense?')) return;
+const deleteExpense = async (id: number) => {
+    const confirmed = await confirm({
+        title: 'Delete this expense?',
+        confirmLabel: 'Delete',
+        destructive: true,
+    });
+    if (!confirmed) return;
     router.delete(`/expenses/${id}`, {
         preserveScroll: true,
         onSuccess: () => {
@@ -153,8 +160,13 @@ const uploadReceiptForExpense = (expenseId: number, file: File) => {
     });
 };
 
-const deleteReceiptForExpense = (expenseId: number) => {
-    if (!confirm('Remove receipt photo?')) return;
+const deleteReceiptForExpense = async (expenseId: number) => {
+    const confirmed = await confirm({
+        title: 'Remove receipt photo?',
+        confirmLabel: 'Remove',
+        destructive: true,
+    });
+    if (!confirmed) return;
     router.delete(`/expenses/${expenseId}/receipt`, {
         preserveScroll: true,
         onSuccess: () => {
@@ -329,6 +341,7 @@ onMounted(() => {
                                     >
                                         <button
                                             @click="deleteExpense(expense.id)"
+                                            :aria-label="`Delete ${expense.category || 'expense'}`"
                                             class="rounded-lg p-1.5 transition-colors hover:bg-destructive/40"
                                         >
                                             <Trash2 class="h-3.5 w-3.5" />
@@ -390,6 +403,7 @@ onMounted(() => {
                                             "
                                             class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
                                             @click="expandedReceipt = null"
+                                            aria-label="Close receipt"
                                         >
                                             <div
                                                 class="relative w-full max-w-2xl"

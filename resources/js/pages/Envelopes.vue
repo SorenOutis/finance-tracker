@@ -20,6 +20,7 @@ import PageHeader from '@/components/PageHeader.vue';
 import SectionTabs from '@/components/SectionTabs.vue';
 import CardGridSkeleton from '@/components/Skeletons/CardGridSkeleton.vue';
 import HeroHeaderSkeleton from '@/components/Skeletons/HeroHeaderSkeleton.vue';
+import { useConfirm } from '@/composables/useConfirm';
 import { useFocusTrap } from '@/composables/useFocusTrap';
 import { usePageLoading } from '@/composables/usePageLoading';
 import { useToast } from '@/composables/useToast';
@@ -66,6 +67,7 @@ const editingEnv = ref<Envelope | null>(null);
 const colorPalette = ['#3c4d3d', '#6d7767'];
 
 const { addToast } = useToast();
+const { confirm } = useConfirm();
 const iconMap: Record<string, any> = {
     PiggyBank,
     Home,
@@ -159,8 +161,13 @@ const saveEnvelope = () => {
     }
 };
 
-const deleteEnv = (id: number) => {
-    if (!confirm('Delete this envelope?')) return;
+const deleteEnv = async (id: number) => {
+    const confirmed = await confirm({
+        title: 'Delete this envelope?',
+        confirmLabel: 'Delete',
+        destructive: true,
+    });
+    if (!confirmed) return;
     router.delete(`/envelopes/${id}`, {
         preserveScroll: true,
         onSuccess: () => {
@@ -314,6 +321,7 @@ const { isLoading } = usePageLoading();
                             </button>
                             <button
                                 @click="openEditForm(env)"
+                                :aria-label="`Edit ${env.name}`"
                                 class="rounded p-1 transition-colors hover:bg-muted/40"
                             >
                                 <svg
@@ -333,6 +341,7 @@ const { isLoading } = usePageLoading();
                             </button>
                             <button
                                 @click="deleteEnv(env.id)"
+                                :aria-label="`Delete ${env.name}`"
                                 class="rounded p-1 transition-colors hover:bg-destructive/10"
                             >
                                 <Trash2 class="h-3 w-3 text-destructive/70" />
@@ -438,6 +447,7 @@ const { isLoading } = usePageLoading();
                         </h3>
                         <button
                             @click="closeForm"
+                            aria-label="Close"
                             class="rounded-lg p-1 hover:bg-muted/40"
                         >
                             <X class="h-4 w-4 text-muted-foreground" />
@@ -500,6 +510,7 @@ const { isLoading } = usePageLoading();
                                     v-for="c in colorPalette"
                                     :key="c"
                                     @click="form.color = c"
+                                    :aria-label="`Use color ${c}`"
                                     class="h-6 w-6 rounded-full border-2 transition-colors"
                                     :class="
                                         form.color === c
@@ -539,6 +550,7 @@ const { isLoading } = usePageLoading();
                     >
                         <button
                             @click="closeForm"
+                            aria-label="Close"
                             class="rounded-lg border border-border/40 px-3 py-1.5 text-[10px] font-semibold hover:bg-muted/50"
                         >
                             Cancel
@@ -594,6 +606,7 @@ const { isLoading } = usePageLoading();
                         </h3>
                         <button
                             @click="showAllocate = false"
+                            aria-label="Close"
                             class="rounded-lg p-1 hover:bg-muted/40"
                         >
                             <X class="h-4 w-4 text-muted-foreground" />
@@ -637,6 +650,7 @@ const { isLoading } = usePageLoading();
                     >
                         <button
                             @click="showAllocate = false"
+                            aria-label="Close"
                             class="rounded-lg border border-border/40 px-3 py-1.5 text-[10px] font-semibold hover:bg-muted/50"
                         >
                             Cancel

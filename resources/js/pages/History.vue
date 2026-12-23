@@ -15,6 +15,7 @@ import PullToRefresh from '@/components/PullToRefresh.vue';
 import SectionTabs from '@/components/SectionTabs.vue';
 import HistorySkeleton from '@/components/Skeletons/HistorySkeleton.vue';
 import SwipeToDelete from '@/components/SwipeToDelete.vue';
+import { useConfirm } from '@/composables/useConfirm';
 import { useOnboarding } from '@/composables/useOnboarding';
 import { usePageLoading } from '@/composables/usePageLoading';
 import { useToast } from '@/composables/useToast';
@@ -47,6 +48,7 @@ const breadcrumbs: BreadcrumbItem[] = [{ title: 'History', href: '/history' }];
 const { isLoading } = usePageLoading(500);
 
 const { addToast } = useToast();
+const { confirm } = useConfirm();
 
 const search = ref(props.query || '');
 
@@ -126,8 +128,13 @@ const formatDay = (dateStr: string) => {
     });
 };
 
-const deleteItem = (item: HistoryItem) => {
-    if (!confirm(`Delete this ${item.type}?`)) return;
+const deleteItem = async (item: HistoryItem) => {
+    const confirmed = await confirm({
+        title: `Delete this ${item.type}?`,
+        confirmLabel: 'Delete',
+        destructive: true,
+    });
+    if (!confirmed) return;
     const url =
         item.type === 'income'
             ? `/incomes/${item.raw_id}`
@@ -413,6 +420,7 @@ onMounted(() => {
                                                 <!-- Desktop hover delete button -->
                                                 <button
                                                     @click="deleteItem(item)"
+                                                    :aria-label="`Delete ${item.type}`"
                                                     class="rounded-lg p-1.5 text-muted-foreground opacity-100 transition-colors hover:bg-destructive/10 hover:text-destructive md:opacity-0 md:group-hover:opacity-100"
                                                 >
                                                     <Trash2

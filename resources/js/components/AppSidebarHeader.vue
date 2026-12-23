@@ -125,7 +125,7 @@ onBeforeUnmount(() => {
 
             <button
                 @click="toggleTheme"
-                class="inline-flex items-center justify-center rounded-md p-1.5 text-sm font-medium transition-colors hover:bg-gray-100 sm:p-2 dark:hover:bg-neutral-800"
+                class="inline-flex h-11 w-11 items-center justify-center rounded-md text-sm font-medium transition-colors hover:bg-gray-100 active:scale-95 md:h-10 md:w-10 dark:hover:bg-neutral-800"
                 :aria-label="`Switch to ${resolvedAppearance === 'dark' ? 'light' : 'dark'} mode`"
             >
                 <Sun

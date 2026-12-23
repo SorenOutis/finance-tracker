@@ -16,6 +16,7 @@ import RecurringEntryModal from '@/components/RecurringEntryModal.vue';
 import SectionTabs from '@/components/SectionTabs.vue';
 import CardGridSkeleton from '@/components/Skeletons/CardGridSkeleton.vue';
 import HeroHeaderSkeleton from '@/components/Skeletons/HeroHeaderSkeleton.vue';
+import { useConfirm } from '@/composables/useConfirm';
 import { useOnboarding } from '@/composables/useOnboarding';
 import { usePageLoading } from '@/composables/usePageLoading';
 import { useToast } from '@/composables/useToast';
@@ -49,6 +50,7 @@ const breadcrumbs: BreadcrumbItem[] = [{ title: 'Income', href: '/incomes' }];
 const { isLoading } = usePageLoading(500);
 
 const { addToast } = useToast();
+const { confirm } = useConfirm();
 
 const addModalIntent = useStorage('incomes-add-modal', false);
 const showAddModal = ref(false);
@@ -180,8 +182,13 @@ const updateIncome = (data: any) => {
     });
 };
 
-const deleteIncome = (id: number) => {
-    if (confirm('Delete this recurring income?')) {
+const deleteIncome = async (id: number) => {
+    const confirmed = await confirm({
+        title: 'Delete this recurring income?',
+        confirmLabel: 'Delete',
+        destructive: true,
+    });
+    if (confirmed) {
         router.delete(`/recurring-transactions/${id}`, {
             preserveScroll: true,
             onSuccess: () => {
@@ -299,12 +306,14 @@ const simpleGradient = (color: string | null, def: string) => color || def;
                             >
                                 <button
                                     @click="openEdit(income)"
+                                    :aria-label="`Edit ${income.name}`"
                                     class="rounded-lg p-1.5 transition-colors hover:bg-white/20"
                                 >
                                     <Pencil class="h-3.5 w-3.5" />
                                 </button>
                                 <button
                                     @click="deleteIncome(income.id)"
+                                    :aria-label="`Delete ${income.name}`"
                                     class="rounded-lg p-1.5 transition-colors hover:bg-destructive/40"
                                 >
                                     <Trash2 class="h-3.5 w-3.5" />
