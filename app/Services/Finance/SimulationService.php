@@ -35,6 +35,21 @@ class SimulationService
         $baseExpenseCents = Money::toCents($snapshot['month']['projected_expense']);
         $symbol = Money::symbol($user->base_currency ?? 'PHP');
 
+        // A category cut cannot exceed what was actually recorded in that
+        // category this month - otherwise the scenario invents savings.
+        $requestedCategoryCutCents = $categoryCutCents;
+        if ($categoryCutName !== '') {
+            $categorySpentCents = 0;
+            foreach ($snapshot['categories']['current'] as $category) {
+                if (strcasecmp((string) $category['category'], $categoryCutName) === 0) {
+                    $categorySpentCents = Money::toCents($category['amount']);
+                    break;
+                }
+            }
+            $categoryCutCents = max(0, min($categoryCutCents, $categorySpentCents));
+        }
+        $categoryCutClamped = $categoryCutCents < $requestedCategoryCutCents;
+
         $baseline = $this->run($startingCents, $baseIncomeCents, $baseExpenseCents, 0, 0, 0, 0, 0, 0, $months, $asOfDate);
         $scenario = $this->run(
             $startingCents,
@@ -68,6 +83,16 @@ class SimulationService
             'category_cut_category' => $categoryCutName !== '' ? $categoryCutName : null,
         ];
 
+        $assumptions = [
+            'This is a hypothetical simulation and does not change your recorded finances.',
+            'Monthly income starts at '.Money::format($snapshot['month']['projected_income'], $symbol).' and monthly expenses at '.Money::format($snapshot['month']['projected_expense'], $symbol).' (actual recorded transactions plus scheduled recurring items still due in '.$snapshot['month']['label'].').',
+            'Results assume the same income, expenses, and adjustments every month for '.$months.' month'.($months === 1 ? '' : 's').'.',
+            'All amounts are converted to '.($snapshot['currency'] ?? 'PHP').'.',
+        ];
+        if ($categoryCutClamped) {
+            $assumptions[] = 'The '.$categoryCutName.' cut is capped at this month\'s recorded spending ('.Money::format(Money::fromCents($categoryCutCents), $symbol).').';
+        }
+
         return [
             'inputs' => [
                 'months' => $months,
@@ -82,12 +107,7 @@ class SimulationService
             'series' => $scenario['series'],
             'baseline_series' => $baseline['series'],
             'summary' => $summary,
-            'assumptions' => [
-                'This is a hypothetical simulation and does not change your recorded finances.',
-                'Monthly income starts at '.Money::format($snapshot['month']['projected_income'], $symbol).' and monthly expenses at '.Money::format($snapshot['month']['projected_expense'], $symbol).' (actual recorded transactions plus scheduled recurring items still due in '.$snapshot['month']['label'].').',
-                'Results assume the same income, expenses, and adjustments every month for '.$months.' month'.($months === 1 ? '' : 's').'.',
-                'All amounts are converted to '.($snapshot['currency'] ?? 'PHP').'.',
-            ],
+            'assumptions' => $assumptions,
             'is_simulation' => true,
         ];
     }
