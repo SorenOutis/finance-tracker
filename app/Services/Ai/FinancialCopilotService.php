@@ -5,6 +5,7 @@ namespace App\Services\Ai;
 use App\Models\AiConversation;
 use App\Models\AiMessage;
 use App\Models\User;
+use App\Rules\PublicHttpsEndpoint;
 use App\Services\Finance\DebtService;
 use App\Services\Finance\Money;
 use App\Services\Finance\SimulationService;
@@ -163,6 +164,9 @@ class FinancialCopilotService
         $endpoint = rtrim((string) ($settings['endpoint'] ?? ''), '/');
         if ($endpoint === '') {
             throw new RuntimeException('AI endpoint is not configured.');
+        }
+        if (! PublicHttpsEndpoint::allows($endpoint)) {
+            throw new RuntimeException('AI endpoint must be a public HTTPS URL.');
         }
         if (! str_ends_with($endpoint, '/chat/completions')) {
             $endpoint .= '/chat/completions';

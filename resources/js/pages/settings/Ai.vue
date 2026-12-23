@@ -220,8 +220,10 @@ const sourceLabel = () => {
                         {{ form.errors.api_endpoint }}
                     </p>
                     <p class="mt-1 text-[9px] text-muted-foreground">
-                        Leave blank to use the server default. The app appends
-                        /chat/completions when needed.
+                        Leave blank to use the server default. Only public HTTPS
+                        URLs are allowed; localhost, private addresses, and internal
+                        host names are rejected. The app appends /chat/completions
+                        when needed.
                     </p>
                 </div>
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Settings;
 
 use App\Http\Controllers\Controller;
 use App\Models\AiSetting;
+use App\Rules\PublicHttpsEndpoint;
 use App\Services\Ai\AiConfigService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -36,7 +37,7 @@ class AiSettingsController extends Controller
     public function update(Request $request)
     {
         $validated = $request->validate([
-            'api_endpoint' => ['nullable', 'url', 'max:255'],
+            'api_endpoint' => ['nullable', 'string', 'max:255', new PublicHttpsEndpoint],
             'api_key' => ['nullable', 'string', 'max:500'],
             'model' => ['nullable', 'string', 'max:100'],
             'timeout' => ['nullable', 'integer', 'min:1', 'max:120'],

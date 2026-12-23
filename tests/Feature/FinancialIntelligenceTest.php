@@ -302,12 +302,12 @@ class FinancialIntelligenceTest extends TestCase
         $this->account($this->user, 10000);
         config([
             'services.ai.key' => 'test-key',
-            'services.ai.endpoint' => 'https://ai.example.test/v1',
+            'services.ai.endpoint' => 'https://api.openai.com/v1',
             'services.ai.model' => 'test-model',
         ]);
 
         Http::fake([
-            'https://ai.example.test/v1/chat/completions' => Http::response([
+            'https://api.openai.com/v1/chat/completions' => Http::response([
                 'choices' => [[
                     'message' => [
                         'content' => json_encode([
@@ -333,7 +333,7 @@ class FinancialIntelligenceTest extends TestCase
         Http::assertSent(function ($request) {
             $payload = $request->data();
 
-            return $request->url() === 'https://ai.example.test/v1/chat/completions'
+            return $request->url() === 'https://api.openai.com/v1/chat/completions'
                 && $payload['model'] === 'test-model'
                 && str_contains($payload['messages'][1]['content'], 'Verified financial context')
                 && str_contains($payload['messages'][1]['content'], 'total_wallet_balance');
@@ -345,7 +345,7 @@ class FinancialIntelligenceTest extends TestCase
         $this->account($this->user, 10000);
         config([
             'services.ai.key' => 'test-key',
-            'services.ai.endpoint' => 'https://ai.example.test/v1',
+            'services.ai.endpoint' => 'https://api.openai.com/v1',
         ]);
         Http::fake(['*' => Http::response('Server error', 500)]);
 

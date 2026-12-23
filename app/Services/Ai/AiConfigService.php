@@ -5,6 +5,7 @@ namespace App\Services\Ai;
 use App\Models\AiMessage;
 use App\Models\AiSetting;
 use App\Models\User;
+use App\Rules\PublicHttpsEndpoint;
 
 /**
  * Resolves server-side AI provider credentials and usage controls.
@@ -20,7 +21,10 @@ class AiConfigService
         $env = config('services.ai');
         $userSetting = AiSetting::where('user_id', $user->id)->first();
 
-        $endpoint = $userSetting?->api_endpoint ?: (string) ($env['endpoint'] ?? 'https://api.openai.com/v1');
+        $userEndpoint = $userSetting?->api_endpoint;
+        $endpoint = $userEndpoint && PublicHttpsEndpoint::allows($userEndpoint)
+            ? $userEndpoint
+            : (string) ($env['endpoint'] ?? 'https://api.openai.com/v1');
         $userKey = $userSetting?->api_key;
         $envKey = $env['key'] ?? null;
         $isEnabled = $userSetting ? (bool) $userSetting->is_enabled : true;

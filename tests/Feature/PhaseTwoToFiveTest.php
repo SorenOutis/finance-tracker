@@ -452,7 +452,7 @@ class PhaseTwoToFiveTest extends TestCase
 
         $this->actingAs($this->user)
             ->patch(route('settings.ai.update'), [
-                'api_endpoint' => 'https://api.example.test/v1',
+                'api_endpoint' => 'https://api.openai.com/v1',
                 'api_key' => $secret,
                 'model' => 'test-model',
                 'timeout' => 15,
@@ -522,7 +522,7 @@ class PhaseTwoToFiveTest extends TestCase
     {
         config([
             'services.ai.key' => 'test-key',
-            'services.ai.endpoint' => 'https://ai.example.test/v1',
+            'services.ai.endpoint' => 'https://api.openai.com/v1',
             'services.ai.model' => 'test-model',
             'services.ai.daily_message_limit' => 100,
         ]);
@@ -552,7 +552,7 @@ class PhaseTwoToFiveTest extends TestCase
     {
         config([
             'services.ai.key' => 'test-key',
-            'services.ai.endpoint' => 'https://ai.example.test/v1',
+            'services.ai.endpoint' => 'https://api.openai.com/v1',
             'services.ai.model' => 'test-model',
             'services.ai.daily_message_limit' => 1,
         ]);
@@ -587,7 +587,7 @@ class PhaseTwoToFiveTest extends TestCase
     {
         config([
             'services.ai.key' => 'test-key',
-            'services.ai.endpoint' => 'https://ai.example.test/v1',
+            'services.ai.endpoint' => 'https://api.openai.com/v1',
             'services.ai.model' => 'test-model',
             'services.ai.daily_message_limit' => 100,
         ]);
@@ -644,7 +644,7 @@ class PhaseTwoToFiveTest extends TestCase
     {
         config([
             'services.ai.key' => 'test-key',
-            'services.ai.endpoint' => 'https://ai.example.test/v1',
+            'services.ai.endpoint' => 'https://api.openai.com/v1',
             'services.ai.model' => 'test-model',
             'services.ai.daily_message_limit' => 100,
         ]);
@@ -729,5 +729,88 @@ class PhaseTwoToFiveTest extends TestCase
                 'conversation_id' => $conversation->id,
             ])
             ->assertNotFound();
+    }
+
+    public function test_ai_settings_reject_non_public_or_non_https_endpoints(): void
+    {
+        $invalid = [
+            'http://api.openai.com/v1',
+            'https://localhost/v1',
+            'https://127.0.0.1/v1',
+            'https://10.0.0.5/v1',
+            'https://169.254.169.254/latest',
+            'https://[::1]/v1',
+            'https://user:pass@api.openai.com/v1',
+            'https://service.internal/v1',
+            'https://intranet/v1',
+            'ftp://api.openai.com/v1',
+        ];
+
+        foreach ($invalid as $endpoint) {
+            $this->actingAs($this->user)
+                ->patch(route('settings.ai.update'), [
+                    'api_endpoint' => $endpoint,
+                ])
+                ->assertSessionHasErrors('api_endpoint');
+        }
+
+        $this->assertDatabaseCount('ai_settings', 0);
+
+        $this->actingAs($this->user)
+            ->patch(route('settings.ai.update'), [
+                'api_endpoint' => 'https://api.openai.com/v1',
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect();
+
+        $this->assertSame('https://api.openai.com/v1', AiSetting::where('user_id', $this->user->id)->firstOrFail()->api_endpoint);
+    }
+
+    public function test_copilot_refuses_to_call_a_non_public_endpoint(): void
+    {
+        config([
+            'services.ai.key' => 'test-key',
+            'services.ai.endpoint' => 'http://127.0.0.1:8080/v1',
+            'services.ai.model' => 'test-model',
+        ]);
+        Http::fake();
+
+        $this->actingAs($this->user)
+            ->post(route('copilot.messages'), [
+                'message' => 'What is my balance this month?',
+            ])
+            ->assertRedirect();
+
+        $conversation = AiConversation::where('user_id', $this->user->id)->firstOrFail();
+        $assistant = $conversation->messages()->where('role', 'assistant')->firstOrFail();
+        $metadata = $assistant->metadata;
+
+        $this->assertSame('offline', $metadata['source']);
+        $this->assertSame('provider_error', $metadata['fallback_reason']);
+        Http::assertNothingSent();
+    }
+
+    public function test_copilot_ignores_a_stored_non_public_user_endpoint(): void
+    {
+        config([
+            'services.ai.key' => 'test-key',
+            'services.ai.endpoint' => 'https://api.openai.com/v1',
+            'services.ai.model' => 'test-model',
+            'services.ai.daily_message_limit' => 100,
+        ]);
+        AiSetting::create([
+            'user_id' => $this->user->id,
+            'api_endpoint' => 'http://169.254.169.254/v1',
+            'is_enabled' => true,
+        ]);
+        Http::fake(['*' => Http::response('Server error', 500)]);
+
+        $this->actingAs($this->user)
+            ->post(route('copilot.messages'), [
+                'message' => 'What is my balance this month?',
+            ])
+            ->assertRedirect();
+
+        Http::assertSent(fn ($request) => str_starts_with($request->url(), 'https://api.openai.com/v1'));
     }
 }
