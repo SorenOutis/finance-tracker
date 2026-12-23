@@ -58,12 +58,8 @@ const breadcrumbs: BreadcrumbItem[] = [
     },
 ];
 
-const {
-    chartColors,
-    lineChartOptions,
-    barChartOptions,
-    doughnutChartOptions,
-} = useChartDefaults();
+const { chartColors, lineChartOptions, barChartOptions, doughnutChartOptions } =
+    useChartDefaults();
 
 // Summary stats computed from trend data
 const totalYearIncome = computed(

@@ -4,6 +4,7 @@ import {
     AlertTriangle,
     Bot,
     CheckCircle2,
+    Copy,
     Lightbulb,
     MessageSquarePlus,
     Send,
@@ -12,7 +13,8 @@ import {
     User,
     WifiOff,
 } from 'lucide-vue-next';
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
+import { useToast } from '@/composables/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 import { formatCurrency } from '@/utils/currency';
@@ -78,10 +80,79 @@ const props = defineProps<Props>();
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Copilot', href: '/copilot' }];
 
+const { addToast } = useToast();
+
 const draft = ref('');
 const processing = ref(false);
 const messagesEnd = ref<HTMLElement | null>(null);
+const messagesContainer = ref<HTMLElement | null>(null);
+const composerInput = ref<HTMLTextAreaElement | null>(null);
 const messages = computed(() => props.activeConversation?.messages ?? []);
+
+// Typewriter reveal for freshly received assistant answers.
+const typingMessageId = ref<number | null>(null);
+const typedText = ref('');
+const pendingTyping = ref(false);
+let typingTimer: ReturnType<typeof setInterval> | null = null;
+
+const prefersReducedMotion = () =>
+    typeof window !== 'undefined' &&
+    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+const stopTyping = () => {
+    if (typingTimer) {
+        clearInterval(typingTimer);
+        typingTimer = null;
+    }
+    typingMessageId.value = null;
+    typedText.value = '';
+};
+
+const isTyping = (message: ChatMessage) => typingMessageId.value === message.id;
+
+const scrollMessagesToBottom = () => {
+    if (messagesContainer.value) {
+        messagesContainer.value.scrollTop =
+            messagesContainer.value.scrollHeight;
+    }
+};
+
+const startTyping = (message: ChatMessage) => {
+    const full = message.metadata?.answer || message.content || '';
+    if (!full || prefersReducedMotion()) return;
+
+    typingMessageId.value = message.id;
+    typedText.value = '';
+
+    const tick = () => {
+        const remaining = full.length - typedText.value.length;
+        if (remaining <= 0) {
+            stopTyping();
+            return;
+        }
+        const chunk = Math.min(remaining, 2 + Math.floor(Math.random() * 4));
+        typedText.value = full.slice(0, typedText.value.length + chunk);
+        scrollMessagesToBottom();
+    };
+
+    typingTimer = setInterval(tick, 20);
+    tick();
+};
+
+watch(
+    () =>
+        props.activeConversation?.messages
+            .map((message) => message.id)
+            .join(','),
+    () => {
+        if (!pendingTyping.value) return;
+        pendingTyping.value = false;
+        const last = props.activeConversation?.messages.at(-1);
+        if (last?.role === 'assistant') startTyping(last);
+    },
+);
+
+onBeforeUnmount(stopTyping);
 
 const scrollToBottom = async () => {
     await nextTick();
@@ -99,9 +170,38 @@ watch(
     { immediate: true },
 );
 
+const resizeComposer = () => {
+    const el = composerInput.value;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 112)}px`;
+};
+
+const resetComposer = () => {
+    draft.value = '';
+    nextTick(() => {
+        if (composerInput.value) composerInput.value.style.height = 'auto';
+    });
+};
+
+const copyMessage = async (message: ChatMessage) => {
+    const answer = message.metadata?.answer || message.content;
+    const explanation = message.metadata?.explanation;
+    const text = explanation ? `${answer}\n\n${explanation}` : answer;
+    try {
+        await navigator.clipboard.writeText(text);
+        addToast({ type: 'success', title: 'Copied to clipboard' });
+    } catch {
+        addToast({ type: 'error', title: 'Could not copy the answer' });
+    }
+};
+
 const send = (text?: string) => {
     const message = (text ?? draft.value).trim();
     if (!message || processing.value) return;
+
+    stopTyping();
+    pendingTyping.value = true;
 
     router.post(
         '/copilot/messages',
@@ -117,11 +217,17 @@ const send = (text?: string) => {
             },
             onFinish: () => {
                 processing.value = false;
+                nextTick(() => {
+                    pendingTyping.value = false;
+                });
+            },
+            onError: () => {
+                pendingTyping.value = false;
             },
         },
     );
 
-    if (!text) draft.value = '';
+    if (!text) resetComposer();
 };
 
 const handleKeydown = (event: KeyboardEvent) => {
@@ -132,7 +238,8 @@ const handleKeydown = (event: KeyboardEvent) => {
 };
 
 const newChat = () => {
-    draft.value = '';
+    stopTyping();
+    resetComposer();
     router.get('/copilot', {}, { preserveState: true, preserveScroll: false });
 };
 
@@ -146,6 +253,7 @@ const deleteConversation = (id: number) => {
 
 const openConversation = (id: number) => {
     if (id === props.activeConversation?.id) return;
+    stopTyping();
     router.get(
         '/copilot',
         { conversation: id },
@@ -338,6 +446,7 @@ const openConversation = (id: number) => {
                     </div>
 
                     <div
+                        ref="messagesContainer"
                         class="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-3 py-4 sm:px-4"
                         aria-live="polite"
                     >
@@ -410,168 +519,188 @@ const openConversation = (id: number) => {
                                         class="text-xs leading-relaxed font-bold text-foreground"
                                     >
                                         {{
-                                            message.metadata?.answer ||
-                                            message.content
-                                        }}
-                                    </p>
-                                    <p
-                                        v-if="message.metadata?.explanation"
-                                        class="mt-1.5 text-[11px] leading-relaxed text-muted-foreground"
-                                    >
-                                        {{ message.metadata.explanation }}
-                                    </p>
-
-                                    <!-- Provider / limit notice -->
-                                    <p
-                                        v-if="message.metadata?.notice"
-                                        class="mt-2 flex items-start gap-1.5 rounded-lg border border-primary/20 bg-primary/[0.04] px-2.5 py-1.5 text-[9px] leading-snug font-semibold text-foreground"
-                                    >
-                                        <AlertTriangle
-                                            class="mt-0.5 h-3 w-3 shrink-0 text-primary"
-                                        />
-                                        {{ message.metadata.notice }}
+                                            isTyping(message)
+                                                ? typedText
+                                                : message.metadata?.answer ||
+                                                  message.content
+                                        }}<span
+                                            v-if="isTyping(message)"
+                                            class="typing-caret"
+                                            aria-hidden="true"
+                                        ></span>
                                     </p>
 
-                                    <!-- Figures -->
-                                    <div
-                                        v-if="message.metadata?.figures?.length"
-                                        class="mt-2.5 grid grid-cols-2 gap-1.5 sm:grid-cols-3"
-                                    >
-                                        <div
-                                            v-for="figure in message.metadata
-                                                .figures"
-                                            :key="figure.label"
-                                            class="rounded-xl border border-border/40 bg-card px-2.5 py-1.5"
-                                        >
-                                            <p
-                                                class="text-[8px] leading-tight font-semibold text-muted-foreground"
-                                            >
-                                                {{ figure.label }}
-                                            </p>
-                                            <p
-                                                class="font-mono text-[11px] leading-tight font-bold break-words text-foreground"
-                                            >
-                                                {{ figure.value }}
-                                            </p>
-                                        </div>
-                                    </div>
-
-                                    <!-- Risks -->
-                                    <div
-                                        v-if="message.metadata?.risks?.length"
-                                        class="mt-2 space-y-1"
-                                    >
+                                    <template v-if="!isTyping(message)">
                                         <p
-                                            v-for="risk in message.metadata
-                                                .risks"
-                                            :key="risk"
-                                            class="flex items-start gap-1.5 text-[10px] leading-snug text-fin-loss"
+                                            v-if="message.metadata?.explanation"
+                                            class="mt-1.5 text-[11px] leading-relaxed text-muted-foreground"
+                                        >
+                                            {{ message.metadata.explanation }}
+                                        </p>
+
+                                        <!-- Provider / limit notice -->
+                                        <p
+                                            v-if="message.metadata?.notice"
+                                            class="mt-2 flex items-start gap-1.5 rounded-lg border border-primary/20 bg-primary/[0.04] px-2.5 py-1.5 text-[9px] leading-snug font-semibold text-foreground"
                                         >
                                             <AlertTriangle
-                                                class="mt-0.5 h-3 w-3 shrink-0"
-                                            />
-                                            {{ risk }}
-                                        </p>
-                                    </div>
-
-                                    <!-- Actions -->
-                                    <div
-                                        v-if="message.metadata?.actions?.length"
-                                        class="mt-2 space-y-1"
-                                    >
-                                        <p
-                                            v-for="action in message.metadata
-                                                .actions"
-                                            :key="action"
-                                            class="flex items-start gap-1.5 text-[10px] leading-snug text-foreground"
-                                        >
-                                            <Lightbulb
                                                 class="mt-0.5 h-3 w-3 shrink-0 text-primary"
                                             />
-                                            {{ action }}
+                                            {{ message.metadata.notice }}
                                         </p>
-                                    </div>
 
-                                    <!-- Assumptions -->
-                                    <div
-                                        v-if="
-                                            message.metadata?.assumptions
-                                                ?.length
-                                        "
-                                        class="mt-2 space-y-1"
-                                    >
-                                        <p
-                                            class="text-[8px] font-bold text-muted-foreground"
-                                        >
-                                            Assumptions
-                                        </p>
-                                        <p
-                                            v-for="assumption in message
-                                                .metadata.assumptions"
-                                            :key="assumption"
-                                            class="flex items-start gap-1.5 text-[10px] leading-snug text-muted-foreground"
-                                        >
-                                            <span
-                                                class="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-muted-foreground"
-                                            ></span>
-                                            {{ assumption }}
-                                        </p>
-                                    </div>
-
-                                    <!-- Supporting records -->
-                                    <details
-                                        v-if="
-                                            message.metadata?.supporting_records
-                                                ?.length
-                                        "
-                                        class="mt-2 rounded-xl border border-border/40 bg-card px-2.5 py-2"
-                                    >
-                                        <summary
-                                            class="cursor-pointer text-[9px] font-bold text-muted-foreground"
-                                        >
-                                            Supporting records
-                                            {{
-                                                message.metadata
-                                                    .supporting_records.length
-                                            }}
-                                        </summary>
+                                        <!-- Figures -->
                                         <div
-                                            class="mt-1.5 space-y-1 text-[9px] leading-snug text-foreground"
+                                            v-if="
+                                                message.metadata?.figures
+                                                    ?.length
+                                            "
+                                            class="mt-2.5 grid grid-cols-2 gap-1.5 sm:grid-cols-3"
+                                        >
+                                            <div
+                                                v-for="figure in message
+                                                    .metadata.figures"
+                                                :key="figure.label"
+                                                class="rounded-xl border border-border/40 bg-card px-2.5 py-1.5"
+                                            >
+                                                <p
+                                                    class="text-[8px] leading-tight font-semibold text-muted-foreground"
+                                                >
+                                                    {{ figure.label }}
+                                                </p>
+                                                <p
+                                                    class="font-mono text-[11px] leading-tight font-bold break-words text-foreground"
+                                                >
+                                                    {{ figure.value }}
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        <!-- Risks -->
+                                        <div
+                                            v-if="
+                                                message.metadata?.risks?.length
+                                            "
+                                            class="mt-2 space-y-1"
                                         >
                                             <p
-                                                v-for="(
-                                                    record, index
-                                                ) in message.metadata
-                                                    .supporting_records"
-                                                :key="index"
-                                                class="font-mono break-words"
+                                                v-for="risk in message.metadata
+                                                    .risks"
+                                                :key="risk"
+                                                class="flex items-start gap-1.5 text-[10px] leading-snug text-fin-loss"
                                             >
-                                                {{ JSON.stringify(record) }}
+                                                <AlertTriangle
+                                                    class="mt-0.5 h-3 w-3 shrink-0"
+                                                />
+                                                {{ risk }}
                                             </p>
                                         </div>
-                                    </details>
 
-                                    <div
-                                        class="mt-2.5 flex flex-wrap items-center gap-1.5"
-                                    >
-                                        <span
-                                            class="inline-flex items-center gap-1 rounded-full bg-card px-2 py-0.5 text-[8px] font-bold text-muted-foreground ring-1 ring-border/50"
+                                        <!-- Actions -->
+                                        <div
+                                            v-if="
+                                                message.metadata?.actions
+                                                    ?.length
+                                            "
+                                            class="mt-2 space-y-1"
                                         >
-                                            <Sparkles class="h-2.5 w-2.5" />
-                                            {{
-                                                message.metadata?.source ===
-                                                'ai'
-                                                    ? 'AI + verified data'
-                                                    : 'Verified calculations'
-                                            }}
-                                        </span>
-                                        <span
-                                            v-if="message.metadata?.period"
-                                            class="rounded-full bg-card px-2 py-0.5 text-[8px] font-semibold text-muted-foreground ring-1 ring-border/50"
+                                            <p
+                                                v-for="action in message
+                                                    .metadata.actions"
+                                                :key="action"
+                                                class="flex items-start gap-1.5 text-[10px] leading-snug text-foreground"
+                                            >
+                                                <Lightbulb
+                                                    class="mt-0.5 h-3 w-3 shrink-0 text-primary"
+                                                />
+                                                {{ action }}
+                                            </p>
+                                        </div>
+
+                                        <!-- Assumptions -->
+                                        <div
+                                            v-if="
+                                                message.metadata?.assumptions
+                                                    ?.length
+                                            "
+                                            class="mt-2 space-y-1"
                                         >
-                                            {{ message.metadata.period }}
-                                        </span>
-                                    </div>
+                                            <p
+                                                class="text-[8px] font-bold text-muted-foreground"
+                                            >
+                                                Assumptions
+                                            </p>
+                                            <p
+                                                v-for="assumption in message
+                                                    .metadata.assumptions"
+                                                :key="assumption"
+                                                class="flex items-start gap-1.5 text-[10px] leading-snug text-muted-foreground"
+                                            >
+                                                <span
+                                                    class="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-muted-foreground"
+                                                ></span>
+                                                {{ assumption }}
+                                            </p>
+                                        </div>
+
+                                        <!-- Supporting records -->
+                                        <details
+                                            v-if="
+                                                message.metadata
+                                                    ?.supporting_records?.length
+                                            "
+                                            class="mt-2 rounded-xl border border-border/40 bg-card px-2.5 py-2"
+                                        >
+                                            <summary
+                                                class="cursor-pointer text-[9px] font-bold text-muted-foreground"
+                                            >
+                                                Supporting records
+                                                {{
+                                                    message.metadata
+                                                        .supporting_records
+                                                        .length
+                                                }}
+                                            </summary>
+                                            <div
+                                                class="mt-1.5 space-y-1 text-[9px] leading-snug text-foreground"
+                                            >
+                                                <p
+                                                    v-for="(
+                                                        record, index
+                                                    ) in message.metadata
+                                                        .supporting_records"
+                                                    :key="index"
+                                                    class="font-mono break-words"
+                                                >
+                                                    {{ JSON.stringify(record) }}
+                                                </p>
+                                            </div>
+                                        </details>
+
+                                        <div
+                                            class="mt-2.5 flex flex-wrap items-center gap-1.5"
+                                        >
+                                            <span
+                                                class="inline-flex items-center gap-1 rounded-full bg-card px-2 py-0.5 text-[8px] font-bold text-muted-foreground ring-1 ring-border/50"
+                                            >
+                                                <Sparkles class="h-2.5 w-2.5" />
+                                                {{
+                                                    message.metadata?.source ===
+                                                    'ai'
+                                                        ? 'AI + verified data'
+                                                        : 'Verified calculations'
+                                                }}
+                                            </span>
+                                            <button
+                                                type="button"
+                                                class="ml-auto inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[8px] font-bold text-muted-foreground transition-colors hover:text-primary"
+                                                @click="copyMessage(message)"
+                                            >
+                                                <Copy class="h-2.5 w-2.5" />
+                                                Copy
+                                            </button>
+                                        </div>
+                                    </template>
                                 </div>
                             </div>
                         </template>
@@ -640,11 +769,13 @@ const openConversation = (id: number) => {
                             >
                             <textarea
                                 id="copilot-input"
+                                ref="composerInput"
                                 v-model="draft"
                                 rows="1"
                                 maxlength="1000"
                                 placeholder="Ask about spending, savings, budgets, or what-if scenarios…"
                                 class="max-h-28 min-h-10 flex-1 resize-none rounded-xl border border-border/70 bg-background px-3 py-2.5 text-xs text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
+                                @input="resizeComposer"
                                 @keydown="handleKeydown"
                             ></textarea>
                             <button
@@ -691,6 +822,23 @@ const openConversation = (id: number) => {
 .copilot-page {
     height: calc(100svh - 3.5rem);
     height: calc(100dvh - 3.5rem);
+}
+
+/* Blinking caret while the answer is typed out. */
+.typing-caret {
+    display: inline-block;
+    width: 1px;
+    height: 0.85em;
+    margin-left: 2px;
+    vertical-align: text-bottom;
+    background: currentColor;
+    animation: caret-blink 1s steps(2, start) infinite;
+}
+
+@keyframes caret-blink {
+    50% {
+        opacity: 0;
+    }
 }
 
 @media (max-width: 767px) {

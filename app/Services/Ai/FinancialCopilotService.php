@@ -887,7 +887,7 @@ class FinancialCopilotService
             $top = $snapshot['categories']['current'][0];
             $topInsight = 'Your largest spending category is '.$top['category'].' ('.$fmt($top['amount']).').';
         }
-        $answer = 'Here is your financial overview for '.$month['label'].': balance '.$fmt($snapshot['balance']['total']).', recorded income '.$fmt($month['actual_income']).', recorded expenses '.$fmt($month['actual_expense']).', net '.$fmt($month['net']).'.';
+        $answer = 'You have '.$fmt($snapshot['balance']['total']).' across your wallets. Net this month: '.$fmt($month['net']).'.';
         $explanation = trim(($topInsight ?? 'No expenses recorded yet this month.').' Your 30-day projected balance is '.$fmt($forecast['projected_balance']).' (estimate). Ask me about spending, budgets, savings, goals, bills, forecasts, or what-if scenarios.');
         $actions[] = 'Ask where most of your money goes.';
         $actions[] = 'Ask if you can afford a purchase.';

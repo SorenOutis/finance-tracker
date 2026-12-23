@@ -19,34 +19,34 @@ export function useChartDefaults() {
         });
     }
 
-    // Chart colors using OKLCH
+    // Chart colors matching the warm light palette
     const chartColors = {
-        teal: '#666666',
-        tealMuted: 'rgba(102, 102, 102, 0.15)',
-        azure: '#4d4d4d',
-        azureMuted: 'rgba(77, 77, 77, 0.12)',
-        amber: '#999999',
-        amberMuted: 'rgba(153, 153, 153, 0.2)',
-        slate: '#808080',
-        slateMuted: 'rgba(128, 128, 128, 0.12)',
-        gain: '#666666',
-        gainMuted: 'rgba(102, 102, 102, 0.15)',
+        teal: '#56604d',
+        tealMuted: 'rgba(86, 96, 77, 0.15)',
+        azure: '#6b7062',
+        azureMuted: 'rgba(107, 112, 98, 0.14)',
+        amber: '#b3b8a5',
+        amberMuted: 'rgba(179, 184, 165, 0.25)',
+        slate: '#8a927c',
+        slateMuted: 'rgba(138, 146, 124, 0.15)',
+        gain: '#2f3529',
+        gainMuted: 'rgba(47, 53, 41, 0.12)',
         loss: '#b93a36',
         lossMuted: 'rgba(185, 58, 54, 0.12)',
-        grid: '#e5e5e5',
-        tick: '#666666',
+        grid: '#dcd5c3',
+        tick: '#6b7062',
     };
 
     // Theme-aware colors
     const themeColors = computed(() => ({
-        text: isDark.value ? '#c3c2b1' : '#666666',
-        lightText: isDark.value ? '#c3c2b1' : '#666666',
-        bgCard: isDark.value ? '#0c0c0c' : '#ffffff',
+        text: isDark.value ? '#c3c2b1' : '#6b7062',
+        lightText: isDark.value ? '#c3c2b1' : '#6b7062',
+        bgCard: isDark.value ? '#0c0c0c' : '#fbf9f2',
         grid: isDark.value
             ? 'rgba(195, 194, 177, 0.16)'
-            : 'rgba(102, 102, 102, 0.16)',
-        tooltipBg: isDark.value ? '#0c0c0c' : '#000000',
-        tooltipText: '#ffffff',
+            : 'rgba(107, 112, 98, 0.16)',
+        tooltipBg: isDark.value ? '#0c0c0c' : '#2f3529',
+        tooltipText: '#f8eddc',
     }));
 
     // Build options with theme colors
@@ -78,7 +78,7 @@ export function useChartDefaults() {
                         backgroundColor: tc.tooltipBg,
                         titleColor: tc.tooltipText,
                         bodyColor: tc.tooltipText,
-                        borderColor: isDark.value ? '#262626' : '#e5e5e5',
+                        borderColor: isDark.value ? '#262626' : '#dcd5c3',
                         borderWidth: 1,
                         cornerRadius: 8,
                         padding: 12,
@@ -190,7 +190,7 @@ export function useChartDefaults() {
                         backgroundColor: tc.tooltipBg,
                         titleColor: tc.tooltipText,
                         bodyColor: tc.tooltipText,
-                        borderColor: isDark.value ? '#262626' : '#e5e5e5',
+                        borderColor: isDark.value ? '#262626' : '#dcd5c3',
                         borderWidth: 1,
                         cornerRadius: 8,
                         padding: 12,
