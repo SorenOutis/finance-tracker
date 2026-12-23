@@ -97,43 +97,43 @@
   Ink (neutral ramp) and Evergreen (accent). Red is kept for loss and error meaning.
 */
 :root {
-    /* Light theme: warm paper tones instead of pure white to reduce glare. */
-    --background: #f4f0e6;
-    --foreground: #262920;
-    --card: #fbf9f2;
-    --card-foreground: #262920;
-    --popover: #fbf9f2;
-    --popover-foreground: #262920;
-    --primary: #2f3529;
-    --primary-foreground: #f7f3e8;
-    --secondary: #eae4d4;
-    --secondary-foreground: #2f3529;
-    --muted: #ece6d8;
-    --muted-foreground: #6b7062;
-    --accent: #e6dfcd;
-    --accent-foreground: #262920;
+    /* Light theme: neutral soft gray instead of pure white to reduce glare. */
+    --background: #f4f4f4;
+    --foreground: #18181b;
+    --card: #ffffff;
+    --card-foreground: #18181b;
+    --popover: #ffffff;
+    --popover-foreground: #18181b;
+    --primary: #18181b;
+    --primary-foreground: #fafafa;
+    --secondary: #ececec;
+    --secondary-foreground: #18181b;
+    --muted: #ededed;
+    --muted-foreground: #6b6b70;
+    --accent: #e8e8e8;
+    --accent-foreground: #18181b;
     --destructive: #b93a36;
     --destructive-foreground: #ffffff;
-    --border: #dcd5c3;
-    --input: #dcd5c3;
-    --ring: #2f3529;
-    --chart-1: #2f3529;
-    --chart-2: #56604d;
-    --chart-3: #8a927c;
-    --chart-4: #b3b8a5;
-    --chart-5: #d5d8ca;
+    --border: #dcdcdc;
+    --input: #dcdcdc;
+    --ring: #18181b;
+    --chart-1: #18181b;
+    --chart-2: #52525b;
+    --chart-3: #8a8a90;
+    --chart-4: #b4b4b8;
+    --chart-5: #d4d4d8;
     --radius: 0.75rem;
-    --sidebar: #eee8d9;
-    --sidebar-foreground: #262920;
-    --sidebar-primary: #2f3529;
-    --sidebar-primary-foreground: #f7f3e8;
-    --sidebar-accent: #e6dfcd;
-    --sidebar-accent-foreground: #262920;
-    --sidebar-border: #dcd5c3;
-    --sidebar-ring: #2f3529;
+    --sidebar: #ededed;
+    --sidebar-foreground: #18181b;
+    --sidebar-primary: #18181b;
+    --sidebar-primary-foreground: #fafafa;
+    --sidebar-accent: #e8e8e8;
+    --sidebar-accent-foreground: #18181b;
+    --sidebar-border: #dcdcdc;
+    --sidebar-ring: #18181b;
 
     /* Gain/Loss indicators */
-    --fin-gain: #2f3529;
+    --fin-gain: #18181b;
     --fin-loss: #b93a36;
 }
 
