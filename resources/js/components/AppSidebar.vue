@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import {
+    Banknote,
     CalendarClock,
     CalendarDays,
     CalendarRange,
@@ -41,6 +42,7 @@ const mainNavItems: NavItem[] = [
         href: dashboard(),
         icon: LayoutGrid,
         children: [
+            { title: 'Payday', href: '/payday', icon: Banknote },
             { title: 'History', href: '/history', icon: History },
             { title: 'Calendar', href: '/calendar', icon: CalendarDays },
         ],

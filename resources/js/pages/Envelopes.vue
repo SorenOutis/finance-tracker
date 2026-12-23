@@ -90,10 +90,10 @@ const form = useForm({
 const allocateForm = useForm({ amount: '', from_account_id: '' });
 
 const totalSaved = computed(() =>
-    props.envelopes.reduce((s, e) => s + e.current_amount, 0),
+    props.envelopes.reduce((s, e) => s + Number(e.current_amount), 0),
 );
 const totalTarget = computed(() =>
-    props.envelopes.reduce((s, e) => s + e.target_amount, 0),
+    props.envelopes.reduce((s, e) => s + Number(e.target_amount), 0),
 );
 
 const openAddForm = () => {

@@ -79,7 +79,10 @@ class OnboardingController extends Controller
                 );
             }
 
-            $user->update(['is_onboarded' => true]);
+            $user->update([
+                'is_onboarded' => true,
+                'base_currency' => strtoupper((string) $request->validated('currency')),
+            ]);
 
             $onboardedNow = true;
         });

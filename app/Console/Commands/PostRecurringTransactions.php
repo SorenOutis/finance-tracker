@@ -2,9 +2,11 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Account;
 use App\Models\Expense;
 use App\Models\Income;
 use App\Models\RecurringTransaction;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
 
@@ -31,11 +33,20 @@ class PostRecurringTransactions extends Command
         $posted = 0;
 
         foreach ($dueTransactions as $tx) {
+            $currency = null;
+            if ($tx->account_id) {
+                $currency = Account::where('id', $tx->account_id)->value('currency');
+            }
+            if (! $currency) {
+                $currency = User::where('id', $tx->user_id)->value('base_currency') ?: 'PHP';
+            }
+
             if ($tx->type === 'income') {
                 Income::create([
                     'user_id' => $tx->user_id,
                     'account_id' => $tx->account_id,
                     'amount' => $tx->amount,
+                    'currency' => strtoupper($currency),
                     'date' => $today,
                     'category' => $tx->category,
                     'description' => 'Auto: '.($tx->name ?? $tx->category ?? 'Recurring Income'),
@@ -45,6 +56,7 @@ class PostRecurringTransactions extends Command
                     'user_id' => $tx->user_id,
                     'account_id' => $tx->account_id,
                     'amount' => $tx->amount,
+                    'currency' => strtoupper($currency),
                     'date' => $today,
                     'category' => $tx->category,
                     'description' => 'Auto: '.($tx->name ?? $tx->category ?? 'Recurring Expense'),

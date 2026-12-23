@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Account;
 use App\Models\Income;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -23,10 +24,20 @@ class IncomeController extends Controller
             ],
         ]);
 
+        $accountId = $validated['account_id'] ?? null;
+        $currency = app(\App\Services\Finance\CurrencyService::class)->baseCurrency($request->user());
+        if ($accountId) {
+            $account = Account::where('user_id', $userId)->find($accountId);
+            if ($account && $account->currency) {
+                $currency = strtoupper($account->currency);
+            }
+        }
+
         Income::create([
             'user_id' => $userId,
-            'account_id' => $validated['account_id'] ?? null,
+            'account_id' => $accountId,
             'amount' => $validated['amount'],
+            'currency' => $currency,
             'date' => $validated['date'],
             'category' => $validated['category'] ?? null,
             'description' => $validated['description'] ?? null,

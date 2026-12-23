@@ -156,25 +156,29 @@ const maxAmount = computed(() => {
 });
 
 // Onboarding
-const tour = useOnboarding([
-    {
-        title: 'Yearly Overview',
-        description:
-            'View your complete annual financial summary with income, expenses, and net totals.',
-        targetSelector: '.tour-yearly-hero',
-    },
-    {
-        title: 'Monthly Comparison',
-        description:
-            'Compare income vs expenses across all months with an interactive bar chart.',
-        targetSelector: '.tour-yearly-chart',
-    },
-    {
-        title: 'Monthly Breakdown',
-        description:
-            'Dive into detailed month-by-month data with income, expenses, and net for each period.',
-    },
-], 'seen-tour-yearly', 500);
+const tour = useOnboarding(
+    [
+        {
+            title: 'Yearly Overview',
+            description:
+                'View your complete annual financial summary with income, expenses, and net totals.',
+            targetSelector: '.tour-yearly-hero',
+        },
+        {
+            title: 'Monthly Comparison',
+            description:
+                'Compare income vs expenses across all months with an interactive bar chart.',
+            targetSelector: '.tour-yearly-chart',
+        },
+        {
+            title: 'Monthly Breakdown',
+            description:
+                'Dive into detailed month-by-month data with income, expenses, and net for each period.',
+        },
+    ],
+    'seen-tour-yearly',
+    500,
+);
 
 onMounted(() => {
     tour.startIfUnseen();
@@ -186,9 +190,7 @@ onMounted(() => {
 
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="px-4 pt-4 sm:px-8 sm:pt-6">
-            <SectionTabs
-                :tabs="insightTabs"
-            />
+            <SectionTabs :tabs="insightTabs" />
         </div>
 
         <template v-if="isLoading">
@@ -459,9 +461,7 @@ onMounted(() => {
 
                 <!-- Monthly Breakdown Table -->
                 <div class="surface-card animate-fade-up stagger-5 p-5 lg:p-6">
-                    <h2
-                        class="font-display text-sm font-bold text-foreground"
-                    >
+                    <h2 class="font-display text-sm font-bold text-foreground">
                         Monthly Breakdown
                     </h2>
                     <p

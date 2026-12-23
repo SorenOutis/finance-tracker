@@ -1,5 +1,5 @@
-import { ref  } from 'vue';
-import type {Ref} from 'vue';
+import { ref } from 'vue';
+import type { Ref } from 'vue';
 
 export interface Toast {
     id: string;
@@ -27,7 +27,7 @@ export function useToast() {
     };
 
     const removeToast = (id: string) => {
-        const idx = toasts.value.findIndex(t => t.id === id);
+        const idx = toasts.value.findIndex((t) => t.id === id);
         if (idx !== -1) {
             toasts.value.splice(idx, 1);
         }

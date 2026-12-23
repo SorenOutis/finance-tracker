@@ -31,10 +31,11 @@ class SimulationService
         $categoryCutName = trim((string) ($inputs['category_cut_category'] ?? ''));
 
         $startingCents = (int) $snapshot['balance']['total_cents'];
-        $baseIncomeCents = Money::toCents($snapshot['month']['income']);
-        $baseExpenseCents = Money::toCents($snapshot['month']['expense']);
+        $baseIncomeCents = Money::toCents($snapshot['month']['projected_income']);
+        $baseExpenseCents = Money::toCents($snapshot['month']['projected_expense']);
+        $symbol = Money::symbol($user->base_currency ?? 'PHP');
 
-        $baseline = $this->run($startingCents, $baseIncomeCents, $baseExpenseCents, 0, 0, 0, 0, 0, $months, $asOfDate);
+        $baseline = $this->run($startingCents, $baseIncomeCents, $baseExpenseCents, 0, 0, 0, 0, 0, 0, $months, $asOfDate);
         $scenario = $this->run(
             $startingCents,
             $baseIncomeCents,
@@ -43,7 +44,8 @@ class SimulationService
             $expenseChangePercent,
             $monthlySavingsCents,
             $oneTimePurchaseCents,
-            $extraDebtPaymentCents + $categoryCutCents,
+            $extraDebtPaymentCents,
+            $categoryCutCents,
             $months,
             $asOfDate,
         );
@@ -57,7 +59,9 @@ class SimulationService
             'negative_months' => $scenario['negative_months'],
             'lowest_balance' => Money::fromCents($scenario['lowest_cents']),
             'monthly_income' => Money::fromCents((int) round($baseIncomeCents * (1 + $incomeChangePercent / 100))),
-            'monthly_expenses' => Money::fromCents(max(0, (int) round($baseExpenseCents * (1 + $expenseChangePercent / 100)) - $monthlySavingsCents - $categoryCutCents + $extraDebtPaymentCents)),
+            'monthly_expenses' => Money::fromCents(
+                max(0, (int) round($baseExpenseCents * (1 + $expenseChangePercent / 100)) - $monthlySavingsCents - $categoryCutCents) + $extraDebtPaymentCents
+            ),
             'one_time_purchase' => Money::fromCents($oneTimePurchaseCents),
             'extra_debt_payment' => Money::fromCents($extraDebtPaymentCents),
             'category_cut' => Money::fromCents($categoryCutCents),
@@ -80,8 +84,9 @@ class SimulationService
             'summary' => $summary,
             'assumptions' => [
                 'This is a hypothetical simulation and does not change your recorded finances.',
-                'Monthly income starts at '.Money::format($snapshot['month']['income']).' and monthly expenses at '.Money::format($snapshot['month']['expense']).' (recorded transactions plus monthly recurring items for '.$snapshot['month']['label'].').',
+                'Monthly income starts at '.Money::format($snapshot['month']['projected_income'], $symbol).' and monthly expenses at '.Money::format($snapshot['month']['projected_expense'], $symbol).' (actual recorded transactions plus scheduled recurring items still due in '.$snapshot['month']['label'].').',
                 'Results assume the same income, expenses, and adjustments every month for '.$months.' month'.($months === 1 ? '' : 's').'.',
+                'All amounts are converted to '.($snapshot['currency'] ?? 'PHP').'.',
             ],
             'is_simulation' => true,
         ];
@@ -98,12 +103,13 @@ class SimulationService
         float $expenseChangePercent,
         int $monthlySavingsCents,
         int $oneTimePurchaseCents,
-        int $debtAndCutCents,
+        int $extraDebtPaymentCents,
+        int $categoryCutCents,
         int $months,
         Carbon $asOf,
     ): array {
         $income = (int) round($baseIncomeCents * (1 + $incomeChangePercent / 100));
-        $expense = max(0, (int) round($baseExpenseCents * (1 + $expenseChangePercent / 100)) - $monthlySavingsCents - $debtAndCutCents);
+        $expense = max(0, (int) round($baseExpenseCents * (1 + $expenseChangePercent / 100)) - $monthlySavingsCents - $categoryCutCents) + $extraDebtPaymentCents;
 
         $balance = $startingCents;
         $lowest = $startingCents;

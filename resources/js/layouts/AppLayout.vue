@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { usePage } from '@inertiajs/vue3';
 import { useSessionStorage } from '@vueuse/core';
-import { onMounted, ref, computed } from 'vue';
+import { onMounted, ref, computed, watchEffect } from 'vue';
 import LoadingScreen from '@/components/LoadingScreen.vue';
 import ToastNotification from '@/components/ToastNotification.vue';
 import AppLayout from '@/layouts/app/AppSidebarLayout.vue';
 import { useLocalStorage } from '@/plugins/localStorage';
 import type { BreadcrumbItem } from '@/types';
-
+import { setCurrencyConfig } from '@/utils/currency';
 
 type Props = {
     breadcrumbs?: BreadcrumbItem[];
@@ -19,8 +19,19 @@ withDefaults(defineProps<Props>(), {
 
 const page = usePage();
 
-// Page transition key — changes on every navigation to restart CSS slide-in animation
-const pageKey = computed(() => page.url);
+// Keep client-side currency formatting aligned with the user's base currency.
+watchEffect(() => {
+    const currency = (page.props as { currency?: unknown }).currency as
+        | { code: string; symbol: string; decimals?: number }
+        | undefined;
+    if (currency) {
+        setCurrencyConfig(currency);
+    }
+});
+
+// Page transition key — changes when the path changes to restart CSS slide-in animation.
+// Query-only updates (e.g. switching Copilot conversations) keep the page mounted.
+const pageKey = computed(() => page.url.split(/[?#]/)[0]);
 
 // Only show loading screen once per session
 const showLoading = useSessionStorage('has-seen-loading', false);
@@ -31,7 +42,6 @@ const onLoadingComplete = () => {
     isLoadingVisible.value = false;
 };
 
-
 // Save current page to local storage
 onMounted(() => {
     useLocalStorage.setCurrentPage(page.url);
@@ -41,7 +51,7 @@ onMounted(() => {
 <template>
     <AppLayout :breadcrumbs="breadcrumbs">
         <LoadingScreen v-if="isLoadingVisible" @complete="onLoadingComplete" />
-        <div class="contents page-enter" :key="pageKey">
+        <div class="page-enter contents" :key="pageKey">
             <slot />
         </div>
     </AppLayout>

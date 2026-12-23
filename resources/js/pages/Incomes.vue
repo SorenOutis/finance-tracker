@@ -248,7 +248,7 @@ const simpleGradient = (color: string | null, def: string) => color || def;
                                         i.is_active &&
                                         i.frequency === 'monthly',
                                 )
-                                .reduce((acc, i) => acc + i.amount, 0),
+                                .reduce((acc, i) => acc + Number(i.amount), 0),
                         )
                     }}</span>
                     per month.

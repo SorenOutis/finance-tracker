@@ -64,6 +64,8 @@ return [
         'model' => env('AI_MODEL', 'gpt-4o-mini'),
         'timeout' => (int) env('AI_TIMEOUT', 20),
         'max_tokens' => (int) env('AI_MAX_TOKENS', 900),
+        'temperature' => (float) env('AI_TEMPERATURE', 0.2),
+        'daily_message_limit' => (int) env('AI_DAILY_LIMIT', 100),
     ],
 
 ];

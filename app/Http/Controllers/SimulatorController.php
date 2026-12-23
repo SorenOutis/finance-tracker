@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\Finance\CurrencyService;
 use App\Services\Finance\FinancialSnapshotService;
+use App\Services\Finance\LocalClock;
+use App\Services\Finance\Money;
 use App\Services\Finance\SimulationService;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -14,6 +16,7 @@ class SimulatorController extends Controller
     public function __construct(
         private readonly SimulationService $simulations,
         private readonly FinancialSnapshotService $snapshots,
+        private readonly CurrencyService $currency,
     ) {}
 
     public function index(Request $request)
@@ -60,20 +63,29 @@ class SimulatorController extends Controller
      */
     private function renderPage(User $user, array $inputs)
     {
-        $snapshot = $this->snapshots->build($user, Carbon::now());
-        $simulation = $this->simulations->simulate($user, $inputs);
+        $asOf = LocalClock::now();
+        $snapshot = $this->snapshots->build($user, $asOf);
+        $simulation = $this->simulations->simulate($user, $inputs, $asOf);
+        $base = $snapshot['currency'];
 
         return Inertia::render('Simulator', [
             'inputs' => $inputs,
             'categories' => array_map(fn ($category) => $category['category'], $snapshot['categories']['current']),
             'baseline' => [
                 'balance' => $snapshot['balance']['total'],
-                'monthly_income' => $snapshot['month']['income'],
-                'monthly_expenses' => $snapshot['month']['expense'],
+                'monthly_income' => $snapshot['month']['projected_income'],
+                'monthly_expenses' => $snapshot['month']['projected_expense'],
+                'recorded_income' => $snapshot['month']['actual_income'],
+                'recorded_expenses' => $snapshot['month']['actual_expense'],
                 'month' => $snapshot['month']['label'],
                 'has_history' => $snapshot['stats']['has_transaction_history'],
             ],
             'simulation' => $simulation,
+            'currency' => [
+                'code' => $base,
+                'symbol' => $this->currency->symbol($base),
+                'decimals' => Money::decimals($base),
+            ],
         ]);
     }
 }

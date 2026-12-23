@@ -7,6 +7,12 @@ import { initializeTheme } from '@/composables/useAppearance';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
+// Share the browser timezone so payday dates use the user's local calendar day.
+const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+if (timezone) {
+    document.cookie = `user_timezone=${encodeURIComponent(timezone)}; path=/; max-age=31536000; SameSite=Lax`;
+}
+
 createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
     resolve: (name) =>

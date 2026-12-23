@@ -55,7 +55,13 @@ Route::middleware(['auth', 'verified', 'onboarded'])->group(function () {
     // Financial Intelligence: Copilot, Insights, Forecast, Simulator
     // ============================================================
     Route::get('copilot', [\App\Http\Controllers\CopilotController::class, 'index'])->name('copilot');
-    Route::post('copilot/messages', [\App\Http\Controllers\CopilotController::class, 'store'])->name('copilot.messages');
+    Route::post('copilot/messages', [\App\Http\Controllers\CopilotController::class, 'store'])
+        ->middleware('throttle:20,1')
+        ->name('copilot.messages');
+    Route::get('payday', \App\Http\Controllers\PaydayController::class)->name('payday');
+    Route::post('payday-schedules', [\App\Http\Controllers\PaydayScheduleController::class, 'store'])->name('payday-schedules.store');
+    Route::patch('payday-schedules/{payday_schedule}', [\App\Http\Controllers\PaydayScheduleController::class, 'update'])->name('payday-schedules.update');
+    Route::delete('payday-schedules/{payday_schedule}', [\App\Http\Controllers\PaydayScheduleController::class, 'destroy'])->name('payday-schedules.destroy');
     Route::delete('copilot/conversations/{conversation}', [\App\Http\Controllers\CopilotController::class, 'destroy'])->name('copilot.conversations.destroy');
     Route::get('insights', \App\Http\Controllers\InsightsController::class)->name('insights');
     Route::get('forecast', \App\Http\Controllers\ForecastController::class)->name('forecast');

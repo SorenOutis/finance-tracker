@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Settings\AiSettingsController;
+use App\Http\Controllers\Settings\CurrencyController;
 use App\Http\Controllers\Settings\PasswordController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\TransactionPinController;
@@ -23,6 +25,19 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('user-password.update');
 
     Route::inertia('settings/appearance', 'settings/Appearance')->name('appearance.edit');
+
+    Route::get('settings/currency', [CurrencyController::class, 'edit'])->name('settings.currency.edit');
+    Route::patch('settings/currency', [CurrencyController::class, 'update'])
+        ->middleware('throttle:20,1')
+        ->name('settings.currency.update');
+
+    Route::get('settings/ai', [AiSettingsController::class, 'edit'])->name('settings.ai.edit');
+    Route::patch('settings/ai', [AiSettingsController::class, 'update'])
+        ->middleware('throttle:20,1')
+        ->name('settings.ai.update');
+    Route::delete('settings/ai/key', [AiSettingsController::class, 'destroyKey'])
+        ->middleware('throttle:20,1')
+        ->name('settings.ai.key.destroy');
 
     Route::get('settings/two-factor', [TwoFactorAuthenticationController::class, 'show'])
         ->name('two-factor.show');

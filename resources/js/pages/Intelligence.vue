@@ -28,6 +28,7 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { insightTabs } from '@/lib/sectionTabs';
 import type { BreadcrumbItem } from '@/types';
 import { formatCurrency } from '@/utils/currency';
+import { formatDateOnly } from '@/utils/date';
 
 interface Insight {
     id: string;
@@ -595,13 +596,7 @@ const riskClass = computed(() => {
                                 / month to meet
                                 {{
                                     goal.deadline
-                                        ? new Date(
-                                              goal.deadline,
-                                          ).toLocaleDateString('en-US', {
-                                              month: 'short',
-                                              day: 'numeric',
-                                              year: 'numeric',
-                                          })
+                                        ? formatDateOnly(goal.deadline)
                                         : 'the deadline'
                                 }}.
                             </p>
@@ -610,15 +605,7 @@ const riskClass = computed(() => {
                                 class="mt-0.5 text-[10px] text-muted-foreground"
                             >
                                 Projected completion:
-                                {{
-                                    new Date(
-                                        goal.projected_completion ?? '',
-                                    ).toLocaleDateString('en-US', {
-                                        month: 'short',
-                                        day: 'numeric',
-                                        year: 'numeric',
-                                    })
-                                }}
+                                {{ formatDateOnly(goal.projected_completion) }}
                             </p>
                         </div>
                     </div>
@@ -704,13 +691,9 @@ const riskClass = computed(() => {
                         <span
                             >Possible negative balance on
                             {{
-                                new Date(
+                                formatDateOnly(
                                     forecastSummary.negative_balance_dates[0],
-                                ).toLocaleDateString('en-US', {
-                                    month: 'short',
-                                    day: 'numeric',
-                                    year: 'numeric',
-                                })
+                                )
                             }}.</span
                         >
                     </div>

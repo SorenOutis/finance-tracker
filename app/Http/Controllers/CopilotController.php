@@ -3,9 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\AiConversation;
+use App\Services\Ai\AiConfigService;
 use App\Services\Ai\FinancialCopilotService;
 use App\Services\Finance\FinancialSnapshotService;
-use Carbon\Carbon;
+use App\Services\Finance\LocalClock;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -14,21 +15,23 @@ class CopilotController extends Controller
     public function __construct(
         private readonly FinancialCopilotService $copilot,
         private readonly FinancialSnapshotService $snapshots,
+        private readonly AiConfigService $aiConfig,
     ) {}
 
     public function index(Request $request)
     {
         $user = $request->user();
         $conversations = AiConversation::where('user_id', $user->id)
-            ->with(['messages' => fn ($query) => $query->latest('id')->limit(1)])
+            ->with('latestMessage')
             ->orderByDesc('updated_at')
+            ->orderByDesc('id')
             ->limit(30)
             ->get()
             ->map(fn (AiConversation $conversation) => [
                 'id' => $conversation->id,
                 'title' => $conversation->title ?: 'New conversation',
                 'updated_at' => $conversation->updated_at?->toISOString(),
-                'preview' => $conversation->messages->first()?->content,
+                'preview' => $conversation->latestMessage?->content,
             ]);
 
         $active = null;
@@ -51,16 +54,18 @@ class CopilotController extends Controller
             }
         }
 
-        $snapshot = $this->snapshots->build($user, Carbon::now());
+        $snapshot = $this->snapshots->build($user, LocalClock::now());
 
         return Inertia::render('Copilot', [
             'conversations' => $conversations,
             'activeConversation' => $active,
-            'suggestedQuestions' => $this->copilot->suggestedQuestions(),
-            'aiEnabled' => $this->copilot->isAiConfigured(),
+            'suggestedQuestions' => $this->copilot->suggestedQuestions($user),
+            'aiEnabled' => $this->aiConfig->isConfigured($user),
+            'aiStatus' => $this->aiConfig->status($user),
             'overview' => [
                 'balance' => $snapshot['balance']['total'],
-                'month_net' => $snapshot['month']['net'],
+                'month_net' => $snapshot['month']['actual_net'],
+                'projected_month_net' => $snapshot['month']['projected_net'],
             ],
         ]);
     }

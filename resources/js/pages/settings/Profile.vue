@@ -46,7 +46,9 @@ const handleLogout = () => {
         <h1 class="sr-only">Profile settings</h1>
 
         <SettingsLayout>
-            <div class="surface-card p-6 animate-fade-up stagger-1 flex flex-col space-y-6">
+            <div
+                class="surface-card animate-fade-up stagger-1 flex flex-col space-y-6 p-6"
+            >
                 <Heading
                     variant="small"
                     title="Profile information"
@@ -134,7 +136,9 @@ const handleLogout = () => {
 
             <DeleteUser />
 
-            <div class="surface-card p-6 animate-fade-up stagger-3 flex flex-col space-y-6 mt-6">
+            <div
+                class="surface-card animate-fade-up stagger-3 mt-6 flex flex-col space-y-6 p-6"
+            >
                 <Heading
                     variant="small"
                     title="Logout"
@@ -144,7 +148,7 @@ const handleLogout = () => {
                 <div>
                     <button
                         @click="handleLogout"
-                        class="flex items-center justify-center gap-2 rounded-lg border border-destructive/50 bg-destructive/10 px-4 py-2.5 text-sm font-semibold text-destructive transition-colors duration-200 hover:bg-destructive/20 hover:border-destructive"
+                        class="flex items-center justify-center gap-2 rounded-lg border border-destructive/50 bg-destructive/10 px-4 py-2.5 text-sm font-semibold text-destructive transition-colors duration-200 hover:border-destructive hover:bg-destructive/20"
                     >
                         <LogOut class="h-4 w-4" />
                         Logout

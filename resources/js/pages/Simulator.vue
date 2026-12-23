@@ -17,7 +17,7 @@ import { useChartDefaults } from '@/composables/useChartDefaults';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { insightTabs } from '@/lib/sectionTabs';
 import type { BreadcrumbItem } from '@/types';
-import { formatCurrency } from '@/utils/currency';
+import { currencySymbol, formatCurrency } from '@/utils/currency';
 
 ChartJS.register(...registerables);
 
@@ -48,6 +48,7 @@ interface Props {
         month: string;
         has_history: boolean;
     };
+    currency?: { code: string; symbol: string; decimals: number };
     simulation: {
         inputs: SimulationInputs;
         series: SeriesPoint[];
@@ -178,7 +179,7 @@ const chartOptions = computed(() => {
                 backgroundColor: tc.tooltipBg,
                 titleColor: tc.tooltipText,
                 bodyColor: tc.tooltipText,
-                borderColor: isDark.value ? '#2a312d' : '#dfe2dc',
+                borderColor: isDark.value ? '#262626' : '#e5e5e5',
                 borderWidth: 1,
                 cornerRadius: 8,
                 padding: 10,
@@ -187,7 +188,7 @@ const chartOptions = computed(() => {
                         dataset: { label?: string };
                         parsed: { y: number | null };
                     }) =>
-                        `${context.dataset.label}: ₱${Number(context.parsed.y ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+                        `${context.dataset.label}: ${formatCurrency(Number(context.parsed.y ?? 0))}`,
                 },
             },
         },
@@ -196,7 +197,7 @@ const chartOptions = computed(() => {
                 ticks: {
                     color: tc.text,
                     callback: (value: string | number) =>
-                        `₱${Number(value).toLocaleString('en-US', { maximumFractionDigits: 0 })}`,
+                        `${currencySymbol()}${Number(value).toLocaleString('en-US', { maximumFractionDigits: 0 })}`,
                 },
                 grid: { color: tc.grid, drawBorder: false },
             },
@@ -290,7 +291,7 @@ const numberFields: {
                     class="shrink-0 rounded-full border border-border/60 bg-card px-3 py-1.5 text-[10px] font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary"
                     @click="applyPreset({ monthly_savings: 3000 })"
                 >
-                    Save ₱3,000 / month
+                    Save {{ formatCurrency(3000) }} / month
                 </button>
                 <button
                     type="button"
@@ -311,14 +312,14 @@ const numberFields: {
                     class="shrink-0 rounded-full border border-border/60 bg-card px-3 py-1.5 text-[10px] font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary"
                     @click="applyPreset({ one_time_purchase: 45000 })"
                 >
-                    Buy ₱45,000 laptop
+                    Buy {{ formatCurrency(45000) }} laptop
                 </button>
                 <button
                     type="button"
                     class="shrink-0 rounded-full border border-border/60 bg-card px-3 py-1.5 text-[10px] font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary"
                     @click="applyPreset({ extra_debt_payment: 2000 })"
                 >
-                    Extra ₱2,000 to debt
+                    Extra {{ formatCurrency(2000) }} to debt
                 </button>
             </div>
 
@@ -547,7 +548,7 @@ const numberFields: {
                                 v-if="summary.negative_months > 0"
                                 class="mt-0.5 text-[9px] font-semibold text-fin-loss"
                             >
-                                Below ₱0 in
+                                Below {{ formatCurrency(0) }} in
                                 {{ summary.negative_months }} month{{
                                     summary.negative_months === 1 ? '' : 's'
                                 }}
@@ -556,7 +557,7 @@ const numberFields: {
                                 v-else
                                 class="mt-0.5 text-[9px] text-muted-foreground"
                             >
-                                Stays at or above ₱0
+                                Stays at or above {{ formatCurrency(0) }}
                             </p>
                         </div>
                     </div>
@@ -568,7 +569,8 @@ const numberFields: {
                     >
                         <AlertTriangle class="mt-0.5 h-4 w-4 shrink-0" />
                         <span
-                            >This scenario drops below ₱0 in
+                            >This scenario drops below
+                            {{ formatCurrency(0) }} in
                             {{ summary.negative_months }} month{{
                                 summary.negative_months === 1 ? '' : 's'
                             }}. Consider lowering the purchase or raising

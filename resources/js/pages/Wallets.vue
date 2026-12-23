@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, useForm, router } from '@inertiajs/vue3';
+import { Head, Link, useForm, router } from '@inertiajs/vue3';
 import { useStorage } from '@vueuse/core';
 import {
     CreditCard,
@@ -45,6 +45,8 @@ interface AccountItem {
     last4: string | null;
     holder_name: string | null;
     balance: number;
+    balance_base?: number | null;
+    converted?: boolean;
     month_income: number;
     month_expense: number;
 }
@@ -52,6 +54,10 @@ interface AccountItem {
 interface Props {
     accounts: AccountItem[];
     totalBalance: number;
+    baseCurrency: string;
+    hasUnconverted: boolean;
+    unconvertedAccounts: { id: number; name: string; currency: string }[];
+    missingRates: string[];
 }
 
 defineProps<Props>();
@@ -165,6 +171,7 @@ const addAccount = (data: any) => {
     accountForm.color = data.color;
     accountForm.initial_balance = data.initial_balance;
     accountForm.credit_limit = data.credit_limit;
+    accountForm.currency = data.currency;
     accountForm.last4 = data.last4;
     accountForm.holder_name = data.holder_name;
 
@@ -203,6 +210,7 @@ const updateAccount = (data: any) => {
     editForm.color = data.color;
     editForm.initial_balance = data.initial_balance;
     editForm.credit_limit = data.credit_limit;
+    editForm.currency = data.currency;
     editForm.last4 = data.last4;
     editForm.holder_name = data.holder_name;
 
@@ -268,7 +276,7 @@ const addIncome = (data: any) => {
             addToast({
                 type: 'success',
                 title: 'Income Added',
-                message: `₱${Number(data.amount).toLocaleString()} recorded`,
+                message: `${formatCurrency(Number(data.amount))} recorded`,
             });
         },
     });
@@ -288,7 +296,7 @@ const addExpense = (data: any) => {
             addToast({
                 type: 'success',
                 title: 'Expense Added',
-                message: `₱${Number(data.amount).toLocaleString()} · ${data.category || 'Uncategorized'}`,
+                message: `${formatCurrency(Number(data.amount))} · ${data.category || 'Uncategorized'}`,
             });
         },
     });
@@ -392,6 +400,33 @@ onMounted(() => {
                     </div>
                 </div>
 
+                <!-- Missing exchange rate notice -->
+                <div
+                    v-if="hasUnconverted && missingRates.length"
+                    class="flex items-start justify-between gap-2 rounded-2xl border border-fin-loss/25 bg-fin-loss/[0.04] p-3 text-[11px] leading-relaxed text-foreground"
+                    role="status"
+                >
+                    <div class="flex items-start gap-2">
+                        <span class="font-bold text-fin-loss">!</span>
+                        <span>
+                            Total balance in {{ baseCurrency }} excludes
+                            {{
+                                unconvertedAccounts
+                                    .map((a) => a.name)
+                                    .join(', ') || missingRates.join(', ')
+                            }}
+                            because no exchange rate is set for
+                            {{ missingRates.join(', ') }}. Wallet balances still
+                            show in their own currency.
+                        </span>
+                    </div>
+                    <Link
+                        href="/settings/currency"
+                        class="shrink-0 font-bold text-primary hover:underline"
+                        >Set rates</Link
+                    >
+                </div>
+
                 <!-- Wallet Cards Grid -->
                 <div
                     v-if="accounts.length"
@@ -470,7 +505,19 @@ onMounted(() => {
                             <p
                                 class="font-mono text-base leading-none font-semibold sm:text-3xl"
                             >
-                                {{ formatCurrency(account.balance) }}
+                                {{
+                                    formatCurrency(
+                                        account.balance,
+                                        account.currency,
+                                    )
+                                }}
+                            </p>
+                            <p
+                                v-if="account.converted === false"
+                                class="mt-1.5 inline-flex rounded-full bg-white/20 px-2 py-0.5 text-[8px] font-bold"
+                            >
+                                Not included in {{ baseCurrency }} total — add
+                                rate
                             </p>
 
                             <!-- Type badge (below balance) -->
@@ -504,7 +551,10 @@ onMounted(() => {
                                     <span>Credit Usage</span>
                                     <span
                                         >{{
-                                            formatCurrency(account.credit_limit)
+                                            formatCurrency(
+                                                account.credit_limit,
+                                                account.currency,
+                                            )
                                         }}
                                         limit</span
                                     >
@@ -541,7 +591,10 @@ onMounted(() => {
                                             class="h-2 w-2 sm:h-2.5 sm:w-2.5"
                                         />
                                         {{
-                                            formatCurrency(account.month_income)
+                                            formatCurrency(
+                                                account.month_income,
+                                                account.currency,
+                                            )
                                         }}
                                     </span>
                                     <span
@@ -553,6 +606,7 @@ onMounted(() => {
                                         {{
                                             formatCurrency(
                                                 account.month_expense,
+                                                account.currency,
                                             )
                                         }}
                                     </span>
