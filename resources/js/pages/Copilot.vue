@@ -19,6 +19,17 @@ import { useConfirm } from '@/composables/useConfirm';
 import { useHaptic } from '@/composables/useHaptic';
 import { useToast } from '@/composables/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
+import {
+    analytics,
+    assets,
+    bills,
+    dashboard,
+    forecast,
+    incomes,
+    payday,
+    simulator,
+    wallets,
+} from '@/routes';
 import type { BreadcrumbItem } from '@/types';
 import { formatCurrency } from '@/utils/currency';
 
@@ -266,6 +277,105 @@ const shouldShowDay = (index: number) => {
         new Date(current.created_at).toDateString()
     );
 };
+
+// ---------------------------------------------------------------------------
+// Follow-up suggestions after the latest answer
+// ---------------------------------------------------------------------------
+interface FollowUp {
+    label: string;
+    question?: string;
+    href?: string;
+}
+
+const followUps = (message: ChatMessage): FollowUp[] => {
+    switch (message.metadata?.intent) {
+        case 'spending':
+            return [
+                {
+                    label: 'What should I reduce?',
+                    question: 'What expenses should I reduce?',
+                },
+                { label: 'Open Analytics', href: analytics().url },
+            ];
+        case 'savings':
+            return [
+                {
+                    label: 'How can I save more?',
+                    question: 'How can I save more this month?',
+                },
+                { label: 'Open Wallets', href: wallets().url },
+            ];
+        case 'forecast':
+            return [
+                {
+                    label: 'When is payday?',
+                    question: 'When is my next payday?',
+                },
+                { label: 'Open Forecast', href: forecast().url },
+            ];
+        case 'recurring':
+            return [
+                {
+                    label: 'What bills are due?',
+                    question: 'What bills are due this month?',
+                },
+                { label: 'Open Bills', href: bills().url },
+            ];
+        case 'payday':
+            return [
+                {
+                    label: 'What is safe to spend?',
+                    question:
+                        'How much can I safely spend until my next payday?',
+                },
+                { label: 'Open Payday', href: payday().url },
+            ];
+        case 'debts':
+            return [
+                {
+                    label: 'Snowball or avalanche?',
+                    question: 'Should I pay debts with snowball or avalanche?',
+                },
+                { label: 'Open Assets', href: assets().url },
+            ];
+        case 'income':
+            return [
+                {
+                    label: 'What are my bills?',
+                    question: 'How much are my bills this month?',
+                },
+                { label: 'Open Incomes', href: incomes().url },
+            ];
+        case 'affordability':
+            return [
+                { label: 'Pull up my wallets', href: wallets().url },
+                {
+                    label: 'What is safe to spend?',
+                    question:
+                        'How much can I safely spend until my next payday?',
+                },
+            ];
+        case 'simulation':
+            return [{ label: 'Try the simulator', href: simulator().url }];
+        case 'budget':
+        case 'comparison':
+            return [{ label: 'Open Analytics', href: analytics().url }];
+        default:
+            return [
+                {
+                    label: 'Where does my money go?',
+                    question: 'Where does most of my money go?',
+                },
+                { label: 'Open Dashboard', href: dashboard().url },
+            ];
+    }
+};
+
+const showFollowUps = (message: ChatMessage, index: number) =>
+    message.role === 'assistant' &&
+    index === renderedMessages.value.length - 1 &&
+    !isTyping(message) &&
+    !processing.value;
 
 // ---------------------------------------------------------------------------
 // Conversations sidebar
@@ -889,32 +999,41 @@ const openConversation = (id: number) => {
                                                 </div>
 
                                                 <!-- Assumptions -->
-                                                <div
+                                                <details
                                                     v-if="
                                                         message.metadata
                                                             ?.assumptions
                                                             ?.length
                                                     "
-                                                    class="mt-2 space-y-1"
+                                                    class="mt-2 rounded-xl border border-border/40 bg-card px-2.5 py-2"
                                                 >
-                                                    <p
-                                                        class="text-[8px] font-bold text-muted-foreground"
+                                                    <summary
+                                                        class="cursor-pointer text-[9px] font-bold text-muted-foreground"
                                                     >
                                                         Assumptions
-                                                    </p>
-                                                    <p
-                                                        v-for="assumption in message
-                                                            .metadata
-                                                            .assumptions"
-                                                        :key="assumption"
-                                                        class="flex items-start gap-1.5 text-[10px] leading-snug text-muted-foreground"
+                                                        {{
+                                                            message.metadata
+                                                                .assumptions
+                                                                .length
+                                                        }}
+                                                    </summary>
+                                                    <div
+                                                        class="mt-1.5 space-y-1"
                                                     >
-                                                        <span
-                                                            class="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-muted-foreground"
-                                                        ></span>
-                                                        {{ assumption }}
-                                                    </p>
-                                                </div>
+                                                        <p
+                                                            v-for="assumption in message
+                                                                .metadata
+                                                                .assumptions"
+                                                            :key="assumption"
+                                                            class="flex items-start gap-1.5 text-[10px] leading-snug text-muted-foreground"
+                                                        >
+                                                            <span
+                                                                class="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-muted-foreground"
+                                                            ></span>
+                                                            {{ assumption }}
+                                                        </p>
+                                                    </div>
+                                                </details>
 
                                                 <!-- Supporting records -->
                                                 <details
@@ -986,6 +1105,36 @@ const openConversation = (id: number) => {
                                                 @click="copyMessage(message)"
                                             >
                                                 <Copy class="h-3 w-3" />
+                                            </button>
+                                        </div>
+
+                                        <!-- Contextual follow-ups -->
+                                        <div
+                                            v-if="showFollowUps(message, index)"
+                                            class="mt-2 flex flex-wrap gap-1.5"
+                                        >
+                                            <button
+                                                v-for="item in followUps(
+                                                    message,
+                                                )"
+                                                :key="item.label"
+                                                type="button"
+                                                class="inline-flex items-center gap-1 rounded-full border border-border/60 bg-card px-2.5 py-1 text-[10px] font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary active:scale-[0.98]"
+                                                @click="
+                                                    item.question
+                                                        ? send(item.question)
+                                                        : item.href &&
+                                                          router.visit(
+                                                              item.href,
+                                                          )
+                                                "
+                                            >
+                                                {{ item.label }}
+                                                <span
+                                                    v-if="item.href"
+                                                    class="text-muted-foreground"
+                                                    >↗</span
+                                                >
                                             </button>
                                         </div>
                                     </div>
