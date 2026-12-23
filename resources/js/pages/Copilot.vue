@@ -277,9 +277,9 @@ const openConversation = (id: number) => {
         <div
             class="copilot-page flex shrink-0 flex-col gap-3 overflow-hidden p-3 pb-28 sm:gap-4 sm:p-4 sm:pb-28 md:gap-5 md:p-6 lg:gap-6 lg:p-8"
         >
-            <!-- Hero -->
+            <!-- Hero (hidden on phones so the chatbox keeps most of the screen) -->
             <div
-                class="animate-fade-up stagger-1 relative shrink-0 overflow-hidden rounded-3xl border border-border/50 bg-card p-3 sm:p-5"
+                class="animate-fade-up stagger-1 relative hidden shrink-0 overflow-hidden rounded-3xl border border-border/50 bg-card p-3 sm:block sm:p-5"
             >
                 <div
                     class="relative flex flex-col justify-between gap-2 sm:flex-row sm:items-center sm:gap-4"
@@ -451,6 +451,14 @@ const openConversation = (id: number) => {
                                 </p>
                             </div>
                         </div>
+                        <button
+                            type="button"
+                            class="flex h-9 w-9 items-center justify-center rounded-xl border border-border/60 text-muted-foreground transition-colors hover:text-primary active:scale-95 sm:hidden"
+                            aria-label="New chat"
+                            @click="newChat"
+                        >
+                            <MessageSquarePlus class="h-4 w-4" />
+                        </button>
                     </div>
 
                     <div
