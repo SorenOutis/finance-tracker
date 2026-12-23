@@ -93,6 +93,15 @@ const messagesContainer = ref<HTMLElement | null>(null);
 const composerInput = ref<HTMLTextAreaElement | null>(null);
 const messages = computed(() => props.activeConversation?.messages ?? []);
 
+// Show the user's message immediately while the reply is generated, so
+// sending feels instant instead of waiting for the server round-trip.
+const optimisticMessage = ref<ChatMessage | null>(null);
+const renderedMessages = computed(() =>
+    optimisticMessage.value
+        ? [...messages.value, optimisticMessage.value]
+        : messages.value,
+);
+
 // ---------------------------------------------------------------------------
 // Scrolling: keep the chat pinned to the latest message unless the user
 // scrolled up; offer a jump-to-latest affordance instead of yanking them down.
@@ -131,7 +140,7 @@ watch(
 );
 
 watch(
-    () => props.activeConversation?.messages.length,
+    () => renderedMessages.value.length,
     () => {
         if (isPinnedToBottom.value) {
             nextTick(() => scrollMessagesToBottom());
@@ -190,6 +199,8 @@ watch(
             .map((message) => message.id)
             .join(','),
     () => {
+        // Real data arrived - drop the optimistic bubble.
+        optimisticMessage.value = null;
         if (!pendingTyping.value) return;
         pendingTyping.value = false;
         const last = props.activeConversation?.messages.at(-1);
@@ -245,10 +256,10 @@ const dayLabel = (message: ChatMessage) => {
 };
 
 const shouldShowDay = (index: number) => {
-    const current = messages.value[index];
+    const current = renderedMessages.value[index];
     if (!current?.created_at) return false;
     if (index === 0) return true;
-    const previous = messages.value[index - 1];
+    const previous = renderedMessages.value[index - 1];
     if (!previous?.created_at) return true;
     return (
         new Date(previous.created_at).toDateString() !==
@@ -314,6 +325,12 @@ const send = (text?: string) => {
     stopTyping();
     pendingTyping.value = true;
     isPinnedToBottom.value = true;
+    optimisticMessage.value = {
+        id: -Date.now(),
+        role: 'user',
+        content: message,
+        created_at: new Date().toISOString(),
+    };
 
     router.post(
         '/copilot/messages',
@@ -338,6 +355,7 @@ const send = (text?: string) => {
             },
             onError: () => {
                 pendingTyping.value = false;
+                optimisticMessage.value = null;
             },
         },
     );
@@ -642,8 +660,8 @@ const openConversation = (id: number) => {
                                     class="text-[9px] font-medium text-muted-foreground"
                                 >
                                     {{
-                                        messages.length
-                                            ? `${messages.length} messages`
+                                        renderedMessages.length
+                                            ? `${renderedMessages.length} messages`
                                             : 'Ask anything about your money'
                                     }}
                                 </p>
@@ -670,7 +688,7 @@ const openConversation = (id: number) => {
                         >
                             <!-- Empty state -->
                             <div
-                                v-if="!messages.length && !processing"
+                                v-if="!renderedMessages.length && !processing"
                                 class="flex h-full flex-col items-center justify-center px-4 text-center"
                             >
                                 <span
@@ -714,7 +732,7 @@ const openConversation = (id: number) => {
                             </div>
 
                             <template
-                                v-for="(message, index) in messages"
+                                v-for="(message, index) in renderedMessages"
                                 :key="message.id"
                             >
                                 <!-- Day divider -->
