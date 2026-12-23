@@ -14,6 +14,12 @@ import {
     WifiOff,
 } from 'lucide-vue-next';
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import { useToast } from '@/composables/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
@@ -243,9 +249,21 @@ const newChat = () => {
     router.get('/copilot', {}, { preserveState: true, preserveScroll: false });
 };
 
-const deleteConversation = (id: number) => {
-    if (!confirm('Delete this conversation?')) return;
-    router.delete(`/copilot/conversations/${id}`, {
+const conversationToDelete = ref<ConversationSummary | null>(null);
+
+const deleteConversation = (conversation: ConversationSummary) => {
+    conversationToDelete.value = conversation;
+};
+
+const onDeleteDialogOpenChange = (open: boolean) => {
+    if (!open) conversationToDelete.value = null;
+};
+
+const confirmDelete = () => {
+    const target = conversationToDelete.value;
+    if (!target) return;
+    conversationToDelete.value = null;
+    router.delete(`/copilot/conversations/${target.id}`, {
         preserveState: true,
         preserveScroll: true,
     });
@@ -373,7 +391,7 @@ const openConversation = (id: number) => {
                                 type="button"
                                 class="mr-1 rounded-lg p-1.5 text-muted-foreground opacity-100 transition-colors hover:bg-destructive/10 hover:text-destructive lg:opacity-0 lg:group-hover:opacity-100"
                                 :aria-label="`Delete ${conversation.title}`"
-                                @click="deleteConversation(conversation.id)"
+                                @click="deleteConversation(conversation)"
                             >
                                 <Trash2 class="h-3 w-3" />
                             </button>
@@ -814,6 +832,49 @@ const openConversation = (id: number) => {
                 >
             </div>
         </div>
+
+        <!-- Delete conversation confirmation (Apple HIG-style alert) -->
+        <Dialog
+            v-if="conversationToDelete"
+            :open="true"
+            @update:open="onDeleteDialogOpenChange"
+        >
+            <DialogContent
+                :show-close-button="false"
+                class="max-w-[300px] gap-0 overflow-hidden rounded-2xl border-border/60 bg-card p-0 text-center shadow-2xl"
+            >
+                <div class="px-4 pt-4 pb-3.5">
+                    <DialogTitle
+                        class="text-[15px] leading-snug font-semibold text-foreground"
+                    >
+                        Delete conversation?
+                    </DialogTitle>
+                    <DialogDescription
+                        class="mt-1 text-[12px] leading-snug text-muted-foreground"
+                    >
+                        “{{
+                            conversationToDelete?.title || 'New conversation'
+                        }}” will be permanently deleted.
+                    </DialogDescription>
+                </div>
+                <div class="grid grid-cols-2 border-t border-border/60">
+                    <button
+                        type="button"
+                        class="border-r border-border/60 py-2.5 text-[13px] font-medium text-foreground transition-colors hover:bg-muted/60 active:bg-muted"
+                        @click="conversationToDelete = null"
+                    >
+                        Cancel
+                    </button>
+                    <button
+                        type="button"
+                        class="py-2.5 text-[13px] font-semibold text-destructive transition-colors hover:bg-destructive/10 active:bg-destructive/15"
+                        @click="confirmDelete"
+                    >
+                        Delete
+                    </button>
+                </div>
+            </DialogContent>
+        </Dialog>
     </AppLayout>
 </template>
 
