@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\AiSettings\Tables;
 
 use App\Models\AiSetting;
+use App\Rules\PublicHttpsEndpoint;
 use App\Services\Ai\AiConfigService;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
@@ -57,13 +58,21 @@ class AiSettingsTable
                         }
 
                         try {
-                            $response = Http::withToken($settings['key'])
-                                ->timeout(10)
-                                ->get(rtrim($settings['endpoint'], '/').'/models');
+                            $url = rtrim((string) $settings['endpoint'], '/').'/models';
+                            $requestOptions = PublicHttpsEndpoint::requestOptions($url);
 
-                            $response->successful()
-                                ? Notification::make()->title('Connection OK')->success()->send()
-                                : Notification::make()->title('Provider responded with HTTP '.$response->status())->danger()->send();
+                            $response = Http::withToken($settings['key'])
+                                ->acceptJson()
+                                ->timeout(10)
+                                ->withoutRedirecting()
+                                ->withOptions($requestOptions)
+                                ->get($url);
+
+                            $response->status() >= 300 && $response->status() < 400
+                                ? Notification::make()->title('Provider returned an unexpected redirect')->danger()->send()
+                                : ($response->successful()
+                                    ? Notification::make()->title('Connection OK')->success()->send()
+                                    : Notification::make()->title('Provider responded with HTTP '.$response->status())->danger()->send());
                         } catch (\Throwable) {
                             Notification::make()->title('Could not reach the provider')->danger()->send();
                         }

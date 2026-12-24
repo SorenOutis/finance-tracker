@@ -50,6 +50,11 @@ const frequencies = [
 
 const presetColors = ['#3c4d3d', '#b93a36', '#6d7767'];
 
+const todayInputValue = () => {
+    const today = new Date();
+    return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+};
+
 const expenseCategories = [
     'Subscription',
     'Rent',
@@ -93,7 +98,7 @@ const form = ref<RecurringData>({
     category: '',
     description: '',
     frequency: 'monthly',
-    next_due_date: new Date().toISOString().split('T')[0],
+    next_due_date: todayInputValue(),
     is_active: true,
     color: props.fixedType === 'income' ? '#3c4d3d' : '#b93a36',
 });
@@ -188,8 +193,7 @@ watch(
                 description: props.initialData.description ?? '',
                 frequency: props.initialData.frequency ?? 'monthly',
                 next_due_date:
-                    props.initialData.next_due_date ??
-                    new Date().toISOString().split('T')[0],
+                    props.initialData.next_due_date ?? todayInputValue(),
                 is_active: props.initialData.is_active ?? true,
                 color:
                     props.initialData.color ??
@@ -204,7 +208,7 @@ watch(
                 category: '',
                 description: '',
                 frequency: 'monthly',
-                next_due_date: new Date().toISOString().split('T')[0],
+                next_due_date: todayInputValue(),
                 is_active: true,
                 color: props.fixedType === 'income' ? '#3c4d3d' : '#b93a36',
             };

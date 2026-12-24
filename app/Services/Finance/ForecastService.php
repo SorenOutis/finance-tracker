@@ -256,6 +256,13 @@ class ForecastService
     /**
      * Sum recorded expenses in the trailing 30 days that match an active recurring bill.
      *
+     * Expenses posted by this app carry recurring_transaction_id and are matched by
+     * that reliable source link. Legacy/unlinked expenses use a conservative fallback:
+     * the converted amount must match; the category must match when the bill has one;
+     * a bill without a category requires a name match in the description; and when a
+     * description is present it must contain the bill name. Ambiguous unlinked rows are
+     * left in variable spending instead of being offset.
+     *
      * @param  Collection<int, RecurringTransaction>  $activeRecurring
      * @param  array<int, string>  $accountCurrencyMap
      */
@@ -264,7 +271,7 @@ class ForecastService
         $recurringExpenses = $activeRecurring
             ->where('type', 'expense')
             ->filter(fn (RecurringTransaction $item): bool => Money::toCents($item->amount) > 0)
-            ->values();
+            ->keyBy('id');
 
         if ($recurringExpenses->isEmpty()) {
             return 0;
@@ -273,7 +280,7 @@ class ForecastService
         $trailingStart = $asOf->copy()->subDays(29);
         $recordedExpenses = Expense::where('user_id', $user->id)
             ->whereBetween('date', [$trailingStart->copy()->startOfDay(), $asOf->copy()->endOfDay()])
-            ->get(['id', 'amount', 'category', 'account_id', 'currency']);
+            ->get(['id', 'amount', 'category', 'description', 'account_id', 'currency', 'recurring_transaction_id']);
 
         $matchedCents = 0;
         foreach ($recordedExpenses as $expense) {
@@ -286,7 +293,18 @@ class ForecastService
                 continue;
             }
 
+            if ($expense->recurring_transaction_id !== null) {
+                if ($recurringExpenses->has((int) $expense->recurring_transaction_id)) {
+                    $matchedCents += $expenseCents;
+                }
+
+                continue;
+            }
+
             $expenseCategory = strtolower(trim((string) ($expense->category ?? '')));
+            $expenseDescription = $this->normaliseRecurringName((string) ($expense->description ?? ''));
+            $candidates = [];
+
             foreach ($recurringExpenses as $item) {
                 $itemCurrency = $accountCurrencyMap[$item->account_id] ?? $base;
                 $itemCents = $this->currency->convertCents($user, Money::toCents($item->amount), $itemCurrency, $base);
@@ -299,13 +317,48 @@ class ForecastService
                     continue;
                 }
 
-                $matchedCents += $expenseCents;
+                $itemName = $this->normaliseRecurringName((string) ($item->name ?? ''));
+                $nameMatches = $itemName !== ''
+                    && $expenseDescription !== ''
+                    && str_contains(' '.$expenseDescription.' ', ' '.$itemName.' ');
 
-                break;
+                if ($expenseDescription !== '') {
+                    if (! $nameMatches) {
+                        continue;
+                    }
+                    $candidates[] = ['name_length' => strlen($itemName)];
+                } elseif ($itemCategory !== '') {
+                    $candidates[] = ['name_length' => 0];
+                }
+            }
+
+            if ($candidates === []) {
+                continue;
+            }
+
+            $maxLength = max(array_column($candidates, 'name_length'));
+            if ($maxLength === 0) {
+                if (count($candidates) === 1) {
+                    $matchedCents += $expenseCents;
+                }
+
+                continue;
+            }
+
+            $best = array_filter($candidates, fn (array $candidate): bool => $candidate['name_length'] === $maxLength);
+            if (count($best) === 1) {
+                $matchedCents += $expenseCents;
             }
         }
 
         return $matchedCents;
+    }
+
+    private function normaliseRecurringName(string $value): string
+    {
+        $value = strtolower(trim($value));
+
+        return trim((string) preg_replace('/[^a-z0-9]+/', ' ', $value));
     }
 
     /**

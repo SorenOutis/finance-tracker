@@ -34,18 +34,17 @@ class PostRecurringTransactions extends Command
         $posted = 0;
 
         foreach ($dueTransactions as $tx) {
-            $currency = null;
-            if ($tx->account_id) {
-                $currency = Account::where('id', $tx->account_id)->value('currency');
-            }
-            if (! $currency) {
-                $currency = User::where('id', $tx->user_id)->value('base_currency') ?: 'PHP';
-            }
+            $account = $tx->account_id
+                ? Account::where('user_id', $tx->user_id)->where('id', $tx->account_id)->first()
+                : Account::where('user_id', $tx->user_id)->where('is_archived', false)->orderBy('id')->first();
+            $accountId = $account?->id;
+            $currency = $account?->currency ?: User::where('id', $tx->user_id)->value('base_currency') ?: 'PHP';
 
             if ($tx->type === 'income') {
                 Income::create([
                     'user_id' => $tx->user_id,
-                    'account_id' => $tx->account_id,
+                    'account_id' => $accountId,
+                    'recurring_transaction_id' => $tx->id,
                     'amount' => $tx->amount,
                     'currency' => strtoupper($currency),
                     'date' => $today,
@@ -55,7 +54,8 @@ class PostRecurringTransactions extends Command
             } elseif ($tx->type === 'expense') {
                 Expense::create([
                     'user_id' => $tx->user_id,
-                    'account_id' => $tx->account_id,
+                    'account_id' => $accountId,
+                    'recurring_transaction_id' => $tx->id,
                     'amount' => $tx->amount,
                     'currency' => strtoupper($currency),
                     'date' => $today,

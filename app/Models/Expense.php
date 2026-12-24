@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Storage;
 
 class Expense extends Model
 {
-    protected $fillable = ['user_id', 'account_id', 'amount', 'currency', 'date', 'category', 'description', 'receipt_photo_path'];
+    protected $fillable = ['user_id', 'account_id', 'recurring_transaction_id', 'amount', 'currency', 'date', 'category', 'description', 'receipt_photo_path'];
 
     protected $casts = [
         'date' => 'datetime',
@@ -17,6 +17,11 @@ class Expense extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function recurringTransaction()
+    {
+        return $this->belongsTo(RecurringTransaction::class);
     }
 
     /**

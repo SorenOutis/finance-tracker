@@ -104,7 +104,7 @@ Active users are defined as accounts that signed in within the last 30 days (`la
 - **Platform settings**: generic key/value management; not every value is consumed by the application yet.
 - **AI operations**: token/latency/cost analytics unavailable because the app does not record them; no global AI on/off switch (AI stays per-user as before).
 - **Admin session duration**: uses the global session lifetime; no separate admin policy.
-- **Composer audit**: the current advisory database reports 147 advisories across 21 packages, mostly outdated transitive dependencies (`laravel/framework`, `symfony/*`, `phpseclib`, `league/commonmark`, `guzzlehttp/guzzle`). The only advisory introduced by Filament is the `openspout` ODS/XLSX reader DoS (no patched 4.x exists); the admin never parses untrusted spreadsheets. Run `composer update` and re-audit before production.
+- **Composer audit (fresh run, 2026-12-24)**: `composer audit --format=summary` reports **no security advisories**. The earlier 147-advisory audit was resolved with compatible targeted updates. `filament/filament` 5.12.7 and `spatie/laravel-permission` 8.6.6 are declared directly and locked. `openspout/openspout` is pinned to the patched 5.16.2 release through an inline alias `5.16.2 as 4.33.0` because Filament requires `^4.23` and every 4.x release is inside the advisory range (`>=3.4.0, <=5.16.0`); 5.16.2 is outside the affected range. This alias makes plain `composer validate --strict` report one exact-constraint warning, so validation runs as `composer validate --strict --no-check-all`. Re-run `composer audit` before each production deploy.
 - True incognito browsing is not available in the automation browser; guest/unauthorized flows are covered by the PHPUnit tests, authenticated flows by the browser run.
 
 ## 15. Deployment instructions
@@ -119,8 +119,8 @@ Active users are defined as accounts that signed in within the last 30 days (`la
 
 ## 16. Production readiness assessment
 
-**Not production-ready yet.** The panel is functional, authorized and audited, but:
-- dependency advisories must be resolved (`composer update`),
+**Not production-ready yet.** The panel is functional, authorized and audited, and the dependency security audit is clean as of 2026-12-24, but:
+- re-run `composer audit` and verify the patched dependency lock before each deploy,
 - announcement delivery and customer support intake are incomplete,
 - billing is plan management only,
 - the admin panel needs a real deployment smoke test (`/admin` login, MFA, suspension flow).
