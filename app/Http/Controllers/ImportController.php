@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\CsvImportService;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 
@@ -53,7 +54,7 @@ class ImportController extends Controller
 
         $fullPath = Storage::disk('local')->path($storedPath);
 
-        $uploadedFile = new \Illuminate\Http\UploadedFile(
+        $uploadedFile = new UploadedFile(
             $fullPath,
             basename($storedPath),
             mime_content_type($fullPath),

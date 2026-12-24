@@ -955,6 +955,14 @@ const safeToSpendPerDay = computed(
 );
 
 const formatDate = (dateStr: string) => formatDateOnly(dateStr);
+const formatBillCountdown = (daysUntil: number): string => {
+    const days = Math.ceil(daysUntil);
+    if (days === 0) return 'Today';
+    if (days === 1) return 'Tomorrow';
+    if (days < 0) return `${Math.abs(days)}d ago`;
+
+    return `In ${days}d`;
+};
 </script>
 
 <template>
@@ -1118,23 +1126,23 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
                                             class="mt-8 flex items-center justify-between"
                                         >
                                             <span
-                                                class="text-xs font-bold text-muted-foreground"
+                                                class="shrink-0 text-xs font-bold whitespace-nowrap text-muted-foreground"
                                                 >{{ onboardingStep }} of
                                                 {{ totalOnboardingSteps }}</span
                                             >
 
-                                            <div class="flex gap-2">
+                                            <div class="flex shrink-0 gap-2">
                                                 <button
                                                     v-if="onboardingStep > 1"
                                                     @click="prevOnboardingStep"
-                                                    class="rounded-lg border border-border px-4 py-2 text-xs font-bold transition-colors hover:bg-muted"
+                                                    class="rounded-lg border border-border px-4 py-2 text-xs font-bold whitespace-nowrap transition-colors hover:bg-muted"
                                                 >
                                                     ← Previous
                                                 </button>
                                                 <Button
                                                     @click="nextOnboardingStep"
                                                     size="sm"
-                                                    class="rounded-lg border-none bg-primary px-6 py-2 text-xs font-bold text-primary-foreground transition-colors hover:bg-primary/90"
+                                                    class="rounded-lg border-none bg-primary px-6 py-2 text-xs font-bold whitespace-nowrap text-primary-foreground transition-colors hover:bg-primary/90"
                                                 >
                                                     {{
                                                         onboardingStep ===
@@ -2213,13 +2221,9 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
                                         <span
                                             class="px-1.2 py-0.3 rounded-full bg-white/20 text-[7px] font-semibold sm:text-[8px]"
                                             >{{
-                                                bill.days_until === 0
-                                                    ? 'Today'
-                                                    : bill.days_until === 1
-                                                      ? 'Tomorrow'
-                                                      : bill.days_until < 0
-                                                        ? `${Math.abs(bill.days_until)}d ago`
-                                                        : `In ${bill.days_until}d`
+                                                formatBillCountdown(
+                                                    bill.days_until,
+                                                )
                                             }}</span
                                         >
                                     </div>
@@ -2511,11 +2515,11 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
 
                     <!-- Sparkline + Top Expense + Streak -->
                     <div
-                        class="animate-fade-up stagger-5 grid gap-3 sm:gap-4 md:grid-cols-3"
+                        class="animate-fade-up stagger-5 grid w-full min-w-0 gap-3 sm:gap-4 md:grid-cols-3"
                     >
                         <!-- Daily Spending Sparkline -->
                         <div
-                            class="surface-card rounded-2xl p-3.5 sm:rounded-[20px] sm:p-4 md:col-span-2"
+                            class="surface-card w-full min-w-0 overflow-hidden rounded-2xl p-3.5 sm:rounded-[20px] sm:p-4 md:col-span-2"
                         >
                             <h2
                                 class="font-display text-xs font-bold text-foreground sm:text-sm"
@@ -2529,7 +2533,7 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
                             </p>
                             <div
                                 v-if="dailySpending?.some((d) => d.amount > 0)"
-                                class="relative h-30 sm:h-35"
+                                class="relative h-30 w-full min-w-0 sm:h-35"
                             >
                                 <LineChart
                                     :key="JSON.stringify(sparklineData)"
@@ -2557,7 +2561,7 @@ const formatDate = (dateStr: string) => formatDateOnly(dateStr);
 
                         <!-- Top Expense + Streak -->
                         <div
-                            class="grid grid-cols-2 gap-3 md:block md:space-y-3"
+                            class="grid min-w-0 grid-cols-2 gap-3 md:block md:space-y-3"
                         >
                             <!-- Top Expense Spotlight -->
                             <div

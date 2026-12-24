@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\Auditable;
+use Database\Factories\UserFactory;
 use Filament\Auth\MultiFactor\App\Concerns\InteractsWithAppAuthentication;
 use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthentication;
 use Filament\Models\Contracts\FilamentUser;
@@ -10,6 +11,7 @@ use Filament\Panel;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
@@ -17,7 +19,7 @@ use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable implements FilamentUser, HasAppAuthentication, MustVerifyEmail
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
+    /** @use HasFactory<UserFactory> */
     use Auditable, HasFactory, HasRoles, InteractsWithAppAuthentication, Notifiable, TwoFactorAuthenticatable;
 
     /**
@@ -141,8 +143,8 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         return $this->hasMany(ExchangeRate::class);
     }
 
-    /** @return \Illuminate\Database\Eloquent\Relations\HasOne<AiSetting, $this> */
-    public function aiSetting(): \Illuminate\Database\Eloquent\Relations\HasOne
+    /** @return HasOne<AiSetting, $this> */
+    public function aiSetting(): HasOne
     {
         return $this->hasOne(AiSetting::class);
     }

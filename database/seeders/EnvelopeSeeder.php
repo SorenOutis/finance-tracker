@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Envelope;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class EnvelopeSeeder extends Seeder
@@ -63,7 +64,7 @@ class EnvelopeSeeder extends Seeder
      */
     public function run(): void
     {
-        $user = \App\Models\User::first();
+        $user = User::first();
 
         if ($user) {
             $this->runForUser($user->id);

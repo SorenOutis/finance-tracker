@@ -7,6 +7,7 @@ use App\Models\AiConversation;
 use App\Models\AiMessage;
 use App\Models\Budget;
 use App\Models\Expense;
+use App\Models\FinancialGoal;
 use App\Models\Income;
 use App\Models\Liability;
 use App\Models\RecurringTransaction;
@@ -85,12 +86,13 @@ class FinancialIntelligenceTest extends TestCase
 
         $forecast = app(ForecastService::class)->forecast($this->user, 30, Carbon::parse('2026-12-21'));
 
-        // Trailing 30d expenses 600 - recurring monthly 300 = 300 variable / 30 days = 10 per day.
+        // The Internet bill was not recorded, so all trailing 600 stays variable / 30 days = 20 per day.
+        // Fixed expenses add the scheduled 300 bill once.
         $this->assertEquals(1000.0, $forecast['starting_balance']);
         $this->assertEquals(500.0, $forecast['expected_income']);
-        $this->assertEquals(600.0, $forecast['expected_expenses']);
-        $this->assertEquals(900.0, $forecast['projected_balance']);
-        $this->assertEquals(10.0, $forecast['daily_variable_spend']);
+        $this->assertEquals(900.0, $forecast['expected_expenses']);
+        $this->assertEquals(600.0, $forecast['projected_balance']);
+        $this->assertEquals(20.0, $forecast['daily_variable_spend']);
         $this->assertEquals('medium', $forecast['risk']);
         $this->assertCount(31, $forecast['series']);
         $this->assertNotEmpty($forecast['assumptions']);
@@ -521,7 +523,7 @@ class FinancialIntelligenceTest extends TestCase
     public function test_copilot_blocks_access_to_another_users_conversation(): void
     {
         $other = User::factory()->create();
-        $conversation = \App\Models\AiConversation::create(['user_id' => $other->id, 'title' => 'Private']);
+        $conversation = AiConversation::create(['user_id' => $other->id, 'title' => 'Private']);
 
         $this->actingAs($this->user)
             ->post('/copilot/messages', [
@@ -558,7 +560,7 @@ class FinancialIntelligenceTest extends TestCase
 
     public function test_snapshot_savings_goal_projection_is_calculated_from_real_data(): void
     {
-        \App\Models\FinancialGoal::create([
+        FinancialGoal::create([
             'user_id' => $this->user->id,
             'name' => 'Emergency Fund',
             'target_amount' => 12000,

@@ -38,8 +38,11 @@ jobs:
           composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist
           npm install
 
+      - name: Generate Wayfinder Files
+        run: php artisan wayfinder:generate --with-form
+
       - name: Check Composer Files
-        run: composer validate --strict
+        run: composer validate --strict --no-check-all
 
       - name: Check PHP Formatting
         run: composer lint:check

@@ -3,10 +3,12 @@
 namespace App\Services\Finance;
 
 use App\Models\Account;
+use App\Models\Expense;
 use App\Models\PaydaySchedule;
 use App\Models\RecurringTransaction;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Support\Collection;
 
 /**
  * Projects cash flow from verified balances, scheduled recurring items,
@@ -39,15 +41,16 @@ class ForecastService
         $missingCurrencies = [];
 
         $startingCents = (int) $snapshot['balance']['total_cents'];
-        $recurringExpenseMonthlyCents = Money::toCents($snapshot['recurring_expense_monthly']);
         $trailingExpenseCents = Money::toCents($snapshot['stats']['trailing_30d_expense']);
-        $variablePool = max(0, $trailingExpenseCents - $recurringExpenseMonthlyCents);
-        $variableDailyCents = (int) round($variablePool / 30);
 
         $activeRecurring = RecurringTransaction::where('user_id', $user->id)
             ->where('is_active', true)
             ->orderBy('next_due_date')
             ->get();
+
+        $recordedRecurringCents = $this->recordedRecurringExpenseCents($user, $activeRecurring, $asOf, $base, $accountCurrencyMap);
+        $variablePool = max(0, $trailingExpenseCents - $recordedRecurringCents);
+        $variableDailyCents = (int) round($variablePool / 30);
 
         $paydaySchedules = PaydaySchedule::where('user_id', $user->id)
             ->where('is_active', true)
@@ -203,7 +206,7 @@ class ForecastService
             $usesPaydaySchedules
                 ? 'Expected income follows your active payday schedule(s) on their scheduled dates.'
                 : 'Includes active recurring income and bills on their scheduled due dates.',
-            'Fixed expenses are scheduled recurring bills. Non-recurring daily spending is estimated at '.Money::format(Money::fromCents($variableDailyCents), $symbol).' per day from the last 30 days of recorded expenses.',
+            'Fixed expenses are scheduled recurring bills. Non-recurring daily spending is estimated at '.Money::format(Money::fromCents($variableDailyCents), $symbol).' per day from the last 30 days of recorded expenses after removing recorded bills.',
             'One-time transactions you have not recorded yet are not included. Projections are estimates, not guarantees.',
         ];
         if (! $hasSufficientHistory) {
@@ -248,6 +251,61 @@ class ForecastService
             'assumptions' => $assumptions,
             'missing_rates' => array_keys($missingCurrencies),
         ];
+    }
+
+    /**
+     * Sum recorded expenses in the trailing 30 days that match an active recurring bill.
+     *
+     * @param  Collection<int, RecurringTransaction>  $activeRecurring
+     * @param  array<int, string>  $accountCurrencyMap
+     */
+    private function recordedRecurringExpenseCents(User $user, Collection $activeRecurring, Carbon $asOf, string $base, array $accountCurrencyMap): int
+    {
+        $recurringExpenses = $activeRecurring
+            ->where('type', 'expense')
+            ->filter(fn (RecurringTransaction $item): bool => Money::toCents($item->amount) > 0)
+            ->values();
+
+        if ($recurringExpenses->isEmpty()) {
+            return 0;
+        }
+
+        $trailingStart = $asOf->copy()->subDays(29);
+        $recordedExpenses = Expense::where('user_id', $user->id)
+            ->whereBetween('date', [$trailingStart->copy()->startOfDay(), $asOf->copy()->endOfDay()])
+            ->get(['id', 'amount', 'category', 'account_id', 'currency']);
+
+        $matchedCents = 0;
+        foreach ($recordedExpenses as $expense) {
+            $currencyCode = strtoupper(trim((string) ($expense->currency ?: '')));
+            if ($currencyCode === '') {
+                $currencyCode = $accountCurrencyMap[$expense->account_id] ?? $base;
+            }
+            $expenseCents = $this->currency->convertCents($user, Money::toCents($expense->amount), $currencyCode, $base);
+            if ($expenseCents === null) {
+                continue;
+            }
+
+            $expenseCategory = strtolower(trim((string) ($expense->category ?? '')));
+            foreach ($recurringExpenses as $item) {
+                $itemCurrency = $accountCurrencyMap[$item->account_id] ?? $base;
+                $itemCents = $this->currency->convertCents($user, Money::toCents($item->amount), $itemCurrency, $base);
+                if ($itemCents === null || $itemCents !== $expenseCents) {
+                    continue;
+                }
+
+                $itemCategory = strtolower(trim((string) ($item->category ?? '')));
+                if ($itemCategory !== '' && $itemCategory !== $expenseCategory) {
+                    continue;
+                }
+
+                $matchedCents += $expenseCents;
+
+                break;
+            }
+        }
+
+        return $matchedCents;
     }
 
     /**

@@ -3,13 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Account;
+use App\Services\Finance\CurrencyService;
 use Illuminate\Http\Request;
 
 class AccountController extends Controller
 {
     public function store(Request $request)
     {
-        $currencyService = app(\App\Services\Finance\CurrencyService::class);
+        $currencyService = app(CurrencyService::class);
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'type' => 'required|string|in:gcash,maya,paypal,bank,cash,credit_card,crypto,other',
@@ -37,7 +38,7 @@ class AccountController extends Controller
             abort(403);
         }
 
-        $currencyService = app(\App\Services\Finance\CurrencyService::class);
+        $currencyService = app(CurrencyService::class);
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'type' => 'required|string|in:gcash,maya,paypal,bank,cash,credit_card,crypto,other',

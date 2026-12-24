@@ -8,6 +8,7 @@ use App\Models\RecurringTransaction;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class PostRecurringTransactionsTest extends TestCase
@@ -95,12 +96,12 @@ class PostRecurringTransactionsTest extends TestCase
             ->assertSuccessful();
 
         // Check raw DB value (bypasses model casting)
-        $saved = \Illuminate\Support\Facades\DB::table('recurring_transactions')
+        $saved = DB::table('recurring_transactions')
             ->where('id', $tx->id)
             ->value('next_due_date');
         $this->assertEquals(
             $dueDate->copy()->addMonthNoOverflow()->toDateString(),
-            \Carbon\Carbon::parse($saved)->toDateString()
+            Carbon::parse($saved)->toDateString()
         );
     }
 
@@ -123,12 +124,12 @@ class PostRecurringTransactionsTest extends TestCase
             ->assertSuccessful();
 
         // Check raw DB value (bypasses model casting)
-        $saved = \Illuminate\Support\Facades\DB::table('recurring_transactions')
+        $saved = DB::table('recurring_transactions')
             ->where('id', $tx->id)
             ->value('next_due_date');
         $this->assertEquals(
             $dueDate->copy()->addWeek()->toDateString(),
-            \Carbon\Carbon::parse($saved)->toDateString()
+            Carbon::parse($saved)->toDateString()
         );
     }
 
@@ -151,12 +152,12 @@ class PostRecurringTransactionsTest extends TestCase
             ->assertSuccessful();
 
         // Check raw DB value (bypasses model casting)
-        $saved = \Illuminate\Support\Facades\DB::table('recurring_transactions')
+        $saved = DB::table('recurring_transactions')
             ->where('id', $tx->id)
             ->value('next_due_date');
         $this->assertEquals(
             $dueDate->copy()->addYear()->toDateString(),
-            \Carbon\Carbon::parse($saved)->toDateString()
+            Carbon::parse($saved)->toDateString()
         );
     }
 

@@ -11,7 +11,9 @@ use App\Models\RecurringTransaction;
 use App\Models\User;
 use App\Services\Finance\FinancialSnapshotService;
 use App\Services\Finance\ForecastService;
+use App\Services\Finance\Money;
 use App\Services\Finance\PaydayCalendar;
+use App\Services\Finance\PaydayService;
 use App\Services\Finance\RecurringSchedule;
 use App\Services\Finance\SimulationService;
 use Carbon\Carbon;
@@ -149,7 +151,7 @@ class FinanceEdgeCasesTest extends TestCase
 
         $snapshot = $this->snapshot();
 
-        $this->assertSame(12345678999, \App\Services\Finance\Money::toCents($snapshot['month']['actual_expense']));
+        $this->assertSame(12345678999, Money::toCents($snapshot['month']['actual_expense']));
     }
 
     public function test_many_decimal_expenses_sum_exactly(): void
@@ -165,7 +167,7 @@ class FinanceEdgeCasesTest extends TestCase
 
         $snapshot = $this->snapshot();
 
-        $this->assertSame(100, \App\Services\Finance\Money::toCents($snapshot['month']['actual_expense']));
+        $this->assertSame(100, Money::toCents($snapshot['month']['actual_expense']));
     }
 
     // ─── Duplicate scheduled transactions ──────────────────────
@@ -265,7 +267,7 @@ class FinanceEdgeCasesTest extends TestCase
             'is_active' => true,
         ]);
 
-        $payday = app(\App\Services\Finance\PaydayService::class)->build(
+        $payday = app(PaydayService::class)->build(
             $this->user,
             Carbon::parse('2026-12-21'),
         );
@@ -298,7 +300,7 @@ class FinanceEdgeCasesTest extends TestCase
             'is_active' => true,
         ]);
 
-        $payday = app(\App\Services\Finance\PaydayService::class)->build(
+        $payday = app(PaydayService::class)->build(
             $this->user,
             Carbon::parse('2026-12-21'),
         );

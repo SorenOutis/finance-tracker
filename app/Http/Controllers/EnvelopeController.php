@@ -6,6 +6,7 @@ use App\Models\Account;
 use App\Models\Envelope;
 use App\Models\Expense;
 use App\Models\Income;
+use App\Services\Finance\CurrencyService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -118,7 +119,7 @@ class EnvelopeController extends Controller
                     'user_id' => auth()->id(),
                     'account_id' => $fromAccountId,
                     'amount' => $amount,
-                    'currency' => strtoupper($account?->currency ?: app(\App\Services\Finance\CurrencyService::class)->baseCurrency(auth()->user())),
+                    'currency' => strtoupper($account?->currency ?: app(CurrencyService::class)->baseCurrency(auth()->user())),
                     'date' => now()->toDateString(),
                     'category' => 'Savings',
                     'description' => 'Allocated to '.$envelope->name,
@@ -154,7 +155,7 @@ class EnvelopeController extends Controller
                     'user_id' => auth()->id(),
                     'account_id' => $envelope->account_id,
                     'amount' => $amount,
-                    'currency' => strtoupper($account?->currency ?: app(\App\Services\Finance\CurrencyService::class)->baseCurrency(auth()->user())),
+                    'currency' => strtoupper($account?->currency ?: app(CurrencyService::class)->baseCurrency(auth()->user())),
                     'date' => now()->toDateString(),
                     'category' => 'Savings',
                     'description' => 'Withdrawn from '.$envelope->name,

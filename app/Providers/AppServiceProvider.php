@@ -10,6 +10,7 @@ use Illuminate\Auth\Events\Logout;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -28,6 +29,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        $this->hardenProduction();
         $this->configureDefaults();
 
         // Keep a lightweight last-login timestamp for admin analytics.
@@ -59,6 +61,23 @@ class AppServiceProvider extends ServiceProvider
                 'warning',
             );
         });
+    }
+
+    /**
+     * Force safe production defaults regardless of environment file values.
+     */
+    public function hardenProduction(): void
+    {
+        if (! $this->app->isProduction()) {
+            return;
+        }
+
+        config([
+            'app.debug' => false,
+            'session.secure' => true,
+        ]);
+
+        URL::forceScheme('https');
     }
 
     /**

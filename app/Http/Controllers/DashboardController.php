@@ -8,6 +8,7 @@ use App\Models\Expense;
 use App\Models\FinancialGoal;
 use App\Models\Income;
 use App\Models\RecurringTransaction;
+use App\Models\User;
 use App\Services\Ai\AiConfigService;
 use App\Services\Finance\CurrencyService;
 use App\Services\Finance\FinancialIntelligenceEngine;
@@ -28,7 +29,7 @@ class DashboardController extends Controller
 
     public function __invoke(Request $request)
     {
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = $request->user();
         $selectedDate = $request->query('date') ? Carbon::parse($request->query('date')) : LocalClock::now();
         $startOfMonth = $selectedDate->copy()->startOfMonth();

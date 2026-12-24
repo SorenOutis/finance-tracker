@@ -5,6 +5,7 @@ namespace App\Filament\Resources\AdminActivityLogs\Tables;
 use App\Models\AdminActivityLog;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\TextInput;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
@@ -53,7 +54,7 @@ class AdminActivityLogsTable
                     ->options(array_combine(AdminActivityLog::SEVERITIES, array_map('ucfirst', AdminActivityLog::SEVERITIES))),
                 Filter::make('action')
                     ->schema([
-                        \Filament\Forms\Components\TextInput::make('action')->label('Action contains'),
+                        TextInput::make('action')->label('Action contains'),
                     ])
                     ->query(fn (Builder $query, array $data): Builder => $query
                         ->when($data['action'] ?? null, fn (Builder $q, $action) => $q->where('action', 'like', '%'.$action.'%'))),

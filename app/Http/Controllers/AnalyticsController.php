@@ -31,17 +31,17 @@ class AnalyticsController extends Controller
             $monthEnd = $currentYear->clone()->month($month)->endOfMonth();
 
             $monthIncome = $incomes->filter(function ($income) use ($monthStart, $monthEnd) {
-                $date = $income->date instanceof \Carbon\Carbon
+                $date = $income->date instanceof Carbon
                     ? $income->date
-                    : \Carbon\Carbon::parse($income->date);
+                    : Carbon::parse($income->date);
 
                 return $date >= $monthStart && $date <= $monthEnd;
             })->sum('amount');
 
             $monthExpenses = $expenses->filter(function ($expense) use ($monthStart, $monthEnd) {
-                $date = $expense->date instanceof \Carbon\Carbon
+                $date = $expense->date instanceof Carbon
                     ? $expense->date
-                    : \Carbon\Carbon::parse($expense->date);
+                    : Carbon::parse($expense->date);
 
                 return $date >= $monthStart && $date <= $monthEnd;
             })->sum('amount');

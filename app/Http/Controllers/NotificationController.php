@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Budget;
+use App\Models\Expense;
 use App\Models\FinancialGoal;
 use App\Models\RecurringTransaction;
 use Carbon\Carbon;
@@ -40,7 +41,7 @@ class NotificationController extends Controller
         if ($budget && $budget->monthly_limit > 0) {
             $monthStart = $today->copy()->startOfMonth();
             $monthEnd = $today->copy()->endOfMonth();
-            $spent = \App\Models\Expense::where('user_id', $user->id)
+            $spent = Expense::where('user_id', $user->id)
                 ->whereBetween('date', [$monthStart, $monthEnd])
                 ->sum('amount');
 
