@@ -109,6 +109,11 @@ export function useDashboardOnboarding(justOnboarded: () => boolean) {
     });
 
     const handleResize = () => updateTooltipPosition();
+    const handleScroll = () => {
+        if (showOnboarding.value) {
+            updateTooltipPosition();
+        }
+    };
     const handleKeydown = (event: KeyboardEvent) => {
         if (event.key === 'Escape' && showOnboarding.value) {
             completeOnboarding();
@@ -117,6 +122,7 @@ export function useDashboardOnboarding(justOnboarded: () => boolean) {
 
     onMounted(() => {
         window.addEventListener('resize', handleResize);
+        window.addEventListener('scroll', handleScroll, { passive: true });
         window.addEventListener('keydown', handleKeydown);
 
         // Freshly onboarded users go straight into the guided tour.
@@ -134,6 +140,7 @@ export function useDashboardOnboarding(justOnboarded: () => boolean) {
 
     onBeforeUnmount(() => {
         window.removeEventListener('resize', handleResize);
+        window.removeEventListener('scroll', handleScroll);
         window.removeEventListener('keydown', handleKeydown);
         clearPendingTimeouts();
     });

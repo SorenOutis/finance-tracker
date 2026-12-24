@@ -78,10 +78,12 @@ const sparkOpts = computed(() => ({
 </script>
 
 <template>
-    <div class="animate-fade-up stagger-5 grid gap-3 sm:gap-4 md:grid-cols-3">
+    <div
+        class="animate-fade-up stagger-5 grid min-w-0 gap-3 sm:gap-4 md:grid-cols-3"
+    >
         <!-- Daily Spending Sparkline -->
         <div
-            class="surface-card rounded-2xl p-3.5 sm:rounded-[20px] sm:p-4 md:col-span-2"
+            class="surface-card min-w-0 overflow-hidden rounded-2xl p-3.5 sm:rounded-[20px] sm:p-4 md:col-span-2"
         >
             <h2
                 class="font-display text-xs font-bold text-foreground sm:text-sm"
@@ -95,7 +97,7 @@ const sparkOpts = computed(() => ({
             </p>
             <div
                 v-if="dailySpending?.some((d) => d.amount > 0)"
-                class="relative h-30 sm:h-35"
+                class="relative h-30 w-full min-w-0 sm:h-35"
             >
                 <LineChart
                     :key="JSON.stringify(sparklineData)"
