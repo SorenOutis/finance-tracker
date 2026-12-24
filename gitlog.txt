@@ -1,0 +1,25 @@
+64e17d0 style: use white type on the landing page in dark mode
+73618ea feat: financial intelligence landing page revamp
+881f9f5 feat: redesign public welcome, pricing and legal pages
+f3762ce fix: render JSON-LD tags with dynamic script components
+398fff7 feat: rework social auth and polish onboarding chat UX
+d9c64eb feat: finish unslop pass, remove remaining motion, spacing and copy signs
+c9286e0 t3 checkpoint ref=refs/t3/orchestration-v2/checkpoints/NzZjMGZkNjQxMDc3YWVmOGQ5NTYzYTA5MzcxNDBiMGQ/ordinal/3
+c5ad961 t3 checkpoint ref=refs/t3/orchestration-v2/checkpoints/NzZjMGZkNjQxMDc3YWVmOGQ5NTYzYTA5MzcxNDBiMGQ/ordinal/2
+a7b2072 feat: apply unslop design pass with two-color palette
+49270f3 fix: audit finance app for auth, security, data and mobile UX
+d7ac74e t3 checkpoint ref=refs/t3/orchestration-v2/checkpoints/NzZjMGZkNjQxMDc3YWVmOGQ5NTYzYTA5MzcxNDBiMGQ/ordinal/1
+71327e3 t3 checkpoint ref=refs/t3/orchestration-v2/checkpoints/NzZjMGZkNjQxMDc3YWVmOGQ5NTYzYTA5MzcxNDBiMGQ/ordinal/0
+3553d55 ss
+26d91de s
+cebe443 refactor: bulk cleanup, add rate limiting and ui improvements
+f860e08 feat: add privacy policy and terms of service pages
+f452785 feat: add footer links and sitemap tests
+a9eb5f7 feat: add sitemap and robots.txt support and SEO enhancements
+5d3660a feat(nav): add pricing links to sidebar and footer
+67f80ae feat(web): add pricing page route and navigation links
+b74f127 feat(composables): add smooth scroll composable
+a6b4cee style: reorganize imports and clean up unused code
+cca3a2d feat: implement a new welcome page featuring dynamic theme toggling and GSAP animations.
+da2dcd3 feat: Add a new welcome page featuring navigation, financial highlights, and a theme toggle.
+1851ed2 FINANCE TRACKER
