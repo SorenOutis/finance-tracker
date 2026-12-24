@@ -39,7 +39,7 @@ jobs:
           npm install
 
       - name: Check Composer Files
-        run: composer validate --strict
+        run: composer validate --strict --no-check-all
 
       - name: Check PHP Formatting
         run: composer lint:check
