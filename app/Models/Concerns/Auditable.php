@@ -7,13 +7,38 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 
 /**
- * Logs create/update/delete events performed by administrators.
+ * Logs create/update/delete events performed by administrators and stamps
+ * actor columns where the model supports them (created_by / updated_by).
  * Customer-initiated changes are not recorded as administrative activity.
  */
 trait Auditable
 {
     public static function bootAuditable(): void
     {
+        static::creating(function (Model $model): void {
+            $actor = Auth::user();
+
+            if (! $actor) {
+                return;
+            }
+
+            if ($model->isFillable('created_by') && $model->getAttribute('created_by') === null) {
+                $model->setAttribute('created_by', $actor->getAuthIdentifier());
+            }
+
+            if ($model->isFillable('updated_by')) {
+                $model->setAttribute('updated_by', $actor->getAuthIdentifier());
+            }
+        });
+
+        static::updating(function (Model $model): void {
+            $actor = Auth::user();
+
+            if ($actor && $model->isFillable('updated_by')) {
+                $model->setAttribute('updated_by', $actor->getAuthIdentifier());
+            }
+        });
+
         $log = function (string $event, Model $model): void {
             $actor = Auth::user();
 
@@ -21,10 +46,16 @@ trait Auditable
                 return;
             }
 
+            if (method_exists($model, 'shouldAuditEvent') && ! $model->shouldAuditEvent($event)) {
+                return;
+            }
+
             $prefix = str(class_basename($model))->snake()->toString();
-            $metadata = $event === 'deleted'
-                ? ['deleted' => true]
-                : ['changes' => array_keys($model->getChanges())];
+            $metadata = match ($event) {
+                'deleted' => ['deleted' => true],
+                'created' => ['changes' => array_keys($model->getAttributes())],
+                default => ['changes' => array_keys($model->getChanges())],
+            };
 
             AuditLogger::log($prefix.'.'.$event, $model, $metadata);
         };

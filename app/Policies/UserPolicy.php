@@ -23,28 +23,42 @@ class UserPolicy
 
     public function update(User $user, User $model): bool
     {
-        return $user->can('users.update');
+        if (! $user->can('users.update')) {
+            return false;
+        }
+
+        return ! $this->isProtectedSuperAdminTarget($user, $model);
     }
 
     public function suspend(User $user, User $model): bool
     {
-        return $user->can('users.suspend')
-            && $user->id !== $model->id
-            && ! ($model->isSuperAdmin() && User::role('super_admin')->count() <= 1);
+        if (! $user->can('users.suspend') || $user->id === $model->id) {
+            return false;
+        }
+
+        if ($this->isProtectedSuperAdminTarget($user, $model)) {
+            return false;
+        }
+
+        return ! ($model->isSuperAdmin() && User::role('super_admin')->count() <= 1);
     }
 
     public function restore(User $user, User $model): bool
     {
-        return $user->can('users.restore');
+        if (! $user->can('users.restore')) {
+            return false;
+        }
+
+        return ! $this->isProtectedSuperAdminTarget($user, $model);
     }
 
     public function delete(User $user, User $model): bool
     {
-        if (! $user->can('users.delete')) {
+        if (! $user->can('users.delete') || $user->id === $model->id) {
             return false;
         }
 
-        if ($user->id === $model->id) {
+        if ($this->isProtectedSuperAdminTarget($user, $model)) {
             return false;
         }
 
@@ -63,5 +77,13 @@ class UserPolicy
         }
 
         return ! ($model->isSuperAdmin() && User::role('super_admin')->count() <= 1);
+    }
+
+    /**
+     * Non-super-admins may never modify an account holding the super_admin role.
+     */
+    private function isProtectedSuperAdminTarget(User $actor, User $target): bool
+    {
+        return $target->isSuperAdmin() && ! $actor->isSuperAdmin();
     }
 }

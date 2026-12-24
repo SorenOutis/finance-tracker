@@ -5,11 +5,13 @@ namespace Tests\Feature;
 use App\Filament\Resources\AdminActivityLogs\AdminActivityLogResource;
 use App\Filament\Resources\AiSettings\AiSettingResource;
 use App\Filament\Resources\FeatureFlags\FeatureFlagResource;
+use App\Filament\Resources\Users\Pages\EditUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Filament\Resources\Users\UserResource;
 use App\Models\AdminActivityLog;
 use App\Models\AiMessage;
 use App\Models\AiSetting;
+use App\Models\Announcement;
 use App\Models\Expense;
 use App\Models\FeatureFlag;
 use App\Models\User;
@@ -220,8 +222,9 @@ class AdminPanelTest extends TestCase
         $flag->update(['enabled' => false]);
         $this->assertDatabaseHas('admin_activity_logs', ['action' => 'feature_flag.updated']);
 
+        $customer = $this->customer();
         AdminActivityLog::query()->delete();
-        $this->actingAs($this->customer());
+        $this->actingAs($customer);
         $flag->update(['enabled' => true]);
         $this->assertDatabaseCount('admin_activity_logs', 0);
     }
@@ -262,6 +265,128 @@ class AdminPanelTest extends TestCase
         $this->assertDatabaseHas('admin_activity_logs', [
             'action' => 'user.suspended',
             'subject_id' => $target->id,
+        ]);
+        // The dedicated suspension event replaces the generic update entry.
+        $this->assertDatabaseMissing('admin_activity_logs', [
+            'action' => 'user.updated',
+            'subject_id' => $target->id,
+        ]);
+    }
+
+    public function test_super_admin_can_create_a_user_from_the_admin_panel(): void
+    {
+        $admin = $this->admin('super_admin');
+        $this->actingAs($admin);
+        $auditorRole = \Spatie\Permission\Models\Role::findByName('auditor', 'web');
+
+        Livewire::test(ListUsers::class)
+            ->callAction('create', data: [
+                'name' => 'New Operator',
+                'email' => 'new-operator@example.com',
+                'password' => 'Strong!Pass#2026',
+                'must_reset_password' => true,
+                'roles' => [$auditorRole->id],
+            ])
+            ->assertHasNoFormErrors();
+
+        $created = User::where('email', 'new-operator@example.com')->firstOrFail();
+        $this->assertTrue($created->hasRole('auditor'));
+        $this->assertTrue($created->must_reset_password);
+        $this->assertNotNull($created->email_verified_at);
+        $this->assertTrue(\Hash::check('Strong!Pass#2026', $created->password));
+
+        $log = AdminActivityLog::where('action', 'user.created')->where('subject_id', $created->id)->first();
+        $this->assertNotNull($log);
+        $this->assertContains('email', $log->metadata['changes']);
+        $this->assertStringNotContainsString('Strong!Pass#2026', json_encode($log->metadata));
+    }
+
+    public function test_admin_user_creation_requires_a_password(): void
+    {
+        $this->actingAs($this->admin('super_admin'));
+
+        Livewire::test(ListUsers::class)
+            ->callAction('create', data: [
+                'name' => 'No Password',
+                'email' => 'no-password@example.com',
+            ])
+            ->assertHasFormErrors(['password' => 'required']);
+
+        $this->assertDatabaseMissing('users', ['email' => 'no-password@example.com']);
+    }
+
+    public function test_role_changes_from_the_user_edit_page_are_audited(): void
+    {
+        $admin = $this->admin('super_admin');
+        $target = $this->customer();
+        $this->actingAs($admin);
+        $auditorRole = \Spatie\Permission\Models\Role::findByName('auditor', 'web');
+
+        Livewire::test(EditUser::class, ['record' => $target->getRouteKey()])
+            ->fillForm(['roles' => [$auditorRole->id]])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertTrue($target->fresh()->hasRole('auditor'));
+        $log = AdminActivityLog::where('action', 'user.roles_updated')->where('subject_id', $target->id)->first();
+        $this->assertNotNull($log);
+        $this->assertSame([], $log->metadata['before']);
+        $this->assertSame(['auditor'], $log->metadata['after']);
+        $this->assertSame('warning', $log->severity);
+    }
+
+    public function test_non_super_admins_cannot_edit_or_moderate_super_admin_accounts(): void
+    {
+        $superAdmin = $this->admin('super_admin');
+        $manager = $this->admin('user_manager');
+        $customer = $this->customer();
+
+        $this->actingAs($manager);
+
+        $this->assertTrue(UserResource::canEdit($customer));
+        $this->assertFalse(UserResource::canEdit($superAdmin));
+        $this->assertFalse($manager->can('suspend', $superAdmin));
+        $this->assertFalse($manager->can('restore', $superAdmin));
+        $this->assertFalse($manager->can('delete', $superAdmin));
+
+        $this->get("/admin/users/{$superAdmin->id}/edit")->assertForbidden();
+
+        $this->actingAs($superAdmin);
+        $this->assertTrue(UserResource::canEdit($manager));
+        $this->assertTrue($superAdmin->can('suspend', $manager));
+    }
+
+    public function test_admin_created_records_stamp_the_acting_administrator(): void
+    {
+        $admin = $this->admin('super_admin');
+        $this->actingAs($admin);
+
+        $flag = FeatureFlag::create(['key' => 'stamped_flag', 'name' => 'Stamped', 'enabled' => true]);
+        $flag->update(['enabled' => false]);
+
+        $announcement = Announcement::create([
+            'title' => 'Stamped announcement',
+            'message' => 'Hello',
+            'type' => 'info',
+            'status' => 'draft',
+            'audience' => 'all',
+        ]);
+
+        $this->assertSame($admin->id, $flag->fresh()->created_by);
+        $this->assertSame($admin->id, $flag->fresh()->updated_by);
+        $this->assertSame($admin->id, $announcement->fresh()->created_by);
+    }
+
+    public function test_session_token_changes_do_not_pollute_the_audit_log(): void
+    {
+        $admin = $this->admin('super_admin');
+        $this->actingAs($admin);
+
+        $admin->forceFill(['remember_token' => 'rotated-token'])->save();
+
+        $this->assertDatabaseMissing('admin_activity_logs', [
+            'action' => 'user.updated',
+            'subject_id' => $admin->id,
         ]);
     }
 

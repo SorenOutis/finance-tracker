@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use Filament\Auth\MultiFactor\App\Concerns\InteractsWithAppAuthentication;
 use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthentication;
 use Filament\Models\Contracts\FilamentUser;
@@ -17,7 +18,7 @@ use Spatie\Permission\Traits\HasRoles;
 class User extends Authenticatable implements FilamentUser, HasAppAuthentication, MustVerifyEmail
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, HasRoles, InteractsWithAppAuthentication, Notifiable, TwoFactorAuthenticatable;
+    use Auditable, HasFactory, HasRoles, InteractsWithAppAuthentication, Notifiable, TwoFactorAuthenticatable;
 
     /**
      * The attributes that are mass assignable.
@@ -99,6 +100,27 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     public function isSuperAdmin(): bool
     {
         return $this->hasRole('super_admin');
+    }
+
+    /**
+     * Suspension and restoration emit dedicated audit events, so skip the
+     * generic update entry when only moderation fields changed.
+     */
+    public function shouldAuditEvent(string $event): bool
+    {
+        if ($event !== 'updated') {
+            return true;
+        }
+
+        $changed = array_keys($this->getChanges());
+
+        return $changed !== [] && array_diff($changed, [
+            'suspended_at',
+            'suspension_reason',
+            'remember_token',
+            'last_login_at',
+            'updated_at',
+        ]) !== [];
     }
 
     /** @return HasMany<SocialAccount, $this> */

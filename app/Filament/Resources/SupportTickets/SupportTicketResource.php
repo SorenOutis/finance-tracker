@@ -59,7 +59,7 @@ class SupportTicketResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+            RelationManagers\NotesRelationManager::class,
         ];
     }
 

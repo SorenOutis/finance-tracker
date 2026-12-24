@@ -89,7 +89,7 @@ class UsersTable
                     ->label('Send password reset')
                     ->icon('heroicon-o-envelope')
                     ->requiresConfirmation()
-                    ->visible(fn (): bool => auth()->user()?->can('users.update') ?? false)
+                    ->visible(fn (User $record): bool => auth()->user()?->can('update', $record) ?? false)
                     ->action(function (User $record): void {
                         $status = Password::broker()->sendResetLink(['email' => $record->email]);
                         AuditLogger::log('user.password_reset_requested', $record, ['status' => $status]);
@@ -102,7 +102,7 @@ class UsersTable
                     ->icon('heroicon-o-arrow-path-rounded-square')
                     ->requiresConfirmation()
                     ->visible(fn (User $record): bool => $record->id !== auth()->id()
-                        && (auth()->user()?->can('users.update') ?? false))
+                        && (auth()->user()?->can('update', $record) ?? false))
                     ->action(function (User $record): void {
                         $count = DB::table('sessions')->where('user_id', $record->id)->delete();
                         AuditLogger::log('user.sessions_revoked', $record, ['sessions' => $count]);
@@ -116,9 +116,10 @@ class UsersTable
                         ->icon('heroicon-o-no-symbol')
                         ->color('danger')
                         ->requiresConfirmation()
+                        ->visible(fn (): bool => auth()->user()?->can('users.suspend') ?? false)
                         ->action(function (Collection $records): void {
+                            $records->each(fn (User $record) => Gate::authorize('suspend', $record));
                             $records->each(function (User $record): void {
-                                Gate::authorize('suspend', $record);
                                 $record->forceFill([
                                     'suspended_at' => now(),
                                     'suspension_reason' => 'Suspended in bulk from the admin panel',
@@ -132,9 +133,10 @@ class UsersTable
                         ->label('Restore selected')
                         ->icon('heroicon-o-arrow-uturn-left')
                         ->requiresConfirmation()
+                        ->visible(fn (): bool => auth()->user()?->can('users.restore') ?? false)
                         ->action(function (Collection $records): void {
+                            $records->each(fn (User $record) => Gate::authorize('restore', $record));
                             $records->each(function (User $record): void {
-                                Gate::authorize('restore', $record);
                                 $record->forceFill([
                                     'suspended_at' => null,
                                     'suspension_reason' => null,
@@ -159,7 +161,8 @@ class UsersTable
                     ->required()
                     ->maxLength(500),
             ])
-            ->visible(fn (User $record): bool => auth()->user()?->can('suspend', $record) ?? false)
+            ->visible(fn (User $record): bool => ! $record->isSuspended()
+                && (auth()->user()?->can('suspend', $record) ?? false))
             ->action(function (User $record, array $data): void {
                 Gate::authorize('suspend', $record);
                 $record->forceFill([

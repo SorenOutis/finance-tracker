@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Announcement extends Model
 {
+    use Auditable;
+
     public const TYPES = ['info', 'maintenance', 'warning', 'update'];
 
     public const STATUSES = ['draft', 'scheduled', 'published', 'expired', 'archived'];

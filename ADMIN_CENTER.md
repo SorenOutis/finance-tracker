@@ -47,7 +47,9 @@ Supporting: `Auditable` trait, `UserPolicy`, `EnsureFeatureEnabled` + `EnsureAcc
 
 ## 6. Filament resources created
 
-Users, AI providers (`ai_settings`, masked keys), Feature Flags, Announcements, Support Tickets, Subscription Plans, User Subscriptions, Audit Log (read-only), Platform Settings. Custom Dashboard page with date filters and four widgets.
+Users, AI providers (`ai_settings`, masked keys), Feature Flags, Announcements, Support Tickets (with internal notes relation manager), Subscription Plans, User Subscriptions, Audit Log (read-only), Platform Settings. Custom Dashboard page with date filters and four widgets.
+
+Administrative user creation requires a password (minimum 12 characters), marks the account email-verified and supports role assignment plus a forced password change on first sign-in. Non-super-admins cannot view, edit or moderate super-admin accounts (including the last remaining super admin). Administrative create/update/delete actions stamp `created_by`/`updated_by` where available and are recorded in the audit log; role changes are audited separately.
 
 ## 7. Roles and permissions implemented
 
@@ -90,14 +92,14 @@ Active users are defined as accounts that signed in within the last 30 days (`la
 
 ## 12-13. Tests executed and results
 
-- `php artisan test` -> **241 passed (1056 assertions)**, including 23 admin tests: guest redirect, non-admin 403, suspended access, RBAC per role, direct URL blocking, role-management restrictions, last-super-admin protection, masked AI secrets, encrypted secrets, no financial data in admin pages, audit creation/redaction, no mutation on unauthorized access, feature-flag enforcement, dashboard metrics with date filters, AI usage aggregation, Livewire table suspend action, provisioning command.
-- `vendor/bin/pint --test` pass; ESLint, Prettier and `vue-tsc` pass; `npm run build` pass.
-- Browser verification: `/admin`, all nine resource pages, profile (MFA section), platform settings; feature flag disabled -> `/copilot` returned 404 -> re-enabled -> page restored; audit log recorded the change; no console errors; no horizontal overflow.
+- `php artisan test` -> **247 passed (1097 assertions)**, including 28 admin tests: guest redirect, non-admin 403, suspended access, RBAC per role, direct URL blocking, role-management restrictions, last-super-admin protection, super-admin target protection, masked AI secrets, encrypted secrets, no financial data in admin pages, audit creation/redaction, actor stamping, role-change auditing, session-token noise suppression, admin user creation (password required, verified, role assigned), support notes, no mutation on unauthorized access, feature-flag enforcement, dashboard metrics with date filters, AI usage aggregation, Livewire table suspend action, provisioning command.
+- `vendor/bin/pint --test` pass; ESLint, Prettier, `vue-tsc` and `npm run build` pass (run `npm run build` once so Wayfinder generates `resources/js/routes` before `vue-tsc`).
+- Browser verification: admin login; dashboard metrics, charts, health and date filters; user search/view/create/edit/suspend/restore (including blocked sign-in while suspended); role assignment; announcements create/edit/status; support ticket create/resolve and internal note; subscription plan and user subscription create; platform setting create; AI settings list, masked edit form and "Test connection" (Connection OK); audit log filters and detail modal; limited-role auditor login with hidden navigation and 403 on forbidden resources; profile 2FA section; feature flag disabled -> `/copilot` returned 404 -> re-enabled -> page restored; no console errors; no horizontal overflow. E2E users/records were removed from the local database afterwards.
 
 ## 14. Remaining limitations
 
 - **Announcements**: admin CRUD + scheduling fields work, but delivery to end users is not implemented (the customer app has no in-app announcement channel yet).
-- **Support**: admin-side ticket management works; customers cannot open tickets from the app yet.
+- **Support**: admin-side ticket management and internal notes work; customers cannot open tickets from the app yet.
 - **Subscriptions**: plan management only - no payment gateway (explicitly no fake billing).
 - **Platform settings**: generic key/value management; not every value is consumed by the application yet.
 - **AI operations**: token/latency/cost analytics unavailable because the app does not record them; no global AI on/off switch (AI stays per-user as before).

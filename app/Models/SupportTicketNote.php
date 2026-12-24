@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class SupportTicketNote extends Model
 {
+    use Auditable;
+
     protected $fillable = [
         'support_ticket_id',
         'author_id',
