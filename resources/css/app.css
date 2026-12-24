@@ -13,6 +13,11 @@
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
 
+    --font-editorial: 'Instrument Serif', ui-serif, Georgia, serif;
+
+    --color-landing-accent: var(--landing-accent);
+    --color-landing-mint: var(--landing-mint);
+
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
     --radius-sm: calc(var(--radius) - 4px);
@@ -135,6 +140,10 @@
     /* Gain/Loss indicators */
     --fin-gain: #18181b;
     --fin-loss: #b93a36;
+
+    /* Marketing accents (Welcome page only) */
+    --landing-accent: #2f6f4f;
+    --landing-mint: #a8d5bd;
 }
 
 .dark {
@@ -169,6 +178,10 @@
     /* Gain/Loss dark mode */
     --fin-gain: #e5dfce;
     --fin-loss: #e26a65;
+
+    /* Marketing accents (Welcome page only) */
+    --landing-accent: #8fd6b0;
+    --landing-mint: #2f6f4f;
 }
 
 @layer base {
