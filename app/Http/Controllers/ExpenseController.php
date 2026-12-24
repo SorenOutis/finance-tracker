@@ -59,10 +59,14 @@ class ExpenseController extends Controller
             'receipt_photo' => 'nullable|image|max:10240',
         ]);
 
+        $accountId = $validated['account_id'] ?? null;
+        $currency = $this->resolveTransactionCurrency($request->user(), $accountId);
+
         $expense = Expense::create([
             'user_id' => $userId,
-            'account_id' => $validated['account_id'] ?? null,
+            'account_id' => $accountId,
             'amount' => $validated['amount'],
+            'currency' => $currency,
             'date' => $validated['date'],
             'category' => $validated['category'] ?? null,
             'description' => $validated['description'] ?? null,
@@ -117,6 +121,19 @@ class ExpenseController extends Controller
     public function index()
     {
         return Expense::where('user_id', auth()->id())->get();
+    }
+
+    private function resolveTransactionCurrency(\App\Models\User $user, ?int $accountId): string
+    {
+        $currencyService = app(\App\Services\Finance\CurrencyService::class);
+        if ($accountId) {
+            $account = Account::where('user_id', $user->id)->find($accountId);
+            if ($account && $account->currency) {
+                return strtoupper($account->currency);
+            }
+        }
+
+        return $currencyService->baseCurrency($user);
     }
 
     public function destroy(Expense $expense)

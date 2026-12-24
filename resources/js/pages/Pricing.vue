@@ -1,42 +1,40 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
-import { usePage } from '@inertiajs/vue3';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
-    ArrowUpRight,
-    Sun,
-    Moon,
     ArrowRight,
+    ArrowUpRight,
     Check,
-    X,
+    Clock,
+    Lock,
     Menu,
-    X as XIcon,
-    Sparkles,
+    Moon,
+    Plus,
     ShieldCheck,
     Smartphone,
-    Zap,
-    Globe,
-    Users,
-    Lock,
-    Clock,
     Star,
-    HelpCircle,
+    Sun,
+    Users,
+    X,
 } from 'lucide-vue-next';
-import { onMounted, onBeforeUnmount, ref, computed } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useAppearance } from '@/composables/useAppearance';
 import { useSmoothScroll } from '@/composables/useSmoothScroll';
-import { login, register, home, dashboard } from '@/routes';
+import { dashboard, home, login, pricing, privacy, terms } from '@/routes';
 import { absoluteUrl } from '@/utils/url';
 
 const { resolvedAppearance, updateAppearance } = useAppearance();
-useSmoothScroll();
+const { lenis } = useSmoothScroll();
+const page = usePage();
 
-// JSON-LD structured data
-const appUrl = computed(() => (usePage().props.appUrl as string) || '');
+const appUrl = computed(() => (page.props.appUrl as string) || '');
 const siteUrl = computed(() => absoluteUrl('/', appUrl.value));
 const pricingUrl = computed(() => absoluteUrl('/pricing', appUrl.value));
+const isAuthenticated = computed(() => !!(page.props.auth as any)?.user);
+const currentYear = new Date().getFullYear();
 
+// JSON-LD structured data
 const ldWebsite = computed(() =>
     JSON.stringify({
         '@context': 'https://schema.org',
@@ -79,11 +77,35 @@ const ldBreadcrumb = computed(() =>
     }),
 );
 
-const isAuthenticated = computed(() => !!(usePage().props.auth as any)?.user);
-const mobileMenuOpen = ref(false);
-const isAnnual = ref(false);
+type Tier = {
+    name: string;
+    description: string;
+    monthlyPrice: number;
+    annualPrice: number;
+    currency: string;
+    popular: boolean;
+    cta: string;
+    features: { text: string; included: boolean }[];
+};
 
-const tiers = [
+type ComparisonValue = string | boolean;
+type ComparisonRow = {
+    feature: string;
+    free: ComparisonValue;
+    pro: ComparisonValue;
+    enterprise: ComparisonValue;
+};
+type ComparisonCategory = {
+    category: string;
+    rows: ComparisonRow[];
+};
+
+const mobileMenuOpen = ref(false);
+const scrolled = ref(false);
+const isAnnual = ref(false);
+const rootRef = ref<HTMLElement | null>(null);
+
+const tiers: Tier[] = [
     {
         name: 'Free',
         description: 'Get started with the basics.',
@@ -91,10 +113,7 @@ const tiers = [
         annualPrice: 0,
         currency: '$',
         popular: false,
-        borderColor: 'border-slate-500/10',
-        iconColor: 'text-slate-400',
-        cta: 'Get Started',
-        ctaVariant: 'outline' as const,
+        cta: 'Get started',
         features: [
             { text: 'Up to 50 transactions/mo', included: true },
             { text: 'Basic dashboard', included: true },
@@ -113,10 +132,7 @@ const tiers = [
         annualPrice: 10,
         currency: '$',
         popular: true,
-        borderColor: 'border-primary/20',
-        iconColor: 'text-primary',
-        cta: 'Start Free Trial',
-        ctaVariant: 'primary' as const,
+        cta: 'Start free trial',
         features: [
             { text: 'Unlimited transactions', included: true },
             { text: 'Advanced dashboard & analytics', included: true },
@@ -135,10 +151,7 @@ const tiers = [
         annualPrice: 20,
         currency: '$',
         popular: false,
-        borderColor: 'border-primary/10',
-        iconColor: 'text-primary',
-        cta: 'Contact Sales',
-        ctaVariant: 'outline' as const,
+        cta: 'Contact sales',
         features: [
             { text: 'Everything in Pro', included: true },
             { text: 'Unlimited team members', included: true },
@@ -171,65 +184,25 @@ const faqs = [
     },
 ];
 
-const displayPrice = computed(() => {
-    return (m: number, a: number) => (isAnnual.value ? a : m);
-});
+const highlights = [
+    {
+        icon: ShieldCheck,
+        title: 'Bank-grade security',
+        desc: 'AES-256 encryption, zero-knowledge architecture, SOC 2 compliance.',
+    },
+    {
+        icon: Clock,
+        title: '14-day free trial',
+        desc: 'Try Pro free for 14 days. No credit card required, cancel anytime.',
+    },
+    {
+        icon: Users,
+        title: 'Team collaboration',
+        desc: 'Shared budgets, goals, and real-time sync across all your devices.',
+    },
+];
 
-const priceLabel = computed(() => {
-    return isAnnual.value ? '/yr' : '/mo';
-});
-
-const toggleTheme = (event: MouseEvent) => {
-    const newTheme = resolvedAppearance.value === 'dark' ? 'light' : 'dark';
-
-    if (!document.startViewTransition) {
-        updateAppearance(newTheme);
-        return;
-    }
-
-    const x = event.clientX;
-    const y = event.clientY;
-    const endRadius = Math.hypot(
-        Math.max(x, innerWidth - x),
-        Math.max(y, innerHeight - y),
-    );
-
-    const transition = document.startViewTransition(() => {
-        updateAppearance(newTheme);
-    });
-
-    transition.ready.then(() => {
-        const clipPath = [
-            `circle(0px at ${x}px ${y}px)`,
-            `circle(${endRadius}px at ${x}px ${y}px)`,
-        ];
-
-        document.documentElement.animate(
-            {
-                clipPath:
-                    newTheme === 'dark' ? [...clipPath].reverse() : clipPath,
-            },
-            {
-                duration: 500,
-                easing: 'ease-in-out',
-                pseudoElement:
-                    newTheme === 'dark'
-                        ? '::view-transition-old(root)'
-                        : '::view-transition-new(root)',
-            },
-        );
-    });
-};
-
-withDefaults(
-    defineProps<{
-        canRegister: boolean;
-    }>(),
-    { canRegister: true },
-);
-
-// Comparison table data
-const comparisonCategories = [
+const comparisonCategories: ComparisonCategory[] = [
     {
         category: 'Transactions',
         rows: [
@@ -328,137 +301,152 @@ const comparisonCategories = [
     },
 ];
 
-const pricingRef = ref<HTMLElement | null>(null);
-const comparisonRef = ref<HTMLElement | null>(null);
-const faqRef = ref<HTMLElement | null>(null);
-const ctaRef = ref<HTMLElement | null>(null);
+const displayPrice = (tier: Tier): number =>
+    tier.annualPrice === 0
+        ? 0
+        : isAnnual.value
+          ? tier.annualPrice
+          : tier.monthlyPrice;
+
+const priceSuffix = (tier: Tier): string => {
+    if (tier.annualPrice === 0) {
+        return '/forever';
+    }
+
+    return isAnnual.value ? '/yr' : '/mo';
+};
+
+const annualSavings = (tier: Tier): number =>
+    tier.monthlyPrice * 12 - tier.annualPrice;
+
+let animationContext: gsap.Context | null = null;
+
+const prefersReducedMotion = (): boolean =>
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const handleScroll = () => {
+    scrolled.value = window.scrollY > 8;
+};
+
+const handleKeydown = (event: KeyboardEvent) => {
+    if (event.key === 'Escape') {
+        mobileMenuOpen.value = false;
+    }
+};
+
+const handleResize = () => {
+    if (window.innerWidth >= 768) {
+        mobileMenuOpen.value = false;
+    }
+};
+
+const goTo = (hash: string) => {
+    mobileMenuOpen.value = false;
+
+    const target = document.querySelector<HTMLElement>(hash);
+    if (!target) {
+        return;
+    }
+
+    if (lenis.value && !prefersReducedMotion()) {
+        lenis.value.start();
+        lenis.value.scrollTo(target, { duration: 1.2 });
+    } else {
+        target.scrollIntoView({
+            behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        });
+    }
+};
+
+watch(mobileMenuOpen, (open) => {
+    document.body.style.overflow = open ? 'hidden' : '';
+
+    if (open) {
+        lenis.value?.stop();
+    } else {
+        lenis.value?.start();
+    }
+});
+
+const toggleTheme = (event: MouseEvent) => {
+    const newTheme = resolvedAppearance.value === 'dark' ? 'light' : 'dark';
+
+    if (!document.startViewTransition) {
+        updateAppearance(newTheme);
+        return;
+    }
+
+    const x = event.clientX;
+    const y = event.clientY;
+    const endRadius = Math.hypot(
+        Math.max(x, innerWidth - x),
+        Math.max(y, innerHeight - y),
+    );
+
+    const transition = document.startViewTransition(() => {
+        updateAppearance(newTheme);
+    });
+
+    transition.ready.then(() => {
+        const clipPath = [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${endRadius}px at ${x}px ${y}px)`,
+        ];
+
+        document.documentElement.animate(
+            {
+                clipPath:
+                    newTheme === 'dark' ? [...clipPath].reverse() : clipPath,
+            },
+            {
+                duration: 500,
+                easing: 'ease-in-out',
+                pseudoElement:
+                    newTheme === 'dark'
+                        ? '::view-transition-old(root)'
+                        : '::view-transition-new(root)',
+            },
+        );
+    });
+};
 
 onMounted(() => {
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('keydown', handleKeydown);
+    window.addEventListener('resize', handleResize);
+    handleScroll();
+
+    if (prefersReducedMotion()) {
+        return;
+    }
+
     gsap.registerPlugin(ScrollTrigger);
 
-    gsap.from('.pricing-header', {
-        y: -20,
-        opacity: 0,
-        duration: 0.6,
-        ease: 'power3.out',
-    });
-
-    const heroTl = gsap.timeline();
-    heroTl
-        .from('.pricing-badge', {
-            y: 16,
-            opacity: 0,
-            scale: 0.9,
-            duration: 0.5,
-            ease: 'back.out(1.7)',
-        })
-        .from(
-            '.pricing-title',
-            { y: 20, opacity: 0, duration: 0.5, ease: 'power3.out' },
-            '-=0.2',
-        )
-        .from(
-            '.pricing-description',
-            { y: 16, opacity: 0, duration: 0.4, ease: 'power3.out' },
-            '-=0.3',
-        )
-        .from(
-            '.pricing-toggle',
-            { y: 16, opacity: 0, duration: 0.4, ease: 'power3.out' },
-            '-=0.2',
-        );
-
-    gsap.from('.pricing-card', {
-        scrollTrigger: {
-            trigger: pricingRef.value,
-            start: 'top 80%',
-            toggleActions: 'play none none reverse',
-        },
-        y: 30,
-        opacity: 0,
-        duration: 0.6,
-        stagger: 0.1,
-        ease: 'power3.out',
-    });
-
-    gsap.from('.comparison-section', {
-        scrollTrigger: {
-            trigger: comparisonRef.value,
-            start: 'top 80%',
-            toggleActions: 'play none none reverse',
-        },
-        y: 20,
-        opacity: 0,
-        duration: 0.6,
-        ease: 'power3.out',
-    });
-    gsap.from('.comparison-row', {
-        scrollTrigger: {
-            trigger: comparisonRef.value,
-            start: 'top 75%',
-            toggleActions: 'play none none reverse',
-        },
-        y: 12,
-        opacity: 0,
-        duration: 0.3,
-        stagger: 0.03,
-        ease: 'power2.out',
-    });
-
-    gsap.from('.faq-item', {
-        scrollTrigger: {
-            trigger: faqRef.value,
-            start: 'top 80%',
-            toggleActions: 'play none none reverse',
-        },
-        y: 20,
-        opacity: 0,
-        duration: 0.4,
-        stagger: 0.08,
-        ease: 'power3.out',
-    });
-    gsap.from('.faq-heading', {
-        scrollTrigger: {
-            trigger: faqRef.value,
-            start: 'top 85%',
-            toggleActions: 'play none none reverse',
-        },
-        y: 16,
-        opacity: 0,
-        duration: 0.4,
-        ease: 'power3.out',
-    });
-
-    gsap.from('.cta-content', {
-        scrollTrigger: {
-            trigger: ctaRef.value,
-            start: 'top 85%',
-            toggleActions: 'play none none reverse',
-        },
-        y: 20,
-        opacity: 0,
-        scale: 0.98,
-        duration: 0.6,
-        ease: 'power3.out',
-    });
-
-    gsap.from('.footer-content', {
-        scrollTrigger: {
-            trigger: '.footer-section',
-            start: 'top 90%',
-            toggleActions: 'play none none reverse',
-        },
-        y: 16,
-        opacity: 0,
-        duration: 0.4,
-        ease: 'power3.out',
-    });
-
-    ScrollTrigger.refresh();
+    animationContext = gsap.context(() => {
+        gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach((element) => {
+            gsap.from(element, {
+                y: 28,
+                opacity: 0,
+                duration: 0.8,
+                ease: 'power3.out',
+                delay: Number(element.dataset.revealDelay ?? 0),
+                scrollTrigger: {
+                    trigger: element,
+                    start: 'top 86%',
+                    once: true,
+                },
+            });
+        });
+    }, rootRef);
 });
 
 onBeforeUnmount(() => {
-    ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
+    window.removeEventListener('scroll', handleScroll);
+    window.removeEventListener('keydown', handleKeydown);
+    window.removeEventListener('resize', handleResize);
+    animationContext?.revert();
+    document.body.style.overflow = '';
 });
 </script>
 
@@ -505,987 +493,1094 @@ onBeforeUnmount(() => {
         />
 
         <!-- JSON-LD Structured Data -->
-        <script type="application/ld+json" v-html="ldWebsite"></script>
-        <script type="application/ld+json" v-html="ldOrganization"></script>
-        <script type="application/ld+json" v-html="ldBreadcrumb"></script>
+        <component :is="'script'" type="application/ld+json">
+            {{ ldWebsite }}
+        </component>
+        <component :is="'script'" type="application/ld+json">
+            {{ ldOrganization }}
+        </component>
+        <component :is="'script'" type="application/ld+json">
+            {{ ldBreadcrumb }}
+        </component>
     </Head>
 
-    <div class="flex min-h-screen flex-col overflow-x-hidden bg-background">
+    <div
+        ref="rootRef"
+        class="pricing-page min-h-screen overflow-x-hidden bg-white text-black selection:bg-black selection:text-white dark:bg-black dark:text-white dark:selection:bg-white dark:selection:text-black"
+    >
+        <a
+            href="#main"
+            class="sr-only z-[60] rounded-full bg-black px-5 py-3 text-sm font-medium text-white focus:not-sr-only focus:fixed focus:top-4 focus:left-4 dark:bg-white dark:text-black"
+        >
+            Skip to content
+        </a>
+
         <!-- ============ HEADER ============ -->
         <header
-            class="pricing-header fixed top-0 right-0 left-0 z-50 border-b border-border/10 bg-background/70 backdrop-blur-xl supports-[backdrop-filter]:bg-background/60"
+            class="fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300"
+            :class="
+                scrolled || mobileMenuOpen
+                    ? 'border-black/10 bg-white/85 backdrop-blur-xl dark:border-white/10 dark:bg-black/85'
+                    : 'border-transparent bg-transparent'
+            "
         >
             <div
-                class="mx-auto flex h-14 w-full max-w-7xl items-center justify-between px-4 sm:h-16 sm:px-8"
+                class="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-5 sm:px-8"
             >
-                <Link :href="home()" class="group flex items-center gap-2">
-                    <div
-                        class="flex h-8 w-8 items-center justify-center rounded-xl bg-primary shadow-sm transition-shadow"
-                    >
-                        <ArrowUpRight class="size-4 text-primary-foreground" />
-                    </div>
+                <Link
+                    :href="home()"
+                    class="group flex items-center gap-2.5"
+                    aria-label="Finance Tracker home"
+                >
                     <span
-                        class="font-display text-base font-semibold text-foreground"
-                        >Finance Tracker</span
+                        class="flex size-9 items-center justify-center rounded-[11px] bg-black text-white transition-transform duration-300 group-hover:rotate-6 dark:bg-white dark:text-black"
                     >
+                        <ArrowUpRight class="size-4" :stroke-width="2.5" />
+                    </span>
+                    <span class="text-[15px] font-semibold tracking-[-0.02em]">
+                        Finance Tracker
+                    </span>
                 </Link>
 
                 <!-- Desktop nav -->
-                <nav class="hidden items-center gap-1.5 md:flex">
+                <nav
+                    aria-label="Primary"
+                    class="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 md:flex"
+                >
                     <Link
                         :href="home()"
-                        class="rounded-lg px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-card/50 hover:text-foreground"
-                        >Home</Link
+                        class="rounded-full px-4 py-2 text-sm font-medium text-black/60 transition-colors hover:bg-black/[0.05] hover:text-black dark:text-white/60 dark:hover:bg-white/[0.08] dark:hover:text-white"
                     >
+                        Home
+                    </Link>
                     <a
                         href="#pricing"
-                        class="rounded-lg bg-card/30 px-3 py-1.5 text-xs font-semibold text-foreground"
-                        >Pricing</a
+                        @click.prevent="goTo('#pricing')"
+                        aria-current="page"
+                        class="rounded-full bg-black/[0.06] px-4 py-2 text-sm font-medium text-black transition-colors dark:bg-white/[0.1] dark:text-white"
                     >
+                        Pricing
+                    </a>
+                    <a
+                        href="#compare"
+                        @click.prevent="goTo('#compare')"
+                        class="rounded-full px-4 py-2 text-sm font-medium text-black/60 transition-colors hover:bg-black/[0.05] hover:text-black dark:text-white/60 dark:hover:bg-white/[0.08] dark:hover:text-white"
+                    >
+                        Compare
+                    </a>
                     <a
                         href="#faq"
-                        class="rounded-lg px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-card/50 hover:text-foreground"
-                        >FAQ</a
+                        @click.prevent="goTo('#faq')"
+                        class="rounded-full px-4 py-2 text-sm font-medium text-black/60 transition-colors hover:bg-black/[0.05] hover:text-black dark:text-white/60 dark:hover:bg-white/[0.08] dark:hover:text-white"
                     >
-                    <div class="mx-1.5 h-5 w-px bg-border/40"></div>
-                    <template v-if="isAuthenticated">
-                        <Link
-                            :href="dashboard()"
-                            class="rounded-full bg-primary px-4 py-1.5 text-xs font-bold text-primary-foreground transition-colors hover:shadow-lg active:scale-[0.98]"
-                            >Dashboard</Link
-                        >
-                    </template>
-                    <template v-else>
-                        <Link
-                            :href="login()"
-                            class="px-3 py-1.5 text-xs font-bold text-muted-foreground transition-colors hover:text-foreground"
-                            >Log in</Link
-                        >
-                        <Link
-                            v-if="canRegister"
-                            :href="register()"
-                            class="rounded-full bg-primary px-4 py-1.5 text-xs font-bold text-primary-foreground transition-colors hover:shadow-lg active:scale-[0.98]"
-                            >Sign Up Free</Link
-                        >
-                    </template>
-                    <button
-                        @click="toggleTheme"
-                        class="ml-1 inline-flex items-center justify-center rounded-full border border-border/30 bg-card/60 p-1.5 text-xs text-foreground transition-colors hover:bg-card/50"
-                        :aria-label="`Switch to ${resolvedAppearance === 'dark' ? 'light' : 'dark'} mode`"
-                    >
-                        <Sun
-                            v-if="resolvedAppearance === 'dark'"
-                            class="h-3.5 w-3.5"
-                        />
-                        <Moon v-else class="h-3.5 w-3.5" />
-                    </button>
+                        FAQ
+                    </a>
                 </nav>
 
-                <!-- Mobile -->
-                <div class="flex items-center gap-1.5 md:hidden">
+                <!-- Desktop actions -->
+                <div class="hidden items-center gap-2 md:flex">
                     <button
+                        type="button"
                         @click="toggleTheme"
-                        class="inline-flex items-center justify-center rounded-full border border-border/30 bg-card/60 p-1.5 text-xs text-foreground transition-colors hover:bg-card/50"
+                        class="inline-flex size-9 items-center justify-center rounded-full border border-black/10 text-black transition-colors hover:bg-black/[0.05] dark:border-white/15 dark:text-white dark:hover:bg-white/[0.08]"
                         :aria-label="`Switch to ${resolvedAppearance === 'dark' ? 'light' : 'dark'} mode`"
                     >
                         <Sun
                             v-if="resolvedAppearance === 'dark'"
-                            class="h-3.5 w-3.5"
+                            class="size-4"
                         />
-                        <Moon v-else class="h-3.5 w-3.5" />
+                        <Moon v-else class="size-4" />
+                    </button>
+
+                    <Link
+                        :href="isAuthenticated ? dashboard() : login()"
+                        class="inline-flex h-9 items-center justify-center rounded-full bg-black px-5 text-sm font-medium text-white transition-all hover:bg-black/80 active:scale-[0.97] dark:bg-white dark:text-black dark:hover:bg-white/85"
+                    >
+                        {{ isAuthenticated ? 'Open dashboard' : 'Sign in' }}
+                    </Link>
+                </div>
+
+                <!-- Mobile actions -->
+                <div class="flex items-center gap-2 md:hidden">
+                    <button
+                        type="button"
+                        @click="toggleTheme"
+                        class="inline-flex size-10 items-center justify-center rounded-full border border-black/10 text-black transition-colors hover:bg-black/[0.05] dark:border-white/15 dark:text-white dark:hover:bg-white/[0.08]"
+                        :aria-label="`Switch to ${resolvedAppearance === 'dark' ? 'light' : 'dark'} mode`"
+                    >
+                        <Sun
+                            v-if="resolvedAppearance === 'dark'"
+                            class="size-4"
+                        />
+                        <Moon v-else class="size-4" />
                     </button>
                     <button
+                        type="button"
                         @click="mobileMenuOpen = !mobileMenuOpen"
-                        class="inline-flex items-center justify-center rounded-full border border-border/30 bg-card/60 p-1.5 text-xs text-foreground transition-colors hover:bg-card/50"
-                        aria-label="Toggle menu"
+                        class="inline-flex size-10 items-center justify-center rounded-full border border-black/10 text-black transition-colors hover:bg-black/[0.05] dark:border-white/15 dark:text-white dark:hover:bg-white/[0.08]"
+                        :aria-label="
+                            mobileMenuOpen ? 'Close menu' : 'Open menu'
+                        "
+                        :aria-expanded="mobileMenuOpen"
+                        aria-controls="mobile-menu"
                     >
-                        <Menu v-if="!mobileMenuOpen" class="h-4 w-4" />
-                        <XIcon v-else class="h-4 w-4" />
+                        <X v-if="mobileMenuOpen" class="size-5" />
+                        <Menu v-else class="size-5" />
                     </button>
                 </div>
             </div>
 
             <!-- Mobile menu -->
-            <Transition
-                enter-active-class="transition-colors duration-300 ease-out"
-                enter-from-class="opacity-0 -translate-y-4"
-                enter-to-class="opacity-100 translate-y-0"
-                leave-active-class="transition-colors duration-200 ease-in"
-                leave-from-class="opacity-100 translate-y-0"
-                leave-to-class="opacity-0 -translate-y-4"
-            >
-                <div
-                    v-if="mobileMenuOpen"
-                    class="border-t border-border/10 bg-background/95 backdrop-blur-xl md:hidden"
+            <Teleport to="body">
+                <Transition
+                    enter-active-class="transition duration-300 ease-out"
+                    enter-from-class="-translate-y-3 opacity-0"
+                    enter-to-class="translate-y-0 opacity-100"
+                    leave-active-class="transition duration-200 ease-in"
+                    leave-from-class="translate-y-0 opacity-100"
+                    leave-to-class="-translate-y-3 opacity-0"
                 >
-                    <div class="space-y-1 px-4 py-3">
-                        <Link
-                            :href="home()"
-                            @click="mobileMenuOpen = false"
-                            class="block rounded-xl px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-card/50"
-                            >Home</Link
+                    <div
+                        v-if="mobileMenuOpen"
+                        id="mobile-menu"
+                        class="fixed inset-x-0 top-16 bottom-0 z-40 flex flex-col justify-between overflow-y-auto border-t border-black/10 bg-white px-5 pt-4 pb-10 md:hidden dark:border-white/10 dark:bg-black"
+                    >
+                        <nav
+                            aria-label="Mobile"
+                            class="flex flex-col divide-y divide-black/10 dark:divide-white/10"
                         >
-                        <a
-                            href="#pricing"
-                            @click="mobileMenuOpen = false"
-                            class="block rounded-xl px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-card/50"
-                            >Pricing</a
-                        >
-                        <a
-                            href="#faq"
-                            @click="mobileMenuOpen = false"
-                            class="block rounded-xl px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-card/50"
-                            >FAQ</a
-                        >
-                        <div class="space-y-1.5 pt-2">
-                            <template v-if="!isAuthenticated">
-                                <Link
-                                    :href="login()"
-                                    @click="mobileMenuOpen = false"
-                                    class="block w-full rounded-xl border border-border/40 px-5 py-2.5 text-center text-sm font-bold text-muted-foreground transition-colors hover:bg-card/50"
-                                    >Log in</Link
-                                >
-                                <Link
-                                    v-if="canRegister"
-                                    :href="register()"
-                                    @click="mobileMenuOpen = false"
-                                    class="block w-full rounded-xl bg-primary px-5 py-2.5 text-center text-sm font-bold text-primary-foreground transition-colors hover:shadow-lg"
-                                    >Sign Up Free</Link
-                                >
-                            </template>
-                            <template v-else>
-                                <Link
-                                    :href="dashboard()"
-                                    @click="mobileMenuOpen = false"
-                                    class="block w-full rounded-xl bg-primary px-5 py-2.5 text-center text-sm font-bold text-primary-foreground transition-colors hover:shadow-lg"
-                                    >Dashboard</Link
-                                >
-                            </template>
+                            <Link
+                                :href="home()"
+                                @click="mobileMenuOpen = false"
+                                class="flex items-center justify-between py-5 text-3xl font-semibold tracking-[-0.03em]"
+                            >
+                                Home
+                                <ArrowUpRight
+                                    class="size-6 text-black/35 dark:text-white/35"
+                                />
+                            </Link>
+                            <a
+                                href="#pricing"
+                                @click.prevent="goTo('#pricing')"
+                                class="flex items-center justify-between py-5 text-3xl font-semibold tracking-[-0.03em]"
+                            >
+                                Pricing
+                                <ArrowUpRight
+                                    class="size-6 text-black/35 dark:text-white/35"
+                                />
+                            </a>
+                            <a
+                                href="#compare"
+                                @click.prevent="goTo('#compare')"
+                                class="flex items-center justify-between py-5 text-3xl font-semibold tracking-[-0.03em]"
+                            >
+                                Compare
+                                <ArrowUpRight
+                                    class="size-6 text-black/35 dark:text-white/35"
+                                />
+                            </a>
+                            <a
+                                href="#faq"
+                                @click.prevent="goTo('#faq')"
+                                class="flex items-center justify-between py-5 text-3xl font-semibold tracking-[-0.03em]"
+                            >
+                                FAQ
+                                <ArrowUpRight
+                                    class="size-6 text-black/35 dark:text-white/35"
+                                />
+                            </a>
+                        </nav>
+
+                        <div class="space-y-4 pt-8">
+                            <Link
+                                :href="isAuthenticated ? dashboard() : login()"
+                                class="flex h-13 w-full items-center justify-center rounded-full bg-black text-base font-medium text-white dark:bg-white dark:text-black"
+                            >
+                                {{
+                                    isAuthenticated
+                                        ? 'Open dashboard'
+                                        : 'Get started free'
+                                }}
+                            </Link>
+                            <p
+                                class="text-center text-xs font-medium text-black/50 dark:text-white/50"
+                            >
+                                Free to start · Google or GitHub sign-in
+                            </p>
                         </div>
                     </div>
-                </div>
-            </Transition>
+                </Transition>
+            </Teleport>
         </header>
 
-        <!-- Spacer -->
-        <div class="h-14 sm:h-16"></div>
+        <main id="main">
+            <!-- ============ HERO ============ -->
+            <section
+                class="relative overflow-hidden pt-28 pb-14 sm:pt-36 sm:pb-16 lg:pt-40 lg:pb-20"
+            >
+                <span
+                    aria-hidden="true"
+                    class="pointer-events-none absolute top-24 right-[-3rem] hidden font-editorial text-[28rem] leading-[0.65] text-black/[0.035] italic select-none lg:block dark:text-white/[0.05]"
+                >
+                    $
+                </span>
 
-        <!-- ============ HERO ============ -->
-        <section class="relative pt-10 pb-8 sm:pt-12 sm:pb-10 md:pt-14">
-            <div class="mx-auto w-full max-w-7xl px-4 text-center sm:px-8">
                 <div
-                    class="pricing-badge inline-flex items-center gap-1.5 rounded-full border border-border/30 bg-card/40 px-3 py-1 text-[9px] font-bold text-muted-foreground backdrop-blur-md"
+                    class="relative z-10 mx-auto w-full max-w-5xl px-5 text-center sm:px-8"
                 >
-                    <Sparkles class="size-2.5 text-primary" />
-                    Simple, Transparent Pricing
-                </div>
-
-                <h1
-                    class="pricing-title font-display mt-4 text-2xl font-semibold text-foreground sm:mt-5 sm:text-3xl md:text-4xl lg:text-5xl"
-                >
-                    <span class="block">Choose the plan that</span>
-                    <span class="block text-primary"
-                        >fits your life</span
-                    >
-                </h1>
-
-                <p
-                    class="pricing-description mx-auto mt-2 max-w-lg text-xs font-medium text-muted-foreground/80 sm:text-sm"
-                >
-                    No hidden fees. No surprises. Start free, upgrade when you
-                    need more.
-                </p>
-
-                <!-- Toggle -->
-                <div
-                    class="pricing-toggle mt-5 flex items-center justify-center gap-2.5 sm:mt-6"
-                >
-                    <span
-                        class="text-xs font-semibold transition-colors"
-                        :class="
-                            !isAnnual
-                                ? 'text-foreground'
-                                : 'text-muted-foreground/60'
-                        "
-                        >Monthly</span
-                    >
-                    <button
-                        @click="isAnnual = !isAnnual"
-                        class="relative inline-flex h-6 w-10 shrink-0 cursor-pointer items-center rounded-full border-2 border-border/40 transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
-                        :class="isAnnual ? 'bg-primary' : 'bg-card/50'"
-                        role="switch"
-                        :aria-checked="isAnnual"
+                    <p
+                        class="animate-fade-up flex items-center justify-center gap-3 text-sm font-medium text-black/55 dark:text-white/55"
                     >
                         <span
-                            class="pointer-events-none inline-block h-4 w-4 rounded-full bg-white shadow-md ring-0 transition-transform duration-300"
-                            :class="
-                                isAnnual
-                                    ? 'translate-x-[1.15rem]'
-                                    : 'translate-x-[0.125rem]'
-                            "
+                            class="h-px w-8 bg-black/30 dark:bg-white/30"
                         ></span>
-                    </button>
-                    <span
-                        class="text-xs font-semibold transition-colors"
-                        :class="
-                            isAnnual
-                                ? 'text-foreground'
-                                : 'text-muted-foreground/60'
-                        "
-                        >Annual</span
-                    >
-                    <span
-                        class="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[8px] font-bold text-primary"
-                        >Save up to 67%</span
-                    >
-                </div>
-            </div>
-        </section>
+                        Simple, transparent pricing
+                        <span
+                            class="h-px w-8 bg-black/30 dark:bg-white/30"
+                        ></span>
+                    </p>
 
-        <!-- ============ PRICING CARDS ============ -->
-        <section
-            id="pricing"
-            ref="pricingRef"
-            class="relative pb-10 sm:pb-12 md:pb-14"
-        >
-            <div class="mx-auto w-full max-w-6xl px-4 sm:px-8">
-                <div
-                    class="mx-auto grid max-w-5xl items-start gap-3 sm:gap-4 md:grid-cols-3 lg:gap-5"
-                >
-                    <div
-                        v-for="tier in tiers"
-                        :key="tier.name"
-                        class="pricing-card group relative"
+                    <h1
+                        class="mt-6 text-[clamp(2.75rem,6.4vw,5.25rem)] leading-[0.94] font-semibold tracking-[-0.045em]"
                     >
-                        <!-- Popular badge -->
-                        <div
-                            v-if="tier.popular"
-                            class="absolute -top-3 left-1/2 z-20 inline-flex -translate-x-1/2 items-center gap-1 rounded-full bg-primary px-3 py-1 text-[8px] font-bold text-primary-foreground shadow-lg"
-                        >
-                            <Star class="size-2.5 fill-current" />
-                            Most Popular
-                        </div>
-
-                        <div
-                            class="relative overflow-hidden rounded-2xl border transition-colors duration-300"
-                            :class="[
-                                tier.popular
-                                    ? 'border-primary/40 bg-card shadow-sm'
-                                    : 'border-border/70 bg-card hover:border-border',
-                            ]"
-                        >
-                            <div class="relative z-10 p-4 sm:p-5 lg:p-6">
-                                <!-- Header -->
-                                <div
-                                    class="mb-1.5 flex items-center justify-between"
+                        <span class="line-mask">
+                            <span class="hero-line">Choose the plan</span>
+                        </span>
+                        <span class="line-mask">
+                            <span
+                                class="hero-line"
+                                style="animation-delay: 0.08s"
+                            >
+                                that fits
+                            </span>
+                        </span>
+                        <span class="line-mask">
+                            <span
+                                class="hero-line"
+                                style="animation-delay: 0.16s"
+                            >
+                                <em
+                                    class="font-editorial text-[1.06em] leading-[0.85] font-normal tracking-[-0.01em] italic"
                                 >
-                                    <h3
-                                        class="font-display text-sm font-bold text-foreground sm:text-base"
+                                    your life.
+                                </em>
+                            </span>
+                        </span>
+                    </h1>
+
+                    <p
+                        class="animate-fade-up stagger-2 mx-auto mt-7 max-w-md text-base leading-relaxed text-black/60 sm:text-lg dark:text-white/60"
+                    >
+                        No hidden fees. No surprises. Start free, upgrade when
+                        you need more.
+                    </p>
+
+                    <!-- Billing toggle -->
+                    <div
+                        class="animate-fade-up stagger-3 mt-9 flex flex-wrap items-center justify-center gap-x-4 gap-y-3"
+                    >
+                        <div
+                            class="inline-flex items-center gap-3 rounded-full border border-black/10 bg-black/[0.025] p-1.5 pl-4 dark:border-white/10 dark:bg-white/[0.04]"
+                        >
+                            <button
+                                type="button"
+                                @click="isAnnual = false"
+                                :aria-pressed="!isAnnual"
+                                class="text-sm font-medium transition-colors"
+                                :class="
+                                    !isAnnual
+                                        ? 'text-black dark:text-white'
+                                        : 'text-black/40 hover:text-black/70 dark:text-white/40 dark:hover:text-white/70'
+                                "
+                            >
+                                Monthly
+                            </button>
+                            <button
+                                type="button"
+                                role="switch"
+                                :aria-checked="isAnnual"
+                                aria-label="Toggle annual billing"
+                                @click="isAnnual = !isAnnual"
+                                class="relative inline-flex h-7 w-12 items-center rounded-full border transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-black/40 focus-visible:outline-none dark:focus-visible:ring-white/40"
+                                :class="
+                                    isAnnual
+                                        ? 'border-black bg-black dark:border-white dark:bg-white'
+                                        : 'border-black/15 bg-white dark:border-white/20 dark:bg-black'
+                                "
+                            >
+                                <span
+                                    class="pointer-events-none inline-block size-5 rounded-full shadow-sm transition-transform duration-300"
+                                    :class="
+                                        isAnnual
+                                            ? 'translate-x-[1.6rem] bg-white dark:bg-black'
+                                            : 'translate-x-0.5 bg-black/70 dark:bg-white/70'
+                                    "
+                                ></span>
+                            </button>
+                            <button
+                                type="button"
+                                @click="isAnnual = true"
+                                :aria-pressed="isAnnual"
+                                class="text-sm font-medium transition-colors"
+                                :class="
+                                    isAnnual
+                                        ? 'text-black dark:text-white'
+                                        : 'text-black/40 hover:text-black/70 dark:text-white/40 dark:hover:text-white/70'
+                                "
+                            >
+                                Annual
+                            </button>
+                            <span
+                                class="mr-1 inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors"
+                                :class="
+                                    isAnnual
+                                        ? 'bg-black text-white dark:bg-white dark:text-black'
+                                        : 'bg-black/[0.06] text-black/60 dark:bg-white/10 dark:text-white/60'
+                                "
+                            >
+                                Save up to 67%
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============ PRICING CARDS ============ -->
+            <section id="pricing" class="scroll-mt-20 pb-20 sm:pb-28">
+                <div class="mx-auto w-full max-w-6xl px-5 sm:px-8">
+                    <div
+                        class="mx-auto grid max-w-5xl gap-4 md:grid-cols-3 lg:gap-5"
+                    >
+                        <article
+                            v-for="(tier, index) in tiers"
+                            :key="tier.name"
+                            data-reveal
+                            :data-reveal-delay="index * 0.08"
+                            class="relative flex h-full flex-col rounded-[1.75rem] border p-6 sm:p-8"
+                            :class="
+                                tier.popular
+                                    ? 'border-black bg-black text-white shadow-[0_30px_60px_-30px_rgba(0,0,0,0.5)] dark:border-white dark:bg-white dark:text-black dark:shadow-[0_30px_60px_-30px_rgba(255,255,255,0.18)]'
+                                    : 'border-black/10 bg-black/[0.025] transition-colors hover:border-black/25 dark:border-white/10 dark:bg-white/[0.04] dark:hover:border-white/25'
+                            "
+                        >
+                            <!-- Card header -->
+                            <div class="flex items-center justify-between">
+                                <h3
+                                    class="text-xl font-semibold tracking-[-0.025em]"
+                                >
+                                    {{ tier.name }}
+                                </h3>
+                                <span
+                                    v-if="tier.popular"
+                                    class="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[11px] font-medium text-black dark:bg-black dark:text-white"
+                                >
+                                    <Star class="size-3 fill-current" />
+                                    Most popular
+                                </span>
+                                <span
+                                    v-else
+                                    aria-hidden="true"
+                                    class="font-editorial text-2xl leading-none italic opacity-35"
+                                >
+                                    0{{ index + 1 }}
+                                </span>
+                            </div>
+                            <p
+                                class="mt-2 text-sm leading-relaxed"
+                                :class="
+                                    tier.popular
+                                        ? 'text-white/60 dark:text-black/60'
+                                        : 'text-black/55 dark:text-white/55'
+                                "
+                            >
+                                {{ tier.description }}
+                            </p>
+
+                            <!-- Price -->
+                            <div class="mt-8 min-h-[5.25rem]">
+                                <div class="flex items-end gap-1">
+                                    <span
+                                        class="text-[2.75rem] leading-none font-semibold tracking-[-0.04em] tabular-nums"
                                     >
-                                        {{ tier.name }}
-                                    </h3>
-                                    <component
-                                        :is="
-                                            tier.name === 'Free'
-                                                ? Sparkles
-                                                : tier.name === 'Pro'
-                                                  ? Zap
-                                                  : Globe
+                                        {{ tier.currency
+                                        }}{{ displayPrice(tier) }}
+                                    </span>
+                                    <span
+                                        class="mb-1.5 text-sm font-medium"
+                                        :class="
+                                            tier.popular
+                                                ? 'text-white/60 dark:text-black/60'
+                                                : 'text-black/55 dark:text-white/55'
                                         "
-                                        class="size-4 sm:size-4.5"
-                                        :class="tier.iconColor"
-                                    />
+                                    >
+                                        {{ priceSuffix(tier) }}
+                                    </span>
                                 </div>
                                 <p
-                                    class="mb-3 text-[10px] text-muted-foreground/70 sm:mb-4 sm:text-[11px]"
+                                    v-if="isAnnual && tier.annualPrice > 0"
+                                    class="mt-3 text-xs font-medium"
+                                    :class="
+                                        tier.popular
+                                            ? 'text-white/75 dark:text-black/75'
+                                            : 'text-black/55 dark:text-white/55'
+                                    "
                                 >
-                                    {{ tier.description }}
+                                    ${{ tier.annualPrice }}/yr — save ${{
+                                        annualSavings(tier)
+                                    }}/yr
                                 </p>
+                                <p
+                                    v-else-if="tier.annualPrice === 0"
+                                    class="mt-3 text-xs font-medium"
+                                    :class="
+                                        tier.popular
+                                            ? 'text-white/75 dark:text-black/75'
+                                            : 'text-black/55 dark:text-white/55'
+                                    "
+                                >
+                                    Free forever. No card required.
+                                </p>
+                            </div>
 
-                                <!-- Price -->
-                                <div class="mb-3 sm:mb-4">
-                                    <div class="flex items-end gap-0.5">
+                            <!-- CTA -->
+                            <Link
+                                :href="isAuthenticated ? dashboard() : login()"
+                                class="group inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full text-sm font-medium transition-all active:scale-[0.98]"
+                                :class="
+                                    tier.popular
+                                        ? 'bg-white text-black hover:bg-white/85 dark:bg-black dark:text-white dark:hover:bg-black/85'
+                                        : 'border border-black/15 hover:border-black/40 hover:bg-black/[0.03] dark:border-white/20 dark:hover:border-white/45 dark:hover:bg-white/[0.05]'
+                                "
+                            >
+                                {{ tier.cta }}
+                                <ArrowRight
+                                    class="size-4 transition-transform group-hover:translate-x-0.5"
+                                />
+                            </Link>
+
+                            <!-- Features -->
+                            <div
+                                class="mt-8 border-t pt-6"
+                                :class="
+                                    tier.popular
+                                        ? 'border-white/15 dark:border-black/15'
+                                        : 'border-black/10 dark:border-white/10'
+                                "
+                            >
+                                <p
+                                    class="text-xs font-medium"
+                                    :class="
+                                        tier.popular
+                                            ? 'text-white/50 dark:text-black/50'
+                                            : 'text-black/50 dark:text-white/50'
+                                    "
+                                >
+                                    What's included
+                                </p>
+                                <ul class="mt-4 space-y-3">
+                                    <li
+                                        v-for="feature in tier.features"
+                                        :key="feature.text"
+                                        class="flex items-start gap-2.5"
+                                    >
+                                        <Check
+                                            v-if="feature.included"
+                                            class="mt-0.5 size-4 shrink-0"
+                                            :stroke-width="2.5"
+                                        />
+                                        <X
+                                            v-else
+                                            class="mt-0.5 size-4 shrink-0 opacity-35"
+                                        />
                                         <span
-                                            class="font-display text-xl font-semibold text-foreground sm:text-2xl lg:text-3xl"
+                                            class="text-sm leading-relaxed"
+                                            :class="
+                                                feature.included
+                                                    ? 'opacity-85'
+                                                    : 'line-through opacity-40'
+                                            "
                                         >
-                                            {{ tier.currency
-                                            }}{{
-                                                tier.annualPrice === 0
-                                                    ? '0'
-                                                    : displayPrice(
-                                                          tier.monthlyPrice,
-                                                          tier.annualPrice,
-                                                      )
-                                            }}
+                                            {{ feature.text }}
                                         </span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </article>
+                    </div>
+
+                    <p
+                        data-reveal
+                        class="mt-8 text-center text-sm font-medium text-black/50 dark:text-white/50"
+                    >
+                        No hidden fees · Cancel anytime · 14-day Pro trial
+                    </p>
+                </div>
+            </section>
+
+            <!-- ============ FEATURE COMPARISON TABLE ============ -->
+            <section
+                id="compare"
+                class="scroll-mt-20 border-t border-black/10 py-20 sm:py-28 dark:border-white/10"
+            >
+                <div class="mx-auto w-full max-w-6xl px-5 sm:px-8">
+                    <div
+                        data-reveal
+                        class="grid gap-6 md:grid-cols-[1.15fr_0.85fr] md:items-end"
+                    >
+                        <div>
+                            <p
+                                class="flex items-center gap-3 text-sm font-medium text-black/55 dark:text-white/55"
+                            >
+                                <span
+                                    class="h-px w-8 bg-black/30 dark:bg-white/30"
+                                ></span>
+                                Compare plans
+                            </p>
+                            <h2
+                                class="mt-5 max-w-2xl text-[clamp(2.25rem,4.5vw,3.75rem)] leading-[1.02] font-semibold tracking-[-0.04em]"
+                            >
+                                Everything you get,
+                                <br />
+                                <em
+                                    class="font-editorial text-[1.06em] leading-[0.9] font-normal tracking-[-0.01em]"
+                                    >side by side.</em
+                                >
+                            </h2>
+                        </div>
+                        <p
+                            class="max-w-sm text-base leading-relaxed text-black/55 md:justify-self-end dark:text-white/55"
+                        >
+                            A clear look at what's included in every plan, from
+                            everyday tracking to teams.
+                        </p>
+                    </div>
+
+                    <!-- Desktop comparison table -->
+                    <div
+                        data-reveal
+                        class="mt-12 hidden overflow-hidden rounded-[1.75rem] border border-black/10 bg-black/[0.015] md:block dark:border-white/10 dark:bg-white/[0.025]"
+                    >
+                        <table
+                            class="w-full table-fixed border-collapse text-left"
+                        >
+                            <caption class="sr-only">
+                                Plan feature comparison
+                            </caption>
+                            <colgroup>
+                                <col class="w-[40%]" />
+                                <col class="w-[20%]" />
+                                <col class="w-[20%]" />
+                                <col class="w-[20%]" />
+                            </colgroup>
+                            <thead>
+                                <tr
+                                    class="border-b border-black/10 dark:border-white/10"
+                                >
+                                    <th
+                                        scope="col"
+                                        class="px-6 py-5 text-sm font-medium text-black/45 dark:text-white/45"
+                                    >
+                                        Feature
+                                    </th>
+                                    <th
+                                        scope="col"
+                                        class="px-4 py-5 text-center text-sm font-semibold"
+                                    >
+                                        Free
+                                    </th>
+                                    <th
+                                        scope="col"
+                                        class="bg-black/[0.03] px-4 py-5 text-center dark:bg-white/[0.05]"
+                                    >
                                         <span
-                                            class="mb-0.5 text-[10px] font-medium text-muted-foreground/60 sm:text-[11px]"
-                                            >{{
-                                                tier.annualPrice === 0
-                                                    ? '/forever'
-                                                    : priceLabel
-                                            }}</span
+                                            class="inline-flex items-center gap-1.5 rounded-full bg-black px-3 py-1 text-xs font-medium text-white dark:bg-white dark:text-black"
+                                        >
+                                            <Star class="size-3 fill-current" />
+                                            Pro
+                                        </span>
+                                    </th>
+                                    <th
+                                        scope="col"
+                                        class="px-4 py-5 text-center text-sm font-semibold"
+                                    >
+                                        Enterprise
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody
+                                v-for="cat in comparisonCategories"
+                                :key="cat.category"
+                            >
+                                <tr
+                                    class="border-t border-black/10 bg-black/[0.025] dark:border-white/10 dark:bg-white/[0.04]"
+                                >
+                                    <th
+                                        colspan="4"
+                                        scope="colgroup"
+                                        class="px-6 py-3 text-left"
+                                    >
+                                        <span
+                                            class="font-editorial text-xl font-normal text-black/60 italic dark:text-white/60"
+                                        >
+                                            {{ cat.category }}
+                                        </span>
+                                    </th>
+                                </tr>
+                                <tr
+                                    v-for="row in cat.rows"
+                                    :key="row.feature"
+                                    class="comparison-row border-t border-black/5 dark:border-white/5"
+                                >
+                                    <th
+                                        scope="row"
+                                        class="px-6 py-4 text-sm font-medium text-black/80 dark:text-white/80"
+                                    >
+                                        {{ row.feature }}
+                                    </th>
+                                    <td class="px-4 py-4 text-center">
+                                        <Check
+                                            v-if="row.free === true"
+                                            class="mx-auto size-4"
+                                            :stroke-width="2.5"
+                                        />
+                                        <X
+                                            v-else-if="row.free === false"
+                                            class="mx-auto size-4 text-black/25 dark:text-white/25"
+                                        />
+                                        <span
+                                            v-else
+                                            class="text-sm text-black/60 dark:text-white/60"
+                                            >{{ row.free }}</span
+                                        >
+                                    </td>
+                                    <td
+                                        class="bg-black/[0.03] px-4 py-4 text-center dark:bg-white/[0.05]"
+                                    >
+                                        <Check
+                                            v-if="row.pro === true"
+                                            class="mx-auto size-4"
+                                            :stroke-width="2.5"
+                                        />
+                                        <X
+                                            v-else-if="row.pro === false"
+                                            class="mx-auto size-4 text-black/25 dark:text-white/25"
+                                        />
+                                        <span
+                                            v-else
+                                            class="text-sm text-black/60 dark:text-white/60"
+                                            >{{ row.pro }}</span
+                                        >
+                                    </td>
+                                    <td class="px-4 py-4 text-center">
+                                        <Check
+                                            v-if="row.enterprise === true"
+                                            class="mx-auto size-4"
+                                            :stroke-width="2.5"
+                                        />
+                                        <X
+                                            v-else-if="row.enterprise === false"
+                                            class="mx-auto size-4 text-black/25 dark:text-white/25"
+                                        />
+                                        <span
+                                            v-else
+                                            class="text-sm text-black/60 dark:text-white/60"
+                                            >{{ row.enterprise }}</span
+                                        >
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Mobile comparison cards -->
+                    <div class="mt-10 space-y-4 md:hidden">
+                        <div
+                            v-for="(cat, ci) in comparisonCategories"
+                            :key="cat.category"
+                            data-reveal
+                            :data-reveal-delay="ci * 0.05"
+                            class="overflow-hidden rounded-[1.5rem] border border-black/10 bg-black/[0.015] dark:border-white/10 dark:bg-white/[0.025]"
+                        >
+                            <p
+                                class="border-b border-black/10 px-5 py-3 font-editorial text-xl text-black/60 italic dark:border-white/10 dark:text-white/60"
+                            >
+                                {{ cat.category }}
+                            </p>
+                            <div
+                                v-for="row in cat.rows"
+                                :key="row.feature"
+                                class="flex items-center justify-between gap-3 border-b border-black/5 px-5 py-3 last:border-b-0 dark:border-white/5"
+                            >
+                                <span
+                                    class="min-w-0 flex-1 text-sm font-medium text-black/80 dark:text-white/80"
+                                >
+                                    {{ row.feature }}
+                                </span>
+                                <div class="flex shrink-0 items-center gap-1">
+                                    <!-- Free -->
+                                    <div
+                                        class="flex w-11 flex-col items-center gap-1"
+                                    >
+                                        <span
+                                            class="text-[10px] font-medium text-black/40 dark:text-white/40"
+                                            >Free</span
+                                        >
+                                        <Check
+                                            v-if="row.free === true"
+                                            class="size-3.5"
+                                            :stroke-width="2.5"
+                                        />
+                                        <X
+                                            v-else-if="row.free === false"
+                                            class="size-3.5 text-black/25 dark:text-white/25"
+                                        />
+                                        <span
+                                            v-else
+                                            class="text-center text-[11px] leading-tight text-black/60 dark:text-white/60"
+                                            >{{ row.free }}</span
                                         >
                                     </div>
-                                    <p
-                                        v-if="isAnnual && tier.annualPrice > 0"
-                                        class="mt-1 text-[9px] font-bold text-primary sm:text-[10px]"
+                                    <!-- Pro -->
+                                    <div
+                                        class="flex w-11 flex-col items-center gap-1 rounded-xl bg-black/[0.04] py-1.5 dark:bg-white/[0.06]"
                                     >
-                                        ${{ tier.annualPrice }}/yr — save ${{
-                                            tier.monthlyPrice * 12 -
-                                            tier.annualPrice
-                                        }}/yr
-                                    </p>
-                                </div>
-
-                                <!-- CTA -->
-                                <Link
-                                    v-if="tier.ctaVariant === 'primary'"
-                                    :href="
-                                        isAuthenticated
-                                            ? dashboard()
-                                            : register()
-                                    "
-                                    class="group/btn relative inline-flex w-full items-center justify-center overflow-hidden rounded-xl px-4 py-2.5 text-xs font-bold transition-colors"
-                                    :class="[
-                                        'bg-primary text-primary-foreground hover:shadow-lg active:scale-[0.97]',
-                                    ]"
-                                >
-                                    <span
-                                        class="absolute inset-0 translate-y-full bg-white/10 transition-transform duration-300 group-hover/btn:translate-y-0"
-                                    ></span>
-                                    <span
-                                        class="relative flex items-center justify-center gap-1.5"
-                                        >{{ tier.cta }}
-                                        <ArrowRight
-                                            class="size-3.5 transition-transform group-hover/btn:translate-x-0.5"
-                                    /></span>
-                                </Link>
-                                <Link
-                                    v-else-if="tier.name === 'Free'"
-                                    :href="
-                                        isAuthenticated
-                                            ? dashboard()
-                                            : register()
-                                    "
-                                    class="group/btn relative inline-flex w-full items-center justify-center rounded-xl border border-border/60 bg-card/30 px-4 py-2.5 text-xs font-bold backdrop-blur-sm transition-colors hover:bg-card/50 active:scale-[0.97]"
-                                >
-                                    <span
-                                        class="relative flex items-center justify-center gap-1.5"
-                                        >{{ tier.cta }}
-                                        <ArrowRight
-                                            class="size-3.5 transition-transform group-hover/btn:translate-x-0.5"
-                                    /></span>
-                                </Link>
-                                <Link
-                                    v-else
-                                    :href="
-                                        isAuthenticated
-                                            ? dashboard()
-                                            : register()
-                                    "
-                                    class="group/btn relative inline-flex w-full items-center justify-center rounded-xl border border-border/60 bg-card/30 px-4 py-2.5 text-xs font-bold backdrop-blur-sm transition-colors hover:bg-card/50 active:scale-[0.97]"
-                                >
-                                    <span
-                                        class="relative flex items-center justify-center gap-1.5"
-                                        >{{ tier.cta }}
-                                        <ArrowRight
-                                            class="size-3.5 transition-transform group-hover/btn:translate-x-0.5"
-                                    /></span>
-                                </Link>
-
-                                <!-- Features -->
-                                <div
-                                    class="mt-3 space-y-2 sm:mt-4 sm:space-y-2.5"
-                                >
-                                    <p
-                                        class="text-[8px] font-bold text-muted-foreground/50"
-                                    >
-                                        What's included
-                                    </p>
-                                    <ul class="space-y-1.5 sm:space-y-2">
-                                        <li
-                                            v-for="feature in tier.features"
-                                            :key="feature.text"
-                                            class="flex items-start gap-2"
-                                        >
-                                            <div
-                                                class="mt-0.5 shrink-0"
-                                                :class="
-                                                    feature.included
-                                                        ? 'text-primary'
-                                                        : 'text-muted-foreground/30'
-                                                "
-                                            >
-                                                <Check
-                                                    v-if="feature.included"
-                                                    class="size-3"
-                                                />
-                                                <X v-else class="size-3" />
-                                            </div>
-                                            <span
-                                                class="text-[10px] sm:text-[11px]"
-                                                :class="
-                                                    feature.included
-                                                        ? 'text-foreground/80'
-                                                        : 'text-muted-foreground/40 line-through'
-                                                "
-                                                >{{ feature.text }}</span
-                                            >
-                                        </li>
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ============ FEATURE COMPARISON TABLE ============ -->
-        <section
-            id="compare"
-            ref="comparisonRef"
-            class="comparison-section relative py-8 sm:py-10 md:py-12"
-        >
-            <div
-                class="absolute inset-x-0 top-0 h-px bg-border/30"
-            ></div>
-
-            <div class="mx-auto w-full max-w-5xl px-4 sm:px-8">
-                <div class="mb-8 text-center sm:mb-10">
-                    <div
-                        class="mb-4 inline-flex items-center gap-1.5 rounded-full border border-border/30 bg-card/40 px-3 py-1 text-[9px] font-bold text-muted-foreground backdrop-blur-md"
-                    >
-                        <Sparkles class="size-2.5 text-primary" />
-                        Compare Plans
-                    </div>
-                    <h2
-                        class="font-display text-xl font-semibold text-foreground sm:text-2xl md:text-3xl"
-                    >
-                        Everything you get,
-                        <span class="text-primary">side by side</span>
-                    </h2>
-                </div>
-
-                <!-- Desktop table -->
-                <div class="hidden md:block">
-                    <div
-                        class="overflow-hidden rounded-2xl border border-border/20 bg-card/60 backdrop-blur-sm"
-                    >
-                        <!-- Column headers -->
-                        <div class="grid grid-cols-4 gap-px bg-border/10">
-                            <div class="bg-card/40 p-3 sm:p-4">
-                                <span
-                                    class="text-[9px] font-bold text-muted-foreground/50"
-                                    >Feature</span
-                                >
-                            </div>
-                            <div class="bg-card/40 p-3 text-center sm:p-4">
-                                <span class="text-xs font-bold text-slate-400"
-                                    >Free</span
-                                >
-                            </div>
-                            <div
-                                class="relative bg-primary/5 p-3 text-center sm:p-4"
-                            >
-                                <span class="text-xs font-bold text-primary"
-                                    >Pro</span
-                                >
-                                <div
-                                    class="absolute -top-px right-0 left-0 h-0.5 rounded-full bg-primary"
-                                ></div>
-                            </div>
-                            <div class="bg-card/40 p-3 text-center sm:p-4">
-                                <span class="text-xs font-bold text-primary"
-                                    >Enterprise</span
-                                >
-                            </div>
-                        </div>
-
-                        <!-- Category rows -->
-                        <template
-                            v-for="(cat, ci) in comparisonCategories"
-                            :key="ci"
-                        >
-                            <!-- Category header -->
-                            <div class="grid grid-cols-4 gap-px bg-border/10">
-                                <div
-                                    class="col-span-4 bg-card/50 px-3 py-2 sm:px-4"
-                                >
-                                    <span
-                                        class="text-[9px] font-bold text-muted-foreground/60"
-                                        >{{ cat.category }}</span
-                                    >
-                                </div>
-                            </div>
-                            <!-- Feature rows -->
-                            <div
-                                v-for="(row, ri) in cat.rows"
-                                :key="ri"
-                                class="comparison-row grid grid-cols-4 gap-px bg-border/10"
-                            >
-                                <div
-                                    class="flex items-center bg-card/30 p-3 sm:p-4"
-                                >
-                                    <span
-                                        class="text-[11px] font-medium text-foreground/80 sm:text-xs"
-                                        >{{ row.feature }}</span
-                                    >
-                                </div>
-                                <div
-                                    class="flex items-center justify-center bg-card/30 p-3 sm:p-4"
-                                >
-                                    <template v-if="row.free === true">
-                                        <Check
-                                            class="size-3.5 text-primary sm:size-4"
-                                        />
-                                    </template>
-                                    <template v-else-if="row.free === false">
-                                        <X
-                                            class="size-3.5 text-muted-foreground/30 sm:size-4"
-                                        />
-                                    </template>
-                                    <template v-else>
                                         <span
-                                            class="text-[10px] font-medium text-foreground/70 sm:text-[11px]"
-                                            >{{ row.free }}</span
+                                            class="text-[10px] font-semibold text-black dark:text-white"
+                                            >Pro</span
                                         >
-                                    </template>
-                                </div>
-                                <div
-                                    class="flex items-center justify-center bg-primary/[0.02] p-3 sm:p-4"
-                                >
-                                    <template v-if="row.pro === true">
                                         <Check
-                                            class="size-3.5 text-primary sm:size-4"
+                                            v-if="row.pro === true"
+                                            class="size-3.5"
+                                            :stroke-width="2.5"
                                         />
-                                    </template>
-                                    <template v-else-if="row.pro === false">
                                         <X
-                                            class="size-3.5 text-muted-foreground/30 sm:size-4"
+                                            v-else-if="row.pro === false"
+                                            class="size-3.5 text-black/25 dark:text-white/25"
                                         />
-                                    </template>
-                                    <template v-else>
                                         <span
-                                            class="text-[10px] font-medium text-foreground/70 sm:text-[11px]"
+                                            v-else
+                                            class="text-center text-[11px] leading-tight text-black/60 dark:text-white/60"
                                             >{{ row.pro }}</span
                                         >
-                                    </template>
-                                </div>
-                                <div
-                                    class="flex items-center justify-center bg-card/30 p-3 sm:p-4"
-                                >
-                                    <template v-if="row.enterprise === true">
-                                        <Check
-                                            class="size-3.5 text-primary sm:size-4"
-                                        />
-                                    </template>
-                                    <template
-                                        v-else-if="row.enterprise === false"
+                                    </div>
+                                    <!-- Enterprise -->
+                                    <div
+                                        class="flex w-11 flex-col items-center gap-1"
                                     >
-                                        <X
-                                            class="size-3.5 text-muted-foreground/30 sm:size-4"
-                                        />
-                                    </template>
-                                    <template v-else>
                                         <span
-                                            class="text-[10px] font-medium text-foreground/70 sm:text-[11px]"
+                                            class="text-[10px] font-medium text-black/40 dark:text-white/40"
+                                            >Ent.</span
+                                        >
+                                        <Check
+                                            v-if="row.enterprise === true"
+                                            class="size-3.5"
+                                            :stroke-width="2.5"
+                                        />
+                                        <X
+                                            v-else-if="row.enterprise === false"
+                                            class="size-3.5 text-black/25 dark:text-white/25"
+                                        />
+                                        <span
+                                            v-else
+                                            class="text-center text-[11px] leading-tight text-black/60 dark:text-white/60"
                                             >{{ row.enterprise }}</span
                                         >
-                                    </template>
+                                    </div>
                                 </div>
                             </div>
-                        </template>
+                        </div>
                     </div>
                 </div>
+            </section>
 
-                <!-- Mobile comparison (card-style) -->
-                <div class="space-y-3 md:hidden">
-                    <div
-                        v-for="(cat, ci) in comparisonCategories"
-                        :key="ci"
-                        class="comparison-row rounded-xl border border-border/20 bg-card/60 p-3 backdrop-blur-sm sm:p-4"
-                    >
-                        <p
-                            class="mb-2 border-b border-border/10 pb-2 text-[9px] font-bold text-muted-foreground/60"
-                        >
-                            {{ cat.category }}
-                        </p>
-                        <div
-                            v-for="(row, ri) in cat.rows"
-                            :key="ri"
-                            class="flex items-center justify-between border-b border-border/5 py-1.5 last:border-none"
+            <!-- ============ HIGHLIGHTS ============ -->
+            <section
+                class="border-t border-black/10 py-20 sm:py-24 dark:border-white/10"
+            >
+                <div class="mx-auto w-full max-w-6xl px-5 sm:px-8">
+                    <div class="grid gap-4 sm:gap-5 md:grid-cols-3">
+                        <article
+                            v-for="(highlight, index) in highlights"
+                            :key="highlight.title"
+                            data-reveal
+                            :data-reveal-delay="index * 0.06"
+                            class="rounded-[1.75rem] border border-black/10 bg-black/[0.025] p-6 transition-colors hover:border-black/25 sm:p-8 dark:border-white/10 dark:bg-white/[0.04] dark:hover:border-white/25"
                         >
                             <span
-                                class="flex-1 text-[11px] font-medium text-foreground/80"
-                                >{{ row.feature }}</span
+                                class="flex size-11 items-center justify-center rounded-2xl border border-black/10 bg-white dark:border-white/15 dark:bg-black"
                             >
-                            <div class="flex items-center gap-2.5">
-                                <!-- Free -->
-                                <div
-                                    class="flex w-10 flex-col items-center gap-0.5"
-                                >
-                                    <span
-                                        class="text-[7px] font-bold text-slate-400/60"
-                                        >Free</span
-                                    >
-                                    <template v-if="row.free === true">
-                                        <Check
-                                            class="size-3 text-primary"
-                                        />
-                                    </template>
-                                    <template v-else-if="row.free === false">
-                                        <X
-                                            class="size-3 text-muted-foreground/30"
-                                        />
-                                    </template>
-                                    <template v-else>
-                                        <span
-                                            class="max-w-12 truncate text-[8px] font-medium text-foreground/60"
-                                            >{{ row.free }}</span
-                                        >
-                                    </template>
-                                </div>
-                                <!-- Pro -->
-                                <div
-                                    class="flex w-10 flex-col items-center gap-0.5"
-                                >
-                                    <span
-                                        class="text-[7px] font-bold text-primary/70"
-                                        >Pro</span
-                                    >
-                                    <template v-if="row.pro === true">
-                                        <Check
-                                            class="size-3 text-primary"
-                                        />
-                                    </template>
-                                    <template v-else-if="row.pro === false">
-                                        <X
-                                            class="size-3 text-muted-foreground/30"
-                                        />
-                                    </template>
-                                    <template v-else>
-                                        <span
-                                            class="max-w-12 truncate text-[8px] font-medium text-foreground/60"
-                                            >{{ row.pro }}</span
-                                        >
-                                    </template>
-                                </div>
-                                <!-- Enterprise -->
-                                <div
-                                    class="flex w-10 flex-col items-center gap-0.5"
-                                >
-                                    <span
-                                        class="text-[7px] font-bold text-primary/70"
-                                        >Ent.</span
-                                    >
-                                    <template v-if="row.enterprise === true">
-                                        <Check
-                                            class="size-3 text-primary"
-                                        />
-                                    </template>
-                                    <template
-                                        v-else-if="row.enterprise === false"
-                                    >
-                                        <X
-                                            class="size-3 text-muted-foreground/30"
-                                        />
-                                    </template>
-                                    <template v-else>
-                                        <span
-                                            class="max-w-12 truncate text-[8px] font-medium text-foreground/60"
-                                            >{{ row.enterprise }}</span
-                                        >
-                                    </template>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ============ HIGHLIGHTS ============ -->
-        <section class="relative py-8 sm:py-10 md:py-12">
-            <div
-                class="absolute inset-x-0 top-0 h-px bg-border/30"
-            ></div>
-            <div class="mx-auto w-full max-w-7xl px-4 sm:px-8">
-                <div
-                    class="mx-auto grid max-w-4xl gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3"
-                >
-                    <div
-                        v-for="h in [
-                            {
-                                icon: ShieldCheck,
-                                title: 'Bank-Grade Security',
-                                desc: 'AES-256 encryption, zero-knowledge architecture, SOC 2 compliance.',
-                                color: 'text-primary',
-                                bg: 'bg-primary/10',
-                                border: 'border-primary/10',
-                            },
-                            {
-                                icon: Clock,
-                                title: '14-Day Free Trial',
-                                desc: 'Try Pro free for 14 days. No credit card required, cancel anytime.',
-                                color: 'text-primary',
-                                bg: 'bg-primary/10',
-                                border: 'border-primary/10',
-                            },
-                            {
-                                icon: Users,
-                                title: 'Team Collaboration',
-                                desc: 'Shared budgets, goals, and real-time sync across all your devices.',
-                                color: 'text-primary',
-                                bg: 'bg-primary/10',
-                                border: 'border-primary/10',
-                            },
-                        ]"
-                        :key="h.title"
-                        class="rounded-xl border border-border/30 bg-card/30 p-4 backdrop-blur-sm transition-colors duration-300 hover:border-border/60 hover:bg-card/50 hover:shadow-lg sm:rounded-2xl sm:p-5"
-                    >
-                        <div
-                            class="mb-3 flex size-9 items-center justify-center rounded-xl border sm:size-10"
-                            :class="[h.border, h.bg]"
-                        >
-                            <component
-                                :is="h.icon"
-                                class="size-4 sm:size-4.5"
-                                :class="h.color"
-                            />
-                        </div>
-                        <h3
-                            class="font-display mb-1 text-sm font-bold text-foreground sm:text-base"
-                        >
-                            {{ h.title }}
-                        </h3>
-                        <p
-                            class="text-[10px] leading-relaxed text-muted-foreground/70 sm:text-[11px]"
-                        >
-                            {{ h.desc }}
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ============ FAQ ============ -->
-        <section id="faq" ref="faqRef" class="relative py-8 sm:py-10 md:py-12">
-            <div
-                class="absolute inset-x-0 top-0 h-px bg-border/30"
-            ></div>
-            <div class="mx-auto w-full max-w-2xl px-4 sm:px-8">
-                <div
-                    class="faq-heading mx-auto mb-8 max-w-lg text-center sm:mb-10"
-                >
-                    <div
-                        class="mb-4 inline-flex items-center gap-1.5 rounded-full border border-border/30 bg-card/40 px-3 py-1 text-[9px] font-bold text-muted-foreground backdrop-blur-md"
-                    >
-                        <HelpCircle class="size-2.5 text-primary" />
-                        Got Questions?
-                    </div>
-                    <h2
-                        class="font-display text-xl font-semibold text-foreground sm:text-2xl md:text-3xl"
-                    >
-                        Frequently asked
-                        <span class="text-primary">questions</span>
-                    </h2>
-                </div>
-
-                <div class="space-y-2 sm:space-y-3">
-                    <div
-                        v-for="(faq, i) in faqs"
-                        :key="i"
-                        class="faq-item rounded-xl border border-border/20 bg-card/60 p-3 backdrop-blur-sm transition-colors duration-300 hover:border-border/40 hover:bg-card/30 sm:p-4"
-                    >
-                        <details class="group/details">
-                            <summary
-                                class="flex cursor-pointer list-none items-center justify-between"
+                                <component
+                                    :is="highlight.icon"
+                                    class="size-5"
+                                />
+                            </span>
+                            <h3
+                                class="mt-6 text-xl font-semibold tracking-[-0.025em]"
                             >
-                                <span
-                                    class="pr-3 text-xs font-bold text-foreground sm:text-sm"
-                                    >{{ faq.q }}</span
-                                >
-                                <div
-                                    class="flex size-5 shrink-0 items-center justify-center rounded-full border border-border/30 transition-transform duration-300 group-open/details:rotate-45 sm:size-6"
-                                >
-                                    <ArrowRight
-                                        class="size-2.5 text-muted-foreground/60 sm:size-3"
-                                    />
-                                </div>
-                            </summary>
+                                {{ highlight.title }}
+                            </h3>
                             <p
-                                class="mt-2 max-w-lg text-[10px] leading-relaxed text-muted-foreground/70 sm:text-[11px]"
+                                class="mt-2.5 text-[15px] leading-relaxed text-black/55 dark:text-white/55"
                             >
-                                {{ faq.a }}
+                                {{ highlight.desc }}
                             </p>
-                        </details>
+                        </article>
                     </div>
                 </div>
-            </div>
-        </section>
+            </section>
 
-        <!-- ============ CTA ============ -->
-        <section ref="ctaRef" class="relative py-8 sm:py-10 md:py-12">
-            <div
-                class="absolute inset-x-0 top-0 h-px bg-border/30"
-            ></div>
-            <div
-                class="cta-content mx-auto w-full max-w-2xl px-4 text-center sm:px-8"
+            <!-- ============ FAQ ============ -->
+            <section
+                id="faq"
+                class="scroll-mt-20 border-t border-black/10 py-20 sm:py-28 dark:border-white/10"
             >
                 <div
-                    class="relative overflow-hidden rounded-2xl border border-border/30 bg-card p-6 backdrop-blur-sm sm:rounded-3xl sm:p-8 md:p-10"
+                    class="mx-auto grid w-full max-w-6xl gap-10 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16"
                 >
-                    <div class="relative z-10 space-y-4 sm:space-y-5">
-                        <div
-                            class="inline-flex items-center gap-1.5 rounded-full border border-border/30 bg-card/40 px-3 py-1 text-[9px] font-bold text-muted-foreground backdrop-blur-md"
+                    <div data-reveal class="lg:sticky lg:top-28 lg:self-start">
+                        <p
+                            class="flex items-center gap-3 text-sm font-medium text-black/55 dark:text-white/55"
                         >
-                            <Lock class="size-2.5 text-primary" />
-                            No credit card required
-                        </div>
+                            <span
+                                class="h-px w-8 bg-black/30 dark:bg-white/30"
+                            ></span>
+                            Got questions?
+                        </p>
                         <h2
-                            class="font-display text-xl font-semibold text-foreground sm:text-2xl md:text-3xl"
+                            class="mt-5 max-w-md text-[clamp(2.25rem,4.5vw,3.75rem)] leading-[1.02] font-semibold tracking-[-0.04em]"
                         >
-                            Start your
-                            <span class="text-primary">free</span>
-                            journey today
+                            Frequently asked
+                            <em
+                                class="font-editorial text-[1.06em] leading-[0.9] font-normal tracking-[-0.01em]"
+                                >questions.</em
+                            >
                         </h2>
                         <p
-                            class="mx-auto max-w-md text-xs font-medium text-muted-foreground/80 sm:text-sm"
+                            class="mt-5 max-w-sm text-base leading-relaxed text-black/55 dark:text-white/55"
                         >
-                            Join thousands of users already mastering their
-                            finances. No commitment, no risk.
+                            Straight answers about plans, billing and how your
+                            data stays yours.
                         </p>
+                    </div>
+
+                    <div class="border-t border-black/10 dark:border-white/10">
                         <div
-                            class="flex flex-wrap items-center justify-center gap-2 sm:gap-3"
+                            v-for="(faq, index) in faqs"
+                            :key="faq.q"
+                            data-reveal
+                            :data-reveal-delay="index * 0.05"
+                            class="border-b border-black/10 dark:border-white/10"
                         >
-                            <Link
-                                v-if="canRegister"
-                                :href="register()"
-                                class="group relative inline-flex items-center justify-center overflow-hidden rounded-xl bg-primary px-6 py-3 text-xs font-bold text-primary-foreground transition-colors hover:shadow-xl active:scale-[0.97] sm:px-8"
-                            >
-                                <span
-                                    class="absolute inset-0 translate-y-full bg-white/10 transition-transform duration-300 group-hover:translate-y-0"
-                                ></span>
-                                <span class="relative flex items-center"
-                                    >Get Started Free
-                                    <ArrowRight
-                                        class="ml-1.5 size-3.5 transition-transform group-hover:translate-x-0.5"
-                                /></span>
-                            </Link>
-                            <Link
-                                :href="login()"
-                                class="inline-flex items-center justify-center rounded-xl border border-border/60 bg-card/30 px-6 py-3 text-xs font-bold backdrop-blur-sm transition-colors hover:bg-card/50 active:scale-[0.97] sm:px-8"
-                                >Sign In</Link
-                            >
+                            <details class="group">
+                                <summary
+                                    class="flex cursor-pointer list-none items-center justify-between gap-6 py-6"
+                                >
+                                    <span
+                                        class="text-base font-medium tracking-[-0.01em] sm:text-lg"
+                                    >
+                                        {{ faq.q }}
+                                    </span>
+                                    <span
+                                        class="flex size-8 shrink-0 items-center justify-center rounded-full border border-black/10 transition-colors group-open:border-black group-open:bg-black group-open:text-white dark:border-white/15 dark:group-open:border-white dark:group-open:bg-white dark:group-open:text-black"
+                                    >
+                                        <Plus
+                                            class="size-4 transition-transform duration-300 group-open:rotate-45"
+                                        />
+                                    </span>
+                                </summary>
+                                <p
+                                    class="max-w-xl pr-10 pb-6 text-[15px] leading-relaxed text-black/60 dark:text-white/60"
+                                >
+                                    {{ faq.a }}
+                                </p>
+                            </details>
                         </div>
                     </div>
                 </div>
-            </div>
-        </section>
+            </section>
+
+            <!-- ============ CTA ============ -->
+            <section class="border-t border-black/10 dark:border-white/10">
+                <div
+                    data-reveal
+                    class="mx-auto flex w-full max-w-4xl flex-col items-center px-5 py-24 text-center sm:px-8 sm:py-32"
+                >
+                    <span
+                        class="flex size-14 items-center justify-center rounded-2xl bg-black text-white dark:bg-white dark:text-black"
+                    >
+                        <Lock class="size-6" :stroke-width="2" />
+                    </span>
+
+                    <h2
+                        class="mx-auto mt-8 max-w-3xl text-[clamp(2.5rem,6vw,4.5rem)] leading-[0.98] font-semibold tracking-[-0.045em] text-balance"
+                    >
+                        Start your free
+                        <em
+                            class="font-editorial text-[1.06em] leading-[0.85] font-normal tracking-[-0.01em]"
+                            >journey</em
+                        >
+                        today.
+                    </h2>
+
+                    <p
+                        class="mx-auto mt-6 max-w-md text-base leading-relaxed text-black/60 sm:text-lg dark:text-white/60"
+                    >
+                        Join thousands of users already mastering their
+                        finances. No commitment, no risk.
+                    </p>
+
+                    <div
+                        class="mt-9 flex flex-wrap items-center justify-center gap-3"
+                    >
+                        <Link
+                            :href="isAuthenticated ? dashboard() : login()"
+                            class="group inline-flex h-13 items-center justify-center gap-2 rounded-full bg-black px-8 text-base font-medium text-white transition-all hover:bg-black/85 active:scale-[0.97] dark:bg-white dark:text-black dark:hover:bg-white/85"
+                        >
+                            {{
+                                isAuthenticated
+                                    ? 'Open dashboard'
+                                    : 'Get started free'
+                            }}
+                            <ArrowRight
+                                class="size-4 transition-transform duration-300 group-hover:translate-x-0.5"
+                            />
+                        </Link>
+                        <Link
+                            v-if="!isAuthenticated"
+                            :href="login()"
+                            class="inline-flex h-13 items-center justify-center rounded-full border border-black/15 px-8 text-base font-medium transition-colors hover:border-black/40 hover:bg-black/[0.03] dark:border-white/20 dark:hover:border-white/45 dark:hover:bg-white/[0.05]"
+                        >
+                            Sign in
+                        </Link>
+                    </div>
+
+                    <p
+                        class="mt-4 text-xs font-medium text-black/50 dark:text-white/50"
+                    >
+                        No credit card required · Cancel anytime
+                    </p>
+                </div>
+            </section>
+        </main>
 
         <!-- ============ FOOTER ============ -->
-        <footer
-            class="footer-section relative border-t border-border/20 py-8 sm:py-10"
-        >
-            <div class="mx-auto w-full max-w-7xl px-4 sm:px-8">
-                <div
-                    class="footer-content grid gap-6 sm:grid-cols-2 sm:gap-8 md:grid-cols-4"
-                >
-                    <div class="space-y-2 sm:space-y-3 md:col-span-2">
-                        <div class="flex items-center gap-2">
-                            <div
-                                class="flex h-7 w-7 items-center justify-center rounded-lg bg-primary sm:h-8 sm:w-8"
+        <footer class="border-t border-black/10 dark:border-white/10">
+            <div class="mx-auto w-full max-w-6xl px-5 py-14 sm:px-8">
+                <div class="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
+                    <div class="max-w-xs">
+                        <div class="flex items-center gap-2.5">
+                            <span
+                                class="flex size-9 items-center justify-center rounded-[11px] bg-black text-white dark:bg-white dark:text-black"
                             >
                                 <ArrowUpRight
-                                    class="size-3.5 text-primary-foreground"
+                                    class="size-4"
+                                    :stroke-width="2.5"
                                 />
-                            </div>
+                            </span>
                             <span
-                                class="font-display text-sm font-semibold text-foreground sm:text-base"
-                                >Finance Tracker</span
+                                class="text-[15px] font-semibold tracking-[-0.02em]"
                             >
+                                Finance Tracker
+                            </span>
                         </div>
                         <p
-                            class="max-w-xs text-[10px] leading-relaxed text-muted-foreground/70 sm:text-[11px]"
+                            class="mt-4 text-sm leading-relaxed text-black/55 dark:text-white/55"
                         >
-                            A minimalist approach to financial management.
-                            Track, analyze, and grow your wealth with clarity
-                            and confidence.
+                            A calm, private personal finance dashboard. Know
+                            where your money goes.
                         </p>
                     </div>
-                    <div class="space-y-2 sm:space-y-3">
-                        <p
-                            class="text-[9px] font-bold text-muted-foreground"
+
+                    <nav aria-label="Explore">
+                        <h2 class="font-editorial text-lg italic">Explore</h2>
+                        <ul
+                            class="mt-4 space-y-2.5 text-sm font-medium text-black/60 dark:text-white/60"
                         >
-                            Product
-                        </p>
-                        <ul class="space-y-1.5 sm:space-y-2">
                             <li>
                                 <Link
                                     :href="home()"
-                                    class="text-[10px] font-medium text-muted-foreground/70 transition-colors hover:text-foreground sm:text-[11px]"
+                                    class="transition-colors hover:text-black dark:hover:text-white"
                                     >Home</Link
                                 >
                             </li>
                             <li>
+                                <Link
+                                    :href="pricing()"
+                                    class="transition-colors hover:text-black dark:hover:text-white"
+                                    >Pricing</Link
+                                >
+                            </li>
+                            <li>
                                 <a
-                                    href="/pricing"
-                                    class="text-[10px] font-medium text-muted-foreground/70 transition-colors hover:text-foreground sm:text-[11px]"
-                                    >Pricing</a
+                                    href="#compare"
+                                    @click.prevent="goTo('#compare')"
+                                    class="transition-colors hover:text-black dark:hover:text-white"
+                                    >Compare plans</a
+                                >
+                            </li>
+                            <li>
+                                <a
+                                    href="#faq"
+                                    @click.prevent="goTo('#faq')"
+                                    class="transition-colors hover:text-black dark:hover:text-white"
+                                    >FAQ</a
                                 >
                             </li>
                         </ul>
-                    </div>
-                    <div class="space-y-2 sm:space-y-3">
-                        <p
-                            class="text-[9px] font-bold text-muted-foreground"
+                    </nav>
+
+                    <nav aria-label="Legal">
+                        <h2 class="font-editorial text-lg italic">Legal</h2>
+                        <ul
+                            class="mt-4 space-y-2.5 text-sm font-medium text-black/60 dark:text-white/60"
                         >
-                            Legal
-                        </p>
-                        <ul class="space-y-1.5 sm:space-y-2">
                             <li>
                                 <Link
-                                    :href="'/privacy'"
-                                    class="text-[10px] font-medium text-muted-foreground/70 transition-colors hover:text-foreground sm:text-[11px]"
-                                    >Privacy Policy</Link
+                                    :href="privacy()"
+                                    class="transition-colors hover:text-black dark:hover:text-white"
+                                    >Privacy policy</Link
                                 >
                             </li>
                             <li>
                                 <Link
-                                    :href="'/terms'"
-                                    class="text-[10px] font-medium text-muted-foreground/70 transition-colors hover:text-foreground sm:text-[11px]"
-                                    >Terms of Service</Link
+                                    :href="terms()"
+                                    class="transition-colors hover:text-black dark:hover:text-white"
+                                    >Terms of service</Link
+                                >
+                            </li>
+                            <li>
+                                <Link
+                                    :href="
+                                        isAuthenticated ? dashboard() : login()
+                                    "
+                                    class="transition-colors hover:text-black dark:hover:text-white"
+                                    >{{
+                                        isAuthenticated
+                                            ? 'Dashboard'
+                                            : 'Sign in'
+                                    }}</Link
                                 >
                             </li>
                         </ul>
-                    </div>
+                    </nav>
                 </div>
+
                 <div
-                    class="footer-content mt-6 flex flex-col items-center justify-between gap-2 border-t border-border/20 pt-4 sm:mt-8 sm:flex-row sm:gap-3 sm:pt-6"
+                    class="mt-12 flex flex-col gap-4 border-t border-black/10 pt-6 text-xs font-medium text-black/50 sm:flex-row sm:items-center sm:justify-between dark:border-white/10 dark:text-white/50"
                 >
-                    <p
-                        class="text-[9px] font-medium text-muted-foreground/50 sm:text-[10px]"
-                    >
-                        &copy; {{ new Date().getFullYear() }} Finance Tracker.
-                        All rights reserved.
+                    <p>
+                        &copy; {{ currentYear }} Finance Tracker. All rights
+                        reserved.
                     </p>
-                    <div class="flex items-center gap-3">
-                        <div
-                            class="flex items-center gap-1 text-[9px] text-muted-foreground/40"
-                        >
-                            <Smartphone class="size-2.5" /><span
-                                >Mobile Ready</span
-                            >
-                        </div>
-                        <div
-                            class="flex items-center gap-1 text-[9px] text-muted-foreground/40"
-                        >
-                            <ShieldCheck class="size-2.5" /><span
-                                >Privacy First</span
-                            >
-                        </div>
+                    <div class="flex items-center gap-5">
+                        <span class="inline-flex items-center gap-1.5">
+                            <Smartphone class="size-3.5" />
+                            Mobile ready
+                        </span>
+                        <span class="inline-flex items-center gap-1.5">
+                            <ShieldCheck class="size-3.5" />
+                            Privacy first
+                        </span>
                     </div>
                 </div>
             </div>
@@ -1494,35 +1589,56 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.pricing-card,
-.faq-item {
-    transition:
-        transform 0.3s ease-out,
-        box-shadow 0.3s ease-out,
-        border-color 0.3s ease-out,
-        background-color 0.3s ease-out;
+.pricing-page {
+    --ring: #000000;
 }
 
-details > summary {
-    list-style: none;
+.dark .pricing-page {
+    --ring: #ffffff;
 }
-details > summary::-webkit-details-marker {
-    display: none;
+
+.font-editorial {
+    font-family: 'Instrument Serif', ui-serif, Georgia, serif;
 }
-details[open] summary + * {
-    animation: fadeInUp 0.25s ease-out;
+
+/* Hero line reveal */
+.line-mask {
+    display: block;
+    overflow: hidden;
+    margin-right: -0.12em;
+    margin-bottom: -0.12em;
+    padding-right: 0.12em;
+    padding-bottom: 0.12em;
 }
-@keyframes fadeInUp {
+
+.hero-line {
+    display: inline-block;
+    animation: heroLineRise 1.05s cubic-bezier(0.16, 1, 0.3, 1) both;
+    will-change: transform;
+}
+
+@keyframes heroLineRise {
     from {
-        opacity: 0;
-        transform: translateY(-6px);
+        transform: translateY(112%);
     }
+
     to {
-        opacity: 1;
         transform: translateY(0);
     }
 }
-html {
-    scroll-behavior: smooth;
+
+/* FAQ accordion */
+details > summary {
+    list-style: none;
+}
+
+details > summary::-webkit-details-marker {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-line {
+        animation: none !important;
+    }
 }
 </style>

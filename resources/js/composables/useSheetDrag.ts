@@ -18,7 +18,9 @@ export function useSheetDrag(options: UseSheetDragOptions = {}) {
             if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
                 navigator.vibrate(8);
             }
-        } catch { /* noop */ }
+        } catch {
+            /* noop */
+        }
     };
 
     const dragY = ref(0);

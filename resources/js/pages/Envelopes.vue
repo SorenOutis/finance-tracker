@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, useForm, router, Link } from '@inertiajs/vue3';
+import { Head, useForm, router } from '@inertiajs/vue3';
 import {
     PiggyBank,
     Plus,
@@ -11,19 +11,24 @@ import {
     Heart,
     MapPin,
     ShieldCheck,
-    ChevronRight,
     X,
     ArrowDownRight,
-    CreditCard,
     Check,
 } from 'lucide-vue-next';
 import { ref, computed } from 'vue';
+import PageHeader from '@/components/PageHeader.vue';
 import SectionTabs from '@/components/SectionTabs.vue';
+import CardGridSkeleton from '@/components/Skeletons/CardGridSkeleton.vue';
+import HeroHeaderSkeleton from '@/components/Skeletons/HeroHeaderSkeleton.vue';
+import { useConfirm } from '@/composables/useConfirm';
+import { useFocusTrap } from '@/composables/useFocusTrap';
+import { usePageLoading } from '@/composables/usePageLoading';
 import { useToast } from '@/composables/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { billsTabs } from '@/lib/sectionTabs';
 import type { BreadcrumbItem } from '@/types';
 import { formatCurrency } from '@/utils/currency';
+import { formatDateOnly, toDateInputValue } from '@/utils/date';
 
 interface AccountRef {
     id: number;
@@ -59,9 +64,10 @@ const showAllocate = ref(false);
 const allocateEnv = ref<Envelope | null>(null);
 const editingEnv = ref<Envelope | null>(null);
 
-const colorPalette = ['#0f6b52', '#55605b'];
+const colorPalette = ['#3c4d3d', '#6d7767'];
 
 const { addToast } = useToast();
+const { confirm } = useConfirm();
 const iconMap: Record<string, any> = {
     PiggyBank,
     Home,
@@ -77,7 +83,7 @@ const form = useForm({
     name: '',
     target_amount: '',
     current_amount: '',
-    color: '#0f6b52',
+    color: '#3c4d3d',
     icon: 'PiggyBank',
     deadline: '',
     account_id: '',
@@ -86,16 +92,16 @@ const form = useForm({
 const allocateForm = useForm({ amount: '', from_account_id: '' });
 
 const totalSaved = computed(() =>
-    props.envelopes.reduce((s, e) => s + e.current_amount, 0),
+    props.envelopes.reduce((s, e) => s + Number(e.current_amount), 0),
 );
 const totalTarget = computed(() =>
-    props.envelopes.reduce((s, e) => s + e.target_amount, 0),
+    props.envelopes.reduce((s, e) => s + Number(e.target_amount), 0),
 );
 
 const openAddForm = () => {
     editingEnv.value = null;
     form.reset();
-    form.color = '#0f6b52';
+    form.color = '#3c4d3d';
     form.icon = 'PiggyBank';
     showForm.value = true;
 };
@@ -105,9 +111,9 @@ const openEditForm = (env: Envelope) => {
     form.name = env.name;
     form.target_amount = String(env.target_amount);
     form.current_amount = String(env.current_amount);
-    form.color = env.color || '#0f6b52';
+    form.color = env.color || '#3c4d3d';
     form.icon = env.icon || 'PiggyBank';
-    form.deadline = env.deadline || '';
+    form.deadline = toDateInputValue(env.deadline);
     form.account_id = env.account_id ? String(env.account_id) : '';
     showForm.value = true;
 };
@@ -117,6 +123,16 @@ const closeForm = () => {
     editingEnv.value = null;
     form.reset();
 };
+
+const formPanelRef = ref<HTMLElement | null>(null);
+const allocatePanelRef = ref<HTMLElement | null>(null);
+
+useFocusTrap(showForm, formPanelRef, closeForm);
+useFocusTrap(
+    showAllocate,
+    allocatePanelRef,
+    () => (showAllocate.value = false),
+);
 
 const saveEnvelope = () => {
     if (!form.name || !form.target_amount) return;
@@ -145,8 +161,13 @@ const saveEnvelope = () => {
     }
 };
 
-const deleteEnv = (id: number) => {
-    if (!confirm('Delete this envelope?')) return;
+const deleteEnv = async (id: number) => {
+    const confirmed = await confirm({
+        title: 'Delete this envelope?',
+        confirmLabel: 'Delete',
+        destructive: true,
+    });
+    if (!confirmed) return;
     router.delete(`/envelopes/${id}`, {
         preserveScroll: true,
         onSuccess: () => {
@@ -184,80 +205,45 @@ const doAllocate = () => {
 
 const getIcon = (icon: string | null) =>
     iconMap[icon || 'PiggyBank'] || PiggyBank;
+
+const { isLoading } = usePageLoading();
 </script>
 
 <template>
     <Head title="Envelopes" />
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="px-4 pt-4 sm:px-8 sm:pt-6">
-            <SectionTabs
-                :tabs="billsTabs"
-            />
+            <SectionTabs :tabs="billsTabs" />
         </div>
 
         <div
+            v-if="isLoading"
+            class="flex h-full flex-1 flex-col gap-5 p-4 pb-24 sm:p-8 md:gap-6 md:pb-8"
+        >
+            <HeroHeaderSkeleton />
+            <CardGridSkeleton :count="6" />
+        </div>
+        <div
+            v-else
             class="flex h-full flex-1 flex-col gap-5 overflow-x-auto p-4 pb-24 sm:p-8 md:gap-6 md:pb-8"
         >
             <!-- Header -->
-            <div
-                class="animate-fade-up stagger-1 relative overflow-hidden rounded-3xl border border-border/50 bg-card p-4 sm:p-5"
+            <PageHeader
+                eyebrow="Savings"
+                title="Savings"
+                accent="Envelopes"
+                :icon="PiggyBank"
+                action-label="New Envelope"
+                :action-icon="Plus"
+                @action="openAddForm"
             >
-                <div
-                    class="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center"
-                >
-                    <div class="flex-1">
-                        <div class="mb-1 flex items-center gap-2">
-                            <div
-                                class="rounded-lg bg-primary/10 p-1 text-primary"
-                            >
-                                <PiggyBank class="h-3.5 w-3.5" />
-                            </div>
-                            <span
-                                class="text-[10px] font-bold text-muted-foreground/80"
-                                >Savings</span
-                            >
-                        </div>
-                        <h1
-                            class="font-display text-xl font-semibold sm:text-2xl"
-                        >
-                            Savings <span class="text-primary">Envelopes</span>
-                        </h1>
-                        <p
-                            class="mt-1 text-[11px] font-medium text-muted-foreground sm:text-xs"
-                        >
-                            Allocate money toward specific goals and track your
-                            progress
-                        </p>
-                    </div>
-                    <button
-                        @click="openAddForm"
-                        class="flex items-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-[10px] font-bold text-primary-foreground shadow-lg transition-colors hover:bg-primary/90"
-                    >
-                        <Plus class="h-3.5 w-3.5" /> New Envelope
-                    </button>
-                </div>
-                <div class="mt-3 flex flex-wrap gap-2">
-                    <Link
-                        href="/wallets"
-                        class="flex items-center gap-1 rounded-full border border-border/60 bg-muted/30 px-2.5 py-1 text-[10px] font-bold transition-colors hover:bg-muted/60"
-                        ><CreditCard class="h-3 w-3" /> Wallets
-                        <ChevronRight class="h-2.5 w-2.5"
-                    /></Link>
-                    <Link
-                        href="/dashboard"
-                        class="flex items-center gap-1 rounded-full border border-border/60 bg-muted/30 px-2.5 py-1 text-[10px] font-bold transition-colors hover:bg-muted/60"
-                        ><Target class="h-3 w-3" /> Goals
-                        <ChevronRight class="h-2.5 w-2.5"
-                    /></Link>
-                </div>
-            </div>
+                Allocate money toward specific goals and track your progress
+            </PageHeader>
 
             <!-- Summary Stats -->
             <div class="animate-fade-up stagger-2 grid grid-cols-3 gap-3">
                 <div class="surface-card p-3 text-center">
-                    <p
-                        class="text-[9px] font-bold text-muted-foreground"
-                    >
+                    <p class="text-[9px] font-bold text-muted-foreground">
                         Envelopes
                     </p>
                     <p class="mt-1 text-lg font-semibold">
@@ -265,9 +251,7 @@ const getIcon = (icon: string | null) =>
                     </p>
                 </div>
                 <div class="surface-card p-3 text-center">
-                    <p
-                        class="text-[9px] font-bold text-muted-foreground"
-                    >
+                    <p class="text-[9px] font-bold text-muted-foreground">
                         Saved
                     </p>
                     <p class="mt-1 text-lg font-semibold text-primary">
@@ -275,9 +259,7 @@ const getIcon = (icon: string | null) =>
                     </p>
                 </div>
                 <div class="surface-card p-3 text-center">
-                    <p
-                        class="text-[9px] font-bold text-muted-foreground"
-                    >
+                    <p class="text-[9px] font-bold text-muted-foreground">
                         Progress
                     </p>
                     <p class="mt-1 text-lg font-semibold">
@@ -305,7 +287,7 @@ const getIcon = (icon: string | null) =>
                             <div
                                 class="flex h-8 w-8 items-center justify-center rounded-lg text-white"
                                 :style="{
-                                    backgroundColor: env.color || '#0f6b52',
+                                    backgroundColor: env.color || '#3c4d3d',
                                 }"
                             >
                                 <component
@@ -323,7 +305,7 @@ const getIcon = (icon: string | null) =>
                                     v-if="env.deadline"
                                     class="text-[8px] text-muted-foreground"
                                 >
-                                    Due {{ env.deadline }}
+                                    Due {{ formatDateOnly(env.deadline) }}
                                 </p>
                             </div>
                         </div>
@@ -335,12 +317,11 @@ const getIcon = (icon: string | null) =>
                                 class="rounded p-1 transition-colors hover:bg-primary/10"
                                 title="Add money"
                             >
-                                <ArrowDownRight
-                                    class="h-3 w-3 text-primary"
-                                />
+                                <ArrowDownRight class="h-3 w-3 text-primary" />
                             </button>
                             <button
                                 @click="openEditForm(env)"
+                                :aria-label="`Edit ${env.name}`"
                                 class="rounded p-1 transition-colors hover:bg-muted/40"
                             >
                                 <svg
@@ -360,6 +341,7 @@ const getIcon = (icon: string | null) =>
                             </button>
                             <button
                                 @click="deleteEnv(env.id)"
+                                :aria-label="`Delete ${env.name}`"
                                 class="rounded p-1 transition-colors hover:bg-destructive/10"
                             >
                                 <Trash2 class="h-3 w-3 text-destructive/70" />
@@ -368,7 +350,7 @@ const getIcon = (icon: string | null) =>
                     </div>
                     <p
                         class="font-mono text-lg font-semibold"
-                        :style="{ color: env.color || '#0f6b52' }"
+                        :style="{ color: env.color || '#3c4d3d' }"
                     >
                         {{ formatCurrency(env.current_amount) }}
                     </p>
@@ -385,7 +367,7 @@ const getIcon = (icon: string | null) =>
                                             Math.max(1, env.target_amount)) *
                                             100,
                                     ) + '%',
-                                backgroundColor: env.color || '#0f6b52',
+                                backgroundColor: env.color || '#3c4d3d',
                             }"
                         ></div>
                     </div>
@@ -438,6 +420,7 @@ const getIcon = (icon: string | null) =>
             <div
                 v-if="showForm"
                 @click="closeForm"
+                aria-hidden="true"
                 class="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm"
             ></div>
         </Transition>
@@ -452,14 +435,20 @@ const getIcon = (icon: string | null) =>
                 class="fixed inset-0 z-[51] flex items-center justify-center p-4"
             >
                 <div
+                    ref="formPanelRef"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="envelope-form-title"
+                    tabindex="-1"
                     class="w-full max-w-md rounded-2xl border border-border/40 bg-card p-5 shadow-2xl"
                 >
                     <div class="mb-4 flex items-center justify-between">
-                        <h3 class="text-sm font-bold">
+                        <h3 id="envelope-form-title" class="text-sm font-bold">
                             {{ editingEnv ? 'Edit Envelope' : 'New Envelope' }}
                         </h3>
                         <button
                             @click="closeForm"
+                            aria-label="Close"
                             class="rounded-lg p-1 hover:bg-muted/40"
                         >
                             <X class="h-4 w-4 text-muted-foreground" />
@@ -522,6 +511,7 @@ const getIcon = (icon: string | null) =>
                                     v-for="c in colorPalette"
                                     :key="c"
                                     @click="form.color = c"
+                                    :aria-label="`Use color ${c}`"
                                     class="h-6 w-6 rounded-full border-2 transition-colors"
                                     :class="
                                         form.color === c
@@ -561,6 +551,7 @@ const getIcon = (icon: string | null) =>
                     >
                         <button
                             @click="closeForm"
+                            aria-label="Close"
                             class="rounded-lg border border-border/40 px-3 py-1.5 text-[10px] font-semibold hover:bg-muted/50"
                         >
                             Cancel
@@ -589,6 +580,7 @@ const getIcon = (icon: string | null) =>
             <div
                 v-if="showAllocate"
                 @click="showAllocate = false"
+                aria-hidden="true"
                 class="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm"
             ></div>
         </Transition>
@@ -603,14 +595,20 @@ const getIcon = (icon: string | null) =>
                 class="fixed inset-0 z-[51] flex items-center justify-center p-4"
             >
                 <div
+                    ref="allocatePanelRef"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="allocate-form-title"
+                    tabindex="-1"
                     class="w-full max-w-sm rounded-2xl border border-border/40 bg-card p-5 shadow-2xl"
                 >
                     <div class="mb-4 flex items-center justify-between">
-                        <h3 class="text-sm font-bold">
+                        <h3 id="allocate-form-title" class="text-sm font-bold">
                             Add to "{{ allocateEnv.name }}"
                         </h3>
                         <button
                             @click="showAllocate = false"
+                            aria-label="Close"
                             class="rounded-lg p-1 hover:bg-muted/40"
                         >
                             <X class="h-4 w-4 text-muted-foreground" />
@@ -654,6 +652,7 @@ const getIcon = (icon: string | null) =>
                     >
                         <button
                             @click="showAllocate = false"
+                            aria-label="Close"
                             class="rounded-lg border border-border/40 px-3 py-1.5 text-[10px] font-semibold hover:bg-muted/50"
                         >
                             Cancel

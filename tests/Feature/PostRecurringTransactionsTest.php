@@ -99,7 +99,7 @@ class PostRecurringTransactionsTest extends TestCase
             ->where('id', $tx->id)
             ->value('next_due_date');
         $this->assertEquals(
-            $dueDate->copy()->addMonth()->toDateString(),
+            $dueDate->copy()->addMonthNoOverflow()->toDateString(),
             \Carbon\Carbon::parse($saved)->toDateString()
         );
     }

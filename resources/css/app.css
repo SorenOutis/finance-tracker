@@ -13,6 +13,11 @@
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
 
+    --font-editorial: 'Instrument Serif', ui-serif, Georgia, serif;
+
+    --color-landing-accent: var(--landing-accent);
+    --color-landing-mint: var(--landing-mint);
+
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
     --radius-sm: calc(var(--radius) - 4px);
@@ -54,7 +59,7 @@
     --color-fin-gain: var(--fin-gain);
     --color-fin-loss: var(--fin-loss);
 
-    --color-sidebar: var(--sidebar-background);
+    --color-sidebar: var(--sidebar);
     --color-sidebar-foreground: var(--sidebar-foreground);
     --color-sidebar-primary: var(--sidebar-primary);
     --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
@@ -97,77 +102,86 @@
   Ink (neutral ramp) and Evergreen (accent). Red is kept for loss and error meaning.
 */
 :root {
-    --background: #f6f6f3;
-    --foreground: #16181a;
+    /* Light theme: neutral soft gray instead of pure white to reduce glare. */
+    --background: #f4f4f4;
+    --foreground: #18181b;
     --card: #ffffff;
-    --card-foreground: #16181a;
+    --card-foreground: #18181b;
     --popover: #ffffff;
-    --popover-foreground: #16181a;
-    --primary: #0f6b52;
-    --primary-foreground: #ffffff;
-    --secondary: #eceee9;
-    --secondary-foreground: #16181a;
-    --muted: #eef0eb;
-    --muted-foreground: #5f6662;
-    --accent: #e4f0ea;
-    --accent-foreground: #0f5a45;
+    --popover-foreground: #18181b;
+    --primary: #18181b;
+    --primary-foreground: #fafafa;
+    --secondary: #ececec;
+    --secondary-foreground: #18181b;
+    --muted: #ededed;
+    --muted-foreground: #6b6b70;
+    --accent: #e8e8e8;
+    --accent-foreground: #18181b;
     --destructive: #b93a36;
     --destructive-foreground: #ffffff;
-    --border: #dfe2dc;
-    --input: #dfe2dc;
-    --ring: #0f6b52;
-    --chart-1: #0f6b52;
-    --chart-2: #55605b;
-    --chart-3: #7fa99b;
-    --chart-4: #b8c0ba;
-    --chart-5: #d8dcd7;
+    --border: #dcdcdc;
+    --input: #dcdcdc;
+    --ring: #18181b;
+    --chart-1: #18181b;
+    --chart-2: #52525b;
+    --chart-3: #8a8a90;
+    --chart-4: #b4b4b8;
+    --chart-5: #d4d4d8;
     --radius: 0.75rem;
-    --sidebar: #f2f3ef;
-    --sidebar-foreground: #16181a;
-    --sidebar-primary: #0f6b52;
-    --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #e4f0ea;
-    --sidebar-accent-foreground: #0f5a45;
-    --sidebar-border: #dfe2dc;
-    --sidebar-ring: #0f6b52;
+    --sidebar: #ededed;
+    --sidebar-foreground: #18181b;
+    --sidebar-primary: #18181b;
+    --sidebar-primary-foreground: #fafafa;
+    --sidebar-accent: #e8e8e8;
+    --sidebar-accent-foreground: #18181b;
+    --sidebar-border: #dcdcdc;
+    --sidebar-ring: #18181b;
 
     /* Gain/Loss indicators */
-    --fin-gain: #0f6b52;
+    --fin-gain: #18181b;
     --fin-loss: #b93a36;
+
+    /* Marketing accents (Welcome page only) */
+    --landing-accent: #2f6f4f;
+    --landing-mint: #a8d5bd;
 }
 
 .dark {
-    --background: #0e1110;
-    --foreground: #eef1ed;
-    --card: #161a18;
-    --card-foreground: #eef1ed;
-    --popover: #161a18;
-    --popover-foreground: #eef1ed;
-    --primary: #63cfa8;
-    --primary-foreground: #07150f;
-    --secondary: #1f2522;
-    --secondary-foreground: #eef1ed;
-    --muted: #1c211f;
-    --muted-foreground: #9aa39d;
-    --accent: #1b2a23;
-    --accent-foreground: #8fe0c1;
+    --background: #000000;
+    --foreground: #f8eddc;
+    --card: #0c0c0c;
+    --card-foreground: #f8eddc;
+    --popover: #0c0c0c;
+    --popover-foreground: #f8eddc;
+    --primary: #e5dfce;
+    --primary-foreground: #1a1f18;
+    --secondary: #161616;
+    --secondary-foreground: #f8eddc;
+    --muted: #121212;
+    --muted-foreground: #c3c2b1;
+    --accent: #1f1b14;
+    --accent-foreground: #f8eddc;
     --destructive: #e26a65;
     --destructive-foreground: #1b0b0a;
-    --border: #2a312d;
-    --input: #2a312d;
-    --ring: #63cfa8;
-    --sidebar: #0a0d0c;
-    --sidebar-foreground: #eef1ed;
-    --sidebar-primary: #63cfa8;
-    --sidebar-primary-foreground: #07150f;
-    --sidebar-accent: #1b2a23;
-    --sidebar-accent-foreground: #8fe0c1;
-    --sidebar-border: #2a312d;
-    --sidebar-ring: #63cfa8;
+    --border: #262626;
+    --input: #262626;
+    --ring: #e5dfce;
+    --sidebar: #000000;
+    --sidebar-foreground: #f8eddc;
+    --sidebar-primary: #e5dfce;
+    --sidebar-primary-foreground: #1a1f18;
+    --sidebar-accent: #1f1b14;
+    --sidebar-accent-foreground: #f8eddc;
+    --sidebar-border: #1f1f1f;
+    --sidebar-ring: #e5dfce;
 
     /* Gain/Loss dark mode */
-    --fin-gain: #63cfa8;
+    --fin-gain: #e5dfce;
     --fin-loss: #e26a65;
+
+    /* Marketing accents (Welcome page only) */
+    --landing-accent: #8fd6b0;
+    --landing-mint: #2f6f4f;
 }
 
 @layer base {
@@ -186,6 +200,23 @@
     select,
     textarea {
         -webkit-tap-highlight-color: transparent;
+    }
+
+    /* iOS Safari zooms into focused inputs below 16px; keep the layout stable. */
+    @media (max-width: 767px) {
+        input,
+        select,
+        textarea {
+            font-size: 16px !important;
+        }
+    }
+
+    /* Icon buttons get a comfortable touch target on touch devices (Apple HIG). */
+    @media (pointer: coarse) {
+        button:has(> svg) {
+            min-width: 2.75rem;
+            min-height: 2.75rem;
+        }
     }
 
     :focus-visible {
@@ -345,6 +376,46 @@
 
     to {
         transform: scaleX(1);
+    }
+}
+
+/* Copilot message + typing animations */
+.animate-message-in {
+    animation: messageIn 0.25s ease-out both;
+}
+
+.typing-dot {
+    display: inline-block;
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 9999px;
+    background: var(--muted-foreground);
+    animation: typingBounce 1.2s ease-in-out infinite;
+}
+
+@keyframes messageIn {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes typingBounce {
+    0%,
+    60%,
+    100% {
+        transform: translateY(0);
+        opacity: 0.45;
+    }
+
+    30% {
+        transform: translateY(-4px);
+        opacity: 1;
     }
 }
 

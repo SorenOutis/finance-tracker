@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, useForm, router, Link, usePage } from '@inertiajs/vue3';
+import { Head, Link, useForm, router } from '@inertiajs/vue3';
 import { useStorage } from '@vueuse/core';
 import {
     CreditCard,
@@ -14,11 +14,8 @@ import {
     MoreHorizontal,
     ArrowDownRight,
     ArrowUpRight,
-    CalendarClock,
-    ChevronRight,
-    ReceiptText,
 } from 'lucide-vue-next';
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, watch } from 'vue';
 import OnboardingTour from '@/components/OnboardingTour.vue';
 import WalletsSkeleton from '@/components/Skeletons/WalletsSkeleton.vue';
 import TransactionModal from '@/components/TransactionModal.vue';
@@ -48,6 +45,8 @@ interface AccountItem {
     last4: string | null;
     holder_name: string | null;
     balance: number;
+    balance_base?: number | null;
+    converted?: boolean;
     month_income: number;
     month_expense: number;
 }
@@ -55,6 +54,10 @@ interface AccountItem {
 interface Props {
     accounts: AccountItem[];
     totalBalance: number;
+    baseCurrency: string;
+    hasUnconverted: boolean;
+    unconvertedAccounts: { id: number; name: string; currency: string }[];
+    missingRates: string[];
 }
 
 defineProps<Props>();
@@ -62,7 +65,14 @@ const breadcrumbs: BreadcrumbItem[] = [{ title: 'Wallets', href: '/wallets' }];
 
 const { isLoading } = usePageLoading(500);
 
-const showAddModal = useStorage('wallets-add-modal', false);
+const addModalIntent = useStorage('wallets-add-modal', false);
+const showAddModal = ref(false);
+
+// The quick-add FAB stores an intent flag; open once, then clear it.
+if (addModalIntent.value) {
+    showAddModal.value = true;
+    addModalIntent.value = false;
+}
 const showEditModal = ref(false);
 const showDeleteModal = ref(false);
 const showIncomeModal = ref(false);
@@ -114,6 +124,14 @@ const editForm = useForm({
     holder_name: '',
 });
 
+watch(showAddModal, (open) => {
+    if (open) accountForm.clearErrors();
+});
+
+watch(showEditModal, (open) => {
+    if (open) editForm.clearErrors();
+});
+
 const accountTypes = [
     { value: 'cash', label: 'Cash', icon: Coins },
     { value: 'gcash', label: 'GCash', icon: Smartphone },
@@ -126,17 +144,18 @@ const accountTypes = [
 ];
 
 const defaultColors: Record<string, string> = {
-    gcash: '#0f6b52',
-    maya: '#0f6b52',
-    paypal: '#55605b',
-    bank: '#55605b',
-    cash: '#55605b',
-    credit_card: '#2f3834',
-    crypto: '#55605b',
-    other: '#0f6b52',
+    gcash: '#3c4d3d',
+    maya: '#3c4d3d',
+    paypal: '#6d7767',
+    bank: '#6d7767',
+    cash: '#6d7767',
+    credit_card: '#304333',
+    crypto: '#6d7767',
+    other: '#3c4d3d',
 };
 
-const getCardGradient = (type: string, color: string | null) => color || defaultColors[type] || '#0f6b52';
+const getCardGradient = (type: string, color: string | null) =>
+    color || defaultColors[type] || '#3c4d3d';
 
 const getTypeIcon = (type: string) => {
     return accountTypes.find((t) => t.value === type)?.icon || Wallet;
@@ -152,6 +171,7 @@ const addAccount = (data: any) => {
     accountForm.color = data.color;
     accountForm.initial_balance = data.initial_balance;
     accountForm.credit_limit = data.credit_limit;
+    accountForm.currency = data.currency;
     accountForm.last4 = data.last4;
     accountForm.holder_name = data.holder_name;
 
@@ -173,7 +193,7 @@ const openEdit = (account: AccountItem) => {
     editingAccount.value = account;
     editForm.name = account.name;
     editForm.type = account.type;
-    editForm.color = account.color || defaultColors[account.type] || '#0f6b52';
+    editForm.color = account.color || defaultColors[account.type] || '#3c4d3d';
     editForm.initial_balance = account.initial_balance.toString();
     editForm.credit_limit = account.credit_limit?.toString() || '';
     editForm.currency = account.currency;
@@ -190,6 +210,7 @@ const updateAccount = (data: any) => {
     editForm.color = data.color;
     editForm.initial_balance = data.initial_balance;
     editForm.credit_limit = data.credit_limit;
+    editForm.currency = data.currency;
     editForm.last4 = data.last4;
     editForm.holder_name = data.holder_name;
 
@@ -255,7 +276,7 @@ const addIncome = (data: any) => {
             addToast({
                 type: 'success',
                 title: 'Income Added',
-                message: `₱${Number(data.amount).toLocaleString()} recorded`,
+                message: `${formatCurrency(Number(data.amount))} recorded`,
             });
         },
     });
@@ -275,40 +296,38 @@ const addExpense = (data: any) => {
             addToast({
                 type: 'success',
                 title: 'Expense Added',
-                message: `₱${Number(data.amount).toLocaleString()} · ${data.category || 'Uncategorized'}`,
+                message: `${formatCurrency(Number(data.amount))} · ${data.category || 'Uncategorized'}`,
             });
         },
     });
 };
 
 // Onboarding
-const page = usePage();
-const seenTour = useStorage('seen-tour-wallets', false, sessionStorage);
-const tour = useOnboarding([
-    {
-        title: 'Your Wallets',
-        description:
-            'Manage all your accounts in one place — GCash, Maya, bank accounts, credit cards, and more.',
-        targetSelector: '.tour-wallets-hero',
-    },
-    {
-        title: 'Wallet Cards',
-        description:
-            'Each wallet card shows your balance, account type, and monthly inflows/outflows at a glance.',
-        targetSelector: '.tour-wallets-grid',
-    },
-    {
-        title: 'Add Wallet',
-        description:
-            'Tap the Add Wallet button to connect a new account and track its balance and transactions.',
-    },
-]);
+const tour = useOnboarding(
+    [
+        {
+            title: 'Your Wallets',
+            description:
+                'Manage all your accounts in one place — GCash, Maya, bank accounts, credit cards, and more.',
+            targetSelector: '.tour-wallets-hero',
+        },
+        {
+            title: 'Wallet Cards',
+            description:
+                'Each wallet card shows your balance, account type, and monthly inflows/outflows at a glance.',
+            targetSelector: '.tour-wallets-grid',
+        },
+        {
+            title: 'Add Wallet',
+            description:
+                'Tap the Add Wallet button to connect a new account and track its balance and transactions.',
+        },
+    ],
+    'seen-tour-wallets',
+);
 
 onMounted(() => {
-    if (!seenTour.value && !(page.props.auth?.user as any)?.is_onboarded) {
-        tour.showOnboarding.value = true;
-        setTimeout(tour.updateTooltipPosition, 300);
-    }
+    tour.startIfUnseen();
 });
 </script>
 
@@ -379,46 +398,33 @@ onMounted(() => {
                             </button>
                         </div>
                     </div>
+                </div>
 
-                    <!-- Quick links: Bills, Expenses, Income -->
-                    <div class="mt-3 flex flex-wrap gap-2">
-                        <Link
-                            href="/bills"
-                            class="group flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/30 px-3 py-1.5 text-[11px] font-bold text-foreground transition-colors hover:bg-muted/60"
-                        >
-                            <CalendarClock
-                                class="h-3.5 w-3.5 text-muted-foreground"
-                            />
-                            <span>Bills</span>
-                            <ChevronRight
-                                class="h-3 w-3 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-                            />
-                        </Link>
-                        <Link
-                            href="/expenses"
-                            class="group flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/30 px-3 py-1.5 text-[11px] font-bold text-foreground transition-colors hover:bg-muted/60"
-                        >
-                            <ReceiptText
-                                class="h-3.5 w-3.5 text-muted-foreground"
-                            />
-                            <span>Expenses</span>
-                            <ChevronRight
-                                class="h-3 w-3 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-                            />
-                        </Link>
-                        <Link
-                            href="/incomes"
-                            class="group flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/30 px-3 py-1.5 text-[11px] font-bold text-foreground transition-colors hover:bg-muted/60"
-                        >
-                            <ArrowDownRight
-                                class="h-3.5 w-3.5 text-muted-foreground"
-                            />
-                            <span>Income</span>
-                            <ChevronRight
-                                class="h-3 w-3 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-                            />
-                        </Link>
+                <!-- Missing exchange rate notice -->
+                <div
+                    v-if="hasUnconverted && missingRates.length"
+                    class="flex items-start justify-between gap-2 rounded-2xl border border-fin-loss/25 bg-fin-loss/[0.04] p-3 text-[11px] leading-relaxed text-foreground"
+                    role="status"
+                >
+                    <div class="flex items-start gap-2">
+                        <span class="font-bold text-fin-loss">!</span>
+                        <span>
+                            Total balance in {{ baseCurrency }} excludes
+                            {{
+                                unconvertedAccounts
+                                    .map((a) => a.name)
+                                    .join(', ') || missingRates.join(', ')
+                            }}
+                            because no exchange rate is set for
+                            {{ missingRates.join(', ') }}. Wallet balances still
+                            show in their own currency.
+                        </span>
                     </div>
+                    <Link
+                        href="/settings/currency"
+                        class="shrink-0 font-bold text-primary hover:underline"
+                        >Set rates</Link
+                    >
                 </div>
 
                 <!-- Wallet Cards Grid -->
@@ -485,10 +491,7 @@ onMounted(() => {
                                     <p
                                         class="mb-0.5 truncate text-[8px] font-semibold opacity-60 sm:text-[10px]"
                                     >
-                                        {{
-                                            account.holder_name ||
-                                            'Account Holder'
-                                        }}
+                                        {{ account.holder_name || 'Account' }}
                                     </p>
                                     <h3
                                         class="truncate text-xs leading-none font-semibold sm:text-xl"
@@ -502,7 +505,19 @@ onMounted(() => {
                             <p
                                 class="font-mono text-base leading-none font-semibold sm:text-3xl"
                             >
-                                {{ formatCurrency(account.balance) }}
+                                {{
+                                    formatCurrency(
+                                        account.balance,
+                                        account.currency,
+                                    )
+                                }}
+                            </p>
+                            <p
+                                v-if="account.converted === false"
+                                class="mt-1.5 inline-flex rounded-full bg-white/20 px-2 py-0.5 text-[8px] font-bold"
+                            >
+                                Not included in {{ baseCurrency }} total — add
+                                rate
                             </p>
 
                             <!-- Type badge (below balance) -->
@@ -536,7 +551,10 @@ onMounted(() => {
                                     <span>Credit Usage</span>
                                     <span
                                         >{{
-                                            formatCurrency(account.credit_limit)
+                                            formatCurrency(
+                                                account.credit_limit,
+                                                account.currency,
+                                            )
                                         }}
                                         limit</span
                                     >
@@ -573,7 +591,10 @@ onMounted(() => {
                                             class="h-2 w-2 sm:h-2.5 sm:w-2.5"
                                         />
                                         {{
-                                            formatCurrency(account.month_income)
+                                            formatCurrency(
+                                                account.month_income,
+                                                account.currency,
+                                            )
                                         }}
                                     </span>
                                     <span
@@ -585,6 +606,7 @@ onMounted(() => {
                                         {{
                                             formatCurrency(
                                                 account.month_expense,
+                                                account.currency,
                                             )
                                         }}
                                     </span>
@@ -653,6 +675,7 @@ onMounted(() => {
     <WalletEntryModal
         v-model:open="showAddModal"
         title="Create Wallet"
+        :errors="accountForm.errors"
         @submit="addAccount"
     />
 
@@ -660,6 +683,7 @@ onMounted(() => {
         v-model:open="showEditModal"
         title="Save Changes"
         :initialData="(editingAccount as any) || {}"
+        :errors="editForm.errors"
         @submit="updateAccount"
     />
 
@@ -714,6 +738,7 @@ onMounted(() => {
         type="income"
         title="Add Income"
         :initialAccountId="selectedAccountForTransaction?.id"
+        :errors="incomeForm.errors"
         @submit="addIncome"
     />
 
@@ -722,6 +747,7 @@ onMounted(() => {
         type="expense"
         title="Add Expense"
         :initialAccountId="selectedAccountForTransaction?.id"
+        :errors="expenseForm.errors"
         @submit="addExpense"
     />
 </template>

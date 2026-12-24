@@ -5,9 +5,12 @@ import {
     History,
     Landmark,
     LayoutGrid,
+    Lightbulb,
     LineChart,
     PiggyBank,
     ReceiptText,
+    SlidersHorizontal,
+    TrendingUp,
     Wallet,
 } from 'lucide-vue-next';
 import type { LucideIcon } from 'lucide-vue-next';
@@ -36,6 +39,9 @@ export const billsTabs: SectionTab[] = [
 
 export const insightTabs: SectionTab[] = [
     { title: 'Analytics', href: '/analytics', icon: LineChart },
+    { title: 'AI Insights', href: '/insights', icon: Lightbulb },
+    { title: 'Forecast', href: '/forecast', icon: TrendingUp },
+    { title: 'Simulator', href: '/simulator', icon: SlidersHorizontal },
     { title: 'Yearly', href: '/yearly', icon: CalendarRange },
     { title: 'Assets', href: '/assets', icon: Landmark },
 ];

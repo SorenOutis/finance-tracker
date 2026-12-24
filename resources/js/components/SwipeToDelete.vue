@@ -3,17 +3,20 @@ import { Trash2 } from 'lucide-vue-next';
 import { ref, computed } from 'vue';
 import { useHaptic } from '@/composables/useHaptic';
 
-const props = withDefaults(defineProps<{
-    threshold?: number;
-    snapThreshold?: number;
-    confirmLabel?: string;
-    disabled?: boolean;
-}>(), {
-    threshold: 10,       // px before swipe starts
-    snapThreshold: 80,   // px past which it auto-opens
-    confirmLabel: 'Delete',
-    disabled: false,
-});
+const props = withDefaults(
+    defineProps<{
+        threshold?: number;
+        snapThreshold?: number;
+        confirmLabel?: string;
+        disabled?: boolean;
+    }>(),
+    {
+        threshold: 10, // px before swipe starts
+        snapThreshold: 80, // px past which it auto-opens
+        confirmLabel: 'Delete',
+        disabled: false,
+    },
+);
 
 const emit = defineEmits<{
     (e: 'delete'): void;
@@ -21,7 +24,7 @@ const emit = defineEmits<{
 
 const containerRef = ref<HTMLElement | null>(null);
 const contentRef = ref<HTMLElement | null>(null);
-const actionWidth = ref(90);  // action area width in px
+const actionWidth = ref(90); // action area width in px
 const offsetX = ref(0);
 const startX = ref(0);
 const startY = ref(0);
@@ -33,14 +36,18 @@ const contentStyle = computed(() => {
     if (!isSwiping.value && !isOpen.value) return {};
     return {
         transform: `translateX(${Math.min(0, offsetX.value)}px)`,
-        transition: isSwiping.value ? 'none' : 'transform 0.3s cubic-bezier(0.22, 1, 0.36, 1)',
+        transition: isSwiping.value
+            ? 'none'
+            : 'transform 0.3s cubic-bezier(0.22, 1, 0.36, 1)',
     };
 });
 
 const actionStyle = computed(() => ({
     width: `${actionWidth.value}px`,
     transform: `translateX(${Math.min(0, offsetX.value + actionWidth.value)}px)`,
-    transition: isSwiping.value ? 'none' : 'transform 0.3s cubic-bezier(0.22, 1, 0.36, 1)',
+    transition: isSwiping.value
+        ? 'none'
+        : 'transform 0.3s cubic-bezier(0.22, 1, 0.36, 1)',
 }));
 
 const close = () => {
@@ -77,7 +84,10 @@ const onTouchMove = (e: TouchEvent) => {
         offsetX.value = Math.min(0, newOffset);
     } else {
         // Only allow swiping left (negative direction)
-        offsetX.value = Math.max(-actionWidth.value - 20, Math.min(0, dx - props.threshold));
+        offsetX.value = Math.max(
+            -actionWidth.value - 20,
+            Math.min(0, dx - props.threshold),
+        );
     }
 };
 
@@ -117,7 +127,9 @@ const confirmDelete = () => {
         haptic.light();
         confirming.value = true;
         // Auto-reset confirm after 3 seconds
-        setTimeout(() => { confirming.value = false; }, 3000);
+        setTimeout(() => {
+            confirming.value = false;
+        }, 3000);
     }
 };
 
@@ -133,7 +145,7 @@ defineExpose({ close });
         @touchmove="onTouchMove"
         @touchend="onTouchEnd"
         @touchcancel="close"
-        style="touch-action: pan-y;"
+        style="touch-action: pan-y"
     >
         <!-- Action area behind the content -->
         <div
@@ -143,15 +155,20 @@ defineExpose({ close });
         >
             <button
                 @click="confirmDelete"
+                :tabindex="isOpen ? 0 : -1"
+                :aria-hidden="!isOpen"
+                :aria-label="confirming ? 'Confirm delete' : confirmLabel"
                 :class="[
-                    'flex-1 flex items-center justify-center gap-1.5 font-bold text-white transition-colors',
+                    'flex flex-1 items-center justify-center gap-1.5 font-bold text-white transition-colors',
                     confirming
-                        ? 'bg-destructive text-[11px] px-3'
-                        : 'bg-destructive hover:bg-destructive text-[10px]'
+                        ? 'bg-destructive px-3 text-[11px]'
+                        : 'bg-destructive text-[10px] hover:bg-destructive',
                 ]"
             >
-                <Trash2 class="w-4 h-4 shrink-0" />
-                <span class="whitespace-nowrap">{{ confirming ? 'Confirm?' : confirmLabel }}</span>
+                <Trash2 class="h-4 w-4 shrink-0" />
+                <span class="whitespace-nowrap">{{
+                    confirming ? 'Confirm?' : confirmLabel
+                }}</span>
             </button>
         </div>
 

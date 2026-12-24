@@ -1,17 +1,12 @@
 <?php
 
-use App\Http\Controllers\Auth\GoogleAuthenticationController;
+use App\Http\Controllers\Auth\SocialAuthenticationController;
 use App\Http\Controllers\OnboardingController;
 use Illuminate\Support\Facades\Route;
-use Laravel\Fortify\Features;
 
-Route::inertia('/', 'Welcome', [
-    'canRegister' => Features::enabled(Features::registration()),
-])->name('home');
+Route::inertia('/', 'Welcome')->name('home');
 
-Route::inertia('/pricing', 'Pricing', [
-    'canRegister' => Features::enabled(Features::registration()),
-])->name('pricing');
+Route::inertia('/pricing', 'Pricing')->name('pricing');
 
 Route::inertia('/privacy', 'PrivacyPolicy')->name('privacy');
 
@@ -28,14 +23,14 @@ Route::get('/robots.txt', [
 ])->name('robots');
 
 Route::middleware('guest')->group(function () {
-    Route::get('auth/google', [GoogleAuthenticationController::class, 'redirectForLogin'])
-        ->name('google.login');
-    Route::post('auth/google/register', [GoogleAuthenticationController::class, 'redirectForRegistration'])
-        ->middleware('throttle:registration')
-        ->name('google.register');
-    Route::get('auth/google/callback', [GoogleAuthenticationController::class, 'callback'])
+    Route::get('auth/{provider}/redirect', [SocialAuthenticationController::class, 'redirect'])
+        ->whereIn('provider', ['google', 'github'])
+        ->middleware('throttle:30,1')
+        ->name('social.redirect');
+    Route::get('auth/{provider}/callback', [SocialAuthenticationController::class, 'callback'])
+        ->whereIn('provider', ['google', 'github'])
         ->middleware('throttle:10,1')
-        ->name('google.callback');
+        ->name('social.callback');
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
@@ -47,7 +42,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 Route::middleware(['auth', 'verified', 'onboarded'])->group(function () {
     Route::get('dashboard', \App\Http\Controllers\DashboardController::class)->name('dashboard');
     Route::get('yearly', \App\Http\Controllers\YearlyController::class)->name('yearly');
-    Route::get('analytics', \App\Http\Controllers\AnalyticsController::class)->name('analytics');
+    Route::get('analytics', \App\Http\Controllers\AnalyticsController::class)->middleware('feature:advanced_analytics')->name('analytics');
     Route::get('history', \App\Http\Controllers\HistoryController::class)->name('history');
     Route::get('assets', \App\Http\Controllers\AssetsController::class)->name('assets');
     Route::get('settings', \App\Http\Controllers\SettingsController::class)->name('settings');
@@ -55,6 +50,23 @@ Route::middleware(['auth', 'verified', 'onboarded'])->group(function () {
     Route::get('bills', [\App\Http\Controllers\RecurringTransactionController::class, 'index'])->name('bills');
     Route::get('incomes', [\App\Http\Controllers\RecurringTransactionController::class, 'incomes'])->name('incomes');
     Route::get('expenses', [\App\Http\Controllers\ExpenseController::class, 'page'])->name('expenses');
+
+    // ============================================================
+    // Financial Intelligence: Copilot, Insights, Forecast, Simulator
+    // ============================================================
+    Route::get('copilot', [\App\Http\Controllers\CopilotController::class, 'index'])->middleware('feature:financial_copilot')->name('copilot');
+    Route::post('copilot/messages', [\App\Http\Controllers\CopilotController::class, 'store'])->middleware('feature:financial_copilot')
+        ->middleware('throttle:20,1')
+        ->name('copilot.messages');
+    Route::get('payday', \App\Http\Controllers\PaydayController::class)->middleware('feature:payday_intelligence')->name('payday');
+    Route::post('payday-schedules', [\App\Http\Controllers\PaydayScheduleController::class, 'store'])->name('payday-schedules.store');
+    Route::patch('payday-schedules/{payday_schedule}', [\App\Http\Controllers\PaydayScheduleController::class, 'update'])->name('payday-schedules.update');
+    Route::delete('payday-schedules/{payday_schedule}', [\App\Http\Controllers\PaydayScheduleController::class, 'destroy'])->name('payday-schedules.destroy');
+    Route::delete('copilot/conversations/{conversation}', [\App\Http\Controllers\CopilotController::class, 'destroy'])->name('copilot.conversations.destroy');
+    Route::get('insights', \App\Http\Controllers\InsightsController::class)->middleware('feature:spending_insights')->name('insights');
+    Route::get('forecast', \App\Http\Controllers\ForecastController::class)->middleware('feature:cashflow_forecast')->name('forecast');
+    Route::get('simulator', [\App\Http\Controllers\SimulatorController::class, 'index'])->middleware('feature:financial_simulator')->name('simulator');
+    Route::post('simulator', [\App\Http\Controllers\SimulatorController::class, 'store'])->name('simulator.store');
 
     Route::resource('incomes', \App\Http\Controllers\IncomeController::class)->only(['store', 'destroy']);
     Route::resource('expenses', \App\Http\Controllers\ExpenseController::class)->only(['store', 'destroy']);
@@ -80,7 +92,7 @@ Route::middleware(['auth', 'verified', 'onboarded'])->group(function () {
     Route::delete('recurring-transactions/{recurring_transaction}', [\App\Http\Controllers\RecurringTransactionController::class, 'destroy'])->name('recurring-transactions.destroy');
 
     // Export
-    Route::get('export/csv', [\App\Http\Controllers\ExportController::class, 'csv'])->name('export.csv');
+    Route::get('export/csv', [\App\Http\Controllers\ExportController::class, 'csv'])->middleware('feature:csv_export')->name('export.csv');
 
     // ============================================================
     // Enhancement: Custom Categories
@@ -104,11 +116,11 @@ Route::middleware(['auth', 'verified', 'onboarded'])->group(function () {
     // ============================================================
     // Enhancement: Data Import
     // ============================================================
-    Route::get('import', [\App\Http\Controllers\ImportController::class, 'index'])->name('import');
-    Route::post('import/preview', [\App\Http\Controllers\ImportController::class, 'preview'])
+    Route::get('import', [\App\Http\Controllers\ImportController::class, 'index'])->middleware('feature:csv_import')->name('import');
+    Route::post('import/preview', [\App\Http\Controllers\ImportController::class, 'preview'])->middleware('feature:csv_import')
         ->middleware('throttle:10,1')
         ->name('import.preview');
-    Route::post('import/process', [\App\Http\Controllers\ImportController::class, 'import'])
+    Route::post('import/process', [\App\Http\Controllers\ImportController::class, 'import'])->middleware('feature:csv_import')
         ->middleware('throttle:5,1')
         ->name('import.process');
 

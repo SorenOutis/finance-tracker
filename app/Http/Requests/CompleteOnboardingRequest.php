@@ -23,8 +23,11 @@ class CompleteOnboardingRequest extends FormRequest
     {
         return [
             'account_name' => ['required', 'string', 'max:100'],
+            'account_type' => ['nullable', 'string', 'in:cash,gcash,maya,paypal,bank,credit_card,crypto,other'],
             'initial_balance' => ['required', 'numeric', 'min:0', 'max:999999999.99'],
             'currency' => ['required', 'string', 'in:PHP,USD,EUR,JPY,GBP'],
+            'monthly_income' => ['nullable', 'numeric', 'min:0', 'max:999999999.99'],
+            'monthly_budget' => ['nullable', 'numeric', 'min:0', 'max:999999999.99'],
         ];
     }
 }

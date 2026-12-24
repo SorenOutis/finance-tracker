@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
-import { usePage } from '@inertiajs/vue3';
-import { useStorage } from '@vueuse/core';
 import { Chart as ChartJS, registerables } from 'chart.js';
 import {
     Calendar,
@@ -158,35 +156,32 @@ const maxAmount = computed(() => {
 });
 
 // Onboarding
-const page = usePage();
-const seenTour = useStorage('seen-tour-yearly', false, sessionStorage);
-const tour = useOnboarding([
-    {
-        title: 'Yearly Overview',
-        description:
-            'View your complete annual financial summary with income, expenses, and net totals.',
-        targetSelector: '.tour-yearly-hero',
-    },
-    {
-        title: 'Monthly Comparison',
-        description:
-            'Compare income vs expenses across all months with an interactive bar chart.',
-        targetSelector: '.tour-yearly-chart',
-    },
-    {
-        title: 'Monthly Breakdown',
-        description:
-            'Dive into detailed month-by-month data with income, expenses, and net for each period.',
-    },
-]);
+const tour = useOnboarding(
+    [
+        {
+            title: 'Yearly Overview',
+            description:
+                'View your complete annual financial summary with income, expenses, and net totals.',
+            targetSelector: '.tour-yearly-hero',
+        },
+        {
+            title: 'Monthly Comparison',
+            description:
+                'Compare income vs expenses across all months with an interactive bar chart.',
+            targetSelector: '.tour-yearly-chart',
+        },
+        {
+            title: 'Monthly Breakdown',
+            description:
+                'Dive into detailed month-by-month data with income, expenses, and net for each period.',
+        },
+    ],
+    'seen-tour-yearly',
+    500,
+);
 
 onMounted(() => {
-    if (!seenTour.value && !(page.props.auth?.user as any)?.is_onboarded) {
-        setTimeout(() => {
-            tour.showOnboarding.value = true;
-            setTimeout(tour.updateTooltipPosition, 300);
-        }, 500);
-    }
+    tour.startIfUnseen();
 });
 </script>
 
@@ -195,9 +190,7 @@ onMounted(() => {
 
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="px-4 pt-4 sm:px-8 sm:pt-6">
-            <SectionTabs
-                :tabs="insightTabs"
-            />
+            <SectionTabs :tabs="insightTabs" />
         </div>
 
         <template v-if="isLoading">
@@ -468,9 +461,7 @@ onMounted(() => {
 
                 <!-- Monthly Breakdown Table -->
                 <div class="surface-card animate-fade-up stagger-5 p-5 lg:p-6">
-                    <h2
-                        class="font-display text-sm font-bold text-foreground"
-                    >
+                    <h2 class="font-display text-sm font-bold text-foreground">
                         Monthly Breakdown
                     </h2>
                     <p

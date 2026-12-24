@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, useForm, router, Link, usePage } from '@inertiajs/vue3';
+import { Head, useForm, router } from '@inertiajs/vue3';
 import { useStorage } from '@vueuse/core';
 import {
     Plus,
@@ -8,19 +8,17 @@ import {
     CalendarClock,
     Clock,
     Wallet,
-    CreditCard,
-    ArrowDownRight,
-    ChevronRight,
-    ReceiptText,
 } from 'lucide-vue-next';
 import { ref, onMounted } from 'vue';
 import OnboardingTour from '@/components/OnboardingTour.vue';
+import PageHeader from '@/components/PageHeader.vue';
 import PullToRefresh from '@/components/PullToRefresh.vue';
 import RecurringEntryModal from '@/components/RecurringEntryModal.vue';
 import SectionTabs from '@/components/SectionTabs.vue';
 import CardGridSkeleton from '@/components/Skeletons/CardGridSkeleton.vue';
 import HeroHeaderSkeleton from '@/components/Skeletons/HeroHeaderSkeleton.vue';
 import SwipeToDelete from '@/components/SwipeToDelete.vue';
+import { useConfirm } from '@/composables/useConfirm';
 import { useOnboarding } from '@/composables/useOnboarding';
 import { usePageLoading } from '@/composables/usePageLoading';
 import { useToast } from '@/composables/useToast';
@@ -29,6 +27,7 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { billsTabs } from '@/lib/sectionTabs';
 import type { BreadcrumbItem } from '@/types';
 import { formatCurrency } from '@/utils/currency';
+import { formatDateOnly, parseDateOnly, toDateInputValue } from '@/utils/date';
 
 interface BillItem {
     id: number;
@@ -53,8 +52,16 @@ const breadcrumbs: BreadcrumbItem[] = [{ title: 'Bills', href: '/bills' }];
 const { isLoading } = usePageLoading(500);
 
 const { addToast } = useToast();
+const { confirm } = useConfirm();
 
-const showAddModal = useStorage('bills-add-modal', false);
+const addModalIntent = useStorage('bills-add-modal', false);
+const showAddModal = ref(false);
+
+// The quick-add FAB stores an intent flag; open once, then clear it.
+if (addModalIntent.value) {
+    showAddModal.value = true;
+    addModalIntent.value = false;
+}
 const showEditModal = ref(false);
 const editingBill = ref<BillItem | null>(null);
 
@@ -69,7 +76,7 @@ const billForm = useForm({
     description: '',
     frequency: 'monthly',
     next_due_date: getYYYYMMDD(new Date()),
-    color: '#0f6b52',
+    color: '#3c4d3d',
 });
 
 const editForm = useForm({
@@ -81,7 +88,7 @@ const editForm = useForm({
     frequency: 'monthly',
     next_due_date: '',
     is_active: true,
-    color: '#0f6b52',
+    color: '#3c4d3d',
 });
 
 const addBill = (data: any) => {
@@ -116,9 +123,9 @@ const openEdit = (bill: BillItem) => {
     editForm.category = bill.category || '';
     editForm.description = bill.description || '';
     editForm.frequency = bill.frequency;
-    editForm.next_due_date = bill.next_due_date;
+    editForm.next_due_date = toDateInputValue(bill.next_due_date);
     editForm.is_active = bill.is_active;
-    editForm.color = bill.color || '#0f6b52';
+    editForm.color = bill.color || '#3c4d3d';
     showEditModal.value = true;
 };
 
@@ -149,8 +156,13 @@ const updateBill = (data: any) => {
     });
 };
 
-const deleteBill = (id: number) => {
-    if (confirm('Delete this recurring bill?')) {
+const deleteBill = async (id: number) => {
+    const confirmed = await confirm({
+        title: 'Delete this recurring bill?',
+        confirmLabel: 'Delete',
+        destructive: true,
+    });
+    if (confirmed) {
         router.delete(`/recurring-transactions/${id}`, {
             preserveScroll: true,
             onSuccess: () => {
@@ -165,42 +177,40 @@ const deleteBill = (id: number) => {
 };
 
 // Onboarding
-const page = usePage();
-const seenTour = useStorage('seen-tour-bills', false, sessionStorage);
-const tour = useOnboarding([
-    {
-        title: 'Welcome to Bills',
-        description:
-            'Track all your recurring payments here. Each bill card shows the amount, frequency, and due date status.',
-        targetSelector: '.tour-bills-hero',
-    },
-    {
-        title: 'Bill Cards',
-        description:
-            'Each bill displays the amount, frequency, and due date. Overdue and upcoming bills are color-coded for easy scanning.',
-        targetSelector: '.tour-bills-grid',
-    },
-    {
-        title: 'Add Bills',
-        description:
-            'Tap the Add Bill button to create a new recurring payment like rent, subscriptions, or utilities.',
-    },
-]);
+const tour = useOnboarding(
+    [
+        {
+            title: 'Welcome to Bills',
+            description:
+                'Track all your recurring payments here. Each bill card shows the amount, frequency, and due date status.',
+            targetSelector: '.tour-bills-hero',
+        },
+        {
+            title: 'Bill Cards',
+            description:
+                'Each bill displays the amount, frequency, and due date. Overdue and upcoming bills are color-coded for easy scanning.',
+            targetSelector: '.tour-bills-grid',
+        },
+        {
+            title: 'Add Bills',
+            description:
+                'Tap the Add Bill button to create a new recurring payment like rent, subscriptions, or utilities.',
+        },
+    ],
+    'seen-tour-bills',
+);
 
 onMounted(() => {
-    if (!seenTour.value && !(page.props.auth?.user as any)?.is_onboarded) {
-        tour.showOnboarding.value = true;
-        setTimeout(tour.updateTooltipPosition, 300);
-    }
+    tour.startIfUnseen();
 });
 
 const getStatusLabel = (bill: BillItem) => {
     if (!bill.is_active) return 'Inactive';
-    const due = new Date(bill.next_due_date);
+    const due = parseDateOnly(bill.next_due_date);
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    const diff = Math.ceil(
+    const diff = Math.round(
         (due.getTime() - today.getTime()) / (1000 * 60 * 60 * 24),
     );
 
@@ -210,14 +220,7 @@ const getStatusLabel = (bill: BillItem) => {
     return `In ${diff} days`;
 };
 
-const formatDate = (dateStr: string) => {
-    if (!dateStr) return '';
-    return new Date(dateStr).toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-    });
-};
+const formatDate = (dateStr: string) => formatDateOnly(dateStr);
 
 const simpleGradient = (color: string | null, def: string) => color || def;
 
@@ -230,9 +233,7 @@ const refreshBills = () => {
     <Head title="Bills" />
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="px-4 pt-4 sm:px-8 sm:pt-6">
-            <SectionTabs
-                :tabs="billsTabs"
-            />
+            <SectionTabs :tabs="billsTabs" />
         </div>
 
         <template v-if="isLoading">
@@ -249,117 +250,36 @@ const refreshBills = () => {
                 class="flex h-full flex-1 flex-col gap-5 overflow-x-auto p-4 pb-24 sm:p-8 md:gap-6 md:pb-8"
             >
                 <!-- Header Section (Compact Hero) -->
-                <div
-                    :class="[
-                        'animate-fade-up stagger-1 tour-bills-hero relative mb-1.5 overflow-hidden rounded-3xl border border-border/50 bg-card p-4 sm:mb-2 sm:p-5',
-                        tour.highlightClass(1),
-                    ]"
+                <PageHeader
+                    eyebrow="Recurring"
+                    title="My"
+                    accent="Bills"
+                    :icon="CalendarClock"
+                    action-label="Add Bill"
+                    :action-icon="Plus"
+                    :class="['tour-bills-hero', tour.highlightClass(1)]"
+                    @action="showAddModal = true"
                 >
-                    <!-- Background abstract shapes -->
-
-                    <div
-                        class="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center"
-                    >
-                        <div class="flex-1">
-                            <div class="mb-1 flex items-center gap-2">
-                                <div
-                                    class="rounded-lg bg-primary/10 p-1 text-primary"
-                                >
-                                    <CalendarClock class="h-3.5 w-3.5" />
-                                </div>
-                                <span
-                                    class="font-sans text-[10px] font-bold text-muted-foreground/80"
-                                    >Recurring</span
-                                >
-                            </div>
-                            <h1
-                                class="font-display text-xl font-semibold text-foreground sm:text-2xl"
-                            >
-                                My <span class="text-primary">Bills</span>
-                            </h1>
-                            <p
-                                class="mt-1 max-w-xl text-[11px] leading-relaxed font-medium text-muted-foreground sm:text-xs"
-                            >
-                                You have
-                                <span class="font-bold text-foreground">{{
-                                    bills.filter(
-                                        (b) =>
-                                            b.type === 'expense' && b.is_active,
-                                    ).length
-                                }}</span>
-                                upcoming bills this month totaling
-                                <span class="font-bold text-foreground">{{
-                                    formatCurrency(
-                                        bills
-                                            .filter(
-                                                (b) =>
-                                                    b.type === 'expense' &&
-                                                    b.is_active &&
-                                                    b.frequency === 'monthly',
-                                            )
-                                            .reduce(
-                                                (acc, b) => acc + b.amount,
-                                                0,
-                                            ),
-                                    )
-                                }}</span
-                                >.
-                            </p>
-                        </div>
-
-                        <div class="flex flex-shrink-0 items-center gap-3">
-                            <button
-                                @click="showAddModal = true"
-                                class="group flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-lg transition-colors hover:bg-primary/90 active:scale-[0.98]"
-                            >
-                                <Plus
-                                    class="h-3.5 w-3.5 transition-transform group-hover:rotate-90"
-                                />
-                                Add Bill
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Quick links: Wallets, Expenses, Income -->
-                    <div class="mt-3 flex flex-wrap gap-2">
-                        <Link
-                            href="/wallets"
-                            class="group flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/30 px-3 py-1.5 text-[11px] font-bold text-foreground transition-colors hover:bg-muted/60"
-                        >
-                            <CreditCard
-                                class="h-3.5 w-3.5 text-muted-foreground"
-                            />
-                            <span>Wallets</span>
-                            <ChevronRight
-                                class="h-3 w-3 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-                            />
-                        </Link>
-                        <Link
-                            href="/expenses"
-                            class="group flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/30 px-3 py-1.5 text-[11px] font-bold text-foreground transition-colors hover:bg-muted/60"
-                        >
-                            <ReceiptText
-                                class="h-3.5 w-3.5 text-muted-foreground"
-                            />
-                            <span>Expenses</span>
-                            <ChevronRight
-                                class="h-3 w-3 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-                            />
-                        </Link>
-                        <Link
-                            href="/incomes"
-                            class="group flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/30 px-3 py-1.5 text-[11px] font-bold text-foreground transition-colors hover:bg-muted/60"
-                        >
-                            <ArrowDownRight
-                                class="h-3.5 w-3.5 text-muted-foreground"
-                            />
-                            <span>Income</span>
-                            <ChevronRight
-                                class="h-3 w-3 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-                            />
-                        </Link>
-                    </div>
-                </div>
+                    You have
+                    <span class="font-bold text-foreground">{{
+                        bills.filter((b) => b.type === 'expense' && b.is_active)
+                            .length
+                    }}</span>
+                    upcoming bills this month totaling
+                    <span class="font-bold text-foreground">{{
+                        formatCurrency(
+                            bills
+                                .filter(
+                                    (b) =>
+                                        b.type === 'expense' &&
+                                        b.is_active &&
+                                        b.frequency === 'monthly',
+                                )
+                                .reduce((acc, b) => acc + Number(b.amount), 0),
+                        )
+                    }}</span
+                    >.
+                </PageHeader>
 
                 <!-- Bills Grid -->
                 <div
@@ -426,12 +346,14 @@ const refreshBills = () => {
                                     >
                                         <button
                                             @click="openEdit(bill)"
+                                            :aria-label="`Edit ${bill.name}`"
                                             class="rounded-lg p-1.5 transition-colors hover:bg-white/20"
                                         >
                                             <Pencil class="h-3.5 w-3.5" />
                                         </button>
                                         <button
                                             @click="deleteBill(bill.id)"
+                                            :aria-label="`Delete ${bill.name}`"
                                             class="rounded-lg p-1.5 transition-colors hover:bg-destructive/40"
                                         >
                                             <Trash2 class="h-3.5 w-3.5" />
@@ -535,6 +457,7 @@ const refreshBills = () => {
         v-model:open="showAddModal"
         title="Create Bill"
         fixedType="expense"
+        :errors="billForm.errors"
         @submit="addBill"
     />
 
@@ -543,6 +466,7 @@ const refreshBills = () => {
         title="Save Changes"
         fixedType="expense"
         :initialData="(editingBill as any) || {}"
+        :errors="editForm.errors"
         @submit="updateBill"
     />
 </template>

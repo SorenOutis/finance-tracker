@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { router } from '@inertiajs/vue3';
 import {
     Bell,
     BellRing,
@@ -22,12 +23,17 @@ interface Notification {
 const showPanel = ref(false);
 const notifications = ref<Notification[]>([]);
 const unreadCount = ref(0);
+const rootRef = ref<HTMLElement | null>(null);
 
 const severityColors: Record<
     string,
     { bg: string; text: string; dot: string }
 > = {
-    danger: { bg: 'bg-destructive/10', text: 'text-destructive', dot: 'bg-destructive' },
+    danger: {
+        bg: 'bg-destructive/10',
+        text: 'text-destructive',
+        dot: 'bg-destructive',
+    },
     warning: {
         bg: 'bg-primary/10',
         text: 'text-primary',
@@ -69,6 +75,30 @@ const togglePanel = () => {
 
 const getTypeIcon = (type: string) => typeIcons[type] || BellRing;
 
+const openNotification = (notification: Notification) => {
+    if (!notification.action_url) {
+        return;
+    }
+    showPanel.value = false;
+    router.visit(notification.action_url);
+};
+
+const onDocumentClick = (event: MouseEvent) => {
+    if (
+        showPanel.value &&
+        rootRef.value &&
+        !rootRef.value.contains(event.target as Node)
+    ) {
+        showPanel.value = false;
+    }
+};
+
+const onKeydown = (event: KeyboardEvent) => {
+    if (event.key === 'Escape') {
+        showPanel.value = false;
+    }
+};
+
 const uniqueTypes = computed(() => {
     const types = new Set(notifications.value.map((n) => n.type));
     return Array.from(types);
@@ -80,23 +110,30 @@ onMounted(() => {
     fetchNotifications();
     // Poll every 5 minutes
     pollTimer = setInterval(fetchNotifications, 5 * 60 * 1000);
+    document.addEventListener('click', onDocumentClick);
+    document.addEventListener('keydown', onKeydown);
 });
 
 onUnmounted(() => {
     if (pollTimer) {
         clearInterval(pollTimer);
     }
+    document.removeEventListener('click', onDocumentClick);
+    document.removeEventListener('keydown', onKeydown);
 });
 </script>
 
 <template>
-    <div class="relative">
+    <div ref="rootRef" class="relative">
         <button
+            type="button"
             @click.stop="togglePanel"
-            class="relative cursor-pointer rounded-lg border border-border/40 bg-card p-1.5 transition-colors hover:bg-accent/30"
+            class="relative flex size-9 cursor-pointer items-center justify-center rounded-lg border border-border/40 bg-card transition-colors hover:bg-accent/30"
             aria-label="Notifications"
+            aria-haspopup="true"
+            :aria-expanded="showPanel"
         >
-            <Bell class="h-3.5 w-3.5 text-muted-foreground" />
+            <Bell class="h-4 w-4 text-muted-foreground" />
             <span
                 v-if="unreadCount > 0"
                 class="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-[7px] font-bold text-white ring-2 ring-card"
@@ -105,6 +142,7 @@ onUnmounted(() => {
         </button>
 
         <Transition
+            :duration="150"
             enter-active-class="transition duration-200 ease-out"
             enter-from-class="opacity-0 scale-95 translate-y-2"
             leave-active-class="transition duration-150 ease-in"
@@ -127,6 +165,7 @@ onUnmounted(() => {
                         >
                     </div>
                     <button
+                        type="button"
                         @click="fetchNotifications"
                         class="text-[10px] font-semibold text-primary hover:underline"
                     >
@@ -138,10 +177,12 @@ onUnmounted(() => {
                     v-if="notifications.length"
                     class="max-h-90 overflow-y-auto"
                 >
-                    <div
+                    <button
                         v-for="n in notifications"
                         :key="n.id"
-                        class="flex cursor-pointer items-start gap-3 border-b border-border/10 px-4 py-3 transition-colors last:border-0 hover:bg-accent/20"
+                        type="button"
+                        class="flex w-full cursor-pointer items-start gap-3 border-b border-border/10 px-4 py-3 text-left transition-colors last:border-0 hover:bg-accent/20 focus-visible:bg-accent/20"
+                        @click="openNotification(n)"
                     >
                         <div
                             :class="[
@@ -175,7 +216,7 @@ onUnmounted(() => {
                                 'bg-muted-foreground'
                             "
                         ></div>
-                    </div>
+                    </button>
                 </div>
                 <div v-else class="px-4 py-8 text-center">
                     <Bell

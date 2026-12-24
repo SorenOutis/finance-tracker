@@ -1,27 +1,25 @@
 <script setup lang="ts">
-import { Head, useForm, router, Link, usePage } from '@inertiajs/vue3';
+import { Head, useForm, router } from '@inertiajs/vue3';
 import { useStorage } from '@vueuse/core';
 import {
     Plus,
     Trash2,
     ArrowUpRight,
-    CalendarClock,
-    CreditCard,
-    ArrowDownRight,
-    ChevronRight,
     ReceiptText,
     Inbox,
     Camera,
     X as XIcon,
 } from 'lucide-vue-next';
-import { computed, ref, onMounted } from 'vue';
+import { computed, ref, onMounted, watch, onBeforeUnmount } from 'vue';
 import OnboardingTour from '@/components/OnboardingTour.vue';
+import PageHeader from '@/components/PageHeader.vue';
 import PullToRefresh from '@/components/PullToRefresh.vue';
 import SectionTabs from '@/components/SectionTabs.vue';
 import CardGridSkeleton from '@/components/Skeletons/CardGridSkeleton.vue';
 import HeroHeaderSkeleton from '@/components/Skeletons/HeroHeaderSkeleton.vue';
 import SwipeToDelete from '@/components/SwipeToDelete.vue';
 import TransactionModal from '@/components/TransactionModal.vue';
+import { useConfirm } from '@/composables/useConfirm';
 import { useOnboarding } from '@/composables/useOnboarding';
 import { usePageLoading } from '@/composables/usePageLoading';
 import { useToast } from '@/composables/useToast';
@@ -58,11 +56,35 @@ const breadcrumbs: BreadcrumbItem[] = [
 
 const { isLoading } = usePageLoading(500);
 
-const showAddModal = useStorage('expenses-add-modal', false);
+const addModalIntent = useStorage('expenses-add-modal', false);
+const showAddModal = ref(false);
+
+// The quick-add FAB stores an intent flag; open once, then clear it.
+if (addModalIntent.value) {
+    showAddModal.value = true;
+    addModalIntent.value = false;
+}
 const expandedReceipt = ref<number | null>(null);
+
+const onReceiptKeydown = (event: KeyboardEvent) => {
+    if (event.key === 'Escape') expandedReceipt.value = null;
+};
+
+watch(expandedReceipt, (open) => {
+    if (open) {
+        document.addEventListener('keydown', onReceiptKeydown);
+    } else {
+        document.removeEventListener('keydown', onReceiptKeydown);
+    }
+});
+
+onBeforeUnmount(() => {
+    document.removeEventListener('keydown', onReceiptKeydown);
+});
 const uploadingReceipt = ref<number | null>(null);
 
 const { addToast } = useToast();
+const { confirm } = useConfirm();
 
 const getYYYYMMDD = (d: Date) =>
     `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -121,8 +143,13 @@ const addExpense = (data: any) => {
     }
 };
 
-const deleteExpense = (id: number) => {
-    if (!confirm('Delete this expense?')) return;
+const deleteExpense = async (id: number) => {
+    const confirmed = await confirm({
+        title: 'Delete this expense?',
+        confirmLabel: 'Delete',
+        destructive: true,
+    });
+    if (!confirmed) return;
     router.delete(`/expenses/${id}`, {
         preserveScroll: true,
         onSuccess: () => {
@@ -149,8 +176,13 @@ const uploadReceiptForExpense = (expenseId: number, file: File) => {
     });
 };
 
-const deleteReceiptForExpense = (expenseId: number) => {
-    if (!confirm('Remove receipt photo?')) return;
+const deleteReceiptForExpense = async (expenseId: number) => {
+    const confirmed = await confirm({
+        title: 'Remove receipt photo?',
+        confirmLabel: 'Remove',
+        destructive: true,
+    });
+    if (!confirmed) return;
     router.delete(`/expenses/${expenseId}/receipt`, {
         preserveScroll: true,
         onSuccess: () => {
@@ -195,33 +227,31 @@ const refreshExpenses = () => {
 };
 
 // Onboarding
-const page = usePage();
-const seenTour = useStorage('seen-tour-expenses', false, sessionStorage);
-const tour = useOnboarding([
-    {
-        title: 'Welcome to Expenses',
-        description:
-            'This is where all your spending is tracked. Each card shows the amount, category, and wallet used.',
-        targetSelector: '.tour-expenses-hero',
-    },
-    {
-        title: 'Expense Cards',
-        description:
-            'Each expense displays the amount, date, receipt photo, and wallet. Swipe to delete on mobile or use the trash icon on desktop.',
-        targetSelector: '.tour-expenses-grid',
-    },
-    {
-        title: 'Add Expenses',
-        description:
-            'Tap the Add Expense button to log a new expense with amount, category, wallet, and even a receipt photo.',
-    },
-]);
+const tour = useOnboarding(
+    [
+        {
+            title: 'Welcome to Expenses',
+            description:
+                'This is where all your spending is tracked. Each card shows the amount, category, and wallet used.',
+            targetSelector: '.tour-expenses-hero',
+        },
+        {
+            title: 'Expense Cards',
+            description:
+                'Each expense displays the amount, date, receipt photo, and wallet. Swipe to delete on mobile or use the trash icon on desktop.',
+            targetSelector: '.tour-expenses-grid',
+        },
+        {
+            title: 'Add Expenses',
+            description:
+                'Tap the Add Expense button to log a new expense with amount, category, wallet, and even a receipt photo.',
+        },
+    ],
+    'seen-tour-expenses',
+);
 
 onMounted(() => {
-    if (!seenTour.value && !(page.props.auth?.user as any)?.is_onboarded) {
-        tour.showOnboarding.value = true;
-        setTimeout(tour.updateTooltipPosition, 300);
-    }
+    tour.startIfUnseen();
 });
 </script>
 
@@ -229,9 +259,7 @@ onMounted(() => {
     <Head title="Expenses" />
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="px-4 pt-4 sm:px-8 sm:pt-6">
-            <SectionTabs
-                :tabs="transactionTabs"
-            />
+            <SectionTabs :tabs="transactionTabs" />
         </div>
 
         <template v-if="isLoading">
@@ -248,100 +276,25 @@ onMounted(() => {
                 class="flex h-full flex-1 flex-col gap-5 overflow-x-auto p-4 pb-24 sm:p-8 md:gap-6 md:pb-8"
             >
                 <!-- Header -->
-                <div
-                    :class="[
-                        'animate-fade-up stagger-1 tour-expenses-hero relative mb-1.5 overflow-hidden rounded-3xl border border-border/50 bg-card p-4 sm:mb-2 sm:p-5',
-                        tour.highlightClass(1),
-                    ]"
+                <PageHeader
+                    eyebrow="Spending"
+                    title="My"
+                    accent="Expenses"
+                    :icon="ReceiptText"
+                    action-label="Add Expense"
+                    :action-icon="Plus"
+                    :class="['tour-expenses-hero', tour.highlightClass(1)]"
+                    @action="showAddModal = true"
                 >
-
-                    <div
-                        class="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center"
-                    >
-                        <div class="flex-1">
-                            <div class="mb-1 flex items-center gap-2">
-                                <div
-                                    class="rounded-lg bg-primary/10 p-1 text-primary"
-                                >
-                                    <ReceiptText class="h-3.5 w-3.5" />
-                                </div>
-                                <span
-                                    class="font-sans text-[10px] font-bold text-muted-foreground/80"
-                                    >Spending</span
-                                >
-                            </div>
-                            <h1
-                                class="font-display text-xl font-semibold text-foreground sm:text-2xl"
-                            >
-                                My <span class="text-primary">Expenses</span>
-                            </h1>
-                            <p
-                                class="mt-1 max-w-xl text-[11px] leading-relaxed font-medium text-muted-foreground sm:text-xs"
-                            >
-                                <span class="font-bold text-foreground">{{
-                                    expenses.length
-                                }}</span>
-                                entries logged ·
-                                <span class="font-bold text-foreground">{{
-                                    formatCurrency(totalThisMonth)
-                                }}</span>
-                                spent this month.
-                            </p>
-                        </div>
-
-                        <div class="flex flex-shrink-0 items-center gap-3">
-                            <button
-                                @click="showAddModal = true"
-                                class="group flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-lg transition-colors hover:bg-primary/90 active:scale-[0.98]"
-                            >
-                                <Plus
-                                    class="h-3.5 w-3.5 transition-transform group-hover:rotate-90"
-                                />
-                                Add Expense
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Quick links -->
-                    <div class="mt-3 flex flex-wrap gap-2">
-                        <Link
-                            href="/wallets"
-                            class="group flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/30 px-3 py-1.5 text-[11px] font-bold text-foreground transition-colors hover:bg-muted/60"
-                        >
-                            <CreditCard
-                                class="h-3.5 w-3.5 text-muted-foreground"
-                            />
-                            <span>Wallets</span>
-                            <ChevronRight
-                                class="h-3 w-3 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-                            />
-                        </Link>
-                        <Link
-                            href="/bills"
-                            class="group flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/30 px-3 py-1.5 text-[11px] font-bold text-foreground transition-colors hover:bg-muted/60"
-                        >
-                            <CalendarClock
-                                class="h-3.5 w-3.5 text-muted-foreground"
-                            />
-                            <span>Bills</span>
-                            <ChevronRight
-                                class="h-3 w-3 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-                            />
-                        </Link>
-                        <Link
-                            href="/incomes"
-                            class="group flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/30 px-3 py-1.5 text-[11px] font-bold text-foreground transition-colors hover:bg-muted/60"
-                        >
-                            <ArrowDownRight
-                                class="h-3.5 w-3.5 text-muted-foreground"
-                            />
-                            <span>Income</span>
-                            <ChevronRight
-                                class="h-3 w-3 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-                            />
-                        </Link>
-                    </div>
-                </div>
+                    <span class="font-bold text-foreground">{{
+                        expenses.length
+                    }}</span>
+                    entries logged ·
+                    <span class="font-bold text-foreground">{{
+                        formatCurrency(totalThisMonth)
+                    }}</span>
+                    spent this month.
+                </PageHeader>
 
                 <!-- Expenses Grid -->
                 <div
@@ -363,7 +316,8 @@ onMounted(() => {
                             <div
                                 class="group relative overflow-hidden rounded-2xl p-3 text-white shadow-lg transition-colors duration-300 hover:shadow-xl sm:rounded-3xl sm:p-5"
                                 :style="{
-                                    background: expense.account?.color || '#b93a36',
+                                    background:
+                                        expense.account?.color || '#b93a36',
                                 }"
                             >
                                 <div
@@ -403,6 +357,7 @@ onMounted(() => {
                                     >
                                         <button
                                             @click="deleteExpense(expense.id)"
+                                            :aria-label="`Delete ${expense.category || 'expense'}`"
                                             class="rounded-lg p-1.5 transition-colors hover:bg-destructive/40"
                                         >
                                             <Trash2 class="h-3.5 w-3.5" />
@@ -443,9 +398,7 @@ onMounted(() => {
                                                 alt="Receipt"
                                                 class="h-20 w-full object-cover transition-colors group-hover/receipt:scale-105"
                                             />
-                                            <div
-                                                class="absolute inset-0"
-                                            ></div>
+                                            <div class="absolute inset-0"></div>
                                             <div
                                                 class="absolute bottom-1.5 left-2 flex items-center gap-1.5"
                                             >
@@ -469,9 +422,13 @@ onMounted(() => {
                                         >
                                             <div
                                                 class="relative w-full max-w-2xl"
+                                                role="dialog"
+                                                aria-modal="true"
+                                                aria-label="Receipt preview"
                                                 @click.stop
                                             >
                                                 <button
+                                                    aria-label="Close receipt"
                                                     @click="
                                                         expandedReceipt = null
                                                     "
@@ -504,7 +461,7 @@ onMounted(() => {
                                     <!-- Upload receipt button (when no receipt) -->
                                     <div v-else class="pt-1">
                                         <label
-                                            class="flex cursor-pointer items-center gap-1.5 transition-colors md:opacity-0 md:group-hover:opacity-100"
+                                            class="flex cursor-pointer items-center gap-1.5 transition-colors focus-within:opacity-100 md:opacity-0 md:group-hover:opacity-100"
                                         >
                                             <Camera
                                                 class="h-3 w-3 text-white/50"
@@ -528,7 +485,7 @@ onMounted(() => {
                                                         $event,
                                                     )
                                                 "
-                                                class="hidden"
+                                                class="sr-only"
                                                 :disabled="
                                                     uploadingReceipt ===
                                                     expense.id
@@ -605,6 +562,7 @@ onMounted(() => {
         type="expense"
         title="Add Expense"
         :accounts="accounts"
+        :errors="expenseForm.errors"
         @submit="addExpense"
     />
 </template>

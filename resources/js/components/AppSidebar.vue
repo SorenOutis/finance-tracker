@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import {
+    Banknote,
     CalendarClock,
     CalendarDays,
     CalendarRange,
@@ -8,10 +9,14 @@ import {
     History,
     Landmark,
     LayoutGrid,
+    Lightbulb,
     LineChart,
     PiggyBank,
     ReceiptText,
     Settings,
+    SlidersHorizontal,
+    Sparkles,
+    TrendingUp,
     Wallet,
 } from 'lucide-vue-next';
 import AppLogo from '@/components/AppLogo.vue';
@@ -37,9 +42,15 @@ const mainNavItems: NavItem[] = [
         href: dashboard(),
         icon: LayoutGrid,
         children: [
+            { title: 'Payday', href: '/payday', icon: Banknote },
             { title: 'History', href: '/history', icon: History },
             { title: 'Calendar', href: '/calendar', icon: CalendarDays },
         ],
+    },
+    {
+        title: 'Copilot',
+        href: '/copilot',
+        icon: Sparkles,
     },
     {
         title: 'Wallets',
@@ -50,19 +61,29 @@ const mainNavItems: NavItem[] = [
         title: 'Transactions',
         href: '/expenses',
         icon: ReceiptText,
-        children: [{ title: 'Income', href: '/incomes', icon: Wallet }],
+        children: [
+            { title: 'Expenses', href: '/expenses', icon: ReceiptText },
+            { title: 'Income', href: '/incomes', icon: Wallet },
+        ],
     },
     {
         title: 'Bills',
         href: '/bills',
         icon: CalendarClock,
-        children: [{ title: 'Envelopes', href: '/envelopes', icon: PiggyBank }],
+        children: [
+            { title: 'Bills', href: '/bills', icon: CalendarClock },
+            { title: 'Envelopes', href: '/envelopes', icon: PiggyBank },
+        ],
     },
     {
         title: 'Insights',
         href: analytics(),
         icon: LineChart,
         children: [
+            { title: 'Analytics', href: analytics(), icon: LineChart },
+            { title: 'AI Insights', href: '/insights', icon: Lightbulb },
+            { title: 'Forecast', href: '/forecast', icon: TrendingUp },
+            { title: 'Simulator', href: '/simulator', icon: SlidersHorizontal },
             { title: 'Yearly', href: '/yearly', icon: CalendarRange },
             { title: 'Assets', href: '/assets', icon: Landmark },
         ],

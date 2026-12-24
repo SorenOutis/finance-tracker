@@ -2,17 +2,23 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
+use Filament\Auth\MultiFactor\App\Concerns\InteractsWithAppAuthentication;
+use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthentication;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
+use Spatie\Permission\Traits\HasRoles;
 
-class User extends Authenticatable implements MustVerifyEmail
+class User extends Authenticatable implements FilamentUser, HasAppAuthentication, MustVerifyEmail
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable, TwoFactorAuthenticatable;
+    use Auditable, HasFactory, HasRoles, InteractsWithAppAuthentication, Notifiable, TwoFactorAuthenticatable;
 
     /**
      * The attributes that are mass assignable.
@@ -22,6 +28,8 @@ class User extends Authenticatable implements MustVerifyEmail
     protected $fillable = [
         'name',
         'email',
+        'base_currency',
+        'minimum_cash_buffer',
         'password',
         'pin',
         'is_onboarded',
@@ -58,12 +66,84 @@ class User extends Authenticatable implements MustVerifyEmail
             'two_factor_confirmed_at' => 'datetime',
             'terms_accepted_at' => 'datetime',
             'must_reset_password' => 'boolean',
+            'minimum_cash_buffer' => 'decimal:2',
+            'suspended_at' => 'datetime',
+            'last_login_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Only administrators with a platform role may enter the admin panel.
+     */
+    public function canAccessPanel(Panel $panel): bool
+    {
+        if ($this->suspended_at !== null) {
+            return false;
+        }
+
+        return $this->hasAnyRole([
+            'super_admin',
+            'platform_admin',
+            'user_manager',
+            'support_agent',
+            'finance_manager',
+            'ai_operations',
+            'auditor',
+        ]);
+    }
+
+    public function isSuspended(): bool
+    {
+        return $this->suspended_at !== null;
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return $this->hasRole('super_admin');
+    }
+
+    /**
+     * Suspension and restoration emit dedicated audit events, so skip the
+     * generic update entry when only moderation fields changed.
+     */
+    public function shouldAuditEvent(string $event): bool
+    {
+        if ($event !== 'updated') {
+            return true;
+        }
+
+        $changed = array_keys($this->getChanges());
+
+        return $changed !== [] && array_diff($changed, [
+            'suspended_at',
+            'suspension_reason',
+            'remember_token',
+            'last_login_at',
+            'updated_at',
+        ]) !== [];
     }
 
     /** @return HasMany<SocialAccount, $this> */
     public function socialAccounts(): HasMany
     {
         return $this->hasMany(SocialAccount::class);
+    }
+
+    /** @return HasMany<PaydaySchedule, $this> */
+    public function paydaySchedules(): HasMany
+    {
+        return $this->hasMany(PaydaySchedule::class);
+    }
+
+    /** @return HasMany<ExchangeRate, $this> */
+    public function exchangeRates(): HasMany
+    {
+        return $this->hasMany(ExchangeRate::class);
+    }
+
+    /** @return \Illuminate\Database\Eloquent\Relations\HasOne<AiSetting, $this> */
+    public function aiSetting(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(AiSetting::class);
     }
 }

@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
-import { usePage } from '@inertiajs/vue3';
-import { useStorage } from '@vueuse/core';
 import {
     Search,
     ArrowDownRight,
@@ -9,6 +7,7 @@ import {
     History as HistoryIcon,
     Trash2,
     Inbox,
+    Download,
 } from 'lucide-vue-next';
 import { ref, computed, watch, onMounted } from 'vue';
 import OnboardingTour from '@/components/OnboardingTour.vue';
@@ -16,6 +15,7 @@ import PullToRefresh from '@/components/PullToRefresh.vue';
 import SectionTabs from '@/components/SectionTabs.vue';
 import HistorySkeleton from '@/components/Skeletons/HistorySkeleton.vue';
 import SwipeToDelete from '@/components/SwipeToDelete.vue';
+import { useConfirm } from '@/composables/useConfirm';
 import { useOnboarding } from '@/composables/useOnboarding';
 import { usePageLoading } from '@/composables/usePageLoading';
 import { useToast } from '@/composables/useToast';
@@ -48,6 +48,7 @@ const breadcrumbs: BreadcrumbItem[] = [{ title: 'History', href: '/history' }];
 const { isLoading } = usePageLoading(500);
 
 const { addToast } = useToast();
+const { confirm } = useConfirm();
 
 const search = ref(props.query || '');
 
@@ -127,8 +128,13 @@ const formatDay = (dateStr: string) => {
     });
 };
 
-const deleteItem = (item: HistoryItem) => {
-    if (!confirm(`Delete this ${item.type}?`)) return;
+const deleteItem = async (item: HistoryItem) => {
+    const confirmed = await confirm({
+        title: `Delete this ${item.type}?`,
+        confirmLabel: 'Delete',
+        destructive: true,
+    });
+    if (!confirmed) return;
     const url =
         item.type === 'income'
             ? `/incomes/${item.raw_id}`
@@ -153,33 +159,31 @@ const refreshHistory = () => {
 };
 
 // Onboarding
-const page = usePage();
-const seenTour = useStorage('seen-tour-history', false, sessionStorage);
-const tour = useOnboarding([
-    {
-        title: 'Transaction History',
-        description:
-            'View all your income and expenses in one place, grouped by date for easy browsing.',
-        targetSelector: '.tour-history-hero',
-    },
-    {
-        title: 'Search & Stats',
-        description:
-            'Use the search bar to find transactions by category or description. The stats strip shows totals at a glance.',
-        targetSelector: '.tour-history-search',
-    },
-    {
-        title: 'Transaction List',
-        description:
-            'Each entry shows the type, amount, category, and date. Swipe to delete or use the trash icon on desktop.',
-    },
-]);
+const tour = useOnboarding(
+    [
+        {
+            title: 'Transaction History',
+            description:
+                'View all your income and expenses in one place, grouped by date for easy browsing.',
+            targetSelector: '.tour-history-hero',
+        },
+        {
+            title: 'Search & Stats',
+            description:
+                'Use the search bar to find transactions by category or description. The stats strip shows totals at a glance.',
+            targetSelector: '.tour-history-search',
+        },
+        {
+            title: 'Transaction List',
+            description:
+                'Each entry shows the type, amount, category, and date. Swipe to delete or use the trash icon on desktop.',
+        },
+    ],
+    'seen-tour-history',
+);
 
 onMounted(() => {
-    if (!seenTour.value && !(page.props.auth?.user as any)?.is_onboarded) {
-        tour.showOnboarding.value = true;
-        setTimeout(tour.updateTooltipPosition, 300);
-    }
+    tour.startIfUnseen();
 });
 </script>
 
@@ -187,9 +191,7 @@ onMounted(() => {
     <Head title="History" />
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="px-4 pt-4 sm:px-8 sm:pt-6">
-            <SectionTabs
-                :tabs="overviewTabs"
-            />
+            <SectionTabs :tabs="overviewTabs" />
         </div>
 
         <div class="flex h-full flex-1 flex-col gap-4 p-4 pb-24 sm:p-8 md:pb-8">
@@ -210,20 +212,25 @@ onMounted(() => {
                             >Transactions</span
                         >
                     </div>
-                    <h1
-                        class="font-display text-xl font-semibold sm:text-2xl"
-                    >
+                    <h1 class="font-display text-xl font-semibold sm:text-2xl">
                         Your <span class="text-primary">History</span>
                     </h1>
                 </div>
+                <a
+                    href="/export/csv"
+                    download
+                    title="Export this month's transactions as CSV"
+                    class="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-border/60 bg-card px-3.5 py-2 text-xs font-semibold text-foreground shadow-xs transition-colors hover:bg-muted"
+                >
+                    <Download class="h-3.5 w-3.5" />
+                    Export CSV
+                </a>
             </div>
 
             <!-- Stat strip -->
             <div class="grid grid-cols-3 gap-2 sm:gap-3">
                 <div class="rounded-2xl border border-border/50 bg-card p-3">
-                    <p
-                        class="text-[9px] font-bold text-muted-foreground"
-                    >
+                    <p class="text-[9px] font-bold text-muted-foreground">
                         Total In
                     </p>
                     <p
@@ -233,9 +240,7 @@ onMounted(() => {
                     </p>
                 </div>
                 <div class="rounded-2xl border border-border/50 bg-card p-3">
-                    <p
-                        class="text-[9px] font-bold text-muted-foreground"
-                    >
+                    <p class="text-[9px] font-bold text-muted-foreground">
                         Total Out
                     </p>
                     <p
@@ -245,9 +250,7 @@ onMounted(() => {
                     </p>
                 </div>
                 <div class="rounded-2xl border border-border/50 bg-card p-3">
-                    <p
-                        class="text-[9px] font-bold text-muted-foreground"
-                    >
+                    <p class="text-[9px] font-bold text-muted-foreground">
                         Entries
                     </p>
                     <p class="mt-0.5 text-sm font-semibold sm:text-base">
@@ -270,6 +273,7 @@ onMounted(() => {
                     v-model="search"
                     type="search"
                     placeholder="Search transactions"
+                    aria-label="Search transactions"
                     class="w-full rounded-2xl border border-border/50 bg-card py-3 pr-4 pl-11 text-sm font-medium transition-colors placeholder:text-muted-foreground/50 focus:border-primary/40 focus:ring-2 focus:ring-primary/20 focus:outline-none"
                 />
             </div>
@@ -366,12 +370,12 @@ onMounted(() => {
                                                             backgroundColor:
                                                                 (item.account
                                                                     .color ||
-                                                                    '#0f6b52') +
+                                                                    '#3c4d3d') +
                                                                 '20',
                                                             color:
                                                                 item.account
                                                                     .color ||
-                                                                '#0f6b52',
+                                                                '#3c4d3d',
                                                         }"
                                                         >{{
                                                             item.account.name
@@ -416,6 +420,7 @@ onMounted(() => {
                                                 <!-- Desktop hover delete button -->
                                                 <button
                                                     @click="deleteItem(item)"
+                                                    :aria-label="`Delete ${item.type}`"
                                                     class="rounded-lg p-1.5 text-muted-foreground opacity-100 transition-colors hover:bg-destructive/10 hover:text-destructive md:opacity-0 md:group-hover:opacity-100"
                                                 >
                                                     <Trash2

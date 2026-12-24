@@ -3,25 +3,58 @@
 namespace App\Http\Controllers;
 
 use App\Models\Account;
-use App\Models\Asset;
 use App\Models\Budget;
 use App\Models\Expense;
 use App\Models\FinancialGoal;
 use App\Models\Income;
-use App\Models\Liability;
 use App\Models\RecurringTransaction;
+use App\Services\Ai\AiConfigService;
+use App\Services\Finance\CurrencyService;
+use App\Services\Finance\FinancialIntelligenceEngine;
+use App\Services\Finance\LocalClock;
+use App\Services\Finance\Money;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Inertia\Inertia;
 
 class DashboardController extends Controller
 {
+    public function __construct(
+        private readonly FinancialIntelligenceEngine $engine,
+        private readonly CurrencyService $currency,
+        private readonly AiConfigService $aiConfig,
+    ) {}
+
     public function __invoke(Request $request)
     {
-        $user = auth()->user();
-        $selectedDate = $request->query('date') ? Carbon::parse($request->query('date')) : Carbon::now();
-        $startOfMonth = $selectedDate->clone()->startOfMonth();
-        $endOfMonth = $selectedDate->clone()->endOfMonth();
+        /** @var \App\Models\User $user */
+        $user = $request->user();
+        $selectedDate = $request->query('date') ? Carbon::parse($request->query('date')) : LocalClock::now();
+        $startOfMonth = $selectedDate->copy()->startOfMonth();
+        $endOfMonth = $selectedDate->copy()->endOfMonth();
+
+        $overview = $this->engine->overview($user, $selectedDate, 4, 30);
+        $snapshot = $overview['snapshot'];
+        $forecast = $overview['forecast'];
+        $insights = $overview['insights'];
+        $payday = $overview['payday'];
+        $base = $snapshot['currency'];
+        $symbol = $this->currency->symbol($base);
+
+        $accountCurrencyMap = Account::where('user_id', $user->id)
+            ->pluck('currency', 'id')
+            ->map(fn ($code) => strtoupper((string) ($code ?: $base)))
+            ->all();
+
+        $convertToBase = function (float|string|null $amount, ?int $accountId, ?string $storedCurrency = null) use ($user, $base, $accountCurrencyMap): ?int {
+            $code = strtoupper(trim((string) ($storedCurrency ?: '')));
+            if ($code === '') {
+                $code = $accountCurrencyMap[$accountId] ?? $base;
+            }
+
+            return $this->currency->convertCents($user, Money::toCents($amount), $code, $base);
+        };
 
         $incomes = Income::where('user_id', $user->id)
             ->whereBetween('date', [$startOfMonth, $endOfMonth])
@@ -33,115 +66,70 @@ class DashboardController extends Controller
             ->orderBy('date', 'desc')
             ->get();
 
-        // Recurring monthly totals
-        $recurringIncomesTotal = RecurringTransaction::where('user_id', $user->id)
-            ->where('type', 'income')
-            ->where('is_active', true)
-            ->get()
-            ->sum(function ($rt) {
-                if ($rt->frequency === 'weekly') {
-                    return $rt->amount * 4;
-                }
-                if ($rt->frequency === 'yearly') {
-                    return $rt->amount / 12;
-                }
-
-                return $rt->amount;
-            });
-
-        $recurringExpensesTotal = RecurringTransaction::where('user_id', $user->id)
-            ->where('type', 'expense')
-            ->where('is_active', true)
-            ->get()
-            ->sum(function ($rt) {
-                if ($rt->frequency === 'weekly') {
-                    return $rt->amount * 4;
-                }
-                if ($rt->frequency === 'yearly') {
-                    return $rt->amount / 12;
-                }
-
-                return $rt->amount;
-            });
-
-        $totalIncome = (float) $incomes->sum('amount') + (float) $recurringIncomesTotal;
-        $totalExpenses = (float) $expenses->sum('amount') + (float) $recurringExpensesTotal;
-        $netIncome = $totalIncome - $totalExpenses;
-
-        // Yearly data
-        $yearStart = $selectedDate->clone()->startOfYear();
-        $yearEnd = $selectedDate->clone()->endOfYear();
-
-        $yearlyIncomes = Income::where('user_id', $user->id)
-            ->whereBetween('date', [$yearStart, $yearEnd])
-            ->sum('amount');
-        $yearlyExpenses = Expense::where('user_id', $user->id)
-            ->whereBetween('date', [$yearStart, $yearEnd])
-            ->sum('amount');
-
-        $totalAssets = Asset::where('user_id', $user->id)->sum('amount');
-        $totalLiabilities = Liability::where('user_id', $user->id)->sum('amount');
-        $netWorth = $totalAssets - $totalLiabilities;
-
-        // Previous month data for MoM comparison
-        $prevStart = $selectedDate->clone()->subMonth()->startOfMonth();
-        $prevEnd = $selectedDate->clone()->subMonth()->endOfMonth();
-        $prevMonthIncome = (float) Income::where('user_id', $user->id)->whereBetween('date', [$prevStart, $prevEnd])->sum('amount') + (float) $recurringIncomesTotal;
-        $prevMonthExpense = (float) Expense::where('user_id', $user->id)->whereBetween('date', [$prevStart, $prevEnd])->sum('amount') + (float) $recurringExpensesTotal;
-
-        // Daily spending for sparkline
+        // Daily spending (converted to base currency).
         $daysInMonth = $startOfMonth->daysInMonth;
         $dailySpending = [];
-        $expensesByDay = $expenses->groupBy(function ($e) {
-            $date = $e->date instanceof Carbon ? $e->date : Carbon::parse($e->date);
-
-            return (int) $date->format('d');
-        });
+        $dailyCents = [];
+        $convertedExpenses = [];
+        $totalExpenseBaseCents = 0;
+        foreach ($expenses as $expense) {
+            $converted = $convertToBase($expense->amount, $expense->account_id, $expense->currency ?? null);
+            $convertedExpenses[] = [
+                'expense' => $expense,
+                'cents' => $converted,
+                'date' => $expense->date instanceof Carbon ? $expense->date : Carbon::parse($expense->date),
+            ];
+            if ($converted !== null) {
+                $totalExpenseBaseCents += $converted;
+                $day = (int) ($expense->date instanceof Carbon ? $expense->date : Carbon::parse($expense->date))->format('d');
+                $dailyCents[$day] = ($dailyCents[$day] ?? 0) + $converted;
+            }
+        }
         for ($d = 1; $d <= $daysInMonth; $d++) {
             $dailySpending[] = [
                 'day' => $d,
-                'amount' => $expensesByDay->has($d) ? $expensesByDay[$d]->sum('amount') : 0,
+                'amount' => Money::fromCents($dailyCents[$d] ?? 0),
             ];
         }
 
-        // Expenses by category
-        $expensesByCategory = $expenses->groupBy(function ($e) {
-            return $e->category ?: 'Uncategorized';
-        })->map(function ($group, $category) use ($totalExpenses) {
-            $amount = $group->sum('amount');
+        // Categories come from the verified snapshot (actual recorded expenses only).
+        $expensesByCategory = array_map(fn ($row) => [
+            'category' => $row['category'],
+            'amount' => $row['amount'],
+            'percentage' => $row['percentage'],
+        ], $snapshot['categories']['current']);
 
-            return [
-                'category' => $category,
-                'amount' => (float) $amount,
-                'percentage' => $totalExpenses > 0 ? round(($amount / $totalExpenses) * 100, 1) : 0,
-            ];
-        })->sortByDesc('amount')->values()->all();
+        // Top expense spotlight.
+        $topExpense = null;
+        $topExpenseCents = -1;
+        foreach ($convertedExpenses as $row) {
+            $cents = $row['cents'] ?? Money::toCents($row['expense']->amount);
+            if ($cents > $topExpenseCents) {
+                $topExpenseCents = $cents;
+                $expense = $row['expense'];
+                $topExpense = [
+                    'amount' => Money::fromCents($cents),
+                    'category' => $expense->category ?? 'Uncategorized',
+                    'description' => $expense->description,
+                    'date' => $row['date']->format('m/d/Y'),
+                ];
+            }
+        }
 
-        // Top expense spotlight
-        $topExpense = $expenses->sortByDesc('amount')->first();
-        $topExpenseData = $topExpense ? [
-            'amount' => (float) $topExpense->amount,
-            'category' => $topExpense->category ?? 'Uncategorized',
-            'description' => $topExpense->description,
-            'date' => $topExpense->date instanceof Carbon
-                ? $topExpense->date->format('m/d/Y')
-                : Carbon::parse($topExpense->date)->format('m/d/Y'),
-        ] : null;
-
-        // Transaction stats
         $incomeCount = $incomes->count();
         $expenseCount = $expenses->count();
-        $totalTransactions = $incomeCount + $expenseCount;
-        $avgExpense = $expenseCount > 0 ? $totalExpenses / $expenseCount : 0;
+        $avgExpense = $expenseCount > 0 ? Money::fromCents((int) round($totalExpenseBaseCents / $expenseCount)) : 0.0;
+        $daysNoSpending = collect($dailySpending)->filter(fn ($d) => $d['amount'] == 0 && $d['day'] <= min($selectedDate->day, $daysInMonth))->count();
 
-        // Recent activity (merged timeline, last 10)
+        // Recent activity (merged timeline, last 8).
         $recentActivity = collect();
         foreach ($incomes->take(10) as $income) {
             $date = $income->date instanceof Carbon ? $income->date : Carbon::parse($income->date);
+            $converted = $convertToBase($income->amount, $income->account_id, $income->currency ?? null);
             $recentActivity->push([
                 'id' => $income->id,
                 'type' => 'income',
-                'amount' => (float) $income->amount,
+                'amount' => Money::fromCents($converted ?? Money::toCents($income->amount)),
                 'category' => $income->category,
                 'description' => $income->description,
                 'date' => $date->format('m/d/Y'),
@@ -150,10 +138,11 @@ class DashboardController extends Controller
         }
         foreach ($expenses->take(10) as $expense) {
             $date = $expense->date instanceof Carbon ? $expense->date : Carbon::parse($expense->date);
+            $converted = $convertToBase($expense->amount, $expense->account_id, $expense->currency ?? null);
             $recentActivity->push([
                 'id' => $expense->id,
                 'type' => 'expense',
-                'amount' => (float) $expense->amount,
+                'amount' => Money::fromCents($converted ?? Money::toCents($expense->amount)),
                 'category' => $expense->category,
                 'description' => $expense->description,
                 'date' => $date->format('m/d/Y'),
@@ -162,106 +151,141 @@ class DashboardController extends Controller
         }
         $recentActivity = $recentActivity->sortByDesc('timestamp')->take(8)->values()->all();
 
-        // Spending streak: consecutive months with positive savings
+        // Spending streak: consecutive months with positive recorded net.
+        $earliestStart = $selectedDate->copy()->startOfMonth()->subMonthsNoOverflow(11);
+        $streakIncomes = Income::where('user_id', $user->id)
+            ->whereBetween('date', [$earliestStart->copy()->startOfDay(), $endOfMonth->copy()->endOfDay()])
+            ->get(['amount', 'account_id', 'currency', 'date']);
+        $streakExpenses = Expense::where('user_id', $user->id)
+            ->whereBetween('date', [$earliestStart->copy()->startOfDay(), $endOfMonth->copy()->endOfDay()])
+            ->get(['amount', 'account_id', 'currency', 'date']);
+        $incomeByMonth = [];
+        $expenseByMonth = [];
+        foreach ($streakIncomes as $row) {
+            $converted = $convertToBase($row->amount, $row->account_id, $row->currency ?? null);
+            if ($converted === null) {
+                continue;
+            }
+            $key = Carbon::parse($row->date)->format('Y-m');
+            $incomeByMonth[$key] = ($incomeByMonth[$key] ?? 0) + $converted;
+        }
+        foreach ($streakExpenses as $row) {
+            $converted = $convertToBase($row->amount, $row->account_id, $row->currency ?? null);
+            if ($converted === null) {
+                continue;
+            }
+            $key = Carbon::parse($row->date)->format('Y-m');
+            $expenseByMonth[$key] = ($expenseByMonth[$key] ?? 0) + $converted;
+        }
         $streakCount = 0;
-        $checkDate = $selectedDate->clone();
+        $checkDate = $selectedDate->copy();
         for ($i = 0; $i < 12; $i++) {
-            $mStart = $checkDate->clone()->startOfMonth();
-            $mEnd = $checkDate->clone()->endOfMonth();
-            $mIncome = Income::where('user_id', $user->id)->whereBetween('date', [$mStart, $mEnd])->sum('amount');
-            $mExpense = Expense::where('user_id', $user->id)->whereBetween('date', [$mStart, $mEnd])->sum('amount');
-
+            $key = $checkDate->format('Y-m');
+            $mIncome = $incomeByMonth[$key] ?? 0;
+            $mExpense = $expenseByMonth[$key] ?? 0;
             if ($mIncome > $mExpense && ($mIncome > 0 || $mExpense > 0)) {
                 $streakCount++;
             } else {
                 break;
             }
-            $checkDate->subMonth();
+            $checkDate = $checkDate->copy()->subMonth();
         }
 
-        // YTD data for year progress
-        $ytdIncome = Income::where('user_id', $user->id)->whereBetween('date', [$yearStart, $selectedDate->clone()->endOfDay()])->sum('amount');
-        $ytdExpense = Expense::where('user_id', $user->id)->whereBetween('date', [$yearStart, $selectedDate->clone()->endOfDay()])->sum('amount');
-
-        // Total Wallet Balance
-        $totalAccountBalance = Account::where('user_id', $user->id)
-            ->where('is_archived', false)
-            ->get()
-            ->sum(function ($account) {
-                return (float) $account->initial_balance + $account->incomes()->sum('amount') - $account->expenses()->sum('amount');
-            });
-
-        // Days with no spending this month
-        $daysNoSpending = collect($dailySpending)->filter(fn ($d) => $d['amount'] == 0 && $d['day'] <= min($selectedDate->day, $daysInMonth))->count();
-
-        // Budget
         $budget = Budget::where('user_id', $user->id)->first();
-
-        // Financial goals
         $financialGoals = FinancialGoal::where('user_id', $user->id)->orderBy('created_at', 'desc')->get();
 
-        $now = Carbon::today();
-        // All active recurring bills, soonest first
         $upcomingBills = RecurringTransaction::where('user_id', $user->id)
             ->where('type', 'expense')
             ->where('is_active', true)
             ->orderBy('next_due_date', 'asc')
             ->get()
-            ->map(function ($bill) use ($now) {
+            ->map(function ($bill) use ($selectedDate, $convertToBase, $accountCurrencyMap) {
+                $converted = $convertToBase($bill->amount, $bill->account_id);
+                $currencyCode = $accountCurrencyMap[$bill->account_id] ?? null;
+
                 return [
                     'id' => $bill->id,
                     'name' => $bill->name,
-                    'amount' => (float) $bill->amount,
+                    'amount' => Money::fromCents($converted ?? Money::toCents($bill->amount)),
+                    'currency' => $currencyCode,
                     'frequency' => $bill->frequency,
                     'next_due_date' => $bill->next_due_date->toDateString(),
-                    'days_until' => $now->diffInDays($bill->next_due_date, false),
+                    'days_until' => $selectedDate->diffInDays($bill->next_due_date, false),
                     'color' => $bill->color,
                 ];
             });
 
-        // Recurring Incomes
         $recurringIncomes = RecurringTransaction::where('user_id', $user->id)
             ->where('type', 'income')
             ->where('is_active', true)
             ->get()
-            ->map(function ($income) {
+            ->map(function ($income) use ($convertToBase, $accountCurrencyMap) {
+                $converted = $convertToBase($income->amount, $income->account_id);
+
                 return [
                     'id' => $income->id,
                     'name' => $income->name,
-                    'amount' => (float) $income->amount,
+                    'amount' => Money::fromCents($converted ?? Money::toCents($income->amount)),
+                    'currency' => $accountCurrencyMap[$income->account_id] ?? null,
                     'frequency' => $income->frequency,
                     'next_due_date' => $income->next_due_date->toDateString(),
                     'color' => $income->color,
                 ];
             });
 
-        // Accounts (wallets)
+        // Month flows per account (converted to the account currency).
+        $monthIncomeGroups = Income::where('user_id', $user->id)
+            ->whereNotNull('account_id')
+            ->whereBetween('date', [$startOfMonth, $endOfMonth])
+            ->selectRaw('account_id, currency, SUM(amount) as total')
+            ->groupBy('account_id', 'currency')
+            ->get();
+        $monthExpenseGroups = Expense::where('user_id', $user->id)
+            ->whereNotNull('account_id')
+            ->whereBetween('date', [$startOfMonth, $endOfMonth])
+            ->selectRaw('account_id, currency, SUM(amount) as total')
+            ->groupBy('account_id', 'currency')
+            ->get();
+        $accountMonthIn = [];
+        $accountMonthOut = [];
+        foreach ($monthIncomeGroups as $group) {
+            $accountCurrency = $accountCurrencyMap[$group->account_id] ?? $base;
+            $txCurrency = strtoupper((string) ($group->currency ?: $accountCurrency));
+            $converted = $this->currency->convertCents($user, Money::toCents($group->total), $txCurrency, $accountCurrency);
+            if ($converted !== null) {
+                $accountMonthIn[$group->account_id] = ($accountMonthIn[$group->account_id] ?? 0) + $converted;
+            }
+        }
+        foreach ($monthExpenseGroups as $group) {
+            $accountCurrency = $accountCurrencyMap[$group->account_id] ?? $base;
+            $txCurrency = strtoupper((string) ($group->currency ?: $accountCurrency));
+            $converted = $this->currency->convertCents($user, Money::toCents($group->total), $txCurrency, $accountCurrency);
+            if ($converted !== null) {
+                $accountMonthOut[$group->account_id] = ($accountMonthOut[$group->account_id] ?? 0) + $converted;
+            }
+        }
+
+        $snapshotAccounts = collect($snapshot['balance']['accounts'])->keyBy('id');
         $accounts = Account::where('user_id', $user->id)
             ->where('is_archived', false)
             ->orderBy('created_at', 'asc')
             ->get()
-            ->map(function ($account) use ($startOfMonth, $endOfMonth) {
-                $totalIn = $account->incomes()->sum('amount');
-                $totalOut = $account->expenses()->sum('amount');
-                $balance = (float) $account->initial_balance + $totalIn - $totalOut;
-
-                $monthIn = $account->incomes()
-                    ->whereBetween('date', [$startOfMonth, $endOfMonth])
-                    ->sum('amount');
-                $monthOut = $account->expenses()
-                    ->whereBetween('date', [$startOfMonth, $endOfMonth])
-                    ->sum('amount');
+            ->map(function ($account) use ($snapshotAccounts, $accountMonthIn, $accountMonthOut, $base) {
+                $row = $snapshotAccounts[$account->id] ?? null;
 
                 return [
                     'id' => $account->id,
                     'name' => $account->name,
                     'type' => $account->type,
                     'color' => $account->color,
-                    'balance' => $balance,
+                    'currency' => $row['currency'] ?? strtoupper($account->currency ?: $base),
+                    'balance' => $row['balance'] ?? Money::fromCents(Money::toCents($account->initial_balance)),
+                    'balance_base' => $row['balance_base'] ?? null,
+                    'converted' => $row['converted'] ?? true,
                     'last4' => $account->last4,
                     'holder_name' => $account->holder_name,
-                    'month_income' => (float) $monthIn,
-                    'month_expense' => (float) $monthOut,
+                    'month_income' => Money::fromCents($accountMonthIn[$account->id] ?? 0),
+                    'month_expense' => Money::fromCents($accountMonthOut[$account->id] ?? 0),
                 ];
             });
 
@@ -272,49 +296,66 @@ class DashboardController extends Controller
                 'email' => $user->email,
                 'is_onboarded' => $user->is_onboarded,
             ],
-            'dashboard' => [
-                'totalIncome' => $totalIncome,
-                'totalExpense' => $totalExpenses,
-                'netIncome' => $netIncome,
-                'netWorth' => $netWorth,
-                'totalBalance' => (float) $totalAccountBalance,
-                'prevMonthIncome' => (float) $prevMonthIncome,
-                'prevMonthExpense' => (float) $prevMonthExpense,
+            'currency' => [
+                'code' => $base,
+                'symbol' => $symbol,
+                'decimals' => Money::decimals($base),
             ],
-            'incomeEntries' => $incomes->map(fn ($income) => [
-                'id' => $income->id,
-                'amount' => (float) $income->amount,
-                'date' => $income->date instanceof Carbon
-                    ? $income->date->format('m/d/Y')
-                    : Carbon::parse($income->date)->format('m/d/Y'),
-                'category' => $income->category,
-                'description' => $income->description,
-            ]),
-            'expenseEntries' => $expenses->map(fn ($expense) => [
-                'id' => $expense->id,
-                'amount' => (float) $expense->amount,
-                'date' => $expense->date instanceof Carbon
-                    ? $expense->date->format('m/d/Y')
-                    : Carbon::parse($expense->date)->format('m/d/Y'),
-                'category' => $expense->category,
-                'description' => $expense->description,
-            ]),
+            'dashboard' => [
+                'totalIncome' => $snapshot['month']['actual_income'],
+                'totalExpense' => $snapshot['month']['actual_expense'],
+                'netIncome' => $snapshot['month']['actual_net'],
+                'projectedIncome' => $snapshot['month']['projected_income'],
+                'projectedExpense' => $snapshot['month']['projected_expense'],
+                'scheduledIncomeRemaining' => $snapshot['month']['scheduled_income_remaining'],
+                'scheduledExpenseRemaining' => $snapshot['month']['scheduled_expense_remaining'],
+                'netWorth' => $snapshot['net_worth'],
+                'totalBalance' => $snapshot['balance']['total'],
+                'prevMonthIncome' => $snapshot['previous_month']['actual_income'],
+                'prevMonthExpense' => $snapshot['previous_month']['actual_expense'],
+            ],
+            'incomeEntries' => $incomes->map(function ($income) use ($convertToBase) {
+                $converted = $convertToBase($income->amount, $income->account_id, $income->currency ?? null);
+                $date = $income->date instanceof Carbon ? $income->date : Carbon::parse($income->date);
+
+                return [
+                    'id' => $income->id,
+                    'amount' => Money::fromCents($converted ?? Money::toCents($income->amount)),
+                    'currency' => $income->currency,
+                    'date' => $date->format('m/d/Y'),
+                    'category' => $income->category,
+                    'description' => $income->description,
+                ];
+            }),
+            'expenseEntries' => $expenses->map(function ($expense) use ($convertToBase) {
+                $converted = $convertToBase($expense->amount, $expense->account_id, $expense->currency ?? null);
+                $date = $expense->date instanceof Carbon ? $expense->date : Carbon::parse($expense->date);
+
+                return [
+                    'id' => $expense->id,
+                    'amount' => Money::fromCents($converted ?? Money::toCents($expense->amount)),
+                    'currency' => $expense->currency,
+                    'date' => $date->format('m/d/Y'),
+                    'category' => $expense->category,
+                    'description' => $expense->description,
+                ];
+            }),
             'dailySpending' => $dailySpending,
             'expensesByCategory' => $expensesByCategory,
-            'topExpense' => $topExpenseData,
+            'topExpense' => $topExpense,
             'transactionStats' => [
-                'total' => $totalTransactions,
+                'total' => $incomeCount + $expenseCount,
                 'incomeCount' => $incomeCount,
                 'expenseCount' => $expenseCount,
-                'avgExpense' => round($avgExpense, 2),
+                'avgExpense' => $avgExpense,
                 'daysNoSpending' => $daysNoSpending,
             ],
             'recentActivity' => $recentActivity,
             'savingsStreak' => $streakCount,
             'ytd' => [
-                'income' => (float) $ytdIncome,
-                'expense' => (float) $ytdExpense,
-                'net' => (float) ($ytdIncome - $ytdExpense),
+                'income' => $snapshot['ytd']['income'],
+                'expense' => $snapshot['ytd']['expense'],
+                'net' => $snapshot['ytd']['net'],
                 'dayOfYear' => $selectedDate->dayOfYear,
                 'daysInYear' => $selectedDate->isLeapYear() ? 366 : 365,
             ],
@@ -327,22 +368,51 @@ class DashboardController extends Controller
                 'deadline' => $goal->deadline?->format('Y-m-d'),
                 'color' => $goal->color,
             ]),
-            'recurringIncomes' => $recurringIncomes,
+            'recurringIncomes' => $recurringIncomes->values(),
             'upcomingBills' => $upcomingBills->values(),
             'recurringTransactions' => RecurringTransaction::where('user_id', $user->id)
                 ->where('is_active', true)
                 ->orderBy('next_due_date', 'asc')
                 ->get()
-                ->map(fn ($rt) => [
-                    'id' => $rt->id,
-                    'name' => $rt->name,
-                    'amount' => (float) $rt->amount,
-                    'type' => $rt->type,
-                    'frequency' => $rt->frequency,
-                    'next_due_date' => $rt->next_due_date->toDateString(),
-                    'color' => $rt->color,
-                ]),
+                ->map(function ($rt) use ($convertToBase, $accountCurrencyMap) {
+                    $converted = $convertToBase($rt->amount, $rt->account_id);
+
+                    return [
+                        'id' => $rt->id,
+                        'name' => $rt->name,
+                        'amount' => Money::fromCents($converted ?? Money::toCents($rt->amount)),
+                        'currency' => $accountCurrencyMap[$rt->account_id] ?? null,
+                        'type' => $rt->type,
+                        'frequency' => $rt->frequency,
+                        'next_due_date' => $rt->next_due_date->toDateString(),
+                        'color' => $rt->color,
+                    ];
+                }),
             'accounts' => $accounts->values(),
+            'intelligence' => [
+                'insights' => $insights,
+                'forecast' => Arr::only($forecast, [
+                    'days',
+                    'projected_balance',
+                    'expected_income',
+                    'expected_expenses',
+                    'fixed_expenses',
+                    'variable_expenses',
+                    'lowest_balance',
+                    'lowest_balance_date',
+                    'negative_balance_dates',
+                    'shortfall_dates',
+                    'risk',
+                    'confidence',
+                    'confidence_label',
+                    'has_sufficient_data',
+                    'uses_payday_schedules',
+                ]),
+                'payday' => $payday,
+                'recommendations' => $overview['recommendations'],
+                'dataQuality' => $snapshot['data_quality'],
+                'aiEnabled' => $this->aiConfig->isConfigured($user),
+            ],
         ]);
     }
 }

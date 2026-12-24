@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, useForm, router, usePage } from '@inertiajs/vue3';
+import { Head, useForm, router } from '@inertiajs/vue3';
 import { useStorage } from '@vueuse/core';
 import {
     Landmark,
@@ -13,6 +13,7 @@ import { ref, computed, onMounted } from 'vue';
 import OnboardingTour from '@/components/OnboardingTour.vue';
 import SectionTabs from '@/components/SectionTabs.vue';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useConfirm } from '@/composables/useConfirm';
 import { useOnboarding } from '@/composables/useOnboarding';
 import { usePageLoading } from '@/composables/usePageLoading';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -128,13 +129,27 @@ const addLiability = () => {
     });
 };
 
-const deleteAsset = (id: number) => {
+const { confirm } = useConfirm();
+
+const deleteAsset = async (id: number) => {
+    const confirmed = await confirm({
+        title: 'Delete this asset?',
+        confirmLabel: 'Delete',
+        destructive: true,
+    });
+    if (!confirmed) return;
     router.delete(`/assets/${id}`, {
         preserveScroll: true,
     });
 };
 
-const deleteLiability = (id: number) => {
+const deleteLiability = async (id: number) => {
+    const confirmed = await confirm({
+        title: 'Delete this liability?',
+        confirmLabel: 'Delete',
+        destructive: true,
+    });
+    if (!confirmed) return;
     router.delete(`/liabilities/${id}`, {
         preserveScroll: true,
     });
@@ -179,27 +194,29 @@ const ringDashOffset = computed(() => {
 });
 
 // Onboarding
-const page = usePage();
-const seenTour = useStorage('seen-tour-assets', false, sessionStorage);
-const tour = useOnboarding([
-    {
-        title: 'Assets & Liabilities',
-        description:
-            'Track your net worth by managing what you own (assets) and what you owe (liabilities).',
-        targetSelector: '.tour-assets-hero',
-    },
-    {
-        title: 'Assets Tab',
-        description:
-            'Add and manage your assets like savings, investments, and property. Check items off as you track them.',
-        targetSelector: '.tour-assets-tab',
-    },
-    {
-        title: 'Liabilities Tab',
-        description:
-            'Track your debts like loans, mortgages, and credit card balances to understand your full financial picture.',
-    },
-]);
+const tour = useOnboarding(
+    [
+        {
+            title: 'Assets & Liabilities',
+            description:
+                'Track your net worth by managing what you own (assets) and what you owe (liabilities).',
+            targetSelector: '.tour-assets-hero',
+        },
+        {
+            title: 'Assets Tab',
+            description:
+                'Add and manage your assets like savings, investments, and property. Check items off as you track them.',
+            targetSelector: '.tour-assets-tab',
+        },
+        {
+            title: 'Liabilities Tab',
+            description:
+                'Track your debts like loans, mortgages, and credit card balances to understand your full financial picture.',
+        },
+    ],
+    'seen-tour-assets',
+    800,
+);
 
 onMounted(() => {
     const target = netWorthPct.value;
@@ -216,12 +233,7 @@ onMounted(() => {
     requestAnimationFrame(animate);
 
     // Start onboarding after animations
-    if (!seenTour.value && !(page.props.auth?.user as any)?.is_onboarded) {
-        setTimeout(() => {
-            tour.showOnboarding.value = true;
-            setTimeout(tour.updateTooltipPosition, 300);
-        }, 800);
-    }
+    tour.startIfUnseen();
 });
 </script>
 
@@ -230,9 +242,7 @@ onMounted(() => {
 
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="px-4 pt-4 sm:px-8 sm:pt-6">
-            <SectionTabs
-                :tabs="insightTabs"
-            />
+            <SectionTabs :tabs="insightTabs" />
         </div>
 
         <template v-if="isLoading">
@@ -389,7 +399,7 @@ onMounted(() => {
                                 >
                                 <span
                                     :class="[
-                                        'font-mono text-xl font-semibolder sm:text-2xl',
+                                        'font-semibolder font-mono text-xl sm:text-2xl',
                                         props.netWorth >= 0
                                             ? 'text-fin-gain'
                                             : 'text-fin-loss',
@@ -568,6 +578,7 @@ onMounted(() => {
                                 <div class="flex flex-1 items-start gap-3">
                                     <button
                                         @click="toggleAsset(asset.id)"
+                                        :aria-label="`Toggle ${asset.name}`"
                                         :class="[
                                             'mt-0.5 flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-md border-2 transition-colors duration-200',
                                             asset.checked
@@ -606,6 +617,7 @@ onMounted(() => {
                                 </div>
                                 <button
                                     @click="deleteAsset(asset.id)"
+                                    :aria-label="`Delete ${asset.name}`"
                                     class="ml-4 rounded-lg p-1.5 text-muted-foreground opacity-100 transition-colors hover:bg-destructive/10 hover:text-destructive md:opacity-0 md:group-hover:opacity-100"
                                 >
                                     <Trash2 class="h-4 w-4" />
@@ -748,6 +760,7 @@ onMounted(() => {
                                 <div class="flex flex-1 items-start gap-3">
                                     <button
                                         @click="toggleLiability(liability.id)"
+                                        :aria-label="`Toggle ${liability.name}`"
                                         :class="[
                                             'mt-0.5 flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-md border-2 transition-colors duration-200',
                                             liability.checked
@@ -788,6 +801,7 @@ onMounted(() => {
                                 </div>
                                 <button
                                     @click="deleteLiability(liability.id)"
+                                    :aria-label="`Delete ${liability.name}`"
                                     class="ml-4 rounded-lg p-1.5 text-muted-foreground opacity-100 transition-colors hover:bg-destructive/10 hover:text-destructive md:opacity-0 md:group-hover:opacity-100"
                                 >
                                     <Trash2 class="h-4 w-4" />

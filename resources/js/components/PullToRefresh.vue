@@ -3,17 +3,20 @@ import { RefreshCw, ArrowDown } from 'lucide-vue-next';
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useHaptic } from '@/composables/useHaptic';
 
-const props = withDefaults(defineProps<{
-    threshold?: number;
-    maxPull?: number;
-    pullIndicatorHeight?: number;
-    disabled?: boolean;
-}>(), {
-    threshold: 60,       // px to pull before release triggers refresh
-    maxPull: 100,        // max pull distance (clamped)
-    pullIndicatorHeight: 40,
-    disabled: false,
-});
+const props = withDefaults(
+    defineProps<{
+        threshold?: number;
+        maxPull?: number;
+        pullIndicatorHeight?: number;
+        disabled?: boolean;
+    }>(),
+    {
+        threshold: 60, // px to pull before release triggers refresh
+        maxPull: 100, // max pull distance (clamped)
+        pullIndicatorHeight: 40,
+        disabled: false,
+    },
+);
 
 const emit = defineEmits<{
     (e: 'refresh'): void;
@@ -36,15 +39,17 @@ const indicatorStyle = computed(() => ({
 }));
 
 const contentStyle = computed(() => {
-    const d = phase.value === 'refreshing'
-        ? props.pullIndicatorHeight
-        : Math.max(0, pullDistance.value);
+    const d =
+        phase.value === 'refreshing'
+            ? props.pullIndicatorHeight
+            : Math.max(0, pullDistance.value);
 
     return {
         transform: `translateY(${d}px)`,
-        transition: phase.value === 'idle' || phase.value === 'refreshing'
-            ? 'transform 0.3s cubic-bezier(0.22, 1, 0.36, 1)'
-            : 'none',
+        transition:
+            phase.value === 'idle' || phase.value === 'refreshing'
+                ? 'transform 0.3s cubic-bezier(0.22, 1, 0.36, 1)'
+                : 'none',
     };
 });
 
@@ -56,7 +61,9 @@ const isAtTop = (): boolean => {
     return (scrollParent.value as HTMLElement).scrollTop <= 0;
 };
 
-const findScrollParent = (el: HTMLElement | null): HTMLElement | Window | null => {
+const findScrollParent = (
+    el: HTMLElement | null,
+): HTMLElement | Window | null => {
     if (!el) return null;
     let current: HTMLElement | null = el.parentElement;
     while (current) {
@@ -157,7 +164,9 @@ const onScroll = () => {
 onMounted(() => {
     scrollParent.value = findScrollParent(contentRef.value);
     if (scrollParent.value) {
-        scrollParent.value.addEventListener('scroll', onScroll, { passive: true });
+        scrollParent.value.addEventListener('scroll', onScroll, {
+            passive: true,
+        });
     }
 });
 
@@ -177,26 +186,40 @@ defineExpose({ completeRefresh });
         @touchstart="onTouchStart"
         @touchmove="onTouchMove"
         @touchend="onTouchEnd"
-        @touchcancel="phase = 'idle'; pullDistance = 0"
+        @touchcancel="
+            phase = 'idle';
+            pullDistance = 0;
+        "
     >
         <!-- Pull indicator -->
         <div
             :style="indicatorStyle"
-            class="ptr-indicator flex items-center justify-center pointer-events-none"
+            class="ptr-indicator pointer-events-none flex items-center justify-center"
         >
-            <div v-if="phase === 'pulling'" class="flex items-center gap-1.5 text-muted-foreground">
+            <div
+                v-if="phase === 'pulling'"
+                class="flex items-center gap-1.5 text-muted-foreground"
+            >
                 <ArrowDown
-                    class="w-3.5 h-3.5 transition-transform"
-                    :style="{ transform: `rotate(${Math.min(pullDistance / threshold * 180, 180)}deg)` }"
+                    class="h-3.5 w-3.5 transition-transform"
+                    :style="{
+                        transform: `rotate(${Math.min((pullDistance / threshold) * 180, 180)}deg)`,
+                    }"
                 />
                 <span class="text-[10px] font-semibold">Pull to refresh</span>
             </div>
-            <div v-else-if="phase === 'ready'" class="flex items-center gap-1.5 text-primary">
-                <ArrowDown class="w-3.5 h-3.5" />
+            <div
+                v-else-if="phase === 'ready'"
+                class="flex items-center gap-1.5 text-primary"
+            >
+                <ArrowDown class="h-3.5 w-3.5" />
                 <span class="text-[10px] font-bold">Release to refresh</span>
             </div>
-            <div v-else-if="phase === 'refreshing'" class="flex items-center gap-1.5 text-primary">
-                <RefreshCw class="w-3.5 h-3.5 animate-spin" />
+            <div
+                v-else-if="phase === 'refreshing'"
+                class="flex items-center gap-1.5 text-primary"
+            >
+                <RefreshCw class="h-3.5 w-3.5 animate-spin" />
                 <span class="text-[10px] font-semibold">Refreshing</span>
             </div>
         </div>

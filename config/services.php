@@ -41,4 +41,31 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URI', '/auth/google/callback'),
     ],
 
+    'github' => [
+        'client_id' => env('GITHUB_CLIENT_ID'),
+        'client_secret' => env('GITHUB_CLIENT_SECRET'),
+        'redirect' => env('GITHUB_REDIRECT_URI', '/auth/github/callback'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | AI Financial Copilot (OpenAI-compatible provider)
+    |--------------------------------------------------------------------------
+    |
+    | The copilot works with any OpenAI-compatible chat completions API.
+    | When no API key is configured, or the provider is unreachable, the
+    | copilot falls back to verified local calculations.
+    |
+    */
+
+    'ai' => [
+        'endpoint' => env('AI_API_ENDPOINT', 'https://api.openai.com/v1'),
+        'key' => env('AI_API_KEY'),
+        'model' => env('AI_MODEL', 'gpt-4o-mini'),
+        'timeout' => (int) env('AI_TIMEOUT', 20),
+        'max_tokens' => (int) env('AI_MAX_TOKENS', 900),
+        'temperature' => (float) env('AI_TEMPERATURE', 0.2),
+        'daily_message_limit' => (int) env('AI_DAILY_LIMIT', 100),
+    ],
+
 ];

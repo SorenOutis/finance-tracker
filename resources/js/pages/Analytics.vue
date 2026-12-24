@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { usePage } from '@inertiajs/vue3';
-import { useStorage } from '@vueuse/core';
 import { Chart as ChartJS, registerables } from 'chart.js';
 import gsap from 'gsap';
 import {
@@ -60,13 +58,8 @@ const breadcrumbs: BreadcrumbItem[] = [
     },
 ];
 
-const {
-    chartColors,
-    lineChartOptions,
-    barChartOptions,
-    doughnutChartOptions,
-    isDark,
-} = useChartDefaults();
+const { chartColors, lineChartOptions, barChartOptions, doughnutChartOptions } =
+    useChartDefaults();
 
 // Summary stats computed from trend data
 const totalYearIncome = computed(
@@ -191,9 +184,6 @@ const categoryChart = computed(() => {
                 backgroundColor: props.categoryData.map(
                     (_, i) => categoryColors[i % categoryColors.length],
                 ),
-                borderColor: isDark.value
-                    ? '#2a312d'
-                    : '#dfe2dc',
                 borderWidth: 2,
                 hoverOffset: 4,
             },
@@ -219,36 +209,32 @@ const categoryBarColors = [
 ];
 
 // Onboarding
-const page = usePage();
-const seenTour = useStorage('seen-tour-analytics', false, sessionStorage);
-const tour = useOnboarding([
-    {
-        title: 'Financial Analytics',
-        description:
-            'Get insights into your yearly financial performance with interactive charts and breakdowns.',
-        targetSelector: '.tour-analytics-hero',
-    },
-    {
-        title: 'Income vs Expenses',
-        description:
-            'Track your monthly income and expense trends with line and bar charts for the full year.',
-        targetSelector: '.tour-analytics-charts',
-    },
-    {
-        title: 'Category Breakdown',
-        description:
-            'See where your money is going with category breakdowns and top spending analysis.',
-    },
-]);
+const tour = useOnboarding(
+    [
+        {
+            title: 'Financial Analytics',
+            description:
+                'Get insights into your yearly financial performance with interactive charts and breakdowns.',
+            targetSelector: '.tour-analytics-hero',
+        },
+        {
+            title: 'Income vs Expenses',
+            description:
+                'Track your monthly income and expense trends with line and bar charts for the full year.',
+            targetSelector: '.tour-analytics-charts',
+        },
+        {
+            title: 'Category Breakdown',
+            description:
+                'See where your money is going with category breakdowns and top spending analysis.',
+        },
+    ],
+    'seen-tour-analytics',
+    600,
+);
 
 onMounted(() => {
-    // Start onboarding after charts render
-    if (!seenTour.value && !(page.props.auth?.user as any)?.is_onboarded) {
-        setTimeout(() => {
-            tour.showOnboarding.value = true;
-            setTimeout(tour.updateTooltipPosition, 300);
-        }, 600);
-    }
+    tour.startIfUnseen();
 
     gsap.from('.animate-bar-fill', {
         scaleX: 0,
@@ -265,9 +251,7 @@ onMounted(() => {
 
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="px-4 pt-4 sm:px-8 sm:pt-6">
-            <SectionTabs
-                :tabs="insightTabs"
-            />
+            <SectionTabs :tabs="insightTabs" />
         </div>
 
         <template v-if="isLoading">
@@ -322,18 +306,14 @@ onMounted(() => {
                 >
                     <Skeleton class="mb-1 h-5 w-48" />
                     <Skeleton class="mb-6 h-3 w-56" />
-                    <Skeleton
-                        class="h-75 w-full rounded-xl sm:h-100"
-                    />
+                    <Skeleton class="h-75 w-full rounded-xl sm:h-100" />
                 </div>
                 <div
                     class="rounded-[20px] border border-border/40 bg-card p-5 lg:p-6"
                 >
                     <Skeleton class="mb-1 h-5 w-48" />
                     <Skeleton class="mb-6 h-3 w-56" />
-                    <Skeleton
-                        class="h-75 w-full rounded-xl sm:h-100"
-                    />
+                    <Skeleton class="h-75 w-full rounded-xl sm:h-100" />
                 </div>
                 <div class="grid gap-6 md:grid-cols-2">
                     <div
@@ -341,9 +321,7 @@ onMounted(() => {
                     >
                         <Skeleton class="mb-1 h-5 w-48" />
                         <Skeleton class="mb-6 h-3 w-56" />
-                        <Skeleton
-                            class="h-64 w-full rounded-full sm:h-75"
-                        />
+                        <Skeleton class="h-64 w-full rounded-full sm:h-75" />
                     </div>
                     <div
                         class="rounded-[20px] border border-border/40 bg-card p-5 lg:p-6"

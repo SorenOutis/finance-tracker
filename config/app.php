@@ -15,6 +15,8 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    'version' => env('APP_VERSION', '1.0.0'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment
@@ -66,6 +68,18 @@ return [
     */
 
     'timezone' => 'UTC',
+
+    /*
+    |--------------------------------------------------------------------------
+    | User Local Timezone
+    |--------------------------------------------------------------------------
+    |
+    | Filled per request from the browser timezone cookie or header so date
+    | calculations use the user's local calendar day instead of UTC.
+    |
+    */
+
+    'user_timezone' => null,
 
     /*
     |--------------------------------------------------------------------------
