@@ -9,6 +9,7 @@ use App\Filament\Resources\Users\Pages\EditUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Filament\Resources\Users\UserResource;
 use App\Models\AdminActivityLog;
+use App\Models\AiConversation;
 use App\Models\AiMessage;
 use App\Models\AiSetting;
 use App\Models\Announcement;
@@ -23,6 +24,7 @@ use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Livewire\Livewire;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class AdminPanelTest extends TestCase
@@ -277,7 +279,7 @@ class AdminPanelTest extends TestCase
     {
         $admin = $this->admin('super_admin');
         $this->actingAs($admin);
-        $auditorRole = \Spatie\Permission\Models\Role::findByName('auditor', 'web');
+        $auditorRole = Role::findByName('auditor', 'web');
 
         Livewire::test(ListUsers::class)
             ->callAction('create', data: [
@@ -320,7 +322,7 @@ class AdminPanelTest extends TestCase
         $admin = $this->admin('super_admin');
         $target = $this->customer();
         $this->actingAs($admin);
-        $auditorRole = \Spatie\Permission\Models\Role::findByName('auditor', 'web');
+        $auditorRole = Role::findByName('auditor', 'web');
 
         Livewire::test(EditUser::class, ['record' => $target->getRouteKey()])
             ->fillForm(['roles' => [$auditorRole->id]])
@@ -446,7 +448,7 @@ class AdminPanelTest extends TestCase
     public function test_ai_usage_aggregates_only_counts(): void
     {
         $customer = $this->customer();
-        $conversation = \App\Models\AiConversation::create(['user_id' => $customer->id, 'title' => 'Test']);
+        $conversation = AiConversation::create(['user_id' => $customer->id, 'title' => 'Test']);
         AiMessage::create(['ai_conversation_id' => $conversation->id, 'role' => 'user', 'content' => 'Hi']);
         AiMessage::create(['ai_conversation_id' => $conversation->id, 'role' => 'assistant', 'content' => 'Hello', 'metadata' => ['source' => 'offline']]);
 

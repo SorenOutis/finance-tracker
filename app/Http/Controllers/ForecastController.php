@@ -8,6 +8,7 @@ use App\Services\Finance\DebtService;
 use App\Services\Finance\FinancialSnapshotService;
 use App\Services\Finance\ForecastService;
 use App\Services\Finance\LocalClock;
+use App\Services\Finance\Money;
 use App\Services\Finance\PaydayService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -54,7 +55,7 @@ class ForecastController extends Controller
             'currency' => [
                 'code' => $base,
                 'symbol' => $this->currency->symbol($base),
-                'decimals' => \App\Services\Finance\Money::decimals($base),
+                'decimals' => Money::decimals($base),
             ],
         ]);
     }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Account;
 use App\Models\Income;
+use App\Services\Finance\CurrencyService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -25,7 +26,7 @@ class IncomeController extends Controller
         ]);
 
         $accountId = $validated['account_id'] ?? null;
-        $currency = app(\App\Services\Finance\CurrencyService::class)->baseCurrency($request->user());
+        $currency = app(CurrencyService::class)->baseCurrency($request->user());
         if ($accountId) {
             $account = Account::where('user_id', $userId)->find($accountId);
             if ($account && $account->currency) {

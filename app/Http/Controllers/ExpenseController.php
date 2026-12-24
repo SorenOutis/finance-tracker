@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Account;
 use App\Models\Expense;
+use App\Models\User;
+use App\Services\Finance\CurrencyService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -123,9 +125,9 @@ class ExpenseController extends Controller
         return Expense::where('user_id', auth()->id())->get();
     }
 
-    private function resolveTransactionCurrency(\App\Models\User $user, ?int $accountId): string
+    private function resolveTransactionCurrency(User $user, ?int $accountId): string
     {
-        $currencyService = app(\App\Services\Finance\CurrencyService::class);
+        $currencyService = app(CurrencyService::class);
         if ($accountId) {
             $account = Account::where('user_id', $user->id)->find($accountId);
             if ($account && $account->currency) {

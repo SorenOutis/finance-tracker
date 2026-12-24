@@ -3,9 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Account;
+use App\Models\Expense;
+use App\Models\Income;
 use App\Services\Finance\CurrencyService;
 use App\Services\Finance\FinancialSnapshotService;
 use App\Services\Finance\LocalClock;
+use App\Services\Finance\Money;
 use Inertia\Inertia;
 
 class WalletsController extends Controller
@@ -31,13 +34,13 @@ class WalletsController extends Controller
             ->map(fn ($code) => strtoupper((string) ($code ?: $base)))
             ->all();
 
-        $monthIncomeGroups = \App\Models\Income::where('user_id', $user->id)
+        $monthIncomeGroups = Income::where('user_id', $user->id)
             ->whereNotNull('account_id')
             ->whereBetween('date', [$startOfMonth, $endOfMonth])
             ->selectRaw('account_id, currency, SUM(amount) as total')
             ->groupBy('account_id', 'currency')
             ->get();
-        $monthExpenseGroups = \App\Models\Expense::where('user_id', $user->id)
+        $monthExpenseGroups = Expense::where('user_id', $user->id)
             ->whereNotNull('account_id')
             ->whereBetween('date', [$startOfMonth, $endOfMonth])
             ->selectRaw('account_id, currency, SUM(amount) as total')
@@ -48,7 +51,7 @@ class WalletsController extends Controller
         foreach ($monthIncomeGroups as $group) {
             $accountCurrency = $accountCurrencyMap[$group->account_id] ?? $base;
             $txCurrency = strtoupper((string) ($group->currency ?: $accountCurrency));
-            $converted = $this->currency->convertCents($user, \App\Services\Finance\Money::toCents($group->total), $txCurrency, $accountCurrency);
+            $converted = $this->currency->convertCents($user, Money::toCents($group->total), $txCurrency, $accountCurrency);
             if ($converted !== null) {
                 $monthIn[$group->account_id] = ($monthIn[$group->account_id] ?? 0) + $converted;
             }
@@ -56,7 +59,7 @@ class WalletsController extends Controller
         foreach ($monthExpenseGroups as $group) {
             $accountCurrency = $accountCurrencyMap[$group->account_id] ?? $base;
             $txCurrency = strtoupper((string) ($group->currency ?: $accountCurrency));
-            $converted = $this->currency->convertCents($user, \App\Services\Finance\Money::toCents($group->total), $txCurrency, $accountCurrency);
+            $converted = $this->currency->convertCents($user, Money::toCents($group->total), $txCurrency, $accountCurrency);
             if ($converted !== null) {
                 $monthOut[$group->account_id] = ($monthOut[$group->account_id] ?? 0) + $converted;
             }
@@ -79,11 +82,11 @@ class WalletsController extends Controller
                     'currency' => $row['currency'] ?? strtoupper($account->currency ?: $base),
                     'last4' => $account->last4,
                     'holder_name' => $account->holder_name,
-                    'balance' => $row['balance'] ?? \App\Services\Finance\Money::fromCents(\App\Services\Finance\Money::toCents($account->initial_balance)),
+                    'balance' => $row['balance'] ?? Money::fromCents(Money::toCents($account->initial_balance)),
                     'balance_base' => $row['balance_base'] ?? null,
                     'converted' => $row['converted'] ?? true,
-                    'month_income' => \App\Services\Finance\Money::fromCents($monthIn[$account->id] ?? 0),
-                    'month_expense' => \App\Services\Finance\Money::fromCents($monthOut[$account->id] ?? 0),
+                    'month_income' => Money::fromCents($monthIn[$account->id] ?? 0),
+                    'month_expense' => Money::fromCents($monthOut[$account->id] ?? 0),
                 ];
             });
 

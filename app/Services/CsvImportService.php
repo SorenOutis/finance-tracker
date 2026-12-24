@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Expense;
 use App\Models\Income;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\UploadedFile;
 
@@ -100,7 +101,7 @@ class CsvImportService
                     continue;
                 }
 
-                $currency = strtoupper((string) (\App\Models\User::where('id', $userId)->value('base_currency') ?: 'PHP'));
+                $currency = strtoupper((string) (User::where('id', $userId)->value('base_currency') ?: 'PHP'));
 
                 if ($amount >= 0) {
                     Income::create([

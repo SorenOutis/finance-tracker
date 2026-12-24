@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\Finance\CurrencyService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -36,8 +37,8 @@ class HandleInertiaRequests extends Middleware
     public function share(Request $request): array
     {
         $currency = $request->user()
-            ? app(\App\Services\Finance\CurrencyService::class)->meta($request->user()->base_currency ?? 'PHP')
-            : app(\App\Services\Finance\CurrencyService::class)->meta('PHP');
+            ? app(CurrencyService::class)->meta($request->user()->base_currency ?? 'PHP')
+            : app(CurrencyService::class)->meta('PHP');
 
         return [
             ...parent::share($request),
