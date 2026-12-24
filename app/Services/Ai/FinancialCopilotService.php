@@ -23,6 +23,7 @@ class FinancialCopilotService
         private readonly SimulationService $simulations,
         private readonly DebtService $debts,
         private readonly AiConfigService $aiConfig,
+        private readonly FinancialReplyValidator $validator,
     ) {}
 
     public function isAiConfigured(?User $user = null): bool
@@ -93,7 +94,7 @@ class FinancialCopilotService
                         $this->aiConfig->settingsFor($user),
                     );
 
-                    if ($this->aiReplyMatchesVerifiedCalculations($candidate, $retrieval, $localReply)) {
+                    if ($this->validator->matches($candidate, $retrieval, $localReply)) {
                         $reply = $candidate;
                         $source = 'ai';
                     } else {
@@ -165,12 +166,10 @@ class FinancialCopilotService
         if ($endpoint === '') {
             throw new RuntimeException('AI endpoint is not configured.');
         }
-        if (! PublicHttpsEndpoint::allows($endpoint)) {
-            throw new RuntimeException('AI endpoint must be a public HTTPS URL.');
-        }
         if (! str_ends_with($endpoint, '/chat/completions')) {
             $endpoint .= '/chat/completions';
         }
+        $requestOptions = PublicHttpsEndpoint::requestOptions($endpoint);
 
         $history = $conversation->messages()
             ->orderByDesc('id')
@@ -209,6 +208,8 @@ class FinancialCopilotService
         $response = Http::withToken((string) $settings['key'])
             ->acceptJson()
             ->timeout((int) ($settings['timeout'] ?? 20))
+            ->withoutRedirecting()
+            ->withOptions($requestOptions)
             ->post($endpoint, [
                 'model' => $settings['model'] ?? 'gpt-4o-mini',
                 'messages' => [
@@ -218,6 +219,10 @@ class FinancialCopilotService
                 'max_tokens' => (int) ($settings['max_tokens'] ?? 900),
                 'temperature' => (float) ($settings['temperature'] ?? 0.2),
             ]);
+
+        if ($response->status() >= 300 && $response->status() < 400) {
+            throw new RuntimeException('AI provider returned an unexpected redirect.');
+        }
 
         if (! $response->successful()) {
             throw new RuntimeException('AI provider returned HTTP '.$response->status());
@@ -332,133 +337,6 @@ class FinancialCopilotService
         }
 
         return [];
-    }
-
-    /**
-     * Confirms that every figure and currency amount in an AI reply matches a
-     * number from the verified context or the local calculations. Any mismatch
-     * rejects the AI answer so the verified local answer is shown instead.
-     *
-     * @param  array<string, mixed>  $reply
-     * @param  array<string, mixed>  $retrieval
-     * @param  array<string, mixed>  $localReply
-     */
-    private function aiReplyMatchesVerifiedCalculations(array $reply, array $retrieval, array $localReply): bool
-    {
-        $verified = $this->verifiedNumbers($retrieval, $localReply);
-
-        foreach (($reply['figures'] ?? []) as $figure) {
-            if (! is_array($figure)) {
-                continue;
-            }
-            foreach ($this->extractNumbers((string) ($figure['value'] ?? '')) as $number) {
-                if (! $this->matchesVerifiedNumber($number, $verified)) {
-                    return false;
-                }
-            }
-        }
-
-        foreach (['answer', 'explanation'] as $key) {
-            foreach ($this->extractCurrencyAmounts((string) ($reply[$key] ?? '')) as $amount) {
-                if (! $this->matchesVerifiedNumber($amount, $verified)) {
-                    return false;
-                }
-            }
-        }
-
-        return true;
-    }
-
-    /**
-     * @param  array<string, mixed>  $retrieval
-     * @param  array<string, mixed>  $localReply
-     * @return array<int, float>
-     */
-    private function verifiedNumbers(array $retrieval, array $localReply): array
-    {
-        $numbers = [];
-        $collect = function (mixed $value) use (&$collect, &$numbers): void {
-            if (is_array($value)) {
-                foreach ($value as $item) {
-                    $collect($item);
-                }
-
-                return;
-            }
-            if (is_int($value) || is_float($value)) {
-                $numbers[] = (float) $value;
-            }
-        };
-        $collect($retrieval['context'] ?? []);
-
-        foreach (($localReply['figures'] ?? []) as $figure) {
-            if (is_array($figure)) {
-                foreach ($this->extractNumbers((string) ($figure['value'] ?? '')) as $number) {
-                    $numbers[] = $number;
-                }
-            }
-        }
-        foreach (['answer', 'explanation'] as $key) {
-            foreach ($this->extractNumbers((string) ($localReply[$key] ?? '')) as $number) {
-                $numbers[] = $number;
-            }
-        }
-
-        return $numbers;
-    }
-
-    /**
-     * @return array<int, float>
-     */
-    private function extractNumbers(string $text): array
-    {
-        if (! preg_match_all('/-?\d[\d,]*(?:\.\d+)?/', $text, $matches)) {
-            return [];
-        }
-
-        return array_map(
-            fn (string $number): float => (float) str_replace(',', '', $number),
-            $matches[0],
-        );
-    }
-
-    /**
-     * @return array<int, float>
-     */
-    private function extractCurrencyAmounts(string $text): array
-    {
-        $pattern = '/(?:₱|\$|€|£|¥|₹)\s*-?\d[\d,]*(?:\.\d+)?'
-            .'|\b(?:PHP|USD|EUR|GBP|JPY|AUD|CAD|SGD|AED|CNY|INR)\s*-?\d[\d,]*(?:\.\d+)?'
-            .'|-?\d[\d,]*(?:\.\d+)?\s*(?:PHP|USD|EUR|GBP|JPY|AUD|CAD|SGD|AED|CNY|INR)\b/i';
-
-        if (! preg_match_all($pattern, $text, $matches)) {
-            return [];
-        }
-
-        $amounts = [];
-        foreach ($matches[0] as $match) {
-            foreach ($this->extractNumbers($match) as $number) {
-                $amounts[] = $number;
-                break;
-            }
-        }
-
-        return $amounts;
-    }
-
-    /**
-     * @param  array<int, float>  $verified
-     */
-    private function matchesVerifiedNumber(float $value, array $verified): bool
-    {
-        foreach ($verified as $candidate) {
-            $tolerance = max(0.01, abs($candidate) * 0.001);
-            if (abs($value - $candidate) <= $tolerance) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /**
