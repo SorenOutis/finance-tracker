@@ -2,9 +2,14 @@
 
 namespace App\Providers;
 
+use App\Services\Admin\AuditLogger;
 use Carbon\CarbonImmutable;
+use Illuminate\Auth\Events\Failed;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\Logout;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -24,6 +29,36 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+
+        // Keep a lightweight last-login timestamp for admin analytics.
+        Event::listen(Login::class, function (Login $event): void {
+            $event->user->forceFill(['last_login_at' => now()])->saveQuietly();
+
+            if (method_exists($event->user, 'hasAnyRole') && $event->user->hasAnyRole([
+                'super_admin', 'platform_admin', 'user_manager', 'support_agent',
+                'finance_manager', 'ai_operations', 'auditor',
+            ])) {
+                AuditLogger::log('admin.login', $event->user, ['guard' => $event->guard]);
+            }
+        });
+
+        Event::listen(Logout::class, function (Logout $event): void {
+            if (method_exists($event->user, 'hasAnyRole') && $event->user->hasAnyRole([
+                'super_admin', 'platform_admin', 'user_manager', 'support_agent',
+                'finance_manager', 'ai_operations', 'auditor',
+            ])) {
+                AuditLogger::log('admin.logout', $event->user, ['guard' => $event->guard]);
+            }
+        });
+
+        Event::listen(Failed::class, function (Failed $event): void {
+            AuditLogger::log(
+                'admin.login_failed',
+                null,
+                ['email' => $event->user?->email ?? $event->credentials['email'] ?? null, 'guard' => $event->guard],
+                'warning',
+            );
+        });
     }
 
     /**
