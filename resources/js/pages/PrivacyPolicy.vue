@@ -512,7 +512,7 @@ onBeforeUnmount(() => {
             >
                 <span
                     aria-hidden="true"
-                    class="font-editorial pointer-events-none absolute top-24 right-[-3rem] hidden text-[28rem] leading-[0.65] text-black/[0.035] italic select-none lg:block dark:text-white/[0.05]"
+                    class="pointer-events-none absolute top-24 right-[-3rem] hidden font-editorial text-[28rem] leading-[0.65] text-black/[0.035] italic select-none lg:block dark:text-white/[0.05]"
                 >
                     &sect;
                 </span>
@@ -716,7 +716,7 @@ onBeforeUnmount(() => {
                                 >
                                     <span
                                         aria-hidden="true"
-                                        class="font-editorial block text-3xl leading-none text-black/25 italic dark:text-white/25"
+                                        class="block font-editorial text-3xl leading-none text-black/25 italic dark:text-white/25"
                                         >01</span
                                     >
                                     <h2>Information We Collect</h2>
@@ -759,7 +759,7 @@ onBeforeUnmount(() => {
                                 >
                                     <span
                                         aria-hidden="true"
-                                        class="font-editorial block text-3xl leading-none text-black/25 italic dark:text-white/25"
+                                        class="block font-editorial text-3xl leading-none text-black/25 italic dark:text-white/25"
                                         >02</span
                                     >
                                     <h2>How We Use Your Information</h2>
@@ -796,7 +796,7 @@ onBeforeUnmount(() => {
                                 >
                                     <span
                                         aria-hidden="true"
-                                        class="font-editorial block text-3xl leading-none text-black/25 italic dark:text-white/25"
+                                        class="block font-editorial text-3xl leading-none text-black/25 italic dark:text-white/25"
                                         >03</span
                                     >
                                     <h2>Zero-Knowledge Architecture</h2>
@@ -826,7 +826,7 @@ onBeforeUnmount(() => {
                                 >
                                     <span
                                         aria-hidden="true"
-                                        class="font-editorial block text-3xl leading-none text-black/25 italic dark:text-white/25"
+                                        class="block font-editorial text-3xl leading-none text-black/25 italic dark:text-white/25"
                                         >04</span
                                     >
                                     <h2>Data Sharing &amp; Third Parties</h2>
@@ -850,7 +850,7 @@ onBeforeUnmount(() => {
                                 >
                                     <span
                                         aria-hidden="true"
-                                        class="font-editorial block text-3xl leading-none text-black/25 italic dark:text-white/25"
+                                        class="block font-editorial text-3xl leading-none text-black/25 italic dark:text-white/25"
                                         >05</span
                                     >
                                     <h2>Data Retention</h2>
@@ -874,7 +874,7 @@ onBeforeUnmount(() => {
                                 >
                                     <span
                                         aria-hidden="true"
-                                        class="font-editorial block text-3xl leading-none text-black/25 italic dark:text-white/25"
+                                        class="block font-editorial text-3xl leading-none text-black/25 italic dark:text-white/25"
                                         >06</span
                                     >
                                     <h2>Your Rights</h2>
@@ -908,7 +908,7 @@ onBeforeUnmount(() => {
                                 >
                                     <span
                                         aria-hidden="true"
-                                        class="font-editorial block text-3xl leading-none text-black/25 italic dark:text-white/25"
+                                        class="block font-editorial text-3xl leading-none text-black/25 italic dark:text-white/25"
                                         >07</span
                                     >
                                     <h2>Security</h2>
@@ -934,7 +934,7 @@ onBeforeUnmount(() => {
                                 >
                                     <span
                                         aria-hidden="true"
-                                        class="font-editorial block text-3xl leading-none text-black/25 italic dark:text-white/25"
+                                        class="block font-editorial text-3xl leading-none text-black/25 italic dark:text-white/25"
                                         >08</span
                                     >
                                     <h2>Cookies</h2>
@@ -958,7 +958,7 @@ onBeforeUnmount(() => {
                                 >
                                     <span
                                         aria-hidden="true"
-                                        class="font-editorial block text-3xl leading-none text-black/25 italic dark:text-white/25"
+                                        class="block font-editorial text-3xl leading-none text-black/25 italic dark:text-white/25"
                                         >09</span
                                     >
                                     <h2>Changes to This Policy</h2>
@@ -982,7 +982,7 @@ onBeforeUnmount(() => {
                                 >
                                     <span
                                         aria-hidden="true"
-                                        class="font-editorial block text-3xl leading-none text-black/25 italic dark:text-white/25"
+                                        class="block font-editorial text-3xl leading-none text-black/25 italic dark:text-white/25"
                                         >10</span
                                     >
                                     <h2>Contact</h2>

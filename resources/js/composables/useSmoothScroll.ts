@@ -1,12 +1,21 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { ref, onMounted, onUnmounted } from 'vue';
+import { onMounted, onUnmounted, ref } from 'vue';
+
+// One Lenis instance is shared by every component that asks for it.
+const lenis = ref<Lenis | null>(null);
+let callers = 0;
+let rafId = 0;
 
 export function useSmoothScroll() {
-    const lenis = ref<Lenis | null>(null);
-
     onMounted(() => {
+        callers++;
+
+        if (callers > 1) {
+            return;
+        }
+
         gsap.registerPlugin(ScrollTrigger);
 
         const instance = new Lenis({
@@ -26,19 +35,25 @@ export function useSmoothScroll() {
         instance.on('scroll', ScrollTrigger.update);
 
         // RAF loop with cancellation on unmount
-        let rafId = 0;
         const raf = (time: number) => {
             instance.raf(time);
             rafId = requestAnimationFrame(raf);
         };
 
         rafId = requestAnimationFrame(raf);
+    });
 
-        onUnmounted(() => {
-            cancelAnimationFrame(rafId);
-            instance.destroy();
-            ScrollTrigger.getAll().forEach((t) => t.kill());
-        });
+    onUnmounted(() => {
+        callers--;
+
+        if (callers > 0) {
+            return;
+        }
+
+        cancelAnimationFrame(rafId);
+        lenis.value?.destroy();
+        lenis.value = null;
+        ScrollTrigger.getAll().forEach((t) => t.kill());
     });
 
     return {

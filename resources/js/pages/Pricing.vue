@@ -720,7 +720,7 @@ onBeforeUnmount(() => {
             >
                 <span
                     aria-hidden="true"
-                    class="font-editorial pointer-events-none absolute top-24 right-[-3rem] hidden text-[28rem] leading-[0.65] text-black/[0.035] italic select-none lg:block dark:text-white/[0.05]"
+                    class="pointer-events-none absolute top-24 right-[-3rem] hidden font-editorial text-[28rem] leading-[0.65] text-black/[0.035] italic select-none lg:block dark:text-white/[0.05]"
                 >
                     $
                 </span>
@@ -1202,7 +1202,7 @@ onBeforeUnmount(() => {
                             class="overflow-hidden rounded-[1.5rem] border border-black/10 bg-black/[0.015] dark:border-white/10 dark:bg-white/[0.025]"
                         >
                             <p
-                                class="font-editorial border-b border-black/10 px-5 py-3 text-xl text-black/60 italic dark:border-white/10 dark:text-white/60"
+                                class="border-b border-black/10 px-5 py-3 font-editorial text-xl text-black/60 italic dark:border-white/10 dark:text-white/60"
                             >
                                 {{ cat.category }}
                             </p>
