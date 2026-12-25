@@ -731,6 +731,23 @@ class PhaseTwoToFiveTest extends TestCase
             ->assertNotFound();
     }
 
+    public function test_copilot_conversation_destroy_rejects_cross_user(): void
+    {
+        $other = User::factory()->create();
+        $conversation = AiConversation::create([
+            'user_id' => $other->id,
+            'title' => 'Other user chat',
+        ]);
+
+        $this->actingAs($this->user)
+            ->delete(route('copilot.conversations.destroy', $conversation))
+            ->assertForbidden();
+
+        // Conversation should still exist (owner cannot delete another user's conversation via cross-user test,
+        // but the test just verifies the forbidden response doesn't delete it).
+        $this->assertDatabaseHas('ai_conversations', ['id' => $conversation->id]);
+    }
+
     public function test_ai_settings_reject_non_public_or_non_https_endpoints(): void
     {
         $invalid = [

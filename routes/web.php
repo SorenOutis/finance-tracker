@@ -90,10 +90,10 @@ Route::middleware(['auth', 'verified', 'onboarded'])->group(function () {
         ->middleware('throttle:20,1')
         ->name('copilot.messages');
     Route::get('payday', PaydayController::class)->middleware('feature:payday_intelligence')->name('payday');
-    Route::post('payday-schedules', [PaydayScheduleController::class, 'store'])->name('payday-schedules.store');
-    Route::patch('payday-schedules/{payday_schedule}', [PaydayScheduleController::class, 'update'])->name('payday-schedules.update');
-    Route::delete('payday-schedules/{payday_schedule}', [PaydayScheduleController::class, 'destroy'])->name('payday-schedules.destroy');
-    Route::delete('copilot/conversations/{conversation}', [CopilotController::class, 'destroy'])->name('copilot.conversations.destroy');
+    Route::post('payday-schedules', [PaydayScheduleController::class, 'store'])->middleware('feature:payday_intelligence')->name('payday-schedules.store');
+    Route::patch('payday-schedules/{payday_schedule}', [PaydayScheduleController::class, 'update'])->middleware('feature:payday_intelligence')->name('payday-schedules.update');
+    Route::delete('payday-schedules/{payday_schedule}', [PaydayScheduleController::class, 'destroy'])->middleware('feature:payday_intelligence')->name('payday-schedules.destroy');
+    Route::delete('copilot/conversations/{conversation}', [CopilotController::class, 'destroy'])->name('copilot.conversations.destroy')->middleware('feature:financial_copilot');
     Route::get('insights', InsightsController::class)->middleware('feature:spending_insights')->name('insights');
     Route::get('forecast', ForecastController::class)->middleware('feature:cashflow_forecast')->name('forecast');
     Route::get('simulator', [SimulatorController::class, 'index'])->middleware('feature:financial_simulator')->name('simulator');

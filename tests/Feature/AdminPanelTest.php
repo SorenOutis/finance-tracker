@@ -15,6 +15,7 @@ use App\Models\AiSetting;
 use App\Models\Announcement;
 use App\Models\Expense;
 use App\Models\FeatureFlag;
+use App\Models\PaydaySchedule;
 use App\Models\User;
 use App\Services\Admin\AdminDashboardService;
 use App\Services\Admin\AuditLogger;
@@ -421,6 +422,106 @@ class AdminPanelTest extends TestCase
         app(FeatureFlagService::class)->forget('financial_copilot');
 
         $this->actingAs($customer)->get('/copilot')->assertOk();
+    }
+
+    public function test_feature_flags_are_enforced_on_payday_schedule_endpoints(): void
+    {
+        $customer = $this->customer();
+        $schedule = PaydaySchedule::create([
+            'user_id' => $customer->id,
+            'name' => 'Salary',
+            'amount' => 2000,
+            'frequency' => 'monthly',
+            'day_of_month' => 15,
+            'next_pay_date' => '2026-12-15',
+            'is_active' => true,
+        ]);
+
+        // No flag row → existing behavior (enabled).
+        $this->actingAs($customer)
+            ->post('/payday-schedules', [
+                'name' => 'Test',
+                'amount' => 100,
+                'frequency' => 'monthly',
+                'day_of_month' => 1,
+                'is_active' => true,
+            ])
+            ->assertRedirect();
+
+        FeatureFlag::create(['key' => 'payday_intelligence', 'name' => 'Payday', 'enabled' => false]);
+        app(FeatureFlagService::class)->forget('payday_intelligence');
+
+        // POST should be blocked when flag disabled
+        $this->actingAs($customer)
+            ->post('/payday-schedules', [
+                'name' => 'Test2',
+                'amount' => 100,
+                'frequency' => 'monthly',
+                'day_of_month' => 1,
+                'is_active' => true,
+            ])
+            ->assertNotFound();
+
+        // PATCH should be blocked when flag disabled
+        $this->actingAs($customer)
+            ->patch("/payday-schedules/{$schedule->id}", [
+                'name' => 'Updated',
+                'amount' => 100,
+                'frequency' => 'monthly',
+                'day_of_month' => 1,
+                'is_active' => true,
+            ])
+            ->assertNotFound();
+
+        // DELETE should be blocked when flag disabled
+        $this->actingAs($customer)
+            ->delete("/payday-schedules/{$schedule->id}")
+            ->assertNotFound();
+
+        // Re-enable and verify it works again
+        FeatureFlag::where('key', 'payday_intelligence')->update(['enabled' => true]);
+        app(FeatureFlagService::class)->forget('payday_intelligence');
+
+        $this->actingAs($customer)
+            ->delete("/payday-schedules/{$schedule->id}")
+            ->assertRedirect();
+    }
+
+    public function test_feature_flags_are_enforced_on_copilot_conversation_destroy(): void
+    {
+        $customer = $this->customer();
+
+        // Test with flag enabled (no flag row defaults to enabled).
+        $conversation = AiConversation::create([
+            'user_id' => $customer->id,
+            'title' => 'Test conversation',
+        ]);
+
+        // Delete should work when flag enabled.
+        $this->actingAs($customer)
+            ->delete(route('copilot.conversations.destroy', $conversation))
+            ->assertRedirect();
+
+        // Disable flag and verify DELETE is blocked.
+        FeatureFlag::create(['key' => 'financial_copilot', 'name' => 'Copilot', 'enabled' => false]);
+        app(FeatureFlagService::class)->forget('financial_copilot');
+
+        $this->actingAs($customer)
+            ->delete(route('copilot.conversations.destroy', $conversation))
+            ->assertNotFound();
+
+        // Re-enable flag and verify DELETE works again.
+        FeatureFlag::where('key', 'financial_copilot')->update(['enabled' => true]);
+        app(FeatureFlagService::class)->forget('financial_copilot');
+
+        $conversation2 = AiConversation::create([
+            'user_id' => $customer->id,
+            'title' => 'Test conversation 2',
+        ]);
+
+        $this->actingAs($customer)
+            ->delete(route('copilot.conversations.destroy', $conversation2))
+            ->assertRedirect();
     }
 
     // ─── Dashboard metrics ───────────────────────────────────
