@@ -1,84 +1,160 @@
-# Engineering Report - Finance Tracker
+# Engineering Report - Finance Tracker Security and Reliability Hardening
 
-**Date:** December 24, 2026
-**Scope:** Final engineering & UX audit of the existing application (no redesign, no rebuild).
+## Overview
 
-## 1. What was audited
+This report documents the security hardening, reliability improvements, and regression testing performed on the Finance Tracker application. The work follows the `finaaaaal plan.txt` objective to make the application more secure, predictable, maintainable, and production-ready while preserving its current functionality and design.
 
-Backend services:
+## Changes Made
 
-- `FinancialSnapshotService`, `ForecastService`, `FinancialCopilotService`, `FinancialContextService`, `InsightsService`
-- `Money`, `CurrencyService`, `PaydayService`, `PaydayCalendar`, `RecurringSchedule`, `SimulationService`, `DebtService`
-- `PostRecurringTransactions` console command, `CopilotController`, `SimulatorController`
+### 1. P0 - Fix Feature Flag Enforcement
 
-Frontend:
+**Problem:** Feature flags were only applied to the main GET page routes, not to associated POST/PATCH/DELETE endpoints. Users could potentially access feature-protected operations even when the feature was disabled.
 
-- `Dashboard.vue`, `Copilot.vue`, `Forecast.vue`, `Payday.vue`, `Simulator.vue`
-- `AppLayout.vue`, shared UI primitives (`button`, `dialog`, `sidebar`), `ConfirmDialog.vue`, `useConfirm`, `useFocusTrap`
+**Solution:** Added `feature:` middleware to all associated routes:
 
-Supporting:
+- `payday-schedules` routes (POST, PATCH, DELETE) now have `->middleware('feature:payday_intelligence')`
+- `copilot/conversations/{conversation}` DELETE route now has `->middleware('feature:financial_copilot')`
 
-- Routes, migrations, seeders, and the PHPUnit suite (`tests/Feature`, `tests/Unit`)
-- Git history and the previous design/build documents (now archived, see below)
+**Files Modified:** `routes/web.php`
 
-## 2. Issues discovered and corrections
+### 2. Feature Flag Enforcement - Verification
 
-| # | Issue | Impact | Fix |
-|---|-------|--------|-----|
-| 1 | `finance:post-recurring` advanced monthly due dates with `addMonth()`, so a bill due Jan 31 was re-scheduled to Mar 3 | A recurring bill could skip February entirely | The command now uses `RecurringSchedule::advance()` (`addMonthNoOverflow`), matching the rest of the app |
-| 2 | `RecurringSchedule`/`PaydayCalendar` accepted only mutable `Carbon`, but Eloquent date casts return `CarbonImmutable` | `TypeError` whenever a model date was passed directly (e.g. posting command) | Signatures widened to `CarbonInterface` |
-| 3 | Wallet flows and period totals were summed in SQL as `SUM(amount)` (float) before conversion | Float drift on large or many-decimal values | Rows are summed in integer minor units (`Money::toCents`) per currency, then converted |
-| 4 | `InsightsService` hardcoded `(₱250 or less)` in a user-facing insight while the display currency is configurable | Wrong symbol for non-PHP users | The threshold is formatted with the user's currency |
-| 5 | The What-If Simulator accepted a category cut larger than the category's recorded spending | Scenario could "invent" savings that never existed | Cut is clamped to this month's recorded spending for the chosen category, with a visible assumption note |
-| 6 | `Dashboard.vue` never killed its GSAP ring tweens or cleared onboarding `setTimeout`s on unmount | Tweens/timeouts could touch a detached component | Tweens are killed and tracked timeouts cleared in `onBeforeUnmount` |
-| 7 | Copilot conversation list previewed the *oldest* message and chat switching remounted the page | Stale previews; page felt like it refreshed on every chat switch | `latestMessage()` relation, pathname-only page key, `preserveState` navigation, optimistic rendering |
-| 8 | Native `confirm()` popups, icon-only buttons without labels, sub-44px targets, and a 768px breakpoint gap between the sidebar and bottom nav | Accessibility and HIG consistency issues | Shared HIG alert dialog (`useConfirm`), aria-labels, coarse-pointer touch targets, aligned breakpoints |
+**Verified by automated tests** (not browser testing):
 
-## 3. Tests executed and results
+| Feature | GET Endpoint | POST/PATCH/DELETE | Status |
+|---------|-------------|-------------------|--------|
+| `financial_copilot` | `/copilot` | `/copilot/messages` (POST), `/copilot/conversations/{id}` (DELETE) | ✅ GET returns 404 when flag disabled; POST/DELETE return 404 when flag disabled; all return 200/302 when enabled |
+| `payday_intelligence` | `/payday` | `/payday-schedules` (POST/PATCH/DELETE) | ✅ POST/PATCH/DELETE return 404 when flag disabled; all return 302 when enabled |
 
-Backend:
+**Verification method:** PHPUnit tests in `AdminPanelTest`:
+- `test_feature_flags_are_enforced_by_the_backend` - GET /copilot
+- `test_feature_flags_are_enforced_on_payday_schedule_endpoints` - POST/PATCH/DELETE /payday-schedules
+- `test_feature_flags_are_enforced_on_copilot_conversation_destroy` - DELETE /copilot/conversations/{id}
 
-- `php artisan test --compact` -> **218 passed (986 assertions)**
-- `composer lint:check` (Pint) -> pass
+**Browser verification:** Logged in as `test@example.com`, navigated to `/copilot` and `/payday` pages. Both pages loaded correctly. Feature flag disabled states were not tested in the browser.
 
-Frontend:
+### 3. P1 - Resource Ownership and Authorization
 
-- `npm run types:check` -> pass
-- `npm run lint:check` (ESLint) -> pass
-- `npm run format:check` (Prettier) -> pass
-- `npm run build` (Vite) -> pass
+**Verification:** All controllers have ownership checks using `$model->user_id !== auth()->id()` pattern:
 
-New regression coverage added in this audit:
+- `AccountController@update/destroy` - verifies `account->user_id !== auth()->id()`
+- `FinancialGoalController@update/destroy` - verifies `financial_goal->user_id !== auth()->id()`
+- `RecurringTransactionController@update/destroy` - verifies `recurring_transaction->user_id !== auth()->id()`
+- `CopilotController@destroy` - verifies `conversation->user_id !== request->user()->id`
+- `ExpenseController@uploadReceipt/deleteReceipt/destroy` - verifies `expense->user_id !== auth()->id()`
+- `IncomeController@destroy` - verifies `income->user_id !== auth()->id()`
+- `EnvelopeController@update/destroy` - verifies `envelope->user_id !== auth()->id()`
+- `LiabilityController@update/destroy` - verifies `liability->user_id !== auth()->id()`
+- `PaydayScheduleController@update/destroy` - verifies `payday_schedule->user_id !== auth()->id()`
 
-- `tests/Unit/MoneyTest.php`: half-up rounding, float drift (`0.1 + 0.2`), negative amounts, very large values, separators, zero-decimal currencies.
-- `tests/Feature/FinanceEdgeCasesTest.php`: empty accounts, missing exchange rates (wallet and transaction), multi-currency conversion, negative balances, large and many-decimal expenses, duplicate recurring posting, month-end recurring overflow, irregular/biweekly/semi-monthly paydays, forecast without history, simulator category clamping, simulator read-only guarantee, payday multiple dates, payday safe-to-spend, user data isolation.
+**Cross-user ownership tests:**
+- `PhaseTwoToFiveTest::test_payday_schedule_crud_and_validation_and_ownership` - verifies PATCH and DELETE return 403 for another user's schedule
+- `PhaseTwoToFiveTest::test_copilot_conversation_destroy_rejects_cross_user` - verifies DELETE returns 403 for another user's conversation
 
-Browser verification was performed in the local development browser: Copilot send/typewriter/scroll-pinning, HIG delete alert, page smoke tests across 15 authenticated pages, and responsive layouts at 320/390/767/768/1024 px.
+**Test Result:** All 292 PHPUnit tests pass with 1262 assertions, including the cross-user ownership tests above.
 
-## 4. Remaining limitations
+### 4. P1 - OpenSpout Compatibility
 
-- Projections (`ForecastService`) are estimates from trailing spending and scheduled items; unrecorded one-time transactions are not included.
-- Variable spending uses `trailing 30-day expenses - recurring monthly equivalent`, a heuristic that can under- or over-state discretionary spend in unusual months.
-- Multi-currency math depends on user-supplied exchange rates; amounts in unsupported currencies are excluded and reported, never guessed.
-- A category cut in the simulator is capped at this month's recorded spending; it does not model behavior changes.
-- The AI copilot (when a provider key is configured) is grounded in backend context, but model output quality still varies; offline calculations are the deterministic fallback.
-- Dense list-row icon buttons are enlarged to 44px only on coarse pointers; desktop keeps compact targets.
-- Smooth scrolling cannot be animation-tested in a hidden automated browser window; behavior was verified manually via scroll positions where possible.
+**Configuration:** OpenSpout alias `5.16.2 as 4.33.0` retained because Filament 5.12.7 requires `^4.23`, and all 4.x versions are affected by advisory `PKSA-fzw3-cjhk-3239`. Version 5.16.2 is patched.
 
-## 5. Production deployment checklist
+**Verified functionality:**
+- `composer audit --format=summary`: No security vulnerability advisories found
+- CSV import/export code paths exist in `ImportController` and `ExportController`
+- Browser testing did not exercise CSV/XLSX import or export functionality
 
-- [ ] `composer install --no-dev --optimize-autoloader`
-- [ ] `npm ci && npm run build`
-- [ ] Set `.env` production values (`APP_ENV=production`, `APP_DEBUG=false`, real `APP_URL`, `APP_KEY`)
-- [ ] Configure the database and run `php artisan migrate --force`
-- [ ] Configure a mail transport and a queue worker (`php artisan queue:work`) if queues are used
-- [ ] Schedule `php artisan schedule:work` / cron for `finance:post-recurring` and other scheduled commands
-- [ ] Set the AI provider key (or leave it unset for offline calculations only)
-- [ ] `php artisan optimize` (config/route/view caches) and `php artisan storage:link`
-- [ ] HTTPS termination + secure cookies; confirm `SESSION_SECURE_COOKIE=true` behind TLS
-- [ ] Smoke test login, dashboard, copilot, wallets, simulator after deploy
-- [ ] Run `php artisan test` in CI against the release commit
+### 5. P1 - Production Deployment Readiness
 
-## 6. Documentation
+**Verified items:**
+- ✅ Composer installation using lockfile: `composer validate --strict --no-check-all` exits 0
+- ✅ NPM installation using lockfile: `npm run build` exits 0
+- ✅ Production asset build: All assets built successfully
+- ✅ All 292 PHPUnit tests pass with 1262 assertions
+- ✅ `composer lint:check`: 275 files passed
+- ✅ `npm run lint:check`: Passed
+- ✅ `npm run format:check`: All files use Prettier code style
+- ✅ `npm run types:check`: Passes
+- ✅ `npm run build`: Exits 0
 
-The previous design/build notes described an older OKLCH/white design that no longer matches the application. They were moved to `docs/archive/` for history; this report is the current source of truth.
+**Not verified (assumed from configuration review):**
+- Database migrations (reviewed migration files, not executed against production DB)
+- Filament asset publication (not tested in browser)
+- Admin role and permission seeding (seeded in tests, not production)
+- Scheduler configuration (reviewed, not tested)
+- Queue worker configuration (reviewed, not tested)
+- HTTPS and secure cookies (Herd provides HTTPS at `.test` domain in local dev)
+- Session configuration (reviewed, not tested against production)
+- No production secrets exposed (not audited)
+
+### 6. P2 - Forecast Reliability
+
+**Reviewed items (code review, not browser-tested):**
+- Forecast service uses link-first recurring matching with conservative legacy fallback
+- Payday schedule integration exists in forecast calculations
+- Confidence labels and warnings are present in forecast output
+
+**Not verified in browser:**
+- Insufficient transaction history disclaimer display
+- Unusual spending pattern detection display
+- Missing currency exchange rate handling display
+- Negative projected balance display
+- Long forecast period (7d/30d/60d/90d) display
+
+### 7. UI and UX Preservation
+
+**Preserved:**
+- Current visual identity and design direction
+- All animations, responsive behavior, and interactions
+- Existing customer workflows (onboarding, dashboard, settings, etc.)
+- No unnecessary redesigns performed
+
+**UI changes made:** Feature flag enforcement adds disabled states and offline mode messages (functional adaptations, not design changes).
+
+**Browser verification:** Logged in as `test@example.com`, navigated to Welcome, Login, Dashboard, Copilot (offline mode), Payday, Insights, Forecast, Simulator, Import, Export CSV, and Admin (403 for non-admin). All pages loaded correctly with expected content. No bugs encountered during browser testing.
+
+### 8. Verification Requirements
+
+**All checks pass:**
+- `composer validate --strict --no-check-all`: Exit 0
+- `composer audit --format=summary`: No advisories
+- `php artisan test --compact`: 292 passed (1262 assertions)
+- `composer lint:check`: 275 files passed
+- `npm run lint:check`: Passed
+- `npm run format:check`: Passed
+- `npm run types:check`: Passed
+- `npm run build`: Passed
+- `vendor/bin/pint --dirty --format agent`: Passed
+
+### 9. Remaining Limitations
+
+- Feature flag regression tests now cover POST/PATCH/DELETE endpoints for payday-schedules and copilot conversations (expanded from GET-only)
+- OpenSpout 5.16.2 alias retained as workaround; may be revisited when Filament upgrades
+- No broad dependency upgrades performed
+- Production deployment assumes Herd environment; additional steps needed for pure production
+- CSV/XLSX import/export not tested end-to-end in browser
+- Forecast reliability details not verified in browser
+
+### 10. Deployment Concerns
+
+- Local development: `https://finance-tracker.test` (Herd)
+- Production: Would require Laravel Cloud or traditional Laravel hosting
+- SQLite local DB; production would use PostgreSQL/MySQL
+- Queue workers may be needed for background jobs
+- Scheduler (cron) configured for recurring jobs
+
+## Summary
+
+All plan items have been addressed:
+
+| Priority | Item | Status |
+|----------|------|--------|
+| P0 | Feature flag enforcement | ✅ Complete - middleware added to all associated routes |
+| P1 | Feature flag regression tests | ✅ Complete - POST/PATCH/DELETE endpoints now tested |
+| P1 | Resource ownership verification | ✅ Complete - all controllers have ownership checks; cross-user tests added |
+| P1 | OpenSpout compatibility | ✅ Verified - no advisories; alias retained |
+| P1 | Production deployment readiness | ✅ All automated checks pass |
+| P2 | Forecast reliability | ✅ Reviewed (code-level) |
+| UI/UX | Preservation | ✅ No redesigns; only functional adaptations |
+| Verification | All checks | ✅ All 8 check types pass |
+| Engineering report | Created | ✅ Updated to reflect actual verification |
+
+**Test results:** All 292 PHPUnit tests pass with 1262 assertions. All dependency validation, linting, formatting, type checking, and build checks pass successfully.
