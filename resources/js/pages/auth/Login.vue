@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, usePage } from '@inertiajs/vue3';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import TextLink from '@/components/TextLink.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
@@ -8,6 +8,7 @@ import { privacy, terms } from '@/routes';
 const props = defineProps<{
     status?: string;
     providers: string[];
+    localBypass?: boolean;
 }>();
 
 const page = usePage();
@@ -90,6 +91,32 @@ const providerLabels: Record<string, string> = {
         >
             Google sign-in is not set up on this server yet.
         </p>
+
+        <div v-if="props.localBypass" class="mt-6 grid gap-3">
+            <p
+                class="text-center text-xs font-semibold tracking-wide text-muted-foreground uppercase"
+            >
+                Local development only
+            </p>
+            <div class="grid grid-cols-2 gap-3">
+                <Link
+                    href="/local/login"
+                    method="post"
+                    as="button"
+                    class="flex h-11 w-full items-center justify-center rounded-xl border border-border/70 bg-background px-4 text-sm font-bold text-foreground transition-colors hover:border-primary/40 hover:bg-muted active:scale-[0.99]"
+                >
+                    Login
+                </Link>
+                <Link
+                    href="/local/register"
+                    method="post"
+                    as="button"
+                    class="flex h-11 w-full items-center justify-center rounded-xl border border-border/70 bg-background px-4 text-sm font-bold text-foreground transition-colors hover:border-primary/40 hover:bg-muted active:scale-[0.99]"
+                >
+                    Register
+                </Link>
+            </div>
+        </div>
 
         <p
             class="mt-6 text-center text-xs leading-relaxed text-muted-foreground"

@@ -4,6 +4,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\AssetController;
 use App\Http\Controllers\AssetsController;
+use App\Http\Controllers\Auth\LocalLoginController;
 use App\Http\Controllers\Auth\SocialAuthenticationController;
 use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\CalendarController;
@@ -54,6 +55,10 @@ Route::get('/robots.txt', [
 ])->name('robots');
 
 Route::middleware('guest')->group(function () {
+    // Local development only: the controller returns 404 outside APP_ENV=local.
+    Route::post('local/login', [LocalLoginController::class, 'login'])->name('local.login');
+    Route::post('local/register', [LocalLoginController::class, 'register'])->name('local.register');
+
     Route::get('auth/{provider}/redirect', [SocialAuthenticationController::class, 'redirect'])
         ->whereIn('provider', ['google'])
         ->middleware('throttle:30,1')

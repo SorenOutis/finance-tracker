@@ -69,6 +69,7 @@ class FortifyServiceProvider extends ServiceProvider
             'providers' => array_keys(array_filter([
                 'google' => filled(config('services.google.client_id')) && filled(config('services.google.client_secret')),
             ])),
+            'localBypass' => app()->environment('local'),
             'status' => $request->session()->get('status'),
         ]));
 
