@@ -7,13 +7,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Plan management only - no payment gateway is integrated yet.
+ * Local subscription record synced from Stripe webhooks and checkout.
  */
 class UserSubscription extends Model
 {
     use Auditable;
 
-    public const STATUSES = ['active', 'trialing', 'canceled', 'expired'];
+    public const STATUSES = ['active', 'trialing', 'past_due', 'canceled', 'expired'];
 
     protected $fillable = [
         'user_id',
@@ -23,6 +23,9 @@ class UserSubscription extends Model
         'renews_at',
         'canceled_at',
         'payment_provider_reference',
+        'stripe_customer_id',
+        'stripe_subscription_id',
+        'stripe_checkout_session_id',
     ];
 
     protected $casts = [
@@ -41,5 +44,10 @@ class UserSubscription extends Model
     public function plan(): BelongsTo
     {
         return $this->belongsTo(SubscriptionPlan::class, 'subscription_plan_id');
+    }
+
+    public function isStripe(): bool
+    {
+        return filled($this->stripe_subscription_id) || filled($this->stripe_checkout_session_id);
     }
 }

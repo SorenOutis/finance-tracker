@@ -151,7 +151,7 @@ const tiers: Tier[] = [
         annualPrice: 20,
         currency: '$',
         popular: false,
-        cta: 'Contact sales',
+        cta: 'Get Enterprise',
         features: [
             { text: 'Everything in Pro', included: true },
             { text: 'Unlimited team members', included: true },
@@ -318,6 +318,14 @@ const priceSuffix = (tier: Tier): string => {
 
 const annualSavings = (tier: Tier): number =>
     tier.monthlyPrice * 12 - tier.annualPrice;
+
+const tierHref = (tier: Tier) => {
+    if (tier.name === 'Free') {
+        return isAuthenticated.value ? dashboard() : login();
+    }
+
+    return isAuthenticated.value ? '/settings/billing' : login();
+};
 
 let animationContext: gsap.Context | null = null;
 
@@ -944,7 +952,7 @@ onBeforeUnmount(() => {
 
                             <!-- CTA -->
                             <Link
-                                :href="isAuthenticated ? dashboard() : login()"
+                                :href="tierHref(tier)"
                                 class="group inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full text-sm font-medium transition-all active:scale-[0.98]"
                                 :class="
                                     tier.popular

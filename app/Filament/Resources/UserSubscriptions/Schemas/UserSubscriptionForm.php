@@ -37,11 +37,23 @@ class UserSubscriptionForm
                     DateTimePicker::make('canceled_at'),
                 ])->columns(2),
                 Section::make('Payment')
-                    ->description('No payment gateway is integrated yet. This reference is informational only.')
+                    ->description('Stripe IDs are synced by the billing webhook. The payment reference is informational.')
                     ->schema([
                         TextInput::make('payment_provider_reference')
                             ->maxLength(255),
-                    ]),
+                        TextInput::make('stripe_customer_id')
+                            ->maxLength(255)
+                            ->disabled()
+                            ->dehydrated(false),
+                        TextInput::make('stripe_subscription_id')
+                            ->maxLength(255)
+                            ->disabled()
+                            ->dehydrated(false),
+                        TextInput::make('stripe_checkout_session_id')
+                            ->maxLength(255)
+                            ->disabled()
+                            ->dehydrated(false),
+                    ])->columns(2),
             ]);
     }
 }

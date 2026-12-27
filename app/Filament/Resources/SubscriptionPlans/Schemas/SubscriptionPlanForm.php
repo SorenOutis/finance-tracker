@@ -29,7 +29,7 @@ class SubscriptionPlanForm
                 TextInput::make('price')
                     ->numeric()
                     ->minValue(0)
-                    ->prefix('₱'),
+                    ->prefix(strtolower((string) config('services.stripe.currency', 'usd')) === 'php' ? '₱' : '$'),
                 Select::make('billing_interval')
                     ->options(['monthly' => 'Monthly', 'yearly' => 'Yearly', 'lifetime' => 'Lifetime'])
                     ->default('monthly')

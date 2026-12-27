@@ -148,4 +148,18 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     {
         return $this->hasOne(AiSetting::class);
     }
+
+    /** @return HasMany<UserSubscription, $this> */
+    public function subscriptions(): HasMany
+    {
+        return $this->hasMany(UserSubscription::class);
+    }
+
+    public function activeSubscription(): ?UserSubscription
+    {
+        return $this->subscriptions()
+            ->whereIn('status', ['active', 'trialing', 'past_due'])
+            ->latest('id')
+            ->first();
+    }
 }

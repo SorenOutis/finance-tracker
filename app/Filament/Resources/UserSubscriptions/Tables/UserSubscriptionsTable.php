@@ -28,6 +28,7 @@ class UserSubscriptionsTable
                     ->color(fn (string $state): string => match ($state) {
                         'active' => 'success',
                         'trialing' => 'info',
+                        'past_due' => 'danger',
                         'canceled' => 'warning',
                         default => 'gray',
                     }),
@@ -39,6 +40,10 @@ class UserSubscriptionsTable
                     ->dateTime()
                     ->placeholder('-')
                     ->toggleable(),
+                TextColumn::make('stripe_subscription_id')
+                    ->label('Stripe subscription')
+                    ->placeholder('-')
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('created_at')
                     ->since()
                     ->label('Created'),

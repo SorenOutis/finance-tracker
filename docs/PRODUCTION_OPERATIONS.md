@@ -73,6 +73,22 @@ Scheduled tasks:
 php artisan queue:work --tries=3 --timeout=90
 ```
 
+## Stripe billing
+
+Billing uses Stripe Checkout Sessions and webhooks through `stripe/stripe-php`. Set these production variables:
+
+```dotenv
+STRIPE_KEY=pk_live_...
+STRIPE_SECRET=sk_live_...
+STRIPE_WEBHOOK_SECRET=whsec_...
+STRIPE_CURRENCY=usd
+STRIPE_TRIAL_DAYS=14
+```
+
+- Add the webhook endpoint `https://your-domain.example/webhooks/stripe` in the Stripe Dashboard. Subscribe to `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, and `invoice.payment_failed`.
+- Enable the Stripe Customer Portal for subscriptions so users can update cards and cancel from Settings > Billing.
+- Create the paid plans in Admin > Billing > Subscription plans (or run `SubscriptionPlanSeeder` before launch). Local and testing environments use a demo checkout when `STRIPE_SECRET` is blank; production refuses checkout without keys.
+
 ## 4. Backup procedure
 
 Back up both the database and uploaded files. Keep backups encrypted and access-restricted. Test a restore regularly on a non-production environment.

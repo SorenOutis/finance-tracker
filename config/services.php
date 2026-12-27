@@ -62,4 +62,22 @@ return [
         'daily_message_limit' => (int) env('AI_DAILY_LIMIT', 100),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Stripe Billing
+    |--------------------------------------------------------------------------
+    |
+    | Supports Stripe test and live keys. When the secret is blank, local and
+    | testing environments use a demo subscription instead of real checkout.
+    |
+    */
+
+    'stripe' => [
+        'key' => env('STRIPE_KEY'),
+        'secret' => env('STRIPE_SECRET'),
+        'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
+        'currency' => env('STRIPE_CURRENCY', 'usd'),
+        'trial_days' => (int) env('STRIPE_TRIAL_DAYS', 14),
+    ],
+
 ];

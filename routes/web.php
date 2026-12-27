@@ -30,6 +30,7 @@ use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SimulatorController;
 use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\StripeWebhookController;
 use App\Http\Controllers\WalletsController;
 use App\Http\Controllers\YearlyController;
 use App\Services\CategorySuggestionService;
@@ -53,6 +54,9 @@ Route::get('/robots.txt', [
     RobotsController::class,
     'index',
 ])->name('robots');
+
+Route::post('webhooks/stripe', StripeWebhookController::class)
+    ->name('webhooks.stripe');
 
 Route::middleware('guest')->group(function () {
     // Local development only: the controller returns 404 outside APP_ENV=local.

@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Model;
 use UnitEnum;
 
 /**
- * Plan management only - no payment gateway is integrated.
+ * Local subscriptions synced from Stripe billing.
  */
 class UserSubscriptionResource extends Resource
 {

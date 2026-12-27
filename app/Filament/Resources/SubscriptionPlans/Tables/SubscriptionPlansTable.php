@@ -22,7 +22,7 @@ class SubscriptionPlansTable
                 TextColumn::make('billing_interval')
                     ->badge(),
                 TextColumn::make('price')
-                    ->money('PHP')
+                    ->money(strtoupper((string) config('services.stripe.currency', 'usd')))
                     ->sortable(),
                 TextColumn::make('subscriptions_count')
                     ->label('Subscribers')
