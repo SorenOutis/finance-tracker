@@ -18,17 +18,11 @@ class SocialAuthenticationController extends Controller
     /**
      * Start the OAuth redirect for a supported provider.
      */
-    public function redirect(Request $request, string $provider): SymfonyRedirectResponse
+    public function redirect(string $provider): SymfonyRedirectResponse
     {
-        $driver = Socialite::driver($provider);
-
-        if ($provider === 'google') {
-            $driver->scopes(['openid', 'email', 'profile']);
-        } elseif ($provider === 'github') {
-            $driver->scopes(['read:user', 'user:email']);
-        }
-
-        return $driver->redirect();
+        return Socialite::driver($provider)
+            ->scopes(['openid', 'email', 'profile'])
+            ->redirect();
     }
 
     /**
@@ -56,17 +50,15 @@ class SocialAuthenticationController extends Controller
             ]);
         }
 
-        if ($provider === 'google') {
-            $emailIsVerified = filter_var(
-                data_get($socialUser->user, 'email_verified', false),
-                FILTER_VALIDATE_BOOL,
-            );
+        $emailIsVerified = filter_var(
+            data_get($socialUser->user, 'email_verified', false),
+            FILTER_VALIDATE_BOOL,
+        );
 
-            if (! $emailIsVerified) {
-                return redirect()->route('login')->withErrors([
-                    'social' => 'Google must provide a verified email address.',
-                ]);
-            }
+        if (! $emailIsVerified) {
+            return redirect()->route('login')->withErrors([
+                'social' => 'Google must provide a verified email address.',
+            ]);
         }
 
         $user = DB::transaction(function () use ($email, $name, $provider, $providerId): User {

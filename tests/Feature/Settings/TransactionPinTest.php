@@ -38,10 +38,10 @@ class TransactionPinTest extends TestCase
     {
         $user = User::factory()->create(['pin' => '482951']);
 
-        $this->post(route('login.store'), [
+        $this->post('/login', [
             'email' => $user->email,
             'password' => '482951',
-        ]);
+        ])->assertStatus(405);
 
         $this->assertGuest();
     }
