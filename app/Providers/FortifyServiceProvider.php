@@ -3,9 +3,10 @@
 namespace App\Providers;
 
 use App\Actions\Fortify\ResetUserPassword;
-use App\Http\Responses\LoginResponse;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Routing\RouteCollection;
+use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -31,7 +32,24 @@ class FortifyServiceProvider extends ServiceProvider
         $this->configureViews();
         $this->configureRateLimiting();
 
-        $this->app->singleton(\Laravel\Fortify\Contracts\LoginResponse::class, LoginResponse::class);
+        $this->app->booted(fn () => $this->removePasswordLoginRoute());
+    }
+
+    /**
+     * Remove the email and password login route. Only social sign-in is available.
+     */
+    private function removePasswordLoginRoute(): void
+    {
+        $router = $this->app->make(Router::class);
+        $routes = new RouteCollection;
+
+        foreach ($router->getRoutes() as $route) {
+            if ($route->getName() !== 'login.store') {
+                $routes->add($route);
+            }
+        }
+
+        $router->setRoutes($routes);
     }
 
     /**
@@ -48,9 +66,8 @@ class FortifyServiceProvider extends ServiceProvider
     private function configureViews(): void
     {
         Fortify::loginView(fn (Request $request) => Inertia::render('auth/Login', [
-            'providers' => array_values(array_filter([
+            'providers' => array_keys(array_filter([
                 'google' => filled(config('services.google.client_id')) && filled(config('services.google.client_secret')),
-                'github' => filled(config('services.github.client_id')) && filled(config('services.github.client_secret')),
             ])),
             'status' => $request->session()->get('status'),
         ]));
@@ -78,12 +95,6 @@ class FortifyServiceProvider extends ServiceProvider
      */
     private function configureRateLimiting(): void
     {
-        RateLimiter::for('login', function (Request $request) {
-            $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
-
-            return Limit::perMinute(5)->by($throttleKey);
-        });
-
         RateLimiter::for('two-factor', function (Request $request) {
             return Limit::perMinute(5)->by($request->session()->get('login.id'));
         });

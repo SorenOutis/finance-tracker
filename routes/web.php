@@ -55,11 +55,11 @@ Route::get('/robots.txt', [
 
 Route::middleware('guest')->group(function () {
     Route::get('auth/{provider}/redirect', [SocialAuthenticationController::class, 'redirect'])
-        ->whereIn('provider', ['google', 'github'])
+        ->whereIn('provider', ['google'])
         ->middleware('throttle:30,1')
         ->name('social.redirect');
     Route::get('auth/{provider}/callback', [SocialAuthenticationController::class, 'callback'])
-        ->whereIn('provider', ['google', 'github'])
+        ->whereIn('provider', ['google'])
         ->middleware('throttle:10,1')
         ->name('social.callback');
 });

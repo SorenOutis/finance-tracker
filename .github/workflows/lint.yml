@@ -44,6 +44,12 @@ jobs:
       - name: Check Composer Files
         run: composer validate --strict --no-check-all
 
+      - name: Audit PHP Dependencies
+        run: composer audit
+
+      - name: Audit Node Dependencies
+        run: npm audit --omit=dev
+
       - name: Check PHP Formatting
         run: composer lint:check
 

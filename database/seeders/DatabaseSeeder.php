@@ -13,6 +13,12 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        if (app()->environment('production')) {
+            $this->command?->warn('DatabaseSeeder is disabled in production to avoid creating a known test account.');
+
+            return;
+        }
+
         // Create the test user
         $user = User::factory()->create([
             'name' => 'Test User',

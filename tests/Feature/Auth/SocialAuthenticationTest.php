@@ -68,39 +68,29 @@ class SocialAuthenticationTest extends TestCase
         $this->assertDatabaseCount('users', 0);
     }
 
-    public function test_github_user_is_created_and_signed_in(): void
+    public function test_github_provider_is_not_supported(): void
     {
-        $this->fakeSocialiteUser('github', $this->githubUser());
-
-        $response = $this->get(route('social.callback', ['provider' => 'github']));
-
-        $user = User::query()->where('email', 'octocat@example.com')->firstOrFail();
-
-        $response->assertRedirect(route('onboarding.show'));
-        $this->assertAuthenticatedAs($user);
-        $this->assertDatabaseHas('social_accounts', [
-            'user_id' => $user->id,
-            'provider' => 'github',
-            'provider_id' => 'github-456',
-        ]);
-        $this->assertSame(1, SocialAccount::where('user_id', $user->id)->count());
+        $this->get(route('social.callback', ['provider' => 'github']))->assertNotFound();
+        $this->get(route('social.redirect', ['provider' => 'github']))->assertNotFound();
+        $this->assertGuest();
     }
 
     public function test_existing_social_account_is_reused(): void
     {
         $user = User::factory()->create(['is_onboarded' => true]);
         $user->socialAccounts()->create([
-            'provider' => 'github',
-            'provider_id' => 'github-456',
+            'provider' => 'google',
+            'provider_id' => 'google-123',
         ]);
 
-        $this->fakeSocialiteUser('github', $this->githubUser());
+        $this->fakeSocialiteUser('google', $this->googleUser());
 
-        $this->get(route('social.callback', ['provider' => 'github']))
+        $this->get(route('social.callback', ['provider' => 'google']))
             ->assertRedirect(route('dashboard'));
 
         $this->assertAuthenticatedAs($user);
         $this->assertSame(1, User::count());
+        $this->assertSame(1, SocialAccount::where('user_id', $user->id)->count());
     }
 
     public function test_unsupported_provider_returns_not_found(): void
@@ -134,20 +124,6 @@ class SocialAuthenticationTest extends TestCase
             'name' => 'Google User',
             'email' => 'google@example.com',
             'email_verified' => $emailVerified,
-        ]);
-    }
-
-    private function githubUser(): SocialiteUser
-    {
-        return (new SocialiteUser)->map([
-            'id' => 'github-456',
-            'name' => 'GitHub User',
-            'email' => 'octocat@example.com',
-        ])->setRaw([
-            'id' => 'github-456',
-            'login' => 'octocat',
-            'name' => 'GitHub User',
-            'email' => 'octocat@example.com',
         ]);
     }
 }

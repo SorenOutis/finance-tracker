@@ -7,6 +7,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -30,6 +31,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->hardenProduction();
+        $this->configureTrustedProxies();
         $this->configureDefaults();
 
         // Keep a lightweight last-login timestamp for admin analytics.
@@ -78,6 +80,20 @@ class AppServiceProvider extends ServiceProvider
         ]);
 
         URL::forceScheme('https');
+    }
+
+    /**
+     * Trust the configured load balancers or reverse proxies.
+     *
+     * Reads from config so the value survives config caching.
+     */
+    protected function configureTrustedProxies(): void
+    {
+        $trustedProxies = config('app.trusted_proxies');
+
+        if (filled($trustedProxies)) {
+            TrustProxies::at($trustedProxies);
+        }
     }
 
     /**

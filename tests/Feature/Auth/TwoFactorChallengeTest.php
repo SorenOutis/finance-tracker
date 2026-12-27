@@ -42,12 +42,8 @@ class TwoFactorChallengeTest extends TestCase
             'two_factor_confirmed_at' => now(),
         ])->save();
 
-        $this->post(route('login'), [
-            'email' => $user->email,
-            'password' => 'F1nance!Vault#2026',
-        ]);
-
-        $this->get(route('two-factor.login'))
+        $this->withSession(['login.id' => $user->id])
+            ->get(route('two-factor.login'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('auth/TwoFactorChallenge'),
