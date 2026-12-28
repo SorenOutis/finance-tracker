@@ -44,6 +44,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('settings/billing/checkout', [BillingController::class, 'checkout'])
         ->middleware('throttle:10,1')
         ->name('billing.checkout');
+    Route::post('settings/billing/trial', [BillingController::class, 'startTrial'])
+        ->middleware('throttle:10,1')
+        ->name('billing.trial');
     Route::get('settings/billing/checkout/success', [BillingController::class, 'success'])
         ->name('billing.checkout.success');
     Route::get('settings/billing/checkout/cancel', [BillingController::class, 'cancel'])

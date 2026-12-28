@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { ArrowUpRight } from 'lucide-vue-next';
+import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import { home } from '@/routes';
 
 defineProps<{
@@ -27,12 +27,12 @@ defineProps<{
             <div class="mb-6 flex justify-center">
                 <Link :href="home()" class="flex items-center gap-2.5">
                     <div
-                        class="flex h-10 w-10 items-center justify-center rounded-xl bg-primary shadow-sm"
+                        class="flex h-10 w-10 items-center justify-center rounded-xl bg-white p-1.5 shadow-sm ring-1 ring-black/10 dark:ring-white/15"
                     >
-                        <ArrowUpRight class="size-5 text-primary-foreground" />
+                        <AppLogoIcon class="size-full" />
                     </div>
                     <span class="font-display text-lg font-semibold">
-                        Finance Tracker
+                        FINORA
                     </span>
                 </Link>
             </div>

@@ -120,6 +120,40 @@ class PolarBillingService
     }
 
     /**
+     * Find the Polar subscription created by a checkout session.
+     *
+     * Polar checkouts can return a null subscription_id, so look up the
+     * customer's subscriptions and match the checkout ID.
+     *
+     * @param  array<string, mixed>  $checkout
+     * @return array<string, mixed>|null
+     */
+    public function findSubscriptionForCheckout(array $checkout): ?array
+    {
+        $customerId = $this->stringValue($checkout['customer_id'] ?? null);
+        $checkoutId = $this->stringValue($checkout['id'] ?? null);
+
+        if ($customerId === null || $checkoutId === null) {
+            return null;
+        }
+
+        $response = (array) $this->client()
+            ->get($this->apiUrl('v1/subscriptions/'), ['customer_id' => $customerId, 'limit' => 10])
+            ->throw()
+            ->json();
+
+        $items = is_array($response['items'] ?? null) ? $response['items'] : [];
+
+        foreach ($items as $item) {
+            if (is_array($item) && $this->stringValue($item['checkout_id'] ?? null) === $checkoutId) {
+                return $item;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Verify a Polar webhook signature and return the decoded event.
      *
      * Polar uses Standard Webhooks signatures. Secrets created before
@@ -260,6 +294,35 @@ class PolarBillingService
         $subscription->save();
 
         return $subscription;
+    }
+
+    /**
+     * Start a cardless free trial stored locally.
+     *
+     * No Polar checkout or payment method is needed. The trial grants access
+     * until renews_at, then the subscription expires automatically.
+     */
+    public function startTrial(User $user, SubscriptionPlan $plan): UserSubscription
+    {
+        $this->cancelOtherSubscriptions($user, null);
+        $now = CarbonImmutable::now();
+
+        return UserSubscription::query()->create([
+            'user_id' => $user->id,
+            'subscription_plan_id' => $plan->id,
+            'status' => 'trialing',
+            'starts_at' => $now,
+            'renews_at' => $now->addDays((int) $plan->trial_days),
+            'payment_provider_reference' => 'trial_'.Str::lower(Str::random(16)),
+        ]);
+    }
+
+    public function hasUsedTrial(User $user): bool
+    {
+        return UserSubscription::query()
+            ->where('user_id', $user->id)
+            ->where('payment_provider_reference', 'like', 'trial_%')
+            ->exists();
     }
 
     /**

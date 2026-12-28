@@ -63,6 +63,19 @@ class UserSubscription extends Model
      */
     public function isAccessActive(): bool
     {
-        return in_array($this->status, self::ACCESS_STATUSES, true);
+        if (! in_array($this->status, self::ACCESS_STATUSES, true)) {
+            return false;
+        }
+
+        if ($this->status === 'trialing' && $this->renews_at !== null && $this->renews_at->isPast()) {
+            return false;
+        }
+
+        return true;
+    }
+
+    public function isTrial(): bool
+    {
+        return $this->status === 'trialing';
     }
 }

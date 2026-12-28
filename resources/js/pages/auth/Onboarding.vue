@@ -794,10 +794,10 @@ onBeforeUnmount(() => {
                             <div class="w-7 shrink-0">
                                 <div
                                     v-if="showAvatar(item.id)"
-                                    class="relative flex size-7 items-center justify-center rounded-full bg-black/[0.07] text-foreground dark:bg-white/10"
+                                    class="relative flex size-7 items-center justify-center rounded-full bg-white p-1.5 ring-1 ring-black/10 dark:ring-white/15"
                                     aria-hidden="true"
                                 >
-                                    <AppLogoIcon class="size-3.5" />
+                                    <AppLogoIcon class="size-full" />
                                     <span
                                         class="absolute -right-0.5 -bottom-0.5 size-2 rounded-full bg-emerald-400 ring-2 ring-background"
                                     />
@@ -1041,10 +1041,10 @@ onBeforeUnmount(() => {
                     <div v-if="typing" class="flex items-end gap-2">
                         <div class="w-7 shrink-0">
                             <div
-                                class="relative flex size-7 items-center justify-center rounded-full bg-black/[0.07] text-foreground dark:bg-white/10"
+                                class="relative flex size-7 items-center justify-center rounded-full bg-white p-1.5 ring-1 ring-black/10 dark:ring-white/15"
                                 aria-hidden="true"
                             >
-                                <AppLogoIcon class="size-3.5" />
+                                <AppLogoIcon class="size-full" />
                                 <span
                                     class="absolute -right-0.5 -bottom-0.5 size-2 rounded-full bg-emerald-400 ring-2 ring-background"
                                 />

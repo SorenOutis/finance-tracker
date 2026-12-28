@@ -26,9 +26,9 @@ const appUrl = computed(() => (page.props.appUrl as string) || '');
 const isAuthenticated = computed(() => !!(page.props.auth as any)?.user);
 const siteUrl = computed(() => absoluteUrl('/', appUrl.value));
 
-// The Inertia title callback appends the app name, so keep this suffix-free.
-const pageTitle = 'Finance Tracker';
-const ogTitle = 'Finance Tracker';
+// The Inertia title callback appends the app name, so leave the title empty.
+const pageTitle = '';
+const ogTitle = 'FINORA';
 const pageDescription =
     'Know where your money goes and what it will do next. Financial copilot, cash flow forecast, spending insights and a what-if simulator.';
 
@@ -36,7 +36,7 @@ const ldWebsite = computed(() =>
     JSON.stringify({
         '@context': 'https://schema.org',
         '@type': 'WebSite',
-        name: 'Finance Tracker',
+        name: 'FINORA',
         url: siteUrl.value,
         description: pageDescription,
     }),
@@ -46,7 +46,7 @@ const ldOrganization = computed(() =>
     JSON.stringify({
         '@context': 'https://schema.org',
         '@type': 'Organization',
-        name: 'Finance Tracker',
+        name: 'FINORA',
         url: siteUrl.value,
         logo: absoluteUrl('/apple-touch-icon.png', appUrl.value),
     }),
@@ -211,7 +211,7 @@ onBeforeUnmount(() => {
         <meta property="og:description" :content="pageDescription" />
         <meta property="og:type" content="website" />
         <meta property="og:url" :content="absoluteUrl('/', appUrl)" />
-        <meta property="og:site_name" content="Finance Tracker" />
+        <meta property="og:site_name" content="FINORA" />
         <meta property="og:locale" content="en_US" />
 
         <component :is="'script'" type="application/ld+json">

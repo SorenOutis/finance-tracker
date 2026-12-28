@@ -12,14 +12,8 @@ use Illuminate\Database\Seeder;
 class SubscriptionPlanSeeder extends Seeder
 {
     private const PRO_FEATURES = [
-        'Unlimited transactions',
-        'Advanced dashboard & analytics',
-        'Unlimited financial goals',
-        'CSV import & export',
+        'Everything in Free',
         'Priority email support',
-        'Recurring automation',
-        'Custom categories & envelopes',
-        'Multi-account sync',
     ];
 
     private const ENTERPRISE_FEATURES = [
@@ -43,6 +37,7 @@ class SubscriptionPlanSeeder extends Seeder
                 'price' => 2.00,
                 'billing_interval' => 'monthly',
                 'trial_text' => '14-day free trial',
+                'trial_days' => 14,
                 'features' => self::PRO_FEATURES,
             ],
             [
@@ -52,6 +47,7 @@ class SubscriptionPlanSeeder extends Seeder
                 'price' => 10.00,
                 'billing_interval' => 'yearly',
                 'trial_text' => '14-day free trial',
+                'trial_days' => 14,
                 'features' => self::PRO_FEATURES,
             ],
             [
@@ -61,6 +57,7 @@ class SubscriptionPlanSeeder extends Seeder
                 'price' => 5.00,
                 'billing_interval' => 'monthly',
                 'trial_text' => null,
+                'trial_days' => 0,
                 'features' => self::ENTERPRISE_FEATURES,
             ],
             [
@@ -70,6 +67,7 @@ class SubscriptionPlanSeeder extends Seeder
                 'price' => 20.00,
                 'billing_interval' => 'yearly',
                 'trial_text' => null,
+                'trial_days' => 0,
                 'features' => self::ENTERPRISE_FEATURES,
             ],
         ];

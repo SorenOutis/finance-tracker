@@ -17,6 +17,7 @@ declare module '@inertiajs/core' {
     export interface InertiaConfig {
         sharedPageProps: {
             name: string;
+            brandLogo: string;
             auth: Auth;
             sidebarOpen: boolean;
             flash: {

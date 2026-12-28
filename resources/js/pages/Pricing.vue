@@ -20,6 +20,7 @@ import {
 } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { Component } from 'vue';
+import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import { useAppearance } from '@/composables/useAppearance';
 import { useSmoothScroll } from '@/composables/useSmoothScroll';
 import { dashboard, home, login, pricing, privacy, terms } from '@/routes';
@@ -34,9 +35,11 @@ type TierContent = {
     description: string;
     features: string[];
     trialText: string;
+    trialDays: number;
 };
 
 const props = defineProps<{
+    currency?: { code: string; symbol: string };
     prices?: {
         pro?: { monthly: number | null; yearly: number | null };
         enterprise?: { monthly: number | null; yearly: number | null };
@@ -47,6 +50,7 @@ const props = defineProps<{
     };
 }>();
 
+const currencySymbol = computed(() => props.currency?.symbol ?? '$');
 const proMonthlyPrice = computed(() => props.prices?.pro?.monthly ?? 2);
 const proYearlyPrice = computed(() => props.prices?.pro?.yearly ?? 10);
 const enterpriseMonthlyPrice = computed(
@@ -61,16 +65,11 @@ const proTier = computed<TierContent>(() => ({
     description:
         props.tiers?.pro?.description ?? 'Full control over your finances.',
     features: props.tiers?.pro?.features ?? [
-        'Unlimited transactions',
-        'Advanced dashboard & analytics',
-        'Unlimited financial goals',
-        'CSV import & export',
+        'Everything in Free',
         'Priority email support',
-        'Recurring automation',
-        'Custom categories & envelopes',
-        'Multi-account sync',
     ],
     trialText: props.tiers?.pro?.trialText ?? '14-day free trial',
+    trialDays: props.tiers?.pro?.trialDays ?? 14,
 }));
 
 const enterpriseTier = computed<TierContent>(() => ({
@@ -88,6 +87,7 @@ const enterpriseTier = computed<TierContent>(() => ({
         'API access & webhooks',
     ],
     trialText: props.tiers?.enterprise?.trialText ?? '',
+    trialDays: props.tiers?.enterprise?.trialDays ?? 0,
 }));
 
 const proTrialText = computed(() => proTier.value.trialText.trim());
@@ -96,7 +96,7 @@ const formatPrice = (price: number): string =>
     Number.isInteger(price) ? String(price) : price.toFixed(2);
 
 const metaDescription = computed(() => {
-    const base = `Choose the perfect plan for your financial journey. Free, ${proTier.value.name} ($${formatPrice(proMonthlyPrice.value)}/mo), and ${enterpriseTier.value.name} ($${formatPrice(enterpriseMonthlyPrice.value)}/mo) tiers with transparent pricing, no hidden fees`;
+    const base = `Choose the perfect plan for your financial journey. Free, ${proTier.value.name} (${currencySymbol.value}${formatPrice(proMonthlyPrice.value)}/mo), and ${enterpriseTier.value.name} (${currencySymbol.value}${formatPrice(enterpriseMonthlyPrice.value)}/mo) tiers with transparent pricing, no hidden fees`;
 
     return proTrialText.value
         ? `${base}, and a ${proTrialText.value}.`
@@ -105,12 +105,12 @@ const metaDescription = computed(() => {
 
 const ogDescription = computed(
     () =>
-        `Choose the perfect plan for your financial journey. Start free with the basics, go ${proTier.value.name} for $${formatPrice(proMonthlyPrice.value)}/mo, or scale with ${enterpriseTier.value.name} at $${formatPrice(enterpriseMonthlyPrice.value)}/mo. No hidden fees.`,
+        `Choose the perfect plan for your financial journey. Start free with the basics, go ${proTier.value.name} for ${currencySymbol.value}${formatPrice(proMonthlyPrice.value)}/mo, or scale with ${enterpriseTier.value.name} at ${currencySymbol.value}${formatPrice(enterpriseMonthlyPrice.value)}/mo. No hidden fees.`,
 );
 
 const twitterDescription = computed(
     () =>
-        `Start free, upgrade when you need more. ${proTier.value.name} from $${formatPrice(proMonthlyPrice.value)}/mo, ${enterpriseTier.value.name} from $${formatPrice(enterpriseMonthlyPrice.value)}/mo. Transparent pricing, no surprises.`,
+        `Start free, upgrade when you need more. ${proTier.value.name} from ${currencySymbol.value}${formatPrice(proMonthlyPrice.value)}/mo, ${enterpriseTier.value.name} from ${currencySymbol.value}${formatPrice(enterpriseMonthlyPrice.value)}/mo. Transparent pricing, no surprises.`,
 );
 
 const appUrl = computed(() => (page.props.appUrl as string) || '');
@@ -124,9 +124,9 @@ const ldWebsite = computed(() =>
     JSON.stringify({
         '@context': 'https://schema.org',
         '@type': 'WebSite',
-        name: 'Finance Tracker',
+        name: 'FINORA',
         url: siteUrl.value,
-        description: `Choose the perfect plan for your financial journey. Free, ${proTier.value.name} ($${formatPrice(proMonthlyPrice.value)}/mo), and ${enterpriseTier.value.name} ($${formatPrice(enterpriseMonthlyPrice.value)}/mo) tiers with transparent pricing.`,
+        description: `Choose the perfect plan for your financial journey. Free, ${proTier.value.name} (${currencySymbol.value}${formatPrice(proMonthlyPrice.value)}/mo), and ${enterpriseTier.value.name} (${currencySymbol.value}${formatPrice(enterpriseMonthlyPrice.value)}/mo) tiers with transparent pricing.`,
     }),
 );
 
@@ -134,7 +134,7 @@ const ldOrganization = computed(() =>
     JSON.stringify({
         '@context': 'https://schema.org',
         '@type': 'Organization',
-        name: 'Finance Tracker',
+        name: 'FINORA',
         url: siteUrl.value,
         logo: absoluteUrl('/apple-touch-icon.png', appUrl.value),
     }),
@@ -170,6 +170,7 @@ type Tier = {
     popular: boolean;
     cta: string;
     trialText: string;
+    trialDays: number;
     features: { text: string; included: boolean }[];
 };
 
@@ -196,19 +197,20 @@ const pricingTiers = computed<Tier[]>(() => [
         description: 'Get started with the basics.',
         monthlyPrice: 0,
         annualPrice: 0,
-        currency: '$',
+        currency: currencySymbol.value,
         popular: false,
         cta: 'Get started',
         trialText: '',
+        trialDays: 0,
         features: [
-            { text: 'Up to 50 transactions/mo', included: true },
-            { text: 'Basic dashboard', included: true },
-            { text: '1 financial goal', included: true },
-            { text: 'CSV import', included: true },
+            { text: 'Unlimited transactions', included: true },
+            { text: 'Full dashboard & analytics', included: true },
+            { text: 'Unlimited financial goals', included: true },
+            { text: 'Budgets & recurring automation', included: true },
+            { text: 'Custom categories & envelopes', included: true },
+            { text: 'CSV import & export', included: true },
+            { text: 'AI Copilot & what-if simulator', included: true },
             { text: 'Community support', included: true },
-            { text: 'Advanced analytics', included: false },
-            { text: 'Unlimited budgets', included: false },
-            { text: 'Priority support', included: false },
         ],
     },
     {
@@ -216,12 +218,13 @@ const pricingTiers = computed<Tier[]>(() => [
         description: proTier.value.description,
         monthlyPrice: proMonthlyPrice.value,
         annualPrice: proYearlyPrice.value,
-        currency: '$',
+        currency: currencySymbol.value,
         popular: true,
         cta: proTrialText.value
             ? 'Start free trial'
             : `Get ${proTier.value.name}`,
         trialText: proTrialText.value,
+        trialDays: proTier.value.trialDays,
         features: proTier.value.features.map((feature) => ({
             text: feature,
             included: true,
@@ -232,10 +235,11 @@ const pricingTiers = computed<Tier[]>(() => [
         description: enterpriseTier.value.description,
         monthlyPrice: enterpriseMonthlyPrice.value,
         annualPrice: enterpriseYearlyPrice.value,
-        currency: '$',
+        currency: currencySymbol.value,
         popular: false,
         cta: `Get ${enterpriseTier.value.name}`,
         trialText: enterpriseTier.value.trialText.trim(),
+        trialDays: enterpriseTier.value.trialDays,
         features: enterpriseTier.value.features.map((feature) => ({
             text: feature,
             included: true,
@@ -298,18 +302,18 @@ const comparisonCategories: ComparisonCategory[] = [
         rows: [
             {
                 feature: 'Monthly transactions',
-                free: '50/mo',
+                free: 'Unlimited',
                 pro: 'Unlimited',
                 enterprise: 'Unlimited',
             },
             {
                 feature: 'Recurring automation',
-                free: false,
+                free: true,
                 pro: true,
                 enterprise: true,
             },
             { feature: 'CSV import', free: true, pro: true, enterprise: true },
-            { feature: 'CSV export', free: false, pro: true, enterprise: true },
+            { feature: 'CSV export', free: true, pro: true, enterprise: true },
         ],
     },
     {
@@ -317,13 +321,13 @@ const comparisonCategories: ComparisonCategory[] = [
         rows: [
             {
                 feature: 'Dashboard',
-                free: 'Basic',
-                pro: 'Advanced',
-                enterprise: 'Advanced + Custom',
+                free: 'Full',
+                pro: 'Full',
+                enterprise: 'Full + Custom',
             },
             {
                 feature: 'Advanced analytics',
-                free: false,
+                free: true,
                 pro: true,
                 enterprise: true,
             },
@@ -335,7 +339,7 @@ const comparisonCategories: ComparisonCategory[] = [
             },
             {
                 feature: 'Financial goals',
-                free: '1 goal',
+                free: 'Unlimited',
                 pro: 'Unlimited',
                 enterprise: 'Unlimited',
             },
@@ -344,17 +348,17 @@ const comparisonCategories: ComparisonCategory[] = [
     {
         category: 'Management',
         rows: [
-            { feature: 'Budgets', free: false, pro: true, enterprise: true },
+            { feature: 'Budgets', free: true, pro: true, enterprise: true },
             {
                 feature: 'Custom categories',
-                free: false,
+                free: true,
                 pro: true,
                 enterprise: true,
             },
-            { feature: 'Envelopes', free: false, pro: true, enterprise: true },
+            { feature: 'Envelopes', free: true, pro: true, enterprise: true },
             {
                 feature: 'Multi-account sync',
-                free: false,
+                free: true,
                 pro: true,
                 enterprise: true,
             },
@@ -366,7 +370,7 @@ const comparisonCategories: ComparisonCategory[] = [
             {
                 feature: 'Team members',
                 free: '1',
-                pro: 'Up to 5',
+                pro: '1',
                 enterprise: 'Unlimited',
             },
             {
@@ -555,7 +559,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <Head title="Pricing — Finance Tracker">
+    <Head title="Pricing">
         <meta name="description" :content="metaDescription" />
         <meta
             name="keywords"
@@ -564,7 +568,7 @@ onBeforeUnmount(() => {
         <link rel="canonical" :href="absoluteUrl('/pricing', appUrl)" />
 
         <!-- Open Graph -->
-        <meta property="og:title" content="Pricing — Finance Tracker" />
+        <meta property="og:title" content="Pricing — FINORA" />
         <meta property="og:description" :content="ogDescription" />
         <meta property="og:type" content="website" />
         <meta property="og:url" :content="absoluteUrl('/pricing', appUrl)" />
@@ -574,13 +578,13 @@ onBeforeUnmount(() => {
         />
         <meta property="og:image:width" content="166" />
         <meta property="og:image:height" content="166" />
-        <meta property="og:image:alt" content="Finance Tracker Logo" />
-        <meta property="og:site_name" content="Finance Tracker" />
+        <meta property="og:image:alt" content="FINORA Logo" />
+        <meta property="og:site_name" content="FINORA" />
         <meta property="og:locale" content="en_US" />
 
         <!-- Twitter Card -->
         <meta name="twitter:card" content="summary" />
-        <meta name="twitter:title" content="Pricing — Finance Tracker" />
+        <meta name="twitter:title" content="Pricing — FINORA" />
         <meta name="twitter:description" :content="twitterDescription" />
         <meta
             name="twitter:image"
@@ -625,15 +629,15 @@ onBeforeUnmount(() => {
                 <Link
                     :href="home()"
                     class="group flex items-center gap-2.5"
-                    aria-label="Finance Tracker home"
+                    aria-label="FINORA home"
                 >
                     <span
-                        class="flex size-9 items-center justify-center rounded-[11px] bg-black text-white transition-transform duration-300 group-hover:rotate-6 dark:bg-white dark:text-black"
+                        class="flex size-9 items-center justify-center rounded-[11px] bg-white p-1.5 ring-1 ring-black/10 transition-transform duration-300 group-hover:rotate-6 dark:ring-white/15"
                     >
-                        <ArrowUpRight class="size-4" :stroke-width="2.5" />
+                        <AppLogoIcon class="size-full" />
                     </span>
                     <span class="text-[15px] font-semibold tracking-[-0.02em]">
-                        Finance Tracker
+                        FINORA
                     </span>
                 </Link>
 
@@ -1020,10 +1024,10 @@ onBeforeUnmount(() => {
                                             : 'text-black/55 dark:text-white/55'
                                     "
                                 >
-                                    ${{ formatPrice(tier.annualPrice) }}/yr —
-                                    save ${{
-                                        formatPrice(annualSavings(tier))
-                                    }}/yr
+                                    {{ currencySymbol
+                                    }}{{ formatPrice(tier.annualPrice) }}/yr —
+                                    save {{ currencySymbol
+                                    }}{{ formatPrice(annualSavings(tier)) }}/yr
                                 </p>
                                 <p
                                     v-else-if="tier.annualPrice === 0"
@@ -1579,17 +1583,14 @@ onBeforeUnmount(() => {
                     <div class="max-w-xs">
                         <div class="flex items-center gap-2.5">
                             <span
-                                class="flex size-9 items-center justify-center rounded-[11px] bg-black text-white dark:bg-white dark:text-black"
+                                class="flex size-9 items-center justify-center rounded-[11px] bg-white p-1.5 ring-1 ring-black/10 dark:ring-white/15"
                             >
-                                <ArrowUpRight
-                                    class="size-4"
-                                    :stroke-width="2.5"
-                                />
+                                <AppLogoIcon class="size-full" />
                             </span>
                             <span
                                 class="text-[15px] font-semibold tracking-[-0.02em]"
                             >
-                                Finance Tracker
+                                FINORA
                             </span>
                         </div>
                         <p
@@ -1677,10 +1678,7 @@ onBeforeUnmount(() => {
                 <div
                     class="mt-12 flex flex-col gap-4 border-t border-black/10 pt-6 text-xs font-medium text-black/50 sm:flex-row sm:items-center sm:justify-between dark:border-white/10 dark:text-white/50"
                 >
-                    <p>
-                        &copy; {{ currentYear }} Finance Tracker. All rights
-                        reserved.
-                    </p>
+                    <p>&copy; {{ currentYear }} FINORA. All rights reserved.</p>
                     <div class="flex items-center gap-5">
                         <span class="inline-flex items-center gap-1.5">
                             <Smartphone class="size-3.5" />

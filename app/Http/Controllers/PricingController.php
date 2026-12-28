@@ -3,29 +3,27 @@
 namespace App\Http\Controllers;
 
 use App\Models\SubscriptionPlan;
+use App\Services\Billing\PolarBillingService;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class PricingController extends Controller
 {
+    public function __construct(private readonly PolarBillingService $billing) {}
+
     /**
-     * @var array<string, array{name: string, description: string, features: list<string>, trialText: string}>
+     * @var array<string, array{name: string, description: string, features: list<string>, trialText: string, trialDays: int}>
      */
     private const TIER_DEFAULTS = [
         'pro' => [
             'name' => 'Pro',
             'description' => 'Full control over your finances.',
             'features' => [
-                'Unlimited transactions',
-                'Advanced dashboard & analytics',
-                'Unlimited financial goals',
-                'CSV import & export',
+                'Everything in Free',
                 'Priority email support',
-                'Recurring automation',
-                'Custom categories & envelopes',
-                'Multi-account sync',
             ],
             'trialText' => '14-day free trial',
+            'trialDays' => 14,
         ],
         'enterprise' => [
             'name' => 'Enterprise',
@@ -41,6 +39,7 @@ class PricingController extends Controller
                 'API access & webhooks',
             ],
             'trialText' => '',
+            'trialDays' => 0,
         ],
     ];
 
@@ -59,7 +58,13 @@ class PricingController extends Controller
             ? (float) $plans->get($slug)->price
             : null;
 
+        $currency = $this->billing->currency();
+
         return Inertia::render('Pricing', [
+            'currency' => [
+                'code' => strtoupper($currency),
+                'symbol' => $this->currencySymbol($currency),
+            ],
             'prices' => [
                 'pro' => [
                     'monthly' => $price('pro-monthly'),
@@ -78,7 +83,7 @@ class PricingController extends Controller
     }
 
     /**
-     * @return array{name: string, description: string, features: list<string>, trialText: string}
+     * @return array{name: string, description: string, features: list<string>, trialText: string, trialDays: int}
      */
     private function tierContent(string $key, ?SubscriptionPlan $monthly, ?SubscriptionPlan $yearly): array
     {
@@ -97,13 +102,26 @@ class PricingController extends Controller
         $trialText = $monthly !== null
             ? (string) ($monthly->trial_text ?? '')
             : (string) ($yearly?->trial_text ?? '');
+        $trialDays = (int) ($monthly?->trial_days ?? $yearly?->trial_days ?? 0);
 
         return [
             'name' => $this->tierName($primary->name) ?: $defaults['name'],
             'description' => $this->tierDescription($primary->description) ?? $defaults['description'],
             'features' => $features,
             'trialText' => $trialText,
+            'trialDays' => $trialDays,
         ];
+    }
+
+    private function currencySymbol(string $currency): string
+    {
+        return match (strtolower($currency)) {
+            'usd' => '$',
+            'php' => '₱',
+            'eur' => '€',
+            'gbp' => '£',
+            default => strtoupper($currency).' ',
+        };
     }
 
     private function tierName(string $name): string

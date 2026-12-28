@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Pages\Dashboard;
+use App\Services\Branding\LogoService;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -16,6 +17,7 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\HtmlString;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
@@ -31,8 +33,12 @@ class AdminPanelProvider extends PanelProvider
             ->multiFactorAuthentication([
                 AppAuthentication::make(),
             ])
-            ->brandName('Finance Tracker')
-            ->favicon(asset('favicon.ico'))
+            ->brandName('FINORA')
+            ->brandLogo(fn (): HtmlString => new HtmlString(
+                '<img src="'.e(app(LogoService::class)->url()).'" alt="FINORA" style="display:inline-block;height:2rem;width:auto;background:#fff;border-radius:8px;padding:4px;box-sizing:border-box;">'
+            ))
+            ->brandLogoHeight('2rem')
+            ->favicon(fn (): string => app(LogoService::class)->url())
             ->colors([
                 'primary' => Color::Emerald,
             ])

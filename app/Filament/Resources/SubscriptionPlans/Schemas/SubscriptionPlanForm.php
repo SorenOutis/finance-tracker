@@ -49,6 +49,16 @@ class SubscriptionPlanForm
                     ->label('Trial text')
                     ->maxLength(100)
                     ->helperText('Shown on the pricing page. Leave empty to hide trial text.'),
+                TextInput::make('trial_days')
+                    ->label('Trial days')
+                    ->numeric()
+                    ->minValue(0)
+                    ->maxValue(365)
+                    ->default(0)
+                    ->helperText('Days of cardless free trial. Set 0 to disable the trial.'),
+                Toggle::make('is_active')
+                    ->label('Active')
+                    ->default(true),
                 TagsInput::make('features')
                     ->placeholder('Add a feature')
                     ->columnSpanFull(),
@@ -56,9 +66,6 @@ class SubscriptionPlanForm
                     ->keyLabel('Limit')
                     ->valueLabel('Value')
                     ->columnSpanFull(),
-                Toggle::make('is_active')
-                    ->label('Active')
-                    ->default(true),
             ])->columns(2);
     }
 }
