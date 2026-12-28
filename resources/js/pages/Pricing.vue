@@ -44,6 +44,24 @@ const enterpriseYearlyPrice = computed(
     () => props.prices?.enterprise?.yearly ?? 20,
 );
 
+const formatPrice = (price: number): string =>
+    Number.isInteger(price) ? String(price) : price.toFixed(2);
+
+const metaDescription = computed(
+    () =>
+        `Choose the perfect plan for your financial journey. Free, Pro ($${formatPrice(proMonthlyPrice.value)}/mo), and Enterprise ($${formatPrice(enterpriseMonthlyPrice.value)}/mo) tiers with transparent pricing, no hidden fees, and a 14-day free trial.`,
+);
+
+const ogDescription = computed(
+    () =>
+        `Choose the perfect plan for your financial journey. Start free with the basics, go Pro for $${formatPrice(proMonthlyPrice.value)}/mo, or scale with Enterprise at $${formatPrice(enterpriseMonthlyPrice.value)}/mo. No hidden fees.`,
+);
+
+const twitterDescription = computed(
+    () =>
+        `Start free, upgrade when you need more. Pro from $${formatPrice(proMonthlyPrice.value)}/mo, Enterprise from $${formatPrice(enterpriseMonthlyPrice.value)}/mo. Transparent pricing, no surprises.`,
+);
+
 const appUrl = computed(() => (page.props.appUrl as string) || '');
 const siteUrl = computed(() => absoluteUrl('/', appUrl.value));
 const pricingUrl = computed(() => absoluteUrl('/pricing', appUrl.value));
@@ -57,7 +75,7 @@ const ldWebsite = computed(() =>
         '@type': 'WebSite',
         name: 'Finance Tracker',
         url: siteUrl.value,
-        description: `Choose the perfect plan for your financial journey. Free, Pro ($${proMonthlyPrice.value}/mo), and Enterprise ($${enterpriseMonthlyPrice.value}/mo) tiers with transparent pricing.`,
+        description: `Choose the perfect plan for your financial journey. Free, Pro ($${formatPrice(proMonthlyPrice.value)}/mo), and Enterprise ($${formatPrice(enterpriseMonthlyPrice.value)}/mo) tiers with transparent pricing.`,
     }),
 );
 
@@ -475,10 +493,7 @@ onBeforeUnmount(() => {
 
 <template>
     <Head title="Pricing — Finance Tracker">
-        <meta
-            name="description"
-            content="Choose the perfect plan for your financial journey. Free, Pro ($2/mo), and Enterprise ($5/mo) tiers with transparent pricing, no hidden fees, and a 14-day free trial."
-        />
+        <meta name="description" :content="metaDescription" />
         <meta
             name="keywords"
             content="finance tracker pricing, budgeting app plans, personal finance subscription, free finance app, pro finance plan"
@@ -487,10 +502,7 @@ onBeforeUnmount(() => {
 
         <!-- Open Graph -->
         <meta property="og:title" content="Pricing — Finance Tracker" />
-        <meta
-            property="og:description"
-            content="Choose the perfect plan for your financial journey. Start free with the basics, go Pro for $2/mo, or scale with Enterprise at $5/mo. No hidden fees."
-        />
+        <meta property="og:description" :content="ogDescription" />
         <meta property="og:type" content="website" />
         <meta property="og:url" :content="absoluteUrl('/pricing', appUrl)" />
         <meta
@@ -506,10 +518,7 @@ onBeforeUnmount(() => {
         <!-- Twitter Card -->
         <meta name="twitter:card" content="summary" />
         <meta name="twitter:title" content="Pricing — Finance Tracker" />
-        <meta
-            name="twitter:description"
-            content="Start free, upgrade when you need more. Pro from $2/mo, Enterprise from $5/mo. Transparent pricing, no surprises."
-        />
+        <meta name="twitter:description" :content="twitterDescription" />
         <meta
             name="twitter:image"
             :content="absoluteUrl('/apple-touch-icon.png', appUrl)"
@@ -926,7 +935,7 @@ onBeforeUnmount(() => {
                                         class="text-[2.75rem] leading-none font-semibold tracking-[-0.04em] tabular-nums"
                                     >
                                         {{ tier.currency
-                                        }}{{ displayPrice(tier) }}
+                                        }}{{ formatPrice(displayPrice(tier)) }}
                                     </span>
                                     <span
                                         class="mb-1.5 text-sm font-medium"
@@ -948,8 +957,9 @@ onBeforeUnmount(() => {
                                             : 'text-black/55 dark:text-white/55'
                                     "
                                 >
-                                    ${{ tier.annualPrice }}/yr — save ${{
-                                        annualSavings(tier)
+                                    ${{ formatPrice(tier.annualPrice) }}/yr —
+                                    save ${{
+                                        formatPrice(annualSavings(tier))
                                     }}/yr
                                 </p>
                                 <p
