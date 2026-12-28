@@ -29,12 +29,6 @@ const year = new Date().getFullYear();
                             Finance Tracker
                         </span>
                     </Link>
-                    <p
-                        class="mt-4 text-[12px] leading-relaxed text-muted-foreground"
-                    >
-                        Personal financial intelligence - understand your money,
-                        anticipate what's coming, and decide with confidence.
-                    </p>
                 </div>
 
                 <div>
@@ -104,7 +98,6 @@ const year = new Date().getFullYear();
                 class="mt-12 flex flex-col items-start justify-between gap-2 border-t border-border/60 pt-6 text-[11px] text-muted-foreground sm:flex-row sm:items-center"
             >
                 <p>© {{ year }} Finance Tracker. All rights reserved.</p>
-                <p>Made for clearer financial decisions.</p>
             </div>
         </div>
     </footer>

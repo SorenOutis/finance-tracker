@@ -2,7 +2,7 @@
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowRight, Check } from 'lucide-vue-next';
+import { ArrowRight } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import CapabilityStrip from '@/components/landing/CapabilityStrip.vue';
 import CopilotShowcase from '@/components/landing/CopilotShowcase.vue';
@@ -27,10 +27,10 @@ const isAuthenticated = computed(() => !!(page.props.auth as any)?.user);
 const siteUrl = computed(() => absoluteUrl('/', appUrl.value));
 
 // The Inertia title callback appends the app name, so keep this suffix-free.
-const pageTitle = 'Personal Financial Intelligence';
-const ogTitle = 'Finance Tracker — Personal Financial Intelligence';
+const pageTitle = 'Finance Tracker';
+const ogTitle = 'Finance Tracker';
 const pageDescription =
-    "Understand your finances, anticipate what's coming, and make more informed decisions with a financial copilot, predictive cash flow, spending intelligence, and a what-if simulator.";
+    'Know where your money goes and what it will do next. Financial copilot, cash flow forecast, spending insights and a what-if simulator.';
 
 const ldWebsite = computed(() =>
     JSON.stringify({
@@ -323,8 +323,7 @@ onBeforeUnmount(() => {
                         <p
                             class="relative mx-auto mt-4 max-w-md text-[14px] leading-relaxed text-muted-foreground"
                         >
-                            Start free with Google or GitHub and see your own
-                            numbers the way they deserve to be seen.
+                            Start free with Google or GitHub.
                         </p>
                         <div
                             class="relative mt-8 flex flex-wrap justify-center gap-3"
@@ -343,22 +342,6 @@ onBeforeUnmount(() => {
                                 />
                             </Link>
                         </div>
-                        <ul
-                            class="relative mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[12px] font-medium text-muted-foreground"
-                        >
-                            <li class="inline-flex items-center gap-1.5">
-                                <Check class="size-3.5" :stroke-width="2.5" />
-                                Free to start
-                            </li>
-                            <li class="inline-flex items-center gap-1.5">
-                                <Check class="size-3.5" :stroke-width="2.5" />
-                                AI optional
-                            </li>
-                            <li class="inline-flex items-center gap-1.5">
-                                <Check class="size-3.5" :stroke-width="2.5" />
-                                Your data stays yours
-                            </li>
-                        </ul>
                     </div>
                 </div>
             </section>
