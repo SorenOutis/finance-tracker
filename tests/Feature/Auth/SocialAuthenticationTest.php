@@ -99,9 +99,9 @@ class SocialAuthenticationTest extends TestCase
         $this->get('/auth/facebook/redirect')->assertNotFound();
     }
 
-    public function test_register_page_is_gone(): void
+    public function test_register_page_is_available(): void
     {
-        $this->get('/register')->assertNotFound();
+        $this->get('/register')->assertOk();
     }
 
     private function fakeSocialiteUser(string $providerName, SocialiteUser $user): void

@@ -20,22 +20,25 @@ class AuthenticationTest extends TestCase
         $response->assertOk();
     }
 
-    public function test_email_password_login_is_disabled()
+    public function test_email_password_login_route_is_available()
     {
-        $this->assertFalse(Route::has('login.store'));
+        $this->assertTrue(Route::has('login.store'));
+    }
 
+    public function test_users_can_authenticate_using_the_login_screen()
+    {
         $user = User::factory()->create();
 
-        $response = $this->post('/login', [
+        $response = $this->post(route('login.store'), [
             'email' => $user->email,
             'password' => 'F1nance!Vault#2026',
         ]);
 
-        $response->assertStatus(405);
-        $this->assertGuest();
+        $this->assertAuthenticatedAs($user);
+        $response->assertRedirect(route('dashboard', absolute: false));
     }
 
-    public function test_two_factor_password_login_is_disabled()
+    public function test_users_with_two_factor_enabled_are_redirected_to_two_factor_challenge()
     {
         if (! Features::canManageTwoFactorAuthentication()) {
             $this->markTestSkipped('Two-factor authentication is not enabled.');
@@ -54,37 +57,40 @@ class AuthenticationTest extends TestCase
             'two_factor_confirmed_at' => now(),
         ])->save();
 
-        $response = $this->post('/login', [
+        $response = $this->post(route('login.store'), [
             'email' => $user->email,
             'password' => 'F1nance!Vault#2026',
         ]);
 
-        $response->assertStatus(405);
+        $response->assertRedirect(route('two-factor.login'));
+        $response->assertSessionHas('login.id', $user->id);
         $this->assertGuest();
     }
 
-    public function test_invalid_password_login_is_disabled()
+    public function test_users_can_not_authenticate_with_invalid_password()
     {
         $user = User::factory()->create();
 
-        $this->post('/login', [
+        $response = $this->post(route('login.store'), [
             'email' => $user->email,
             'password' => 'wrong-password',
-        ])->assertStatus(405);
+        ]);
 
+        $response->assertSessionHasErrors('email');
         $this->assertGuest();
     }
 
-    public function test_legacy_users_cannot_log_in_with_a_password()
+    public function test_legacy_users_are_sent_to_password_reset_and_logged_out()
     {
         $user = User::factory()->create(['must_reset_password' => true]);
 
-        $response = $this->post('/login', [
+        $response = $this->post(route('login.store'), [
             'email' => $user->email,
             'password' => 'F1nance!Vault#2026',
         ]);
 
-        $response->assertStatus(405);
+        $response->assertRedirect(route('password.request'));
+        $response->assertSessionHas('status', 'For your security, reset your password before signing in.');
         $this->assertGuest();
     }
 
@@ -104,11 +110,11 @@ class AuthenticationTest extends TestCase
 
         RateLimiter::increment(md5('login'.implode('|', [$user->email, '127.0.0.1'])), amount: 5);
 
-        $response = $this->post('/login', [
+        $response = $this->post(route('login.store'), [
             'email' => $user->email,
             'password' => 'wrong-password',
         ]);
 
-        $response->assertStatus(405);
+        $response->assertTooManyRequests();
     }
 }

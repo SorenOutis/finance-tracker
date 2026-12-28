@@ -1,14 +1,23 @@
 <script setup lang="ts">
-import { Head, Link, usePage } from '@inertiajs/vue3';
+import { Form, Head, Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
+import InputError from '@/components/InputError.vue';
 import TextLink from '@/components/TextLink.vue';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Spinner } from '@/components/ui/spinner';
 import AuthLayout from '@/layouts/AuthLayout.vue';
-import { privacy, terms } from '@/routes';
+import { privacy, register, terms } from '@/routes';
+import { store as loginStore } from '@/routes/login';
+import { request as passwordRequest } from '@/routes/password';
 
 const props = defineProps<{
     status?: string;
     providers: string[];
     localBypass?: boolean;
+    canResetPassword?: boolean;
+    canRegister?: boolean;
 }>();
 
 const page = usePage();
@@ -25,8 +34,8 @@ const providerLabels: Record<string, string> = {
         title="Welcome back"
         :description="
             props.providers.length
-                ? 'Sign in with Google. New here? Your account is created automatically.'
-                : 'Google sign-in is not set up on this server yet.'
+                ? 'Sign in with email or Google. New here? Create an account.'
+                : 'Sign in with your email and password.'
         "
     >
         <Head title="Sign in" />
@@ -85,11 +94,73 @@ const providerLabels: Record<string, string> = {
             </a>
         </div>
 
-        <p
-            v-else
-            class="rounded-xl border border-border/70 bg-muted/40 p-4 text-center text-sm text-muted-foreground"
+        <div v-if="props.providers.length" class="my-6 flex items-center gap-3">
+            <span class="h-px flex-1 bg-border/70" />
+            <span
+                class="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase"
+                >or</span
+            >
+            <span class="h-px flex-1 bg-border/70" />
+        </div>
+
+        <Form
+            v-bind="loginStore.form()"
+            :reset-on-error="['password']"
+            v-slot="{ errors: formErrors, processing }"
+            class="grid gap-4"
         >
-            Google sign-in is not set up on this server yet.
+            <div class="grid gap-2">
+                <Label for="email">Email</Label>
+                <Input
+                    id="email"
+                    type="email"
+                    name="email"
+                    class="h-11"
+                    required
+                    autofocus
+                    autocomplete="username"
+                    placeholder="you@example.com"
+                />
+                <InputError :message="formErrors.email" />
+            </div>
+
+            <div class="grid gap-2">
+                <div class="flex items-center justify-between">
+                    <Label for="password">Password</Label>
+                    <TextLink
+                        v-if="props.canResetPassword"
+                        :href="passwordRequest()"
+                        class="text-xs"
+                    >
+                        Forgot password?
+                    </TextLink>
+                </div>
+                <Input
+                    id="password"
+                    type="password"
+                    name="password"
+                    class="h-11"
+                    required
+                    autocomplete="current-password"
+                    placeholder="Your password"
+                />
+                <InputError :message="formErrors.password" />
+            </div>
+
+            <Button type="submit" class="h-11 w-full" :disabled="processing">
+                <Spinner v-if="processing" />
+                Sign in
+            </Button>
+        </Form>
+
+        <p
+            v-if="props.canRegister"
+            class="mt-6 text-center text-sm text-muted-foreground"
+        >
+            Don't have an account?
+            <TextLink :href="register()" class="font-semibold"
+                >Create an account</TextLink
+            >
         </p>
 
         <div v-if="props.localBypass" class="mt-6 grid gap-3">
