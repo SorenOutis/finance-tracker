@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Model;
 use UnitEnum;
 
 /**
- * Plan management only - no payment gateway is integrated.
+ * Subscription records managed locally and synced from Polar webhooks.
  */
 class UserSubscriptionResource extends Resource
 {

@@ -152,6 +152,24 @@ If a restore fails, keep the app in maintenance mode and restore the previous ba
 - Admin audit logs store redacted metadata. Never paste API keys, tokens, or private financial records into tickets or chat.
 - AI settings endpoints reject non-public addresses and redirects, and DNS is resolved before provider calls.
 
-## 7. Dependency advisories
+## 7. Polar billing
+
+Billing uses Polar Checkout Sessions, the Polar Customer Portal, and signed webhooks. No SDK package is required.
+
+```dotenv
+POLAR_ACCESS_TOKEN=polar_oat_...
+POLAR_WEBHOOK_SECRET=whsec_...
+POLAR_API_URL=https://api.polar.sh
+POLAR_CURRENCY=usd
+```
+
+- Create a Polar organization and one product per paid plan. Use `https://sandbox-api.polar.sh` and sandbox tokens while testing.
+- In the admin panel, set **Polar product ID** on each plan from **Subscription plans**.
+- Create a webhook endpoint in Polar at `https://<your-domain>/webhooks/polar` with the **Raw** format. Subscribe to `subscription.created`, `subscription.updated`, `subscription.active`, `subscription.canceled`, `subscription.revoked`, `subscription.past_due`, `subscription.paused`, `subscription.resumed`, `subscription.uncanceled`, `subscription.cycled`, and `order.paid`.
+- Copy the endpoint secret to `POLAR_WEBHOOK_SECRET`. Local testing can use `polar webhook listen` instead.
+- Without `POLAR_ACCESS_TOKEN`, production checkout is disabled. Local and testing environments activate a demo subscription.
+- Subscriptions stay in sync from webhooks: active/trialing plans grant access, `past_due`/`unpaid` mark payment issues, and `canceled`/`revoked` remove access at the end of the billing period.
+
+## 8. Dependency advisories
 
 Run `composer audit` and `npm audit` during each release review. Record accepted advisories and upgrade direct dependencies in a planned change, then run the full test suite and build before release.

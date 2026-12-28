@@ -28,5 +28,6 @@ class DatabaseSeeder extends Seeder
         // Seed default categories and envelopes for the test user
         $this->call(CategorySeeder::class);
         $this->call(EnvelopeSeeder::class);
+        $this->call(SubscriptionPlanSeeder::class);
     }
 }

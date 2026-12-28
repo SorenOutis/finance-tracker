@@ -28,6 +28,10 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->append(SecurityHeaders::class);
 
+        $middleware->validateCsrfTokens(except: [
+            'webhooks/polar',
+        ]);
+
         $middleware->web(append: [
             UseUserTimezone::class,
             HandleAppearance::class,

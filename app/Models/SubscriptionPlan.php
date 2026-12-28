@@ -13,6 +13,7 @@ class SubscriptionPlan extends Model
     protected $fillable = [
         'name',
         'slug',
+        'polar_product_id',
         'description',
         'price',
         'billing_interval',
@@ -32,5 +33,10 @@ class SubscriptionPlan extends Model
     public function subscriptions(): HasMany
     {
         return $this->hasMany(UserSubscription::class);
+    }
+
+    public function isRecurring(): bool
+    {
+        return in_array((string) $this->billing_interval, ['monthly', 'yearly'], true);
     }
 }
