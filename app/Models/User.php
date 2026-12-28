@@ -158,7 +158,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     public function activeSubscription(): ?UserSubscription
     {
         return $this->subscriptions()
-            ->whereIn('status', ['active', 'trialing', 'past_due'])
+            ->whereIn('status', UserSubscription::ACCESS_STATUSES)
             ->latest('id')
             ->first();
     }
