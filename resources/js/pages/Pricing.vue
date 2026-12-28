@@ -19,6 +19,7 @@ import {
     X,
 } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import type { Component } from 'vue';
 import { useAppearance } from '@/composables/useAppearance';
 import { useSmoothScroll } from '@/composables/useSmoothScroll';
 import { dashboard, home, login, pricing, privacy, terms } from '@/routes';
@@ -28,10 +29,21 @@ const { resolvedAppearance, updateAppearance } = useAppearance();
 const { lenis } = useSmoothScroll();
 const page = usePage();
 
+type TierContent = {
+    name: string;
+    description: string;
+    features: string[];
+    trialText: string;
+};
+
 const props = defineProps<{
     prices?: {
         pro?: { monthly: number | null; yearly: number | null };
         enterprise?: { monthly: number | null; yearly: number | null };
+    };
+    tiers?: {
+        pro?: Partial<TierContent>;
+        enterprise?: Partial<TierContent>;
     };
 }>();
 
@@ -44,22 +56,61 @@ const enterpriseYearlyPrice = computed(
     () => props.prices?.enterprise?.yearly ?? 20,
 );
 
+const proTier = computed<TierContent>(() => ({
+    name: props.tiers?.pro?.name || 'Pro',
+    description:
+        props.tiers?.pro?.description ?? 'Full control over your finances.',
+    features: props.tiers?.pro?.features ?? [
+        'Unlimited transactions',
+        'Advanced dashboard & analytics',
+        'Unlimited financial goals',
+        'CSV import & export',
+        'Priority email support',
+        'Recurring automation',
+        'Custom categories & envelopes',
+        'Multi-account sync',
+    ],
+    trialText: props.tiers?.pro?.trialText ?? '14-day free trial',
+}));
+
+const enterpriseTier = computed<TierContent>(() => ({
+    name: props.tiers?.enterprise?.name || 'Enterprise',
+    description:
+        props.tiers?.enterprise?.description ?? 'For teams & businesses.',
+    features: props.tiers?.enterprise?.features ?? [
+        'Everything in Pro',
+        'Unlimited team members',
+        'Custom integrations',
+        'Dedicated account manager',
+        'SLA guarantee (99.9% uptime)',
+        'On-premise deployment',
+        'Custom reporting',
+        'API access & webhooks',
+    ],
+    trialText: props.tiers?.enterprise?.trialText ?? '',
+}));
+
+const proTrialText = computed(() => proTier.value.trialText.trim());
+
 const formatPrice = (price: number): string =>
     Number.isInteger(price) ? String(price) : price.toFixed(2);
 
-const metaDescription = computed(
-    () =>
-        `Choose the perfect plan for your financial journey. Free, Pro ($${formatPrice(proMonthlyPrice.value)}/mo), and Enterprise ($${formatPrice(enterpriseMonthlyPrice.value)}/mo) tiers with transparent pricing, no hidden fees, and a 14-day free trial.`,
-);
+const metaDescription = computed(() => {
+    const base = `Choose the perfect plan for your financial journey. Free, ${proTier.value.name} ($${formatPrice(proMonthlyPrice.value)}/mo), and ${enterpriseTier.value.name} ($${formatPrice(enterpriseMonthlyPrice.value)}/mo) tiers with transparent pricing, no hidden fees`;
+
+    return proTrialText.value
+        ? `${base}, and a ${proTrialText.value}.`
+        : `${base}.`;
+});
 
 const ogDescription = computed(
     () =>
-        `Choose the perfect plan for your financial journey. Start free with the basics, go Pro for $${formatPrice(proMonthlyPrice.value)}/mo, or scale with Enterprise at $${formatPrice(enterpriseMonthlyPrice.value)}/mo. No hidden fees.`,
+        `Choose the perfect plan for your financial journey. Start free with the basics, go ${proTier.value.name} for $${formatPrice(proMonthlyPrice.value)}/mo, or scale with ${enterpriseTier.value.name} at $${formatPrice(enterpriseMonthlyPrice.value)}/mo. No hidden fees.`,
 );
 
 const twitterDescription = computed(
     () =>
-        `Start free, upgrade when you need more. Pro from $${formatPrice(proMonthlyPrice.value)}/mo, Enterprise from $${formatPrice(enterpriseMonthlyPrice.value)}/mo. Transparent pricing, no surprises.`,
+        `Start free, upgrade when you need more. ${proTier.value.name} from $${formatPrice(proMonthlyPrice.value)}/mo, ${enterpriseTier.value.name} from $${formatPrice(enterpriseMonthlyPrice.value)}/mo. Transparent pricing, no surprises.`,
 );
 
 const appUrl = computed(() => (page.props.appUrl as string) || '');
@@ -75,7 +126,7 @@ const ldWebsite = computed(() =>
         '@type': 'WebSite',
         name: 'Finance Tracker',
         url: siteUrl.value,
-        description: `Choose the perfect plan for your financial journey. Free, Pro ($${formatPrice(proMonthlyPrice.value)}/mo), and Enterprise ($${formatPrice(enterpriseMonthlyPrice.value)}/mo) tiers with transparent pricing.`,
+        description: `Choose the perfect plan for your financial journey. Free, ${proTier.value.name} ($${formatPrice(proMonthlyPrice.value)}/mo), and ${enterpriseTier.value.name} ($${formatPrice(enterpriseMonthlyPrice.value)}/mo) tiers with transparent pricing.`,
     }),
 );
 
@@ -118,6 +169,7 @@ type Tier = {
     currency: string;
     popular: boolean;
     cta: string;
+    trialText: string;
     features: { text: string; included: boolean }[];
 };
 
@@ -138,7 +190,7 @@ const scrolled = ref(false);
 const isAnnual = ref(false);
 const rootRef = ref<HTMLElement | null>(null);
 
-const tiers = computed<Tier[]>(() => [
+const pricingTiers = computed<Tier[]>(() => [
     {
         name: 'Free',
         description: 'Get started with the basics.',
@@ -147,6 +199,7 @@ const tiers = computed<Tier[]>(() => [
         currency: '$',
         popular: false,
         cta: 'Get started',
+        trialText: '',
         features: [
             { text: 'Up to 50 transactions/mo', included: true },
             { text: 'Basic dashboard', included: true },
@@ -159,81 +212,85 @@ const tiers = computed<Tier[]>(() => [
         ],
     },
     {
-        name: 'Pro',
-        description: 'Full control over your finances.',
+        name: proTier.value.name,
+        description: proTier.value.description,
         monthlyPrice: proMonthlyPrice.value,
         annualPrice: proYearlyPrice.value,
         currency: '$',
         popular: true,
-        cta: 'Start free trial',
-        features: [
-            { text: 'Unlimited transactions', included: true },
-            { text: 'Advanced dashboard & analytics', included: true },
-            { text: 'Unlimited financial goals', included: true },
-            { text: 'CSV import & export', included: true },
-            { text: 'Priority email support', included: true },
-            { text: 'Recurring automation', included: true },
-            { text: 'Custom categories & envelopes', included: true },
-            { text: 'Multi-account sync', included: true },
-        ],
+        cta: proTrialText.value
+            ? 'Start free trial'
+            : `Get ${proTier.value.name}`,
+        trialText: proTrialText.value,
+        features: proTier.value.features.map((feature) => ({
+            text: feature,
+            included: true,
+        })),
     },
     {
-        name: 'Enterprise',
-        description: 'For teams & businesses.',
+        name: enterpriseTier.value.name,
+        description: enterpriseTier.value.description,
         monthlyPrice: enterpriseMonthlyPrice.value,
         annualPrice: enterpriseYearlyPrice.value,
         currency: '$',
         popular: false,
-        cta: 'Get Enterprise',
-        features: [
-            { text: 'Everything in Pro', included: true },
-            { text: 'Unlimited team members', included: true },
-            { text: 'Custom integrations', included: true },
-            { text: 'Dedicated account manager', included: true },
-            { text: 'SLA guarantee (99.9% uptime)', included: true },
-            { text: 'On-premise deployment', included: true },
-            { text: 'Custom reporting', included: true },
-            { text: 'API access & webhooks', included: true },
-        ],
+        cta: `Get ${enterpriseTier.value.name}`,
+        trialText: enterpriseTier.value.trialText.trim(),
+        features: enterpriseTier.value.features.map((feature) => ({
+            text: feature,
+            included: true,
+        })),
     },
 ]);
 
-const faqs = [
+const faqs = computed(() => [
     {
         q: 'Can I switch plans at any time?',
         a: 'Yes! Upgrade or downgrade anytime. Upgrades are prorated, downgrades apply at your next billing cycle.',
     },
     {
-        q: 'Is there a free trial for Pro?',
-        a: 'Absolutely! 14-day free trial with full access. No credit card required — cancel anytime.',
+        q: `Is there a free trial for ${proTier.value.name}?`,
+        a: proTrialText.value
+            ? `Absolutely! ${proTrialText.value} with full access. No credit card required — cancel anytime.`
+            : 'There is no free trial right now. You can cancel anytime.',
     },
     {
         q: 'What payment methods do you accept?',
-        a: 'All major credit cards (Visa, Mastercard, AmEx), PayPal, and GCash. Enterprise plans also support bank transfers.',
+        a: `All major credit cards (Visa, Mastercard, AmEx), PayPal, and GCash. ${enterpriseTier.value.name} plans also support bank transfers.`,
     },
     {
         q: 'Is my financial data secure?',
         a: 'AES-256 encryption at rest, TLS 1.3 in transit. Zero-knowledge architecture means even we cannot see your numbers.',
     },
-];
+]);
 
-const highlights = [
-    {
-        icon: ShieldCheck,
-        title: 'Bank-grade security',
-        desc: 'AES-256 encryption, zero-knowledge architecture, SOC 2 compliance.',
+const highlights = computed<{ icon: Component; title: string; desc: string }[]>(
+    () => {
+        const items: { icon: Component; title: string; desc: string }[] = [
+            {
+                icon: ShieldCheck,
+                title: 'Bank-grade security',
+                desc: 'AES-256 encryption, zero-knowledge architecture, SOC 2 compliance.',
+            },
+        ];
+
+        if (proTrialText.value) {
+            items.push({
+                icon: Clock,
+                title: proTrialText.value,
+                desc: `Try ${proTier.value.name} free. No credit card required, cancel anytime.`,
+            });
+        }
+
+        items.push({
+            icon: Users,
+            title: 'Team collaboration',
+            desc: 'Shared budgets, goals, and real-time sync across all your devices.',
+        });
+
+        return items;
     },
-    {
-        icon: Clock,
-        title: '14-day free trial',
-        desc: 'Try Pro free for 14 days. No credit card required, cancel anytime.',
-    },
-    {
-        icon: Users,
-        title: 'Team collaboration',
-        desc: 'Shared budgets, goals, and real-time sync across all your devices.',
-    },
-];
+);
 
 const comparisonCategories: ComparisonCategory[] = [
     {
@@ -351,6 +408,12 @@ const priceSuffix = (tier: Tier): string => {
 
 const annualSavings = (tier: Tier): number =>
     tier.monthlyPrice * 12 - tier.annualPrice;
+
+const pricingFootnote = computed(() =>
+    ['No hidden fees', 'Cancel anytime', proTrialText.value]
+        .filter(Boolean)
+        .join(' · '),
+);
 
 const tierHref = (tier: Tier) => {
     if (tier.name === 'Free') {
@@ -884,7 +947,7 @@ onBeforeUnmount(() => {
                         class="mx-auto grid max-w-5xl gap-4 md:grid-cols-3 lg:gap-5"
                     >
                         <article
-                            v-for="(tier, index) in tiers"
+                            v-for="(tier, index) in pricingTiers"
                             :key="tier.name"
                             data-reveal
                             :data-reveal-delay="index * 0.08"
@@ -975,6 +1038,18 @@ onBeforeUnmount(() => {
                                 </p>
                             </div>
 
+                            <p
+                                v-if="tier.trialText"
+                                class="text-xs font-semibold"
+                                :class="
+                                    tier.popular
+                                        ? 'text-white/75 dark:text-black/75'
+                                        : 'text-primary'
+                                "
+                            >
+                                {{ tier.trialText }}
+                            </p>
+
                             <!-- CTA -->
                             <Link
                                 :href="tierHref(tier)"
@@ -993,6 +1068,7 @@ onBeforeUnmount(() => {
 
                             <!-- Features -->
                             <div
+                                v-if="tier.features.length"
                                 class="mt-8 border-t pt-6"
                                 :class="
                                     tier.popular
@@ -1045,7 +1121,7 @@ onBeforeUnmount(() => {
                         data-reveal
                         class="mt-8 text-center text-sm font-medium text-black/50 dark:text-white/50"
                     >
-                        No hidden fees · Cancel anytime · 14-day Pro trial
+                        {{ pricingFootnote }}
                     </p>
                 </div>
             </section>
@@ -1129,14 +1205,14 @@ onBeforeUnmount(() => {
                                             class="inline-flex items-center gap-1.5 rounded-full bg-black px-3 py-1 text-xs font-medium text-white dark:bg-white dark:text-black"
                                         >
                                             <Star class="size-3 fill-current" />
-                                            Pro
+                                            {{ proTier.name }}
                                         </span>
                                     </th>
                                     <th
                                         scope="col"
                                         class="px-4 py-5 text-center text-sm font-semibold"
                                     >
-                                        Enterprise
+                                        {{ enterpriseTier.name }}
                                     </th>
                                 </tr>
                             </thead>
@@ -1278,8 +1354,8 @@ onBeforeUnmount(() => {
                                         class="flex w-11 flex-col items-center gap-1 rounded-xl bg-black/[0.04] py-1.5 dark:bg-white/[0.06]"
                                     >
                                         <span
-                                            class="text-[10px] font-semibold text-black dark:text-white"
-                                            >Pro</span
+                                            class="max-w-full truncate text-[10px] font-semibold text-black dark:text-white"
+                                            >{{ proTier.name }}</span
                                         >
                                         <Check
                                             v-if="row.pro === true"
@@ -1301,8 +1377,8 @@ onBeforeUnmount(() => {
                                         class="flex w-11 flex-col items-center gap-1"
                                     >
                                         <span
-                                            class="text-[10px] font-medium text-black/40 dark:text-white/40"
-                                            >Ent.</span
+                                            class="max-w-full truncate text-[10px] font-medium text-black/40 dark:text-white/40"
+                                            >{{ enterpriseTier.name }}</span
                                         >
                                         <Check
                                             v-if="row.enterprise === true"

@@ -45,6 +45,10 @@ class SubscriptionPlanForm
                     ->options(['monthly' => 'Monthly', 'yearly' => 'Yearly', 'lifetime' => 'Lifetime'])
                     ->default('monthly')
                     ->required(),
+                TextInput::make('trial_text')
+                    ->label('Trial text')
+                    ->maxLength(100)
+                    ->helperText('Shown on the pricing page. Leave empty to hide trial text.'),
                 TagsInput::make('features')
                     ->placeholder('Add a feature')
                     ->columnSpanFull(),

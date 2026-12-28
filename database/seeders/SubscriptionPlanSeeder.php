@@ -42,6 +42,7 @@ class SubscriptionPlanSeeder extends Seeder
                 'description' => 'Full control over your finances. Billed monthly.',
                 'price' => 2.00,
                 'billing_interval' => 'monthly',
+                'trial_text' => '14-day free trial',
                 'features' => self::PRO_FEATURES,
             ],
             [
@@ -50,6 +51,7 @@ class SubscriptionPlanSeeder extends Seeder
                 'description' => 'Full control over your finances. Billed yearly.',
                 'price' => 10.00,
                 'billing_interval' => 'yearly',
+                'trial_text' => '14-day free trial',
                 'features' => self::PRO_FEATURES,
             ],
             [
@@ -58,6 +60,7 @@ class SubscriptionPlanSeeder extends Seeder
                 'description' => 'For teams and businesses. Billed monthly.',
                 'price' => 5.00,
                 'billing_interval' => 'monthly',
+                'trial_text' => null,
                 'features' => self::ENTERPRISE_FEATURES,
             ],
             [
@@ -66,6 +69,7 @@ class SubscriptionPlanSeeder extends Seeder
                 'description' => 'For teams and businesses. Billed yearly.',
                 'price' => 20.00,
                 'billing_interval' => 'yearly',
+                'trial_text' => null,
                 'features' => self::ENTERPRISE_FEATURES,
             ],
         ];

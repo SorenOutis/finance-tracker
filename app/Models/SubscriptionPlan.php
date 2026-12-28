@@ -16,6 +16,7 @@ class SubscriptionPlan extends Model
         'polar_product_id',
         'description',
         'price',
+        'trial_text',
         'billing_interval',
         'features',
         'usage_limits',
