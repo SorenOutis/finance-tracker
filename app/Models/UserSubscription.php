@@ -15,6 +15,11 @@ class UserSubscription extends Model
 
     public const STATUSES = ['active', 'trialing', 'past_due', 'canceled', 'expired'];
 
+    /**
+     * Statuses that still grant access. Keep in sync with the access rule.
+     */
+    public const ACCESS_STATUSES = ['active', 'trialing', 'past_due'];
+
     protected $fillable = [
         'user_id',
         'subscription_plan_id',
@@ -48,5 +53,16 @@ class UserSubscription extends Model
     public function isPolar(): bool
     {
         return filled($this->polar_subscription_id) || filled($this->polar_checkout_id);
+    }
+
+    /**
+     * Subscriptions that still grant access right now.
+     *
+     * A past due subscription keeps access until Polar reports it as refunded
+     * or unpaid. Canceled and expired rows never grant access.
+     */
+    public function isAccessActive(): bool
+    {
+        return in_array($this->status, self::ACCESS_STATUSES, true);
     }
 }

@@ -147,7 +147,7 @@ class BillingController extends Controller
             }
         }
 
-        if ($synced !== null && in_array($synced->status, ['active', 'trialing'], true)) {
+        if ($synced !== null && $synced->isAccessActive()) {
             return redirect()->route('billing.index')->with('status', 'Your subscription is active.');
         }
 
@@ -209,7 +209,7 @@ class BillingController extends Controller
     {
         return $user->subscriptions()
             ->with('plan')
-            ->whereIn('status', ['active', 'trialing', 'past_due'])
+            ->whereIn('status', UserSubscription::ACCESS_STATUSES)
             ->latest('id')
             ->first();
     }
@@ -220,7 +220,8 @@ class BillingController extends Controller
     private function subscriptionPayload(UserSubscription $subscription): array
     {
         $isPolar = $subscription->isPolar();
-        $isRecurring = filled($subscription->polar_subscription_id);
+        $accessActive = $subscription->isAccessActive();
+        $isRecurring = filled($subscription->polar_subscription_id) && $accessActive;
 
         return [
             'id' => $subscription->id,
@@ -240,10 +241,10 @@ class BillingController extends Controller
             'canceledAt' => $subscription->canceled_at?->toIso8601String(),
             'canceledAtLabel' => $subscription->canceled_at?->format('M j, Y'),
             'provider' => $isPolar ? PolarBillingService::PROVIDER : 'Demo',
-            'isActive' => in_array($subscription->status, ['active', 'trialing', 'past_due'], true),
+            'isActive' => $accessActive,
             'isPolar' => $isPolar,
-            'canManagePortal' => $isRecurring && $this->billing->isConfigured(),
-            'canCancelLocal' => ! $isRecurring && in_array($subscription->status, ['active', 'trialing', 'past_due'], true),
+            'canManagePortal' => $isRecurring && $accessActive,
+            'canCancelLocal' => ! $isRecurring && $accessActive,
         ];
     }
 
@@ -272,7 +273,7 @@ class BillingController extends Controller
             'features' => is_array($plan->features) ? array_values($plan->features) : [],
             'isCurrent' => $current !== null
                 && $current->subscription_plan_id === $plan->id
-                && in_array($current->status, ['active', 'trialing', 'past_due'], true),
+                && $current->isAccessActive(),
         ];
     }
 

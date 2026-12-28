@@ -362,8 +362,10 @@ class PolarBillingService
         }
 
         $status = $this->mapStatus((string) ($payload['status'] ?? ''));
+        $isNewSubscription = ! $subscription->exists;
+        $keepsAccess = in_array($status, UserSubscription::ACCESS_STATUSES, true);
 
-        if ($user !== null && in_array($status, ['active', 'trialing'], true)) {
+        if ($user !== null && ($isNewSubscription || $keepsAccess)) {
             $this->cancelOtherSubscriptions($user, $subscription->exists ? $subscription->id : null);
         }
 

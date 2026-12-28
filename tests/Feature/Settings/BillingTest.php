@@ -631,6 +631,151 @@ class BillingTest extends TestCase
         $this->assertNull($subscription->canceled_at);
     }
 
+    public function test_a_refunded_subscription_loses_access_on_the_billing_page(): void
+    {
+        $this->configurePolar();
+
+        $user = User::factory()->create();
+        $plan = $this->plan();
+
+        $this->sendWebhook($this->event('subscription.active', $this->subscriptionPayload($user, $plan)))->assertStatus(202);
+        $this->sendWebhook($this->event('order.refunded', [
+            'id' => 'ord_refunded',
+            'status' => 'refunded',
+            'subscription_id' => 'sub_123',
+            'checkout_id' => 'chk_123',
+            'total_amount' => 200,
+            'refunded_amount' => 200,
+            'metadata' => [],
+        ]))->assertStatus(202);
+
+        $this->assertDatabaseHas('user_subscriptions', [
+            'user_id' => $user->id,
+            'polar_subscription_id' => 'sub_123',
+            'status' => 'canceled',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('billing.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('settings/Billing')
+                ->where('currentSubscription.isActive', false)
+                ->where('currentSubscription.status', 'canceled')
+                ->where('currentSubscription.canManagePortal', false)
+                ->where('currentSubscription.canCancelLocal', false)
+                ->where('plans.0.isCurrent', false)
+                ->has('plans', 1));
+
+        $this->actingAs($user)
+            ->post(route('billing.portal'))
+            ->assertRedirect(route('billing.index'))
+            ->assertSessionHas('error', 'Billing portal is not available for this subscription.');
+
+        config(['services.polar.access_token' => null]);
+
+        $this->actingAs($user)
+            ->post(route('billing.checkout'), ['plan' => $plan->slug])
+            ->assertRedirect(route('billing.index'))
+            ->assertSessionHas('status', 'Demo subscription activated. Polar keys are not set in this environment.');
+
+        $this->assertSame(1, UserSubscription::query()->where('user_id', $user->id)->where('polar_subscription_id', 'sub_123')->count());
+
+        $this->assertSame($plan->id, $user->activeSubscription()?->subscription_plan_id);
+        $this->assertSame('active', $user->activeSubscription()?->status);
+    }
+
+    public function test_a_past_due_subscription_still_grants_access(): void
+    {
+        $this->configurePolar();
+
+        $user = User::factory()->create();
+        $plan = $this->plan();
+
+        $this->sendWebhook($this->event('subscription.past_due', $this->subscriptionPayload($user, $plan, [
+            'id' => 'sub_past_due',
+            'status' => 'past_due',
+            'checkout_id' => 'chk_past_due',
+        ])))->assertStatus(202);
+
+        $this->actingAs($user)
+            ->get(route('billing.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('currentSubscription.isActive', true)
+                ->where('currentSubscription.canManagePortal', true));
+
+        $subscription = UserSubscription::query()->where('polar_subscription_id', 'sub_past_due')->firstOrFail();
+
+        $this->assertSame('past_due', $subscription->status);
+    }
+
+    public function test_webhook_marks_the_old_subscription_canceled_on_a_past_due_event(): void
+    {
+        $this->configurePolar();
+
+        $user = User::factory()->create();
+        $oldPlan = $this->plan();
+        $newPlan = $this->plan([
+            'slug' => 'enterprise-monthly',
+            'name' => 'Enterprise Monthly',
+            'price' => 5,
+            'polar_product_id' => 'prod_enterprise',
+        ]);
+
+        $old = $this->subscription($user, $oldPlan, [
+            'polar_subscription_id' => 'sub_old',
+            'payment_provider_reference' => 'sub_old',
+        ]);
+
+        $this->sendWebhook($this->event('subscription.past_due', $this->subscriptionPayload($user, $newPlan, [
+            'id' => 'sub_new',
+            'status' => 'past_due',
+            'checkout_id' => 'chk_new',
+            'product_id' => $newPlan->polar_product_id,
+        ])))->assertStatus(202);
+
+        $this->assertSame('canceled', $old->refresh()->status);
+        $this->assertNotNull($old->canceled_at);
+
+        $this->assertSame('sub_old', $old->polar_subscription_id);
+        $this->assertSame('sub_new', $old->user()->first()->activeSubscription()?->polar_subscription_id);
+        $this->assertSame('past_due', $old->user()->first()->activeSubscription()?->status);
+    }
+
+    public function test_webhook_sync_keeps_one_active_subscription_per_user(): void
+    {
+        $this->configurePolar();
+
+        $user = User::factory()->create();
+        $oldPlan = $this->plan();
+        $newPlan = $this->plan([
+            'slug' => 'enterprise-monthly',
+            'name' => 'Enterprise Monthly',
+            'price' => 5,
+            'polar_product_id' => 'prod_enterprise',
+        ]);
+
+        $old = $this->subscription($user, $oldPlan, [
+            'polar_subscription_id' => 'sub_old',
+            'payment_provider_reference' => 'sub_old',
+        ]);
+
+        $payload = $this->subscriptionPayload($user, $newPlan, [
+            'id' => 'sub_new',
+            'checkout_id' => 'chk_new',
+            'product_id' => $newPlan->polar_product_id,
+        ]);
+
+        $this->sendWebhook($this->event('subscription.active', $payload))->assertStatus(202);
+        $this->sendWebhook($this->event('subscription.updated', $payload))->assertStatus(202);
+
+        $this->assertSame('canceled', $old->refresh()->status);
+        $this->assertNotNull($old->canceled_at);
+        $this->assertSame('sub_new', $user->activeSubscription()?->polar_subscription_id);
+        $this->assertSame('active', $user->activeSubscription()?->status);
+    }
+
     public function test_webhook_sync_is_idempotent(): void
     {
         $this->configurePolar();
