@@ -363,9 +363,10 @@ class PolarBillingService
 
         $status = $this->mapStatus((string) ($payload['status'] ?? ''));
         $isNewSubscription = ! $subscription->exists;
-        $keepsAccess = in_array($status, UserSubscription::ACCESS_STATUSES, true);
+        $keepsAccess = $this->keepsAccess($status);
+        $shouldCancelOthers = $user !== null && ($isNewSubscription || $keepsAccess);
 
-        if ($user !== null && ($isNewSubscription || $keepsAccess)) {
+        if ($shouldCancelOthers) {
             $this->cancelOtherSubscriptions($user, $subscription->exists ? $subscription->id : null);
         }
 
@@ -474,10 +475,21 @@ class PolarBillingService
         return $userId > 0 ? User::query()->find($userId) : null;
     }
 
+    /**
+     * Whether a status still grants access.
+     */
+    private function keepsAccess(string $status): bool
+    {
+        return in_array($status, UserSubscription::ACCESS_STATUSES, true);
+    }
+
+    /**
+     * Cancel every other subscription that still has access.
+     */
     private function cancelOtherSubscriptions(User $user, ?int $exceptId): void
     {
         $query = $user->subscriptions()
-            ->whereIn('status', ['active', 'trialing', 'past_due']);
+            ->whereIn('status', UserSubscription::ACCESS_STATUSES);
 
         if ($exceptId !== null) {
             $query->whereKeyNot($exceptId);
