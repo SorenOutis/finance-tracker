@@ -205,7 +205,61 @@ class PolarBillingService
             $this->syncSubscription($data);
         } elseif ($type === 'order.paid') {
             $this->activateFromOrder($data);
+        } elseif ($type === 'order.refunded') {
+            $this->revokeRefundedOrder($data);
         }
+    }
+
+    /**
+     * Remove access when a Polar order is fully refunded.
+     *
+     * Partial refunds keep the subscription active.
+     *
+     * @param  array<string, mixed>  $order
+     */
+    public function revokeRefundedOrder(array $order): ?UserSubscription
+    {
+        $status = (string) ($order['status'] ?? '');
+        $total = (int) ($order['total_amount'] ?? 0);
+        $refunded = (int) ($order['refunded_amount'] ?? 0);
+
+        if ($status !== 'refunded' && ! ($total > 0 && $refunded >= $total)) {
+            return null;
+        }
+
+        $orderId = $this->stringValue($order['id'] ?? null);
+        $lookups = [
+            ['polar_subscription_id', $this->stringValue($order['subscription_id'] ?? null)],
+            ['polar_checkout_id', $this->stringValue($order['checkout_id'] ?? null)],
+            ['payment_provider_reference', $orderId],
+        ];
+
+        $subscription = null;
+
+        foreach ($lookups as [$column, $value]) {
+            if ($value === null) {
+                continue;
+            }
+
+            $subscription = UserSubscription::query()->where($column, $value)->first();
+
+            if ($subscription !== null) {
+                break;
+            }
+        }
+
+        if ($subscription === null) {
+            return null;
+        }
+
+        $subscription->fill([
+            'status' => 'canceled',
+            'canceled_at' => CarbonImmutable::now(),
+        ]);
+
+        $subscription->save();
+
+        return $subscription;
     }
 
     /**
@@ -313,12 +367,18 @@ class PolarBillingService
             $this->cancelOtherSubscriptions($user, $subscription->exists ? $subscription->id : null);
         }
 
-        $canceledAt = $status === 'canceled'
-            ? ($this->timestamp($payload['ended_at'] ?? null)
+        $cancelAtPeriodEnd = (bool) ($payload['cancel_at_period_end'] ?? false);
+
+        $canceledAt = match (true) {
+            $status === 'canceled' => $this->timestamp($payload['ended_at'] ?? null)
                 ?? $this->timestamp($payload['canceled_at'] ?? null)
                 ?? $subscription->canceled_at
-                ?? CarbonImmutable::now())
-            : null;
+                ?? CarbonImmutable::now(),
+            $cancelAtPeriodEnd => $this->timestamp($payload['current_period_end'] ?? null)
+                ?? $subscription->canceled_at
+                ?? CarbonImmutable::now(),
+            default => null,
+        };
 
         $subscription->fill([
             'status' => $status,

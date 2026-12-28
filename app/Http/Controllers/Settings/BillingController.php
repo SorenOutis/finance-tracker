@@ -105,7 +105,7 @@ class BillingController extends Controller
             return redirect()->route('billing.index')->with('error', 'Could not start checkout. Please try again.');
         }
 
-        return redirect()->away($session['url']);
+        return Inertia::location($session['url']);
     }
 
     public function success(Request $request): RedirectResponse
@@ -161,7 +161,7 @@ class BillingController extends Controller
             ->with('status', 'Checkout canceled. No charge was made.');
     }
 
-    public function portal(Request $request): RedirectResponse
+    public function portal(Request $request): RedirectResponse|SymfonyResponse
     {
         $user = $request->user();
         $subscription = $this->activeSubscription($user);
@@ -180,7 +180,7 @@ class BillingController extends Controller
                 ->with('error', 'Could not open the billing portal. Please try again.');
         }
 
-        return redirect()->away($url);
+        return Inertia::location($url);
     }
 
     public function destroy(Request $request): RedirectResponse
