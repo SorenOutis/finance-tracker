@@ -440,6 +440,13 @@ class BillingTest extends TestCase
         $subscription = UserSubscription::query()->where('polar_subscription_id', 'sub_123')->firstOrFail();
 
         $this->assertSame('active', $subscription->status);
+        $this->assertSame('2027-01-28', $subscription->canceled_at?->format('Y-m-d'));
+
+        $this->sendWebhook($this->event('subscription.uncanceled', $this->subscriptionPayload($user, $plan)))->assertStatus(202);
+
+        $subscription->refresh();
+
+        $this->assertSame('active', $subscription->status);
         $this->assertNull($subscription->canceled_at);
 
         $this->sendWebhook($this->event('subscription.revoked', $this->subscriptionPayload($user, $plan, [
@@ -529,6 +536,99 @@ class BillingTest extends TestCase
         $this->assertSame('ord_123', $subscription->payment_provider_reference);
         $this->assertNull($subscription->polar_subscription_id);
         $this->assertNull($subscription->renews_at);
+    }
+
+    public function test_webhook_revokes_one_time_order_from_full_refund(): void
+    {
+        $this->configurePolar();
+
+        $user = User::factory()->create();
+        $plan = $this->plan([
+            'slug' => 'lifetime',
+            'name' => 'Lifetime',
+            'price' => 50,
+            'billing_interval' => 'lifetime',
+            'polar_product_id' => 'prod_lifetime',
+        ]);
+
+        $order = [
+            'id' => 'ord_refund',
+            'status' => 'paid',
+            'billing_reason' => 'purchase',
+            'product_id' => 'prod_lifetime',
+            'subscription_id' => null,
+            'checkout_id' => 'chk_order_refund',
+            'created_at' => '2026-12-28T00:00:00Z',
+            'total_amount' => 5000,
+            'refunded_amount' => 0,
+            'metadata' => [
+                'user_id' => (string) $user->id,
+                'plan_id' => (string) $plan->id,
+                'plan_slug' => $plan->slug,
+            ],
+            'customer' => ['external_id' => (string) $user->id],
+        ];
+
+        $this->sendWebhook($this->event('order.paid', $order))->assertStatus(202);
+        $this->sendWebhook($this->event('order.refunded', [
+            ...$order,
+            'status' => 'refunded',
+            'refunded_amount' => 5000,
+            'metadata' => [],
+        ]))->assertStatus(202);
+
+        $subscription = UserSubscription::query()->where('user_id', $user->id)->firstOrFail();
+
+        $this->assertSame('canceled', $subscription->status);
+        $this->assertNotNull($subscription->canceled_at);
+    }
+
+    public function test_webhook_revokes_subscription_from_refunded_order(): void
+    {
+        $this->configurePolar();
+
+        $user = User::factory()->create();
+        $plan = $this->plan();
+
+        $this->sendWebhook($this->event('subscription.active', $this->subscriptionPayload($user, $plan)))->assertStatus(202);
+        $this->sendWebhook($this->event('order.refunded', [
+            'id' => 'ord_sub_refund',
+            'status' => 'refunded',
+            'subscription_id' => 'sub_123',
+            'checkout_id' => 'chk_123',
+            'total_amount' => 200,
+            'refunded_amount' => 200,
+            'metadata' => [],
+        ]))->assertStatus(202);
+
+        $subscription = UserSubscription::query()->where('polar_subscription_id', 'sub_123')->firstOrFail();
+
+        $this->assertSame('canceled', $subscription->status);
+        $this->assertNotNull($subscription->canceled_at);
+    }
+
+    public function test_webhook_keeps_access_after_partial_refund(): void
+    {
+        $this->configurePolar();
+
+        $user = User::factory()->create();
+        $plan = $this->plan();
+
+        $this->sendWebhook($this->event('subscription.active', $this->subscriptionPayload($user, $plan)))->assertStatus(202);
+        $this->sendWebhook($this->event('order.refunded', [
+            'id' => 'ord_partial_refund',
+            'status' => 'paid',
+            'subscription_id' => 'sub_123',
+            'checkout_id' => 'chk_123',
+            'total_amount' => 200,
+            'refunded_amount' => 50,
+            'metadata' => [],
+        ]))->assertStatus(202);
+
+        $subscription = UserSubscription::query()->where('polar_subscription_id', 'sub_123')->firstOrFail();
+
+        $this->assertSame('active', $subscription->status);
+        $this->assertNull($subscription->canceled_at);
     }
 
     public function test_webhook_sync_is_idempotent(): void
