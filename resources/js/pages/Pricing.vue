@@ -28,6 +28,22 @@ const { resolvedAppearance, updateAppearance } = useAppearance();
 const { lenis } = useSmoothScroll();
 const page = usePage();
 
+const props = defineProps<{
+    prices?: {
+        pro?: { monthly: number | null; yearly: number | null };
+        enterprise?: { monthly: number | null; yearly: number | null };
+    };
+}>();
+
+const proMonthlyPrice = computed(() => props.prices?.pro?.monthly ?? 2);
+const proYearlyPrice = computed(() => props.prices?.pro?.yearly ?? 10);
+const enterpriseMonthlyPrice = computed(
+    () => props.prices?.enterprise?.monthly ?? 5,
+);
+const enterpriseYearlyPrice = computed(
+    () => props.prices?.enterprise?.yearly ?? 20,
+);
+
 const appUrl = computed(() => (page.props.appUrl as string) || '');
 const siteUrl = computed(() => absoluteUrl('/', appUrl.value));
 const pricingUrl = computed(() => absoluteUrl('/pricing', appUrl.value));
@@ -41,8 +57,7 @@ const ldWebsite = computed(() =>
         '@type': 'WebSite',
         name: 'Finance Tracker',
         url: siteUrl.value,
-        description:
-            'Choose the perfect plan for your financial journey. Free, Pro ($2/mo), and Enterprise ($5/mo) tiers with transparent pricing.',
+        description: `Choose the perfect plan for your financial journey. Free, Pro ($${proMonthlyPrice.value}/mo), and Enterprise ($${enterpriseMonthlyPrice.value}/mo) tiers with transparent pricing.`,
     }),
 );
 
@@ -105,7 +120,7 @@ const scrolled = ref(false);
 const isAnnual = ref(false);
 const rootRef = ref<HTMLElement | null>(null);
 
-const tiers: Tier[] = [
+const tiers = computed<Tier[]>(() => [
     {
         name: 'Free',
         description: 'Get started with the basics.',
@@ -128,8 +143,8 @@ const tiers: Tier[] = [
     {
         name: 'Pro',
         description: 'Full control over your finances.',
-        monthlyPrice: 2,
-        annualPrice: 10,
+        monthlyPrice: proMonthlyPrice.value,
+        annualPrice: proYearlyPrice.value,
         currency: '$',
         popular: true,
         cta: 'Start free trial',
@@ -147,8 +162,8 @@ const tiers: Tier[] = [
     {
         name: 'Enterprise',
         description: 'For teams & businesses.',
-        monthlyPrice: 5,
-        annualPrice: 20,
+        monthlyPrice: enterpriseMonthlyPrice.value,
+        annualPrice: enterpriseYearlyPrice.value,
         currency: '$',
         popular: false,
         cta: 'Get Enterprise',
@@ -163,7 +178,7 @@ const tiers: Tier[] = [
             { text: 'API access & webhooks', included: true },
         ],
     },
-];
+]);
 
 const faqs = [
     {

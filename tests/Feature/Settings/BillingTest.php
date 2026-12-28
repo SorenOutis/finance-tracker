@@ -139,6 +139,9 @@ class BillingTest extends TestCase
                 && $request->hasHeader('Polar-Version', '2026-10')
                 && $request->hasHeader('Authorization', 'Bearer polar_oat_test')
                 && $request['products'] === [$plan->polar_product_id]
+                && $request['prices'][$plan->polar_product_id][0]['amount_type'] === 'fixed'
+                && $request['prices'][$plan->polar_product_id][0]['price_amount'] === 200
+                && $request['prices'][$plan->polar_product_id][0]['price_currency'] === 'usd'
                 && $request['external_customer_id'] === (string) $user->id
                 && $request['customer_email'] === $user->email
                 && $request['metadata']['user_id'] === (string) $user->id

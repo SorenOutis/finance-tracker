@@ -164,7 +164,8 @@ POLAR_CURRENCY=usd
 ```
 
 - Create a Polar organization and one product per paid plan. Use `https://sandbox-api.polar.sh` and sandbox tokens while testing.
-- In the admin panel, set **Polar product ID** on each plan from **Subscription plans**.
+- In the admin panel, set **Polar product ID** and **price** on each plan from **Subscription plans**. The pricing page and checkout use the admin price. The Polar product price is a fallback.
+- Keep `POLAR_CURRENCY` equal to the currency of your Polar products.
 - Create a webhook endpoint in Polar at `https://<your-domain>/webhooks/polar` with the **Raw** format. Subscribe to `subscription.created`, `subscription.updated`, `subscription.active`, `subscription.canceled`, `subscription.revoked`, `subscription.past_due`, `subscription.paused`, `subscription.resumed`, `subscription.uncanceled`, `subscription.cycled`, and `order.paid`.
 - Copy the endpoint secret to `POLAR_WEBHOOK_SECRET`. Local testing can use `polar webhook listen` instead.
 - Without `POLAR_ACCESS_TOKEN`, production checkout is disabled. Local and testing environments activate a demo subscription.

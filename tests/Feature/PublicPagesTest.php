@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\SubscriptionPlan;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -18,6 +19,39 @@ class PublicPagesTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Pricing')
                 ->where('auth.user', null)
+                ->where('prices.pro.monthly', null)
+                ->where('prices.pro.yearly', null)
+                ->where('prices.enterprise.monthly', null)
+                ->where('prices.enterprise.yearly', null)
+            );
+    }
+
+    public function test_pricing_page_uses_prices_from_admin_plans(): void
+    {
+        foreach ([
+            ['slug' => 'pro-monthly', 'name' => 'Pro Monthly', 'price' => 3.50, 'billing_interval' => 'monthly'],
+            ['slug' => 'pro-yearly', 'name' => 'Pro Yearly', 'price' => 15, 'billing_interval' => 'yearly'],
+            ['slug' => 'enterprise-monthly', 'name' => 'Enterprise Monthly', 'price' => 7, 'billing_interval' => 'monthly'],
+            ['slug' => 'enterprise-yearly', 'name' => 'Enterprise Yearly', 'price' => 28, 'billing_interval' => 'yearly'],
+        ] as $plan) {
+            SubscriptionPlan::query()->create([
+                ...$plan,
+                'description' => null,
+                'features' => [],
+                'usage_limits' => [],
+                'is_active' => true,
+                'polar_product_id' => null,
+            ]);
+        }
+
+        $this->get(route('pricing'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Pricing')
+                ->where('prices.pro.monthly', 3.5)
+                ->where('prices.pro.yearly', 15)
+                ->where('prices.enterprise.monthly', 7)
+                ->where('prices.enterprise.yearly', 28)
             );
     }
 

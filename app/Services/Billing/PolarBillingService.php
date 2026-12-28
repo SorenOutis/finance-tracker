@@ -52,8 +52,17 @@ class PolarBillingService
             throw new RuntimeException('This plan is not linked to a Polar product.');
         }
 
+        $amount = max(1, (int) round(((float) $plan->price) * 100));
+
         $payload = [
             'products' => [$productId],
+            'prices' => [
+                $productId => [[
+                    'amount_type' => 'fixed',
+                    'price_amount' => $amount,
+                    'price_currency' => $this->currency(),
+                ]],
+            ],
             'success_url' => $successUrl.(str_contains($successUrl, '?') ? '&' : '?').'checkout_id={CHECKOUT_ID}',
             'return_url' => $cancelUrl,
             'external_customer_id' => (string) $user->id,
