@@ -25,6 +25,8 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\PaydayController;
 use App\Http\Controllers\PaydayScheduleController;
+use App\Http\Controllers\PolarWebhookController;
+use App\Http\Controllers\PricingController;
 use App\Http\Controllers\RecurringTransactionController;
 use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SettingsController;
@@ -38,7 +40,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'Welcome')->name('home');
 
-Route::inertia('/pricing', 'Pricing')->name('pricing');
+Route::get('/pricing', PricingController::class)->name('pricing');
 
 Route::inertia('/privacy', 'PrivacyPolicy')->name('privacy');
 
@@ -53,6 +55,9 @@ Route::get('/robots.txt', [
     RobotsController::class,
     'index',
 ])->name('robots');
+
+Route::post('webhooks/polar', PolarWebhookController::class)
+    ->name('webhooks.polar');
 
 Route::middleware('guest')->group(function () {
     // Local development only: the controller returns 404 outside APP_ENV=local.

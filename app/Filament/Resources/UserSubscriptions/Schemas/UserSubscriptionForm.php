@@ -37,11 +37,19 @@ class UserSubscriptionForm
                     DateTimePicker::make('canceled_at'),
                 ])->columns(2),
                 Section::make('Payment')
-                    ->description('No payment gateway is integrated yet. This reference is informational only.')
+                    ->description('Synced from Polar checkout and webhooks. Polar IDs are read-only.')
                     ->schema([
                         TextInput::make('payment_provider_reference')
                             ->maxLength(255),
-                    ]),
+                        TextInput::make('polar_subscription_id')
+                            ->label('Polar subscription ID')
+                            ->disabled()
+                            ->dehydrated(false),
+                        TextInput::make('polar_checkout_id')
+                            ->label('Polar checkout ID')
+                            ->disabled()
+                            ->dehydrated(false),
+                    ])->columns(2),
             ]);
     }
 }

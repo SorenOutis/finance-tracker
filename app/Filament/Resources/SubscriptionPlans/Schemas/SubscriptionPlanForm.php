@@ -23,17 +23,32 @@ class SubscriptionPlanForm
                     ->required()
                     ->maxLength(100)
                     ->unique(ignoreRecord: true),
+                TextInput::make('polar_product_id')
+                    ->label('Polar product ID')
+                    ->maxLength(255)
+                    ->unique(ignoreRecord: true)
+                    ->helperText('Product ID from the Polar dashboard. Required for online checkout.'),
                 Textarea::make('description')
                     ->columnSpanFull()
                     ->maxLength(1000),
                 TextInput::make('price')
                     ->numeric()
                     ->minValue(0)
-                    ->prefix('₱'),
+                    ->prefix(match (strtolower((string) config('services.polar.currency', 'usd'))) {
+                        'usd' => '$',
+                        'php' => '₱',
+                        'eur' => '€',
+                        'gbp' => '£',
+                        default => strtoupper((string) config('services.polar.currency', 'usd')).' ',
+                    }),
                 Select::make('billing_interval')
                     ->options(['monthly' => 'Monthly', 'yearly' => 'Yearly', 'lifetime' => 'Lifetime'])
                     ->default('monthly')
                     ->required(),
+                TextInput::make('trial_text')
+                    ->label('Trial text')
+                    ->maxLength(100)
+                    ->helperText('Shown on the pricing page. Leave empty to hide trial text.'),
                 TagsInput::make('features')
                     ->placeholder('Add a feature')
                     ->columnSpanFull(),

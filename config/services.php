@@ -43,6 +43,24 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Polar Billing
+    |--------------------------------------------------------------------------
+    |
+    | Supports Polar production and sandbox. Set POLAR_API_URL to
+    | https://sandbox-api.polar.sh for sandbox. When the access token is blank,
+    | local and testing environments use a demo subscription instead of checkout.
+    |
+    */
+
+    'polar' => [
+        'access_token' => env('POLAR_ACCESS_TOKEN'),
+        'webhook_secret' => env('POLAR_WEBHOOK_SECRET'),
+        'api_url' => env('POLAR_API_URL', 'https://api.polar.sh'),
+        'currency' => env('POLAR_CURRENCY', 'usd'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | AI Financial Copilot (OpenAI-compatible provider)
     |--------------------------------------------------------------------------
     |

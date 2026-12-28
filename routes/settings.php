@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Settings\AiSettingsController;
+use App\Http\Controllers\Settings\BillingController;
 use App\Http\Controllers\Settings\CurrencyController;
 use App\Http\Controllers\Settings\PasswordController;
 use App\Http\Controllers\Settings\ProfileController;
@@ -38,6 +39,21 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('settings/ai/key', [AiSettingsController::class, 'destroyKey'])
         ->middleware('throttle:20,1')
         ->name('settings.ai.key.destroy');
+
+    Route::get('settings/billing', [BillingController::class, 'index'])->name('billing.index');
+    Route::post('settings/billing/checkout', [BillingController::class, 'checkout'])
+        ->middleware('throttle:10,1')
+        ->name('billing.checkout');
+    Route::get('settings/billing/checkout/success', [BillingController::class, 'success'])
+        ->name('billing.checkout.success');
+    Route::get('settings/billing/checkout/cancel', [BillingController::class, 'cancel'])
+        ->name('billing.checkout.cancel');
+    Route::post('settings/billing/portal', [BillingController::class, 'portal'])
+        ->middleware('throttle:10,1')
+        ->name('billing.portal');
+    Route::delete('settings/billing/subscription', [BillingController::class, 'destroy'])
+        ->middleware('throttle:10,1')
+        ->name('billing.subscription.destroy');
 
     Route::get('settings/two-factor', [TwoFactorAuthenticationController::class, 'show'])
         ->name('two-factor.show');
