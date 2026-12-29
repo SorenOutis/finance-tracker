@@ -164,7 +164,9 @@ const recurring = [
                     <p
                         class="mt-1 flex items-center gap-1 text-[11px] font-medium text-landing-accent"
                     >
-                        Try it in the simulator <ArrowRight class="size-3" />
+                        <a href="/simulator" class="flex items-center gap-1"
+                            >Try it in the simulator <ArrowRight class="size-3"
+                        /></a>
                     </p>
                 </div>
             </div>

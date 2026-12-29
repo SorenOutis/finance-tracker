@@ -827,6 +827,342 @@ class BillingTest extends TestCase
         ]);
     }
 
+    public function test_success_syncs_subscription_when_checkout_has_no_subscription_id(): void
+    {
+        $this->configurePolar();
+
+        $user = User::factory()->create();
+        $plan = $this->plan();
+
+        Http::fake([
+            'https://api.polar.sh/v1/checkouts/chk_cardless' => Http::response([
+                'id' => 'chk_cardless',
+                'status' => 'succeeded',
+                'subscription_id' => null,
+                'customer_id' => 'cus_cardless',
+                'external_customer_id' => (string) $user->id,
+                'metadata' => [
+                    'user_id' => (string) $user->id,
+                    'plan_id' => (string) $plan->id,
+                    'plan_slug' => $plan->slug,
+                ],
+            ], 200),
+            'https://api.polar.sh/v1/subscriptions/?*' => Http::response([
+                'items' => [
+                    $this->subscriptionPayload($user, $plan, [
+                        'id' => 'sub_cardless',
+                        'status' => 'trialing',
+                        'checkout_id' => 'chk_cardless',
+                        'customer_id' => 'cus_cardless',
+                    ]),
+                ],
+            ], 200),
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('billing.checkout.success', ['checkout_id' => 'chk_cardless']))
+            ->assertRedirect(route('billing.index'))
+            ->assertSessionHas('status', 'Your subscription is active.');
+
+        $this->assertDatabaseHas('user_subscriptions', [
+            'user_id' => $user->id,
+            'subscription_plan_id' => $plan->id,
+            'status' => 'trialing',
+            'polar_subscription_id' => 'sub_cardless',
+            'polar_checkout_id' => 'chk_cardless',
+            'payment_provider_reference' => 'sub_cardless',
+        ]);
+    }
+
+    public function test_success_does_not_sync_an_unrelated_subscription(): void
+    {
+        $this->configurePolar();
+
+        $user = User::factory()->create();
+        $other = User::factory()->create();
+        $plan = $this->plan();
+
+        Http::fake([
+            'https://api.polar.sh/v1/checkouts/chk_cardless' => Http::response([
+                'id' => 'chk_cardless',
+                'status' => 'succeeded',
+                'subscription_id' => null,
+                'customer_id' => 'cus_cardless',
+                'external_customer_id' => (string) $user->id,
+                'metadata' => [
+                    'user_id' => (string) $user->id,
+                    'plan_id' => (string) $plan->id,
+                ],
+            ], 200),
+            'https://api.polar.sh/v1/subscriptions/?*' => Http::response([
+                'items' => [
+                    $this->subscriptionPayload($other, $plan, [
+                        'id' => 'sub_other',
+                        'status' => 'active',
+                        'checkout_id' => 'chk_someone_else',
+                        'customer_id' => 'cus_cardless',
+                    ]),
+                ],
+            ], 200),
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('billing.checkout.success', ['checkout_id' => 'chk_cardless']))
+            ->assertRedirect(route('billing.index'))
+            ->assertSessionHas('status', 'Payment received. Your subscription will activate shortly.');
+
+        $this->assertDatabaseCount('user_subscriptions', 0);
+    }
+
+    public function test_webhook_revokes_access_when_a_cardless_trial_ends(): void
+    {
+        $this->configurePolar();
+
+        $user = User::factory()->create();
+        $plan = $this->plan();
+
+        $this->sendWebhook($this->event('subscription.created', $this->subscriptionPayload($user, $plan, [
+            'id' => 'sub_cardless_trial',
+            'status' => 'trialing',
+            'checkout_id' => 'chk_cardless_trial',
+        ])))->assertStatus(202);
+
+        $this->sendWebhook($this->event('subscription.updated', $this->subscriptionPayload($user, $plan, [
+            'id' => 'sub_cardless_trial',
+            'status' => 'trial_ended',
+            'checkout_id' => 'chk_cardless_trial',
+            'ended_at' => '2027-01-11T00:00:00Z',
+        ])))->assertStatus(202);
+
+        $this->assertDatabaseHas('user_subscriptions', [
+            'polar_subscription_id' => 'sub_cardless_trial',
+            'status' => 'expired',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('billing.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('currentSubscription.isActive', false)
+                ->where('currentSubscription.status', 'expired'));
+    }
+
+    public function test_user_can_start_a_cardless_free_trial_with_polar_configured(): void
+    {
+        $this->configurePolar();
+        Http::fake();
+
+        $user = User::factory()->create();
+        $plan = $this->plan([
+            'trial_text' => '14-day free trial',
+            'trial_days' => 14,
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('billing.trial'), ['plan' => $plan->slug])
+            ->assertRedirect(route('billing.index'))
+            ->assertSessionHas('status', 'Your free trial has started. No card required.');
+
+        Http::assertNothingSent();
+
+        $subscription = UserSubscription::query()->where('user_id', $user->id)->firstOrFail();
+
+        $this->assertSame($plan->id, $subscription->subscription_plan_id);
+        $this->assertSame('trialing', $subscription->status);
+        $this->assertStringStartsWith('trial_', (string) $subscription->payment_provider_reference);
+        $this->assertNull($subscription->polar_subscription_id);
+        $this->assertSame(now()->addDays(14)->format('Y-m-d'), $subscription->renews_at?->format('Y-m-d'));
+
+        $this->actingAs($user)
+            ->get(route('billing.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('currentSubscription.isActive', true)
+                ->where('currentSubscription.isTrial', true)
+                ->where('currentSubscription.status', 'trialing')
+                ->where('currentSubscription.canManagePortal', false)
+                ->where('currentSubscription.canCancelLocal', true)
+                ->where('plans.0.trialAvailable', false)
+                ->where('plans.0.trialUsed', true));
+    }
+
+    public function test_trial_requires_an_available_trial_plan_without_an_active_subscription(): void
+    {
+        $this->configurePolar();
+        Http::fake();
+
+        $user = User::factory()->create();
+        $plan = $this->plan([
+            'trial_text' => '14-day free trial',
+            'trial_days' => 14,
+        ]);
+        $noTrialPlan = $this->plan([
+            'slug' => 'enterprise-monthly',
+            'name' => 'Enterprise Monthly',
+            'price' => 5,
+            'polar_product_id' => 'prod_enterprise',
+            'trial_days' => 0,
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('billing.trial'), ['plan' => $noTrialPlan->slug])
+            ->assertRedirect(route('billing.index'))
+            ->assertSessionHas('error', 'This plan does not offer a free trial.');
+
+        $this->actingAs($user)
+            ->post(route('billing.trial'), ['plan' => $plan->slug])
+            ->assertRedirect(route('billing.index'))
+            ->assertSessionHas('status', 'Your free trial has started. No card required.');
+
+        $this->actingAs($user)
+            ->post(route('billing.trial'), ['plan' => $plan->slug])
+            ->assertRedirect(route('billing.index'))
+            ->assertSessionHas('error', 'You already have an active subscription.');
+
+        $this->actingAs($user)->delete(route('billing.subscription.destroy'))->assertRedirect(route('billing.index'));
+
+        $this->actingAs($user)
+            ->post(route('billing.trial'), ['plan' => $plan->slug])
+            ->assertRedirect(route('billing.index'))
+            ->assertSessionHas('error', 'You have already used your free trial.');
+
+        $this->assertSame(1, UserSubscription::query()->where('user_id', $user->id)->count());
+        Http::assertNothingSent();
+    }
+
+    public function test_expired_trial_loses_access_and_trial_cannot_be_started_on_another_plan(): void
+    {
+        $this->configurePolar();
+
+        $user = User::factory()->create();
+        $trialPlan = $this->plan([
+            'trial_text' => '14-day free trial',
+            'trial_days' => 14,
+        ]);
+        $otherPlan = $this->plan([
+            'slug' => 'enterprise-monthly',
+            'name' => 'Enterprise Monthly',
+            'price' => 5,
+            'polar_product_id' => 'prod_enterprise',
+            'trial_days' => 7,
+            'trial_text' => '7-day free trial',
+        ]);
+
+        $trial = $this->subscription($user, $trialPlan, [
+            'status' => 'trialing',
+            'starts_at' => now()->subDays(15),
+            'renews_at' => now()->subDay(),
+            'payment_provider_reference' => 'trial_expired',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('billing.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('currentSubscription.isActive', false)
+                ->where('currentSubscription.status', 'expired')
+                ->where('plans.0.trialAvailable', false)
+                ->where('plans.0.trialUsed', true)
+                ->where('plans.1.trialAvailable', false)
+                ->where('plans.1.trialUsed', true));
+
+        $this->assertSame('expired', $trial->refresh()->status);
+        $this->assertFalse($trial->isAccessActive());
+
+        $this->actingAs($user)
+            ->post(route('billing.trial'), ['plan' => $otherPlan->slug])
+            ->assertRedirect(route('billing.index'))
+            ->assertSessionHas('error', 'You have already used your free trial.');
+
+        $this->assertSame(1, UserSubscription::query()->where('user_id', $user->id)->count());
+        $this->assertDatabaseMissing('user_subscriptions', [
+            'user_id' => $user->id,
+            'subscription_plan_id' => $otherPlan->id,
+        ]);
+    }
+
+    public function test_used_trial_notice_only_shows_on_plans_that_offer_a_trial(): void
+    {
+        $this->configurePolar();
+        Http::fake();
+
+        $user = User::factory()->create();
+        $trialPlan = $this->plan([
+            'trial_text' => '14-day free trial',
+            'trial_days' => 14,
+        ]);
+        $noTrialPlan = $this->plan([
+            'slug' => 'enterprise-monthly',
+            'name' => 'Enterprise Monthly',
+            'price' => 5,
+            'polar_product_id' => 'prod_enterprise',
+            'trial_text' => 'Talk to sales',
+            'trial_days' => 0,
+        ]);
+
+        $trial = $this->subscription($user, $trialPlan, [
+            'status' => 'trialing',
+            'renews_at' => now()->addDays(14),
+            'payment_provider_reference' => 'trial_used',
+        ]);
+
+        $this->actingAs($user)
+            ->delete(route('billing.subscription.destroy'))
+            ->assertSessionHas('status', 'Subscription canceled.');
+
+        $this->assertSame('canceled', $trial->refresh()->status);
+
+        $this->actingAs($user)
+            ->get(route('billing.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('plans.0.slug', $trialPlan->slug)
+                ->where('plans.0.trialAvailable', false)
+                ->where('plans.0.trialUsed', true)
+                ->where('plans.1.slug', $noTrialPlan->slug)
+                ->where('plans.1.trialAvailable', false)
+                ->where('plans.1.trialUsed', false));
+    }
+
+    public function test_polar_checkout_remains_available_during_a_trial_and_replaces_it(): void
+    {
+        $this->configurePolar();
+
+        $user = User::factory()->create();
+        $plan = $this->plan([
+            'trial_text' => '14-day free trial',
+            'trial_days' => 14,
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('billing.trial'), ['plan' => $plan->slug])
+            ->assertSessionHas('status', 'Your free trial has started. No card required.');
+
+        Http::fake([
+            'https://api.polar.sh/v1/checkouts/' => Http::response([
+                'id' => 'chk_upgrade',
+                'url' => 'https://polar.sh/checkout/chk_upgrade',
+            ], 201),
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('billing.checkout'), ['plan' => $plan->slug])
+            ->assertRedirect('https://polar.sh/checkout/chk_upgrade');
+
+        $this->sendWebhook($this->event('subscription.active', $this->subscriptionPayload($user, $plan, [
+            'id' => 'sub_paid_after_trial',
+            'checkout_id' => 'chk_upgrade',
+        ])))->assertStatus(202);
+
+        $this->assertDatabaseHas('user_subscriptions', [
+            'user_id' => $user->id,
+            'subscription_plan_id' => $plan->id,
+            'status' => 'canceled',
+        ]);
+
+        $this->assertSame('sub_paid_after_trial', $user->activeSubscription()?->polar_subscription_id);
+    }
+
     private function configurePolar(): void
     {
         config([

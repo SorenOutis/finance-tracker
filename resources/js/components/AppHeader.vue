@@ -88,9 +88,11 @@ const rightNavItems: NavItem[] = [];
                                 >Navigation menu</SheetTitle
                             >
                             <SheetHeader class="flex justify-start text-left">
-                                <AppLogoIcon
-                                    class="size-6 fill-current text-black dark:text-white"
-                                />
+                                <div
+                                    class="flex size-8 items-center justify-center rounded-lg bg-white p-1 ring-1 ring-black/10 dark:ring-white/15"
+                                >
+                                    <AppLogoIcon class="size-full" />
+                                </div>
                             </SheetHeader>
                             <div
                                 class="flex h-full flex-1 flex-col justify-between space-y-4 py-6"

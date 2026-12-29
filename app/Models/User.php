@@ -157,9 +157,20 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
 
     public function activeSubscription(): ?UserSubscription
     {
+        $this->expireEndedTrials();
+
         return $this->subscriptions()
             ->whereIn('status', UserSubscription::ACCESS_STATUSES)
             ->latest('id')
             ->first();
+    }
+
+    public function expireEndedTrials(): void
+    {
+        $this->subscriptions()
+            ->where('status', 'trialing')
+            ->whereNotNull('renews_at')
+            ->where('renews_at', '<=', now())
+            ->update(['status' => 'expired']);
     }
 }

@@ -36,10 +36,6 @@ const features = [
                 >
                     Everything else your money needs
                 </h2>
-                <p class="mt-2 text-[13px] text-muted-foreground">
-                    Day-to-day tracking stays simple, so the intelligence above
-                    has clean data to work with.
-                </p>
             </div>
 
             <div class="mt-8 grid grid-cols-2 gap-2 sm:grid-cols-4">

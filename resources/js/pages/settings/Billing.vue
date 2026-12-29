@@ -21,6 +21,10 @@ interface BillingPlan {
     billingInterval: string;
     intervalLabel: string;
     features: string[];
+    trialDays: number;
+    trialText: string;
+    trialAvailable: boolean;
+    trialUsed: boolean;
     isCurrent: boolean;
 }
 
@@ -37,6 +41,7 @@ interface CurrentSubscription {
     canceledAtLabel: string | null;
     provider: string;
     isActive: boolean;
+    isTrial: boolean;
     isPolar: boolean;
     canManagePortal: boolean;
     canCancelLocal: boolean;
@@ -71,6 +76,23 @@ const startCheckout = (plan: BillingPlan): void => {
     processing.value = plan.slug;
     router.post(
         '/settings/billing/checkout',
+        { plan: plan.slug },
+        {
+            onFinish: () => {
+                processing.value = null;
+            },
+        },
+    );
+};
+
+const startTrial = (plan: BillingPlan): void => {
+    if (processing.value !== null) {
+        return;
+    }
+
+    processing.value = `trial:${plan.slug}`;
+    router.post(
+        '/settings/billing/trial',
         { plan: plan.slug },
         {
             onFinish: () => {
@@ -212,6 +234,11 @@ const statusClasses = (status: string): string => {
                         <template v-if="currentSubscription.canceledAtLabel">
                             Ends on {{ currentSubscription.canceledAtLabel }}.
                         </template>
+                        <template v-else-if="currentSubscription.isTrial">
+                            Free trial ends on
+                            {{ currentSubscription.renewsAtLabel }}. No card
+                            required.
+                        </template>
                         <template v-else-if="currentSubscription.renewsAt">
                             Renews on {{ currentSubscription.renewsAtLabel }}.
                         </template>
@@ -246,8 +273,8 @@ const statusClasses = (status: string): string => {
                     </div>
                 </template>
                 <p v-else class="text-xs leading-relaxed text-muted-foreground">
-                    You are on the Free plan. Pick a paid plan below to unlock
-                    every feature.
+                    You are on the Free plan. Every feature is included in Free.
+                    Paid plans add priority email support.
                     <span v-if="currentSubscription">
                         Last plan: {{ currentSubscription.planName }} ({{
                             currentSubscription.statusLabel
@@ -301,6 +328,25 @@ const statusClasses = (status: string): string => {
                         </span>
                     </div>
 
+                    <p
+                        v-if="plan.trialText"
+                        class="rounded-xl bg-primary/8 px-3 py-2 text-[11px] font-semibold text-primary"
+                    >
+                        {{ plan.trialText }}
+                        <span v-if="plan.trialAvailable">
+                            · No card required
+                        </span>
+                        <span
+                            v-else-if="
+                                plan.trialUsed &&
+                                plan.trialDays > 0 &&
+                                !plan.isCurrent
+                            "
+                        >
+                            · Trial already used
+                        </span>
+                    </p>
+
                     <ul v-if="plan.features.length" class="space-y-1.5">
                         <li
                             v-for="feature in plan.features"
@@ -315,20 +361,42 @@ const statusClasses = (status: string): string => {
                         </li>
                     </ul>
 
-                    <button
-                        type="button"
-                        :disabled="processing !== null || plan.isCurrent"
-                        class="mt-auto inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
-                        @click="startCheckout(plan)"
-                    >
-                        {{
-                            plan.isCurrent
-                                ? 'Current plan'
-                                : processing === plan.slug
-                                  ? 'Opening checkout...'
-                                  : `Choose ${plan.name}`
-                        }}
-                    </button>
+                    <div class="mt-auto space-y-2">
+                        <button
+                            v-if="plan.trialAvailable"
+                            type="button"
+                            :disabled="processing !== null"
+                            class="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+                            @click="startTrial(plan)"
+                        >
+                            {{
+                                processing === `trial:${plan.slug}`
+                                    ? 'Starting trial...'
+                                    : plan.trialText ||
+                                      `Start ${plan.trialDays}-day free trial`
+                            }}
+                        </button>
+                        <button
+                            type="button"
+                            :disabled="processing !== null || plan.isCurrent"
+                            :class="
+                                plan.trialAvailable
+                                    ? 'inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-border/60 bg-card px-4 py-2 text-xs font-bold text-foreground transition-colors hover:border-primary/40 hover:text-primary disabled:cursor-not-allowed disabled:opacity-50'
+                                    : 'inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50'
+                            "
+                            @click="startCheckout(plan)"
+                        >
+                            {{
+                                plan.isCurrent
+                                    ? 'Current plan'
+                                    : processing === plan.slug
+                                      ? 'Opening checkout...'
+                                      : plan.trialAvailable
+                                        ? `Subscribe and pay for ${plan.name}`
+                                        : `Choose ${plan.name}`
+                            }}
+                        </button>
+                    </div>
                 </article>
 
                 <div

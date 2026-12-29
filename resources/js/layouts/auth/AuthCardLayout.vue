@@ -25,10 +25,10 @@ defineProps<{
                 :href="home()"
                 class="flex items-center gap-2 self-center font-medium"
             >
-                <div class="flex h-9 w-9 items-center justify-center">
-                    <AppLogoIcon
-                        class="size-9 fill-current text-black dark:text-white"
-                    />
+                <div
+                    class="flex h-10 w-10 items-center justify-center rounded-lg bg-white p-1.5 ring-1 ring-black/10 dark:ring-white/15"
+                >
+                    <AppLogoIcon class="size-full" />
                 </div>
             </Link>
 

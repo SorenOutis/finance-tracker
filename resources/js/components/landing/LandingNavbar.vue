@@ -2,6 +2,7 @@
 import { Link } from '@inertiajs/vue3';
 import { ArrowUpRight, Menu, Moon, Sun, X } from 'lucide-vue-next';
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import { useAppearance } from '@/composables/useAppearance';
 import { useSmoothScroll } from '@/composables/useSmoothScroll';
 import { dashboard, home, login, pricing } from '@/routes';
@@ -138,15 +139,15 @@ onBeforeUnmount(() => {
             <Link
                 :href="home()"
                 class="group flex items-center gap-2.5"
-                aria-label="Finance Tracker home"
+                aria-label="FINORA home"
             >
                 <span
-                    class="flex size-9 items-center justify-center rounded-[11px] bg-foreground text-background transition-transform duration-300 group-hover:rotate-6"
+                    class="flex size-9 items-center justify-center rounded-[11px] bg-white p-1.5 ring-1 ring-black/10 transition-transform duration-300 group-hover:rotate-6 dark:ring-white/15"
                 >
-                    <ArrowUpRight class="size-4" :stroke-width="2.5" />
+                    <AppLogoIcon class="size-full" />
                 </span>
                 <span class="text-[15px] font-semibold tracking-[-0.02em]">
-                    Finance Tracker
+                    FINORA
                 </span>
             </Link>
 

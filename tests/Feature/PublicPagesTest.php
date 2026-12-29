@@ -23,9 +23,12 @@ class PublicPagesTest extends TestCase
                 ->where('prices.pro.yearly', null)
                 ->where('prices.enterprise.monthly', null)
                 ->where('prices.enterprise.yearly', null)
+                ->where('currency.code', 'USD')
+                ->where('currency.symbol', '$')
                 ->where('tiers.pro.name', 'Pro')
                 ->where('tiers.pro.description', 'Full control over your finances.')
                 ->where('tiers.pro.trialText', '14-day free trial')
+                ->where('tiers.pro.trialDays', 14)
                 ->where('tiers.enterprise.name', 'Enterprise')
                 ->where('tiers.enterprise.description', 'For teams & businesses.')
                 ->where('tiers.enterprise.trialText', '')
@@ -72,6 +75,7 @@ class PublicPagesTest extends TestCase
                 'billing_interval' => 'monthly',
                 'features' => ['Unlimited transactions', 'Power reports'],
                 'trial_text' => '30-day free trial',
+                'trial_days' => 30,
             ],
             [
                 'slug' => 'pro-yearly',
@@ -117,6 +121,7 @@ class PublicPagesTest extends TestCase
                 ->where('tiers.pro.description', 'Everything for power users.')
                 ->where('tiers.pro.features', ['Unlimited transactions', 'Power reports'])
                 ->where('tiers.pro.trialText', '30-day free trial')
+                ->where('tiers.pro.trialDays', 30)
                 ->where('tiers.enterprise.name', 'Enterprise Team')
                 ->where('tiers.enterprise.description', 'For growing teams.')
                 ->where('tiers.enterprise.features', ['Unlimited members', 'SSO'])

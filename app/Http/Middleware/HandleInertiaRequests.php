@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\Branding\LogoService;
 use App\Services\Finance\CurrencyService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -43,6 +44,7 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            'brandLogo' => fn (): string => app(LogoService::class)->url(),
             'appUrl' => config('app.url'),
             'currency' => [
                 'code' => $currency['code'],

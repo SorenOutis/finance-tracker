@@ -31,6 +31,8 @@ class BillingController extends Controller
             ->get();
 
         $currency = $this->billing->currency();
+        $usedTrial = $this->billing->hasUsedTrial($user);
+        $hasActiveSubscription = $current !== null && $current->isAccessActive();
 
         return Inertia::render('settings/Billing', [
             'polarEnabled' => $this->billing->isConfigured(),
@@ -43,7 +45,12 @@ class BillingController extends Controller
             'error' => $request->session()->get('error'),
             'currentSubscription' => $current ? $this->subscriptionPayload($current) : null,
             'plans' => $plans
-                ->map(fn (SubscriptionPlan $plan): array => $this->planPayload($plan, $current))
+                ->map(fn (SubscriptionPlan $plan): array => $this->planPayload(
+                    $plan,
+                    $current,
+                    $usedTrial,
+                    $hasActiveSubscription,
+                ))
                 ->values()
                 ->all(),
         ]);
@@ -108,6 +115,46 @@ class BillingController extends Controller
         return Inertia::location($session['url']);
     }
 
+    public function startTrial(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'plan' => ['required', 'string', 'max:100'],
+        ]);
+
+        $user = $request->user();
+        $plan = SubscriptionPlan::query()
+            ->where('slug', $validated['plan'])
+            ->where('is_active', true)
+            ->first();
+
+        if (! $plan) {
+            return redirect()->route('billing.index')->with('error', 'That plan is not available.');
+        }
+
+        if ((float) $plan->price <= 0) {
+            return redirect()->route('billing.index')->with('error', 'The free plan does not need a checkout.');
+        }
+
+        if (! $plan->hasTrial()) {
+            return redirect()->route('billing.index')->with('error', 'This plan does not offer a free trial.');
+        }
+
+        if ($this->activeSubscription($user) !== null) {
+            return redirect()->route('billing.index')
+                ->with('error', 'You already have an active subscription.');
+        }
+
+        if ($this->billing->hasUsedTrial($user)) {
+            return redirect()->route('billing.index')
+                ->with('error', 'You have already used your free trial.');
+        }
+
+        $this->billing->startTrial($user, $plan);
+
+        return redirect()->route('billing.index')
+            ->with('status', 'Your free trial has started. No card required.');
+    }
+
     public function success(Request $request): RedirectResponse
     {
         $user = $request->user();
@@ -137,14 +184,16 @@ class BillingController extends Controller
         $synced = null;
         $subscriptionId = $session['subscription_id'] ?? null;
 
-        if (is_string($subscriptionId) && $subscriptionId !== '') {
-            try {
-                $synced = $this->billing->syncSubscription(
-                    $this->billing->retrieveSubscription($subscriptionId),
-                );
-            } catch (Throwable $exception) {
-                report($exception);
+        try {
+            $subscription = is_string($subscriptionId) && $subscriptionId !== ''
+                ? $this->billing->retrieveSubscription($subscriptionId)
+                : $this->billing->findSubscriptionForCheckout($session);
+
+            if ($subscription !== null) {
+                $synced = $this->billing->syncSubscription($subscription);
             }
+        } catch (Throwable $exception) {
+            report($exception);
         }
 
         if ($synced !== null && $synced->isAccessActive()) {
@@ -207,6 +256,8 @@ class BillingController extends Controller
 
     private function activeSubscription(User $user): ?UserSubscription
     {
+        $user->expireEndedTrials();
+
         return $user->subscriptions()
             ->with('plan')
             ->whereIn('status', UserSubscription::ACCESS_STATUSES)
@@ -242,6 +293,7 @@ class BillingController extends Controller
             'canceledAtLabel' => $subscription->canceled_at?->format('M j, Y'),
             'provider' => $isPolar ? PolarBillingService::PROVIDER : 'Demo',
             'isActive' => $accessActive,
+            'isTrial' => $subscription->isTrial(),
             'isPolar' => $isPolar,
             'canManagePortal' => $isRecurring && $accessActive,
             'canCancelLocal' => ! $isRecurring && $accessActive,
@@ -251,11 +303,16 @@ class BillingController extends Controller
     /**
      * @return array<string, mixed>
      */
-    private function planPayload(SubscriptionPlan $plan, ?UserSubscription $current): array
-    {
+    private function planPayload(
+        SubscriptionPlan $plan,
+        ?UserSubscription $current,
+        bool $usedTrial,
+        bool $hasActiveSubscription,
+    ): array {
         $price = (float) $plan->price;
         $symbol = $this->currencySymbol($this->billing->currency());
         $decimals = $price === floor($price) ? 0 : 2;
+        $trialDays = (int) $plan->trial_days;
 
         return [
             'id' => $plan->id,
@@ -271,6 +328,10 @@ class BillingController extends Controller
                 default => ' one-time',
             },
             'features' => is_array($plan->features) ? array_values($plan->features) : [],
+            'trialDays' => $trialDays,
+            'trialText' => filled($plan->trial_text) ? (string) $plan->trial_text : '',
+            'trialAvailable' => $plan->hasTrial() && ! $usedTrial && ! $hasActiveSubscription,
+            'trialUsed' => $plan->hasTrial() && $usedTrial,
             'isCurrent' => $current !== null
                 && $current->subscription_plan_id === $plan->id
                 && $current->isAccessActive(),

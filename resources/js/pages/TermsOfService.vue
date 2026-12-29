@@ -18,6 +18,7 @@ import {
     X,
 } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import { useAppearance } from '@/composables/useAppearance';
 import { useScrollProgress } from '@/composables/useScrollProgress';
 import { useSmoothScroll } from '@/composables/useSmoothScroll';
@@ -38,7 +39,7 @@ const ldWebsite = computed(() =>
     JSON.stringify({
         '@context': 'https://schema.org',
         '@type': 'WebSite',
-        name: 'Finance Tracker',
+        name: 'FINORA',
         url: siteUrl.value,
     }),
 );
@@ -250,21 +251,18 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <Head title="Terms of Service — Finance Tracker">
+    <Head title="Terms of Service">
         <meta
             name="description"
-            content="Finance Tracker Terms of Service. Understand the terms governing your use of our financial tracking platform."
+            content="FINORA Terms of Service. Understand the terms governing your use of our financial tracking platform."
         />
         <link rel="canonical" :href="absoluteUrl('/terms', appUrl)" />
 
         <!-- Open Graph -->
-        <meta
-            property="og:title"
-            content="Terms of Service — Finance Tracker"
-        />
+        <meta property="og:title" content="Terms of Service — FINORA" />
         <meta
             property="og:description"
-            content="The terms governing your use of Finance Tracker's financial management platform."
+            content="The terms governing your use of FINORA's financial management platform."
         />
         <meta property="og:type" content="website" />
         <meta property="og:url" :content="absoluteUrl('/terms', appUrl)" />
@@ -272,18 +270,15 @@ onBeforeUnmount(() => {
             property="og:image"
             :content="absoluteUrl('/apple-touch-icon.png', appUrl)"
         />
-        <meta property="og:site_name" content="Finance Tracker" />
+        <meta property="og:site_name" content="FINORA" />
         <meta property="og:locale" content="en_US" />
 
         <!-- Twitter Card -->
         <meta name="twitter:card" content="summary" />
-        <meta
-            name="twitter:title"
-            content="Terms of Service — Finance Tracker"
-        />
+        <meta name="twitter:title" content="Terms of Service — FINORA" />
         <meta
             name="twitter:description"
-            content="Read the terms governing your use of Finance Tracker."
+            content="Read the terms governing your use of FINORA."
         />
         <meta
             name="twitter:image"
@@ -333,15 +328,15 @@ onBeforeUnmount(() => {
                 <Link
                     :href="home()"
                     class="group flex items-center gap-2.5"
-                    aria-label="Finance Tracker home"
+                    aria-label="FINORA home"
                 >
                     <span
-                        class="flex size-9 items-center justify-center rounded-[11px] bg-black text-white transition-transform duration-300 group-hover:rotate-6 dark:bg-white dark:text-black"
+                        class="flex size-9 items-center justify-center rounded-[11px] bg-white p-1.5 ring-1 ring-black/10 transition-transform duration-300 group-hover:rotate-6 dark:ring-white/15"
                     >
-                        <ArrowUpRight class="size-4" :stroke-width="2.5" />
+                        <AppLogoIcon class="size-full" />
                     </span>
                     <span class="text-[15px] font-semibold tracking-[-0.02em]">
-                        Finance Tracker
+                        FINORA
                     </span>
                 </Link>
 
@@ -572,9 +567,9 @@ onBeforeUnmount(() => {
                             <p
                                 class="text-lg leading-relaxed text-black/65 sm:text-xl sm:leading-relaxed dark:text-white/65"
                             >
-                                By using Finance Tracker, you agree to these
-                                terms. Please read them carefully. If you do not
-                                agree, please do not use the service.
+                                By using FINORA, you agree to these terms.
+                                Please read them carefully. If you do not agree,
+                                please do not use the service.
                             </p>
                             <ul
                                 class="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-black/55 dark:text-white/55"
@@ -729,11 +724,10 @@ onBeforeUnmount(() => {
                                     <h2>Acceptance of Terms</h2>
                                     <div class="mt-4 space-y-4">
                                         <p>
-                                            By accessing or using Finance
-                                            Tracker ("the Service"), you agree
-                                            to be bound by these Terms of
-                                            Service. If you are using the
-                                            Service on behalf of an
+                                            By accessing or using FINORA ("the
+                                            Service"), you agree to be bound by
+                                            these Terms of Service. If you are
+                                            using the Service on behalf of an
                                             organization, you represent that you
                                             have the authority to bind that
                                             organization.
@@ -754,13 +748,13 @@ onBeforeUnmount(() => {
                                     <h2>Description of Service</h2>
                                     <div class="mt-4 space-y-4">
                                         <p>
-                                            Finance Tracker provides a personal
-                                            financial management platform that
-                                            allows users to track income,
-                                            expenses, budgets, financial goals,
-                                            and generate analytics and reports.
-                                            The Service is available in three
-                                            tiers: Free, Pro, and Enterprise.
+                                            FINORA provides a personal financial
+                                            management platform that allows
+                                            users to track income, expenses,
+                                            budgets, financial goals, and
+                                            generate analytics and reports. The
+                                            Service is available in three tiers:
+                                            Free, Pro, and Enterprise.
                                         </p>
                                     </div>
                                 </section>
@@ -820,7 +814,8 @@ onBeforeUnmount(() => {
                                         <ul>
                                             <li>
                                                 Free Tier: Available at no cost
-                                                with limited features.
+                                                with every core feature
+                                                included.
                                             </li>
                                             <li>
                                                 Pro Tier: $2/month or $10/year.
@@ -950,16 +945,15 @@ onBeforeUnmount(() => {
                                     <h2>Limitation of Liability</h2>
                                     <div class="mt-4 space-y-4">
                                         <p>
-                                            Finance Tracker is provided "as is"
-                                            without warranties of any kind. We
-                                            shall not be liable for any
-                                            indirect, incidental, special,
-                                            consequential, or punitive damages
-                                            arising from your use of the
-                                            Service. Our total liability is
-                                            limited to the amount you have paid
-                                            us in the 12 months preceding the
-                                            claim.
+                                            FINORA is provided "as is" without
+                                            warranties of any kind. We shall not
+                                            be liable for any indirect,
+                                            incidental, special, consequential,
+                                            or punitive damages arising from
+                                            your use of the Service. Our total
+                                            liability is limited to the amount
+                                            you have paid us in the 12 months
+                                            preceding the claim.
                                         </p>
                                     </div>
                                 </section>
@@ -1096,17 +1090,14 @@ onBeforeUnmount(() => {
                     <div class="max-w-xs">
                         <div class="flex items-center gap-2.5">
                             <span
-                                class="flex size-9 items-center justify-center rounded-[11px] bg-black text-white dark:bg-white dark:text-black"
+                                class="flex size-9 items-center justify-center rounded-[11px] bg-white p-1.5 ring-1 ring-black/10 dark:ring-white/15"
                             >
-                                <ArrowUpRight
-                                    class="size-4"
-                                    :stroke-width="2.5"
-                                />
+                                <AppLogoIcon class="size-full" />
                             </span>
                             <span
                                 class="text-[15px] font-semibold tracking-[-0.02em]"
                             >
-                                Finance Tracker
+                                FINORA
                             </span>
                         </div>
                         <p
@@ -1178,10 +1169,7 @@ onBeforeUnmount(() => {
                 <div
                     class="mt-12 flex flex-col gap-4 border-t border-black/10 pt-6 text-xs font-medium text-black/50 sm:flex-row sm:items-center sm:justify-between dark:border-white/10 dark:text-white/50"
                 >
-                    <p>
-                        &copy; {{ currentYear }} Finance Tracker. All rights
-                        reserved.
-                    </p>
+                    <p>&copy; {{ currentYear }} FINORA. All rights reserved.</p>
                     <div class="flex items-center gap-5">
                         <span class="inline-flex items-center gap-1.5">
                             <Smartphone class="size-3.5" />

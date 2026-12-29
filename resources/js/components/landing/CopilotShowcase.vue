@@ -135,13 +135,15 @@ const figures = [
                                     </div>
                                 </div>
                                 <div class="mt-2 flex flex-wrap gap-1.5">
-                                    <span
+                                    <a
+                                        href="/copilot"
                                         class="rounded-full border border-border/60 bg-card px-2.5 py-1 text-[9px] font-semibold text-muted-foreground"
-                                        >What if I save ₱2,500?</span
+                                        >Try it in the copilot</a
                                     >
-                                    <span
+                                    <a
+                                        href="/simulator"
                                         class="rounded-full border border-border/60 bg-card px-2.5 py-1 text-[9px] font-semibold text-muted-foreground"
-                                        >Open my goals ↗</span
+                                        >Open my savings</a
                                     >
                                 </div>
                             </div>

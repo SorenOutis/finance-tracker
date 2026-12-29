@@ -17,6 +17,7 @@ class SubscriptionPlan extends Model
         'description',
         'price',
         'trial_text',
+        'trial_days',
         'billing_interval',
         'features',
         'usage_limits',
@@ -25,6 +26,7 @@ class SubscriptionPlan extends Model
 
     protected $casts = [
         'price' => 'decimal:2',
+        'trial_days' => 'integer',
         'features' => 'array',
         'usage_limits' => 'array',
         'is_active' => 'boolean',
@@ -39,5 +41,10 @@ class SubscriptionPlan extends Model
     public function isRecurring(): bool
     {
         return in_array((string) $this->billing_interval, ['monthly', 'yearly'], true);
+    }
+
+    public function hasTrial(): bool
+    {
+        return (int) $this->trial_days > 0;
     }
 }

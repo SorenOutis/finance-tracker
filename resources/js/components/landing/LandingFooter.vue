@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { ArrowUpRight } from 'lucide-vue-next';
+import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import { home, pricing, privacy, terms } from '@/routes';
 
 const year = new Date().getFullYear();
@@ -16,25 +16,19 @@ const year = new Date().getFullYear();
                     <Link
                         :href="home()"
                         class="group flex items-center gap-2.5"
-                        aria-label="Finance Tracker home"
+                        aria-label="FINORA home"
                     >
                         <span
-                            class="flex size-9 items-center justify-center rounded-[11px] bg-foreground text-background transition-transform duration-300 group-hover:rotate-6"
+                            class="flex size-9 items-center justify-center rounded-[11px] bg-white p-1.5 ring-1 ring-black/10 transition-transform duration-300 group-hover:rotate-6 dark:ring-white/15"
                         >
-                            <ArrowUpRight class="size-4" :stroke-width="2.5" />
+                            <AppLogoIcon class="size-full" />
                         </span>
                         <span
                             class="text-[15px] font-semibold tracking-[-0.02em]"
                         >
-                            Finance Tracker
+                            FINORA
                         </span>
                     </Link>
-                    <p
-                        class="mt-4 text-[12px] leading-relaxed text-muted-foreground"
-                    >
-                        Personal financial intelligence - understand your money,
-                        anticipate what's coming, and decide with confidence.
-                    </p>
                 </div>
 
                 <div>
@@ -103,8 +97,7 @@ const year = new Date().getFullYear();
             <div
                 class="mt-12 flex flex-col items-start justify-between gap-2 border-t border-border/60 pt-6 text-[11px] text-muted-foreground sm:flex-row sm:items-center"
             >
-                <p>© {{ year }} Finance Tracker. All rights reserved.</p>
-                <p>Made for clearer financial decisions.</p>
+                <p>© {{ year }} FINORA. All rights reserved.</p>
             </div>
         </div>
     </footer>

@@ -49,14 +49,13 @@ const practices = [
                     <p
                         class="mt-3 text-[13px] leading-relaxed text-muted-foreground"
                     >
-                        We only state what the application actually does. For
-                        the full picture, read the
+                        Read the
                         <Link
                             :href="privacy()"
                             class="font-semibold text-foreground underline underline-offset-4 hover:text-landing-accent"
                             >privacy policy</Link
                         >
-                        and
+                        and the
                         <Link
                             :href="terms()"
                             class="font-semibold text-foreground underline underline-offset-4 hover:text-landing-accent"

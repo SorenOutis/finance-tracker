@@ -18,6 +18,7 @@ import {
     X,
 } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import { useAppearance } from '@/composables/useAppearance';
 import { useScrollProgress } from '@/composables/useScrollProgress';
 import { useSmoothScroll } from '@/composables/useSmoothScroll';
@@ -38,7 +39,7 @@ const ldWebsite = computed(() =>
     JSON.stringify({
         '@context': 'https://schema.org',
         '@type': 'WebSite',
-        name: 'Finance Tracker',
+        name: 'FINORA',
         url: siteUrl.value,
     }),
 );
@@ -248,15 +249,15 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <Head title="Privacy Policy — Finance Tracker">
+    <Head title="Privacy Policy">
         <meta
             name="description"
-            content="Finance Tracker Privacy Policy. Learn how we collect, use, and protect your personal financial data with our zero-knowledge architecture."
+            content="FINORA Privacy Policy. Learn how we collect, use, and protect your personal financial data with our zero-knowledge architecture."
         />
         <link rel="canonical" :href="absoluteUrl('/privacy', appUrl)" />
 
         <!-- Open Graph -->
-        <meta property="og:title" content="Privacy Policy — Finance Tracker" />
+        <meta property="og:title" content="Privacy Policy — FINORA" />
         <meta
             property="og:description"
             content="Our commitment to your privacy. Zero-knowledge architecture ensures even we cannot see your financial data."
@@ -267,12 +268,12 @@ onBeforeUnmount(() => {
             property="og:image"
             :content="absoluteUrl('/apple-touch-icon.png', appUrl)"
         />
-        <meta property="og:site_name" content="Finance Tracker" />
+        <meta property="og:site_name" content="FINORA" />
         <meta property="og:locale" content="en_US" />
 
         <!-- Twitter Card -->
         <meta name="twitter:card" content="summary" />
-        <meta name="twitter:title" content="Privacy Policy — Finance Tracker" />
+        <meta name="twitter:title" content="Privacy Policy — FINORA" />
         <meta
             name="twitter:description"
             content="Your financial data stays yours. No tracking, no data mining."
@@ -325,15 +326,15 @@ onBeforeUnmount(() => {
                 <Link
                     :href="home()"
                     class="group flex items-center gap-2.5"
-                    aria-label="Finance Tracker home"
+                    aria-label="FINORA home"
                 >
                     <span
-                        class="flex size-9 items-center justify-center rounded-[11px] bg-black text-white transition-transform duration-300 group-hover:rotate-6 dark:bg-white dark:text-black"
+                        class="flex size-9 items-center justify-center rounded-[11px] bg-white p-1.5 ring-1 ring-black/10 transition-transform duration-300 group-hover:rotate-6 dark:ring-white/15"
                     >
-                        <ArrowUpRight class="size-4" :stroke-width="2.5" />
+                        <AppLogoIcon class="size-full" />
                     </span>
                     <span class="text-[15px] font-semibold tracking-[-0.02em]">
-                        Finance Tracker
+                        FINORA
                     </span>
                 </Link>
 
@@ -565,9 +566,9 @@ onBeforeUnmount(() => {
                                 class="text-lg leading-relaxed text-black/65 sm:text-xl sm:leading-relaxed dark:text-white/65"
                             >
                                 Your privacy matters to us. This policy explains
-                                how Finance Tracker ("we," "our," or "us")
-                                collects, uses, and protects your information
-                                when you use our service.
+                                how FINORA ("we," "our," or "us") collects,
+                                uses, and protects your information when you use
+                                our service.
                             </p>
                             <ul
                                 class="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-black/55 dark:text-white/55"
@@ -802,11 +803,10 @@ onBeforeUnmount(() => {
                                     <h2>Zero-Knowledge Architecture</h2>
                                     <div class="mt-4 space-y-4">
                                         <p>
-                                            Finance Tracker employs a
-                                            zero-knowledge architecture. Your
-                                            financial data is encrypted in
-                                            transit (TLS 1.3) and at rest
-                                            (AES-256). In plain terms:
+                                            FINORA employs a zero-knowledge
+                                            architecture. Your financial data is
+                                            encrypted in transit (TLS 1.3) and
+                                            at rest (AES-256). In plain terms:
                                             <strong
                                                 >even we cannot see your actual
                                                 financial figures.</strong
@@ -1037,17 +1037,14 @@ onBeforeUnmount(() => {
                     <div class="max-w-xs">
                         <div class="flex items-center gap-2.5">
                             <span
-                                class="flex size-9 items-center justify-center rounded-[11px] bg-black text-white dark:bg-white dark:text-black"
+                                class="flex size-9 items-center justify-center rounded-[11px] bg-white p-1.5 ring-1 ring-black/10 dark:ring-white/15"
                             >
-                                <ArrowUpRight
-                                    class="size-4"
-                                    :stroke-width="2.5"
-                                />
+                                <AppLogoIcon class="size-full" />
                             </span>
                             <span
                                 class="text-[15px] font-semibold tracking-[-0.02em]"
                             >
-                                Finance Tracker
+                                FINORA
                             </span>
                         </div>
                         <p
@@ -1119,10 +1116,7 @@ onBeforeUnmount(() => {
                 <div
                     class="mt-12 flex flex-col gap-4 border-t border-black/10 pt-6 text-xs font-medium text-black/50 sm:flex-row sm:items-center sm:justify-between dark:border-white/10 dark:text-white/50"
                 >
-                    <p>
-                        &copy; {{ currentYear }} Finance Tracker. All rights
-                        reserved.
-                    </p>
+                    <p>&copy; {{ currentYear }} FINORA. All rights reserved.</p>
                     <div class="flex items-center gap-5">
                         <span class="inline-flex items-center gap-1.5">
                             <Smartphone class="size-3.5" />
