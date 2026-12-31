@@ -39,14 +39,14 @@ export function useChartDefaults() {
 
     // Theme-aware colors
     const themeColors = computed(() => ({
-        text: isDark.value ? '#c3c2b1' : '#6b6b70',
-        lightText: isDark.value ? '#c3c2b1' : '#6b6b70',
+        text: isDark.value ? '#a1a1aa' : '#6b6b70',
+        lightText: isDark.value ? '#a1a1aa' : '#6b6b70',
         bgCard: isDark.value ? '#0c0c0c' : '#ffffff',
         grid: isDark.value
             ? 'rgba(195, 194, 177, 0.16)'
             : 'rgba(107, 107, 112, 0.16)',
         tooltipBg: isDark.value ? '#0c0c0c' : '#18181b',
-        tooltipText: '#f8eddc',
+        tooltipText: '#ffffff',
     }));
 
     // Build options with theme colors

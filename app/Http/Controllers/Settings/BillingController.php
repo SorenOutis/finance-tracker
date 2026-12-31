@@ -43,6 +43,7 @@ class BillingController extends Controller
             ],
             'status' => $request->session()->get('status'),
             'error' => $request->session()->get('error'),
+            'celebration' => $request->session()->get('billing_celebration'),
             'currentSubscription' => $current ? $this->subscriptionPayload($current) : null,
             'plans' => $plans
                 ->map(fn (SubscriptionPlan $plan): array => $this->planPayload(
@@ -87,10 +88,11 @@ class BillingController extends Controller
                 return redirect()->route('billing.index')->with('error', 'Payments are not configured.');
             }
 
-            $this->billing->activateDemoSubscription($user, $plan);
+            $subscription = $this->billing->activateDemoSubscription($user, $plan);
 
             return redirect()->route('billing.index')
-                ->with('status', 'Demo subscription activated. Polar keys are not set in this environment.');
+                ->with('status', 'Demo subscription activated. Polar keys are not set in this environment.')
+                ->with('billing_celebration', $this->celebrationPayload('subscription', $plan, $subscription));
         }
 
         if (blank($plan->polar_product_id)) {
@@ -149,10 +151,11 @@ class BillingController extends Controller
                 ->with('error', 'You have already used your free trial.');
         }
 
-        $this->billing->startTrial($user, $plan);
+        $subscription = $this->billing->startTrial($user, $plan);
 
         return redirect()->route('billing.index')
-            ->with('status', 'Your free trial has started. No card required.');
+            ->with('status', 'Your free trial has started. No card required.')
+            ->with('billing_celebration', $this->celebrationPayload('trial', $plan, $subscription));
     }
 
     public function success(Request $request): RedirectResponse
@@ -197,11 +200,20 @@ class BillingController extends Controller
         }
 
         if ($synced !== null && $synced->isAccessActive()) {
-            return redirect()->route('billing.index')->with('status', 'Your subscription is active.');
+            $synced->loadMissing('plan');
+
+            return redirect()->route('billing.index')
+                ->with('status', 'Your subscription is active.')
+                ->with('billing_celebration', $this->celebrationPayload('subscription', $synced->plan, $synced));
         }
 
+        $pendingPlan = isset($metadata['plan_id'])
+            ? SubscriptionPlan::query()->find((int) $metadata['plan_id'])
+            : null;
+
         return redirect()->route('billing.index')
-            ->with('status', 'Payment received. Your subscription will activate shortly.');
+            ->with('status', 'Payment received. Your subscription will activate shortly.')
+            ->with('billing_celebration', $this->celebrationPayload('pending', $pendingPlan));
     }
 
     public function cancel(): RedirectResponse
@@ -252,6 +264,31 @@ class BillingController extends Controller
         ]);
 
         return redirect()->route('billing.index')->with('status', 'Subscription canceled.');
+    }
+
+    /**
+     * @return array{
+     *     kind: string,
+     *     planName: string,
+     *     renewsAtLabel: string|null,
+     *     trialDays: int,
+     *     features: array<int, string>
+     * }
+     */
+    private function celebrationPayload(string $kind, ?SubscriptionPlan $plan, ?UserSubscription $subscription = null): array
+    {
+        $resolvedPlan = $plan ?? $subscription?->plan;
+        $features = is_array($resolvedPlan?->features)
+            ? array_values(array_filter($resolvedPlan->features, fn ($item): bool => is_string($item) && trim($item) !== ''))
+            : [];
+
+        return [
+            'kind' => $kind,
+            'planName' => $resolvedPlan?->name ?? 'Pro',
+            'renewsAtLabel' => $subscription?->renews_at?->format('M j, Y'),
+            'trialDays' => (int) ($resolvedPlan?->trial_days ?? 0),
+            'features' => array_slice($features, 0, 4),
+        ];
     }
 
     private function activeSubscription(User $user): ?UserSubscription

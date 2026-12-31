@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
+import SubscriptionBadge from '@/components/SubscriptionBadge.vue';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useInitials } from '@/composables/useInitials';
 import type { User } from '@/types';
@@ -14,6 +16,8 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const { getInitials } = useInitials();
+const page = usePage();
+const subscription = computed(() => page.props.auth.subscription ?? null);
 
 // Compute whether we should show the avatar image
 const showAvatar = computed(
@@ -30,7 +34,15 @@ const showAvatar = computed(
     </Avatar>
 
     <div class="grid flex-1 text-left text-sm leading-tight">
-        <span class="truncate font-medium">{{ user.name }}</span>
+        <div class="flex min-w-0 items-center gap-1.5">
+            <span class="truncate font-medium">{{ user.name }}</span>
+            <SubscriptionBadge
+                v-if="subscription"
+                :tier="subscription.tier"
+                :is-trial="subscription.isTrial"
+                size="sm"
+            />
+        </div>
         <span v-if="showEmail" class="truncate text-xs text-muted-foreground">{{
             user.email
         }}</span>

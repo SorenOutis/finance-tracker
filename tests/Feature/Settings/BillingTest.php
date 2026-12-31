@@ -1248,6 +1248,49 @@ class BillingTest extends TestCase
         ];
     }
 
+    public function test_celebration_payload_is_flashed_on_trial_and_demo_checkout_and_null_otherwise(): void
+    {
+        $user = User::factory()->create();
+        $plan = $this->plan([
+            'trial_days' => 14,
+            'features' => ['Unlimited wallets', 'AI Copilot', 'CSV export'],
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('billing.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('settings/Billing')
+                ->where('celebration', null));
+
+        $this->actingAs($user)
+            ->followingRedirects()
+            ->post(route('billing.trial'), ['plan' => $plan->slug])
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('settings/Billing')
+                ->where('celebration.kind', 'trial')
+                ->where('celebration.planName', $plan->name)
+                ->where('celebration.trialDays', 14)
+                ->has('celebration.features', 3));
+
+        $this->actingAs($user)
+            ->delete(route('billing.subscription.destroy'))
+            ->assertRedirect(route('billing.index'))
+            ->assertSessionMissing('billing_celebration');
+
+        config(['services.polar.access_token' => null]);
+
+        $this->actingAs($user)
+            ->followingRedirects()
+            ->post(route('billing.checkout'), ['plan' => $plan->slug])
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('settings/Billing')
+                ->where('celebration.kind', 'subscription')
+                ->where('celebration.planName', $plan->name));
+    }
+
     /**
      * @param  array<string, mixed>  $event
      */

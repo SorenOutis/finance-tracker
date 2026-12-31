@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { usePage } from '@inertiajs/vue3';
 import gsap from 'gsap';
 import { ref, onMounted, onBeforeUnmount } from 'vue';
 
@@ -9,7 +10,8 @@ const textRef = ref<HTMLElement | null>(null);
 const progressBarInner = ref<HTMLElement | null>(null);
 const rippleRef = ref<HTMLElement | null>(null);
 
-const text = 'KOAMISHIN.ORG';
+const page = usePage();
+const text = String(page.props.name || 'FINORA').toUpperCase();
 const characters = text.split('');
 
 let reducedMotionTimer: number | undefined;

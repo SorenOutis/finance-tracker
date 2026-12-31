@@ -35,6 +35,8 @@ import {
     PiggyBank,
     AlertTriangle,
     Info,
+    Eye,
+    EyeOff,
 } from 'lucide-vue-next';
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
 import { Line as LineChart } from 'vue-chartjs';
@@ -43,6 +45,7 @@ import PullToRefresh from '@/components/PullToRefresh.vue';
 import RecurringEntryModal from '@/components/RecurringEntryModal.vue';
 import DashboardSkeleton from '@/components/Skeletons/DashboardSkeleton.vue';
 import TransactionModal from '@/components/TransactionModal.vue';
+import { Button } from '@/components/ui/button';
 import {
     Dialog,
     DialogContent,
@@ -351,6 +354,60 @@ const animatedNetIncome = useNumberAnimation(() => props.dashboard.netIncome);
 const animatedTotalBalance = useNumberAnimation(
     () => props.dashboard.totalBalance,
 );
+const animatedNetWorth = useNumberAnimation(() => props.dashboard.netWorth);
+
+const hideBalances = useStorage('dashboard-hide-balances', false);
+
+const formatBalanceParts = (amount: number) => {
+    const formatted = formatCurrency(amount);
+    const dotIndex = formatted.lastIndexOf('.');
+
+    if (dotIndex === -1) {
+        return { whole: formatted, fraction: '' };
+    }
+
+    return {
+        whole: formatted.slice(0, dotIndex),
+        fraction: formatted.slice(dotIndex),
+    };
+};
+
+const maskAmount = (formatted: string) =>
+    hideBalances.value ? '••••••' : formatted;
+
+const totalBalanceParts = computed(() =>
+    formatBalanceParts(animatedTotalBalance.value),
+);
+
+const cashflowShare = computed(() => {
+    const income = Math.max(0, props.dashboard.totalIncome);
+    const expense = Math.max(0, props.dashboard.totalExpense);
+    const total = income + expense;
+
+    if (total === 0) {
+        return { incomePct: 50, expensePct: 50, empty: true };
+    }
+
+    const incomePct = Math.round((income / total) * 100);
+    return {
+        incomePct,
+        expensePct: 100 - incomePct,
+        empty: false,
+    };
+});
+
+const budgetPercent = computed(() => {
+    if (!props.budget || props.budget.monthly_limit <= 0) {
+        return null;
+    }
+
+    return Math.min(
+        100,
+        Math.round(
+            (props.dashboard.totalExpense / props.budget.monthly_limit) * 100,
+        ),
+    );
+});
 
 const displayStats = computed(() => [
     {
@@ -434,8 +491,8 @@ const sparkOpts = computed(() => ({
         legend: { display: false },
         tooltip: {
             backgroundColor: isDark.value ? '#0c0c0c' : '#18181b',
-            titleColor: '#f8eddc',
-            bodyColor: '#f8eddc',
+            titleColor: '#ffffff',
+            bodyColor: '#ffffff',
             borderColor: isDark.value ? '#262626' : '#dcdcdc',
             borderWidth: 1,
             cornerRadius: 8,
@@ -904,19 +961,6 @@ const refreshDashboard = () => {
     });
 };
 
-const financialTips = [
-    'Save 20% of your income for long-term goals.',
-    'Track every expense to understand your spending habits.',
-    'Build an emergency fund covering 3-6 months of expenses.',
-    'Pay off high-interest debt as quickly as possible.',
-    'Invest early and often to benefit from compound interest.',
-    'Review your budget monthly to stay on track.',
-    'Avoid impulse purchases by waiting 24 hours before buying.',
-];
-const randomTip = computed(
-    () => financialTips[Math.floor(Math.random() * financialTips.length)],
-);
-
 const yearProgress = computed(() =>
     Math.round((props.ytd.dayOfYear / props.ytd.daysInYear) * 100),
 );
@@ -1159,58 +1203,166 @@ const formatBillCountdown = (daysUntil: number): string => {
                         </Transition>
                     </Teleport>
 
-                    <!-- Welcome Hero Section -->
-                    <div
-                        :class="[
-                            'animate-fade-up stagger-1 relative overflow-hidden rounded-3xl border border-border/50 bg-card p-4 sm:p-5',
-                            highlightClass(1),
-                        ]"
-                    >
-                        <!-- Background abstract shapes -->
-
+                    <!-- Top Bento: Obsidian Total Balance Hero + Secondary KPI Cards -->
+                    <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+                        <!-- Left: Obsidian Total Balance Hero Card -->
                         <div
-                            class="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center"
+                            :class="[
+                                'animate-fade-up stagger-1 relative flex flex-col justify-between overflow-hidden rounded-3xl bg-gradient-to-b from-[#1a1a1c] to-[#0f1011] p-5 text-white shadow-sm ring-1 ring-white/10 ring-inset sm:p-6 lg:col-span-7',
+                                highlightClass(1),
+                            ]"
                         >
-                            <div class="flex-1">
-                                <div class="mb-1 flex items-center gap-2">
-                                    <span
-                                        class="font-sans text-[10px] font-bold text-muted-foreground/80"
-                                        >Overview</span
-                                    >
-                                </div>
-                                <h1
-                                    class="font-display text-xl font-semibold text-foreground sm:text-2xl"
+                            <!-- Header Row: Label, Month Picker & Privacy Toggle -->
+                            <div
+                                class="flex flex-wrap items-center justify-between gap-2"
+                            >
+                                <span
+                                    class="text-xs font-medium text-[#a1a1aa]"
                                 >
-                                    Finances overview
-                                </h1>
-                                <p
-                                    class="mt-1 max-w-xl text-[11px] leading-relaxed font-medium text-muted-foreground sm:text-xs"
-                                >
+                                    Total balance
+                                </span>
+                                <div class="flex items-center gap-2">
                                     <button
+                                        type="button"
                                         @click="showMonthPicker = true"
-                                        class="group/month inline-flex items-center gap-1.5"
+                                        class="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-white/10"
                                     >
-                                        <span
-                                            class="border-b-2 border-dotted border-border/50 font-bold text-foreground transition-colors group-hover/month:border-primary/50"
-                                            >{{
-                                                fmtMonthYear(currentMonth)
-                                            }}</span
-                                        >
+                                        <span>{{
+                                            fmtMonthYear(currentMonth)
+                                        }}</span>
                                         <ChevronDown
-                                            class="h-3 w-3 text-muted-foreground/50 transition-colors group-hover/month:text-primary"
+                                            class="h-3.5 w-3.5 text-[#a1a1aa]"
                                         />
                                     </button>
-                                    you've saved
-                                    <span class="font-bold text-fin-gain"
-                                        >{{ animatedSR.toFixed(0) }}%</span
+                                    <button
+                                        type="button"
+                                        @click="hideBalances = !hideBalances"
+                                        :aria-label="
+                                            hideBalances
+                                                ? 'Show balances'
+                                                : 'Hide balances'
+                                        "
+                                        :title="
+                                            hideBalances
+                                                ? 'Show balances'
+                                                : 'Hide balances'
+                                        "
+                                        class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-white/5 text-[#a1a1aa] transition-colors hover:bg-white/10 hover:text-white"
                                     >
-                                    of your income.
+                                        <EyeOff
+                                            v-if="hideBalances"
+                                            class="h-3.5 w-3.5"
+                                        />
+                                        <Eye v-else class="h-3.5 w-3.5" />
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Primary Figure & Net Worth Summary -->
+                            <div class="my-5 sm:my-6">
+                                <p
+                                    class="font-display text-4xl leading-none font-semibold tracking-tight tabular-nums sm:text-5xl"
+                                >
+                                    <template v-if="hideBalances">
+                                        ••••••
+                                    </template>
+                                    <template v-else>
+                                        <span>{{
+                                            totalBalanceParts.whole
+                                        }}</span>
+                                        <span class="text-white/45">{{
+                                            totalBalanceParts.fraction
+                                        }}</span>
+                                    </template>
                                 </p>
-                                <div class="mt-3 flex items-center gap-2">
+                                <div
+                                    class="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-[#a1a1aa]"
+                                >
+                                    <template v-if="dashboard.netWorth !== 0">
+                                        <span class="tabular-nums">
+                                            Net worth
+                                            <strong
+                                                class="font-medium text-white"
+                                            >
+                                                {{
+                                                    maskAmount(
+                                                        formatCurrency(
+                                                            animatedNetWorth,
+                                                        ),
+                                                    )
+                                                }}
+                                            </strong>
+                                        </span>
+                                        <span
+                                            aria-hidden="true"
+                                            class="text-white/20"
+                                            >·</span
+                                        >
+                                    </template>
+                                    <span>
+                                        {{ accounts.length }}
+                                        {{
+                                            accounts.length === 1
+                                                ? 'wallet'
+                                                : 'wallets'
+                                        }}
+                                    </span>
+                                    <span
+                                        class="inline-flex items-center rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-white tabular-nums"
+                                    >
+                                        {{ animatedSR.toFixed(0) }}% saved
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Cashflow Ratio Bar & Actions -->
+                            <div class="space-y-4">
+                                <div>
+                                    <div
+                                        class="mb-1.5 flex items-center justify-between text-[11px] text-[#a1a1aa] tabular-nums"
+                                    >
+                                        <span>
+                                            Inflow
+                                            {{
+                                                cashflowShare.empty
+                                                    ? '0%'
+                                                    : `${cashflowShare.incomePct}%`
+                                            }}
+                                        </span>
+                                        <span>
+                                            Outflow
+                                            {{
+                                                cashflowShare.empty
+                                                    ? '0%'
+                                                    : `${cashflowShare.expensePct}%`
+                                            }}
+                                        </span>
+                                    </div>
+                                    <div
+                                        class="flex h-1.5 w-full overflow-hidden rounded-full bg-white/10"
+                                    >
+                                        <div
+                                            v-if="!cashflowShare.empty"
+                                            class="h-full bg-white transition-all duration-500"
+                                            :style="{
+                                                width: `${cashflowShare.incomePct}%`,
+                                            }"
+                                        ></div>
+                                        <div
+                                            v-if="!cashflowShare.empty"
+                                            class="h-full bg-[#e26a65] transition-all duration-500"
+                                            :style="{
+                                                width: `${cashflowShare.expensePct}%`,
+                                            }"
+                                        ></div>
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-wrap items-center gap-2">
                                     <button
                                         type="button"
                                         @click="showExpenseModal = true"
-                                        class="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 active:scale-[0.98]"
+                                        class="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-xs font-semibold text-black transition-colors hover:bg-[#e4e4e7] active:scale-[0.98]"
                                     >
                                         <Plus class="h-3.5 w-3.5" />
                                         Add Expense
@@ -1218,42 +1370,229 @@ const formatBillCountdown = (daysUntil: number): string => {
                                     <button
                                         type="button"
                                         @click="showIncomeModal = true"
-                                        class="inline-flex items-center gap-1.5 rounded-xl border border-border/60 bg-card px-3.5 py-2 text-xs font-bold text-foreground transition-colors hover:border-primary/40 hover:text-primary active:scale-[0.98]"
+                                        class="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-white/10 active:scale-[0.98]"
                                     >
                                         <ArrowDownRight class="h-3.5 w-3.5" />
                                         Add Income
                                     </button>
                                 </div>
                             </div>
+                        </div>
 
-                            <!-- Integrated Tip/Insight - Smaller & Horizontal -->
+                        <!-- Right: 3 Refined Secondary KPI Cards -->
+                        <div
+                            :class="[
+                                'grid grid-cols-2 gap-3 sm:gap-4 lg:col-span-5',
+                                highlightClass(2),
+                                showOnboarding && onboardingStep === 2
+                                    ? 'relative z-[100]'
+                                    : '',
+                            ]"
+                        >
+                            <!-- Monthly Income -->
                             <div
-                                class="w-full flex-shrink-0 sm:w-auto sm:max-w-60"
+                                class="animate-fade-up stagger-2 flex flex-col justify-between rounded-2xl border border-border/60 bg-card p-4 shadow-xs transition-colors hover:border-border sm:p-5"
                             >
                                 <div
-                                    class="group relative cursor-default overflow-hidden rounded-xl border border-border/40 bg-muted/30 p-2.5 transition-colors hover:border-primary/30 hover:bg-card"
+                                    class="flex items-start justify-between gap-2"
                                 >
+                                    <p
+                                        class="text-xs font-medium text-muted-foreground"
+                                    >
+                                        Monthly income
+                                    </p>
+                                    <span
+                                        v-if="incomeChange != null"
+                                        :class="[
+                                            'inline-flex shrink-0 items-center gap-0.5 rounded-full px-2 py-0.5 text-[11px] font-medium tabular-nums',
+                                            incomeChange >= 0
+                                                ? 'bg-fin-gain/10 text-fin-gain'
+                                                : 'bg-fin-loss/10 text-fin-loss',
+                                        ]"
+                                    >
+                                        <component
+                                            :is="
+                                                incomeChange >= 0
+                                                    ? ArrowUpRight
+                                                    : ArrowDownRight
+                                            "
+                                            class="h-3 w-3"
+                                        />
+                                        {{ Math.abs(incomeChange).toFixed(1) }}%
+                                    </span>
+                                </div>
+                                <div class="mt-4">
+                                    <p
+                                        class="font-display text-xl leading-none font-semibold tracking-tight text-foreground tabular-nums sm:text-2xl"
+                                    >
+                                        {{
+                                            maskAmount(
+                                                formatCurrency(animatedIncome),
+                                            )
+                                        }}
+                                    </p>
+                                    <p
+                                        class="mt-1.5 text-[11px] text-muted-foreground"
+                                    >
+                                        {{ transactionStats.incomeCount }}
+                                        {{
+                                            transactionStats.incomeCount === 1
+                                                ? 'entry'
+                                                : 'entries'
+                                        }}
+                                        this month
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Monthly Expenses -->
+                            <div
+                                class="animate-fade-up stagger-3 flex flex-col justify-between rounded-2xl border border-border/60 bg-card p-4 shadow-xs transition-colors hover:border-border sm:p-5"
+                            >
+                                <div
+                                    class="flex items-start justify-between gap-2"
+                                >
+                                    <p
+                                        class="text-xs font-medium text-muted-foreground"
+                                    >
+                                        Monthly expenses
+                                    </p>
+                                    <span
+                                        v-if="expenseChange != null"
+                                        :class="[
+                                            'inline-flex shrink-0 items-center gap-0.5 rounded-full px-2 py-0.5 text-[11px] font-medium tabular-nums',
+                                            expenseChange <= 0
+                                                ? 'bg-fin-gain/10 text-fin-gain'
+                                                : 'bg-fin-loss/10 text-fin-loss',
+                                        ]"
+                                    >
+                                        <component
+                                            :is="
+                                                expenseChange <= 0
+                                                    ? ArrowDownRight
+                                                    : ArrowUpRight
+                                            "
+                                            class="h-3 w-3"
+                                        />
+                                        {{
+                                            Math.abs(expenseChange).toFixed(1)
+                                        }}%
+                                    </span>
+                                </div>
+                                <div class="mt-4">
+                                    <p
+                                        class="font-display text-xl leading-none font-semibold tracking-tight text-foreground tabular-nums sm:text-2xl"
+                                    >
+                                        {{
+                                            maskAmount(
+                                                formatCurrency(animatedExpense),
+                                            )
+                                        }}
+                                    </p>
                                     <div
-                                        class="relative z-10 flex items-center gap-2"
+                                        v-if="budgetPercent !== null"
+                                        class="mt-2.5"
                                     >
                                         <div
-                                            class="shrink-0 rounded-lg bg-primary/10 p-1.5 text-primary"
+                                            class="h-1 w-full overflow-hidden rounded-full bg-muted"
                                         >
-                                            <Zap class="h-3 w-3" />
+                                            <div
+                                                class="h-full rounded-full transition-all duration-500"
+                                                :class="
+                                                    budgetPercent >= 90
+                                                        ? 'bg-fin-loss'
+                                                        : 'bg-foreground/70'
+                                                "
+                                                :style="{
+                                                    width: `${budgetPercent}%`,
+                                                }"
+                                            ></div>
                                         </div>
-                                        <div>
-                                            <p
-                                                class="text-[9px] font-bold text-primary"
-                                            >
-                                                Tip
-                                            </p>
-                                            <p
-                                                class="line-clamp-2 text-[10px] leading-tight font-semibold text-foreground"
-                                            >
-                                                {{ randomTip }}
-                                            </p>
-                                        </div>
+                                        <p
+                                            class="mt-1 text-[11px] text-muted-foreground tabular-nums"
+                                        >
+                                            {{ budgetPercent }}% of budget
+                                        </p>
                                     </div>
+                                    <p
+                                        v-else
+                                        class="mt-1.5 text-[11px] text-muted-foreground"
+                                    >
+                                        {{ transactionStats.expenseCount }}
+                                        {{
+                                            transactionStats.expenseCount === 1
+                                                ? 'entry'
+                                                : 'entries'
+                                        }}
+                                        this month
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Monthly Net + Safe to Spend / Transactions -->
+                            <div
+                                class="animate-fade-up stagger-4 col-span-2 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs transition-colors hover:border-border sm:p-5"
+                            >
+                                <div>
+                                    <p
+                                        class="text-xs font-medium text-muted-foreground"
+                                    >
+                                        Monthly net cashflow
+                                    </p>
+                                    <p
+                                        :class="[
+                                            'font-display mt-1.5 text-2xl leading-none font-semibold tracking-tight tabular-nums',
+                                            dashboard.netIncome >= 0
+                                                ? 'text-fin-gain'
+                                                : 'text-fin-loss',
+                                        ]"
+                                    >
+                                        {{
+                                            maskAmount(
+                                                formatCurrency(
+                                                    animatedNetIncome,
+                                                ),
+                                            )
+                                        }}
+                                    </p>
+                                </div>
+                                <div class="text-right">
+                                    <template
+                                        v-if="
+                                            intelligence?.payday
+                                                ?.safe_to_spend_per_day != null
+                                        "
+                                    >
+                                        <p
+                                            class="text-xs font-medium text-muted-foreground"
+                                        >
+                                            Safe to spend / day
+                                        </p>
+                                        <p
+                                            class="font-display mt-1.5 text-xl leading-none font-semibold text-foreground tabular-nums"
+                                        >
+                                            {{
+                                                maskAmount(
+                                                    formatCurrency(
+                                                        intelligence.payday
+                                                            .safe_to_spend_per_day,
+                                                    ),
+                                                )
+                                            }}
+                                        </p>
+                                    </template>
+                                    <template v-else>
+                                        <p
+                                            class="text-xs font-medium text-muted-foreground"
+                                        >
+                                            Transactions
+                                        </p>
+                                        <p
+                                            class="font-display mt-1.5 text-xl leading-none font-semibold text-foreground tabular-nums"
+                                        >
+                                            {{ transactionStats.total }}
+                                        </p>
+                                    </template>
                                 </div>
                             </div>
                         </div>
@@ -1285,88 +1624,20 @@ const formatBillCountdown = (daysUntil: number): string => {
                                 />
                             </button>
                             <span
-                                class="text-[10px] font-medium text-muted-foreground"
-                                >· {{ displayStats[0]?.value || '—' }} in</span
+                                class="text-[11px] font-medium text-muted-foreground tabular-nums"
+                                >·
+                                {{ maskAmount(displayStats[0]?.value || '—') }}
+                                in</span
                             >
-                            <span class="text-[10px] font-bold text-foreground"
-                                >{{ displayStats[1]?.value || '—' }} out</span
+                            <span
+                                class="text-[11px] font-semibold text-foreground tabular-nums"
+                                >{{
+                                    maskAmount(displayStats[1]?.value || '—')
+                                }}
+                                out</span
                             >
                         </div>
                     </Transition>
-
-                    <!-- Stat Cards -->
-                    <div
-                        :class="[
-                            'grid grid-cols-2 gap-3 md:grid-cols-4 lg:gap-4',
-                            highlightClass(2),
-                            showOnboarding && onboardingStep === 2
-                                ? 'relative z-[100]'
-                                : '',
-                        ]"
-                    >
-                        <div
-                            v-for="(stat, idx) in displayStats"
-                            :key="stat.label"
-                            :class="[
-                                'group premium-hover animate-fade-up relative cursor-default overflow-hidden rounded-2xl border border-border/40 bg-card/20 p-3.5 sm:rounded-[20px] sm:p-4',
-                                `stagger-${idx + 1}`,
-                                stat.tint,
-                            ]"
-                        >
-                            <div
-                                class="pointer-events-none absolute top-0 right-0 h-16 w-16 opacity-[0.03] sm:h-20 sm:w-20"
-                            >
-                                <component
-                                    :is="stat.icon"
-                                    class="size-16 translate-x-4 -translate-y-4 sm:size-20"
-                                />
-                            </div>
-                            <div class="mb-1 flex items-center justify-between">
-                                <p
-                                    class="font-sans text-[8px] font-bold text-muted-foreground/80 sm:text-[9px]"
-                                >
-                                    {{ stat.label }}
-                                </p>
-                                <span
-                                    v-if="stat.change != null"
-                                    :class="[
-                                        'px-1.2 py-0.3 inline-flex items-center gap-0.5 rounded-full text-[7px] font-bold sm:text-[8px]',
-                                        stat.changeInverted
-                                            ? stat.change <= 0
-                                                ? 'bg-fin-gain/12 text-fin-gain'
-                                                : 'bg-fin-loss/12 text-fin-loss'
-                                            : stat.change >= 0
-                                              ? 'bg-fin-gain/12 text-fin-gain'
-                                              : 'bg-fin-loss/12 text-fin-loss',
-                                    ]"
-                                >
-                                    <component
-                                        :is="
-                                            stat.changeInverted
-                                                ? stat.change <= 0
-                                                    ? ArrowDownRight
-                                                    : ArrowUpRight
-                                                : stat.change >= 0
-                                                  ? ArrowUpRight
-                                                  : ArrowDownRight
-                                        "
-                                        class="h-2 w-2"
-                                    />
-                                    {{ Math.abs(stat.change).toFixed(1) }}%
-                                </span>
-                            </div>
-                            <div class="pt-0.5">
-                                <p
-                                    :class="[
-                                        'font-display text-lg leading-none font-semibold sm:text-2xl',
-                                        stat.colorClass || 'text-foreground',
-                                    ]"
-                                >
-                                    {{ stat.value }}
-                                </p>
-                            </div>
-                        </div>
-                    </div>
 
                     <!-- Data quality notice -->
                     <div

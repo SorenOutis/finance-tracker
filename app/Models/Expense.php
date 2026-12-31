@@ -33,7 +33,7 @@ class Expense extends Model
             return null;
         }
 
-        return Storage::disk('public')->url($this->receipt_photo_path);
+        return route('expenses.receipt.show', $this);
     }
 
     /**
@@ -43,6 +43,7 @@ class Expense extends Model
     {
         static::deleting(function (Expense $expense) {
             if ($expense->receipt_photo_path) {
+                Storage::disk('local')->delete($expense->receipt_photo_path);
                 Storage::disk('public')->delete($expense->receipt_photo_path);
             }
         });

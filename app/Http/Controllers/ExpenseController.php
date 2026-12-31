@@ -35,8 +35,8 @@ class ExpenseController extends Controller
                 'account' => $accountMap[$e->account_id] ?? null,
             ]);
 
-        $accounts = Account::where('user_id', $user->id)
-            ->get(['id', 'name', 'type'])
+        $accounts = $accountMap
+            ->values()
             ->map(fn ($a) => ['id' => $a->id, 'name' => $a->name, 'type' => $a->type]);
 
         return Inertia::render('Expenses', [
@@ -76,11 +76,37 @@ class ExpenseController extends Controller
 
         // Handle receipt photo upload
         if ($request->hasFile('receipt_photo')) {
-            $path = $request->file('receipt_photo')->store('receipts/'.$expense->id, 'public');
+            $path = $request->file('receipt_photo')->store('receipts/'.$expense->id, 'local');
             $expense->update(['receipt_photo_path' => $path]);
         }
 
         return redirect()->back();
+    }
+
+    public function showReceipt(Request $request, Expense $expense)
+    {
+        if ($expense->user_id !== $request->user()->id) {
+            abort(403);
+        }
+
+        if (! $expense->receipt_photo_path) {
+            abort(404);
+        }
+
+        $disk = match (true) {
+            Storage::disk('local')->exists($expense->receipt_photo_path) => 'local',
+            Storage::disk('public')->exists($expense->receipt_photo_path) => 'public',
+            default => null,
+        };
+
+        if ($disk === null) {
+            abort(404);
+        }
+
+        return Storage::disk($disk)->response($expense->receipt_photo_path, null, [
+            'Cache-Control' => 'private, max-age=3600',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     public function uploadReceipt(Request $request, Expense $expense)
@@ -95,14 +121,15 @@ class ExpenseController extends Controller
 
         // Delete old receipt if exists
         if ($expense->receipt_photo_path) {
+            Storage::disk('local')->delete($expense->receipt_photo_path);
             Storage::disk('public')->delete($expense->receipt_photo_path);
         }
 
-        $path = $request->file('receipt_photo')->store('receipts/'.$expense->id, 'public');
+        $path = $request->file('receipt_photo')->store('receipts/'.$expense->id, 'local');
         $expense->update(['receipt_photo_path' => $path]);
 
         return response()->json([
-            'receipt_url' => Storage::disk('public')->url($path),
+            'receipt_url' => $expense->receipt_url,
         ]);
     }
 
@@ -113,16 +140,12 @@ class ExpenseController extends Controller
         }
 
         if ($expense->receipt_photo_path) {
+            Storage::disk('local')->delete($expense->receipt_photo_path);
             Storage::disk('public')->delete($expense->receipt_photo_path);
             $expense->update(['receipt_photo_path' => null]);
         }
 
         return response()->json(['success' => true]);
-    }
-
-    public function index()
-    {
-        return Expense::where('user_id', auth()->id())->get();
     }
 
     private function resolveTransactionCurrency(User $user, ?int $accountId): string

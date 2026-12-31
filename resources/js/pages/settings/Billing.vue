@@ -2,12 +2,21 @@
 import { Head, Link, router } from '@inertiajs/vue3';
 import {
     ArrowLeft,
+    ArrowRight,
     Check,
     CreditCard,
     ExternalLink,
     ShieldCheck,
 } from 'lucide-vue-next';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
+import SubscriptionBadge from '@/components/SubscriptionBadge.vue';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 
@@ -47,15 +56,39 @@ interface CurrentSubscription {
     canCancelLocal: boolean;
 }
 
+interface BillingCelebration {
+    kind: 'subscription' | 'trial' | 'pending';
+    planName: string;
+    renewsAtLabel: string | null;
+    trialDays: number;
+    features: string[];
+}
+
 const props = defineProps<{
     polarEnabled: boolean;
     demoMode: boolean;
     currency: { code: string; symbol: string };
     status: string | null;
     error: string | null;
+    celebration: BillingCelebration | null;
     currentSubscription: CurrentSubscription | null;
     plans: BillingPlan[];
 }>();
+
+const showCelebration = ref(Boolean(props.celebration));
+const activeCelebration = ref<BillingCelebration | null>(
+    props.celebration ?? null,
+);
+
+watch(
+    () => props.celebration,
+    (value) => {
+        if (value) {
+            activeCelebration.value = value;
+            showCelebration.value = true;
+        }
+    },
+);
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Settings', href: '/settings' },
@@ -67,6 +100,43 @@ const processing = ref<string | null>(null);
 const hasActiveSubscription = computed(
     () => props.currentSubscription?.isActive === true,
 );
+
+const resolveTier = (
+    name?: string | null,
+    slug?: string | null,
+): 'pro' | 'enterprise' => {
+    const haystack = `${name ?? ''} ${slug ?? ''}`.toLowerCase();
+    return haystack.includes('enterprise') ? 'enterprise' : 'pro';
+};
+
+const currentPlanTier = computed(() =>
+    resolveTier(
+        props.currentSubscription?.planName,
+        props.currentSubscription?.planSlug,
+    ),
+);
+
+const celebrationTier = computed(() =>
+    resolveTier(activeCelebration.value?.planName),
+);
+
+const celebrationBadgeLabel = computed(() => {
+    if (!activeCelebration.value) {
+        return '';
+    }
+
+    const base = celebrationTier.value === 'enterprise' ? 'Enterprise' : 'Pro';
+
+    if (activeCelebration.value.kind === 'trial') {
+        return `${base} · Trial`;
+    }
+
+    if (activeCelebration.value.kind === 'pending') {
+        return 'Payment Confirmed';
+    }
+
+    return `${base} Member`;
+});
 
 const startCheckout = (plan: BillingPlan): void => {
     if (processing.value !== null) {
@@ -210,15 +280,25 @@ const statusClasses = (status: string): string => {
                         >
                             Current plan
                         </p>
-                        <h2
-                            class="font-display mt-1 text-xl font-semibold text-foreground"
-                        >
-                            {{
-                                hasActiveSubscription
-                                    ? currentSubscription?.planName
-                                    : 'Free'
-                            }}
-                        </h2>
+                        <div class="mt-1 flex flex-wrap items-center gap-2">
+                            <h2
+                                class="font-display text-xl font-semibold text-foreground"
+                            >
+                                {{
+                                    hasActiveSubscription
+                                        ? currentSubscription?.planName
+                                        : 'Free'
+                                }}
+                            </h2>
+                            <SubscriptionBadge
+                                v-if="
+                                    hasActiveSubscription && currentSubscription
+                                "
+                                :tier="currentPlanTier"
+                                :is-trial="currentSubscription.isTrial"
+                                size="md"
+                            />
+                        </div>
                     </div>
                     <span
                         v-if="currentSubscription"
@@ -425,5 +505,161 @@ const statusClasses = (status: string): string => {
                 </span>
             </div>
         </div>
+
+        <!-- Subscription / Trial Congratulation Modal (Apple HIG + Linear style) -->
+        <Dialog v-model:open="showCelebration">
+            <DialogContent
+                class="max-w-[420px] gap-0 overflow-hidden rounded-[24px] border border-border/60 bg-card p-0 shadow-2xl"
+            >
+                <template v-if="activeCelebration">
+                    <DialogHeader
+                        class="relative bg-[radial-gradient(ellipse_at_top,rgba(255,255,255,0.08),transparent_70%)] px-6 pt-7 pb-5 text-center sm:text-center"
+                    >
+                        <div
+                            class="mx-auto mb-3.5 flex h-12 w-12 items-center justify-center rounded-full bg-foreground text-background ring-4 ring-foreground/10"
+                        >
+                            <Check class="h-5 w-5 stroke-[2.25]" />
+                        </div>
+                        <div class="flex justify-center">
+                            <SubscriptionBadge
+                                :tier="celebrationTier"
+                                :is-trial="activeCelebration.kind === 'trial'"
+                                size="hero"
+                                :label="celebrationBadgeLabel"
+                            />
+                        </div>
+                        <DialogTitle
+                            class="font-display mt-3 text-2xl font-semibold tracking-tight text-foreground"
+                        >
+                            Welcome to {{ activeCelebration.planName }}
+                        </DialogTitle>
+                        <DialogDescription
+                            class="mt-1.5 text-sm leading-relaxed text-muted-foreground"
+                        >
+                            <template v-if="activeCelebration.kind === 'trial'">
+                                Your {{ activeCelebration.trialDays }}-day free
+                                trial is active<template
+                                    v-if="activeCelebration.renewsAtLabel"
+                                >
+                                    until
+                                    {{
+                                        activeCelebration.renewsAtLabel
+                                    }} </template
+                                >. No card required.
+                            </template>
+                            <template
+                                v-else-if="activeCelebration.kind === 'pending'"
+                            >
+                                Payment received. Your
+                                {{ activeCelebration.planName }} features will
+                                finish activating shortly.
+                            </template>
+                            <template v-else>
+                                Your {{ activeCelebration.planName }} plan is
+                                active<template
+                                    v-if="activeCelebration.renewsAtLabel"
+                                >
+                                    and renews on
+                                    {{
+                                        activeCelebration.renewsAtLabel
+                                    }} </template
+                                >.
+                            </template>
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    <div
+                        class="mx-6 rounded-2xl border border-border/50 bg-muted/30 p-4"
+                    >
+                        <div class="space-y-2.5 text-xs">
+                            <div
+                                class="flex items-center justify-between gap-3"
+                            >
+                                <span class="text-muted-foreground">Plan</span>
+                                <span class="font-medium text-foreground">{{
+                                    activeCelebration.planName
+                                }}</span>
+                            </div>
+                            <div
+                                class="flex items-center justify-between gap-3"
+                            >
+                                <span class="text-muted-foreground"
+                                    >Status</span
+                                >
+                                <span
+                                    class="inline-flex items-center rounded-full bg-foreground/10 px-2.5 py-0.5 text-[11px] font-medium text-foreground"
+                                >
+                                    {{
+                                        activeCelebration.kind === 'trial'
+                                            ? 'Trial'
+                                            : activeCelebration.kind ===
+                                                'pending'
+                                              ? 'Activating'
+                                              : 'Active'
+                                    }}
+                                </span>
+                            </div>
+                            <div
+                                v-if="activeCelebration.renewsAtLabel"
+                                class="flex items-center justify-between gap-3"
+                            >
+                                <span class="text-muted-foreground">
+                                    {{
+                                        activeCelebration.kind === 'trial'
+                                            ? 'Trial ends'
+                                            : 'Next billing'
+                                    }}
+                                </span>
+                                <span
+                                    class="font-medium text-foreground tabular-nums"
+                                >
+                                    {{ activeCelebration.renewsAtLabel }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div
+                            v-if="activeCelebration.features.length"
+                            class="mt-3 border-t border-border/40 pt-3"
+                        >
+                            <p
+                                class="mb-2 text-[11px] font-medium text-muted-foreground"
+                            >
+                                Included in your plan
+                            </p>
+                            <ul class="space-y-1.5">
+                                <li
+                                    v-for="feature in activeCelebration.features"
+                                    :key="feature"
+                                    class="flex items-start gap-2 text-xs text-foreground"
+                                >
+                                    <Check
+                                        class="mt-0.5 h-3.5 w-3.5 shrink-0 text-foreground/70"
+                                    />
+                                    <span>{{ feature }}</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-2 px-6 pt-5 pb-6">
+                        <Link
+                            href="/dashboard"
+                            class="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 active:scale-[0.99]"
+                        >
+                            Go to dashboard
+                            <ArrowRight class="h-4 w-4" />
+                        </Link>
+                        <button
+                            type="button"
+                            class="w-full rounded-xl py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground"
+                            @click="showCelebration = false"
+                        >
+                            Stay on billing
+                        </button>
+                    </div>
+                </template>
+            </DialogContent>
+        </Dialog>
     </AppLayout>
 </template>

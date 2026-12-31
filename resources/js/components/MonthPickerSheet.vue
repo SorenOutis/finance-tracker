@@ -213,9 +213,7 @@ const isCurrentMonth = (year: number, monthIndex: number) => {
                 <!-- Scrollable body -->
                 <div class="px-5 pt-4 pb-2">
                     <!-- Year chips -->
-                    <div
-                        class="scrollbar-hide -mx-5 mb-4 flex gap-1.5 overflow-x-auto px-5 pb-1"
-                    >
+                    <div class="mb-4 grid grid-cols-6 gap-1.5 pb-1">
                         <button
                             v-for="year in years"
                             :key="year"
@@ -224,7 +222,7 @@ const isCurrentMonth = (year: number, monthIndex: number) => {
                                 viewYear = year;
                             "
                             :class="[
-                                'shrink-0 rounded-full px-3 py-1 text-[11px] font-bold transition-colors active:scale-95',
+                                'rounded-full px-2 py-1 text-[11px] font-bold transition-colors active:scale-95',
                                 selectedYear === year
                                     ? 'bg-primary text-primary-foreground shadow-sm'
                                     : 'border border-border/40 bg-muted/20 text-muted-foreground hover:border-border hover:bg-muted/40',

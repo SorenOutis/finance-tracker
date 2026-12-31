@@ -188,7 +188,11 @@ watch(
             date.value =
                 props.initialDate ?? new Date().toISOString().split('T')[0];
             description.value = props.initialDescription ?? '';
-            accountId.value = props.initialAccountId ?? '';
+            accountId.value =
+                props.initialAccountId ||
+                (props.accounts && props.accounts.length === 1
+                    ? props.accounts[0].id
+                    : '');
             nextTick(() => amountInput.value?.focus());
         }
     },
@@ -199,7 +203,7 @@ watch(
     <Dialog :open="open" @update:open="close">
         <DialogContent
             :showCloseButton="false"
-            class="top-auto right-0 bottom-0 left-0 w-full max-w-none translate-x-0 translate-y-0 gap-0 overflow-hidden rounded-t-[24px] rounded-b-none border-0 bg-background p-0 shadow-2xl duration-300 data-[state=closed]:zoom-out-100 data-[state=closed]:slide-out-to-bottom data-[state=open]:zoom-in-100 data-[state=open]:slide-in-from-bottom md:top-auto md:right-auto md:bottom-6 md:left-[50%] md:max-w-130 md:translate-x-[-50%] md:translate-y-0 md:rounded-3xl"
+            class="top-auto right-0 bottom-0 left-0 w-full max-w-none translate-x-0 translate-y-0 gap-0 overflow-hidden rounded-t-[24px] rounded-b-none border-0 bg-background p-0 shadow-2xl duration-300 data-[state=closed]:zoom-out-100 data-[state=closed]:slide-out-to-bottom data-[state=open]:zoom-in-100 data-[state=open]:slide-in-from-bottom md:top-1/2 md:right-auto md:bottom-auto md:left-1/2 md:max-w-130 md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-3xl"
         >
             <!-- ============================================================
                  MOBILE LAYOUT (default, hidden on md+)
