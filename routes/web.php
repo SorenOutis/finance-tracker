@@ -29,13 +29,10 @@ use App\Http\Controllers\PolarWebhookController;
 use App\Http\Controllers\PricingController;
 use App\Http\Controllers\RecurringTransactionController;
 use App\Http\Controllers\RobotsController;
-use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SimulatorController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\WalletsController;
 use App\Http\Controllers\YearlyController;
-use App\Services\CategorySuggestionService;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'Welcome')->name('home');
@@ -86,7 +83,6 @@ Route::middleware(['auth', 'verified', 'onboarded'])->group(function () {
     Route::get('analytics', AnalyticsController::class)->middleware('feature:advanced_analytics')->name('analytics');
     Route::get('history', HistoryController::class)->name('history');
     Route::get('assets', AssetsController::class)->name('assets');
-    Route::get('settings', SettingsController::class)->name('settings');
     Route::get('wallets', WalletsController::class)->name('wallets');
     Route::get('bills', [RecurringTransactionController::class, 'index'])->name('bills');
     Route::get('incomes', [RecurringTransactionController::class, 'incomes'])->name('incomes');
@@ -107,7 +103,7 @@ Route::middleware(['auth', 'verified', 'onboarded'])->group(function () {
     Route::get('insights', InsightsController::class)->middleware('feature:spending_insights')->name('insights');
     Route::get('forecast', ForecastController::class)->middleware('feature:cashflow_forecast')->name('forecast');
     Route::get('simulator', [SimulatorController::class, 'index'])->middleware('feature:financial_simulator')->name('simulator');
-    Route::post('simulator', [SimulatorController::class, 'store'])->name('simulator.store');
+    Route::post('simulator', [SimulatorController::class, 'store'])->middleware('feature:financial_simulator')->name('simulator.store');
 
     Route::resource('incomes', IncomeController::class)->only(['store', 'destroy']);
     Route::resource('expenses', ExpenseController::class)->only(['store', 'destroy']);
@@ -178,24 +174,14 @@ Route::middleware(['auth', 'verified', 'onboarded'])->group(function () {
     // ============================================================
     // Enhancement: AI Category Suggestion (JSON endpoint)
     // ============================================================
-    Route::post('suggest-category', function (Request $request) {
-        $request->validate([
-            'description' => 'required|string|max:500',
-            'type' => 'nullable|in:income,expense',
-        ]);
-
-        $service = new CategorySuggestionService;
-        $suggestion = $service->suggest(
-            $request->input('description'),
-            $request->input('type')
-        );
-
-        return response()->json(['suggestion' => $suggestion]);
-    })->middleware('throttle:30,1')->name('suggest-category');
+    Route::post('suggest-category', [CategoryController::class, 'suggest'])
+        ->middleware('throttle:30,1')
+        ->name('suggest-category');
 
     // ============================================================
     // Enhancement: Receipt Photo Upload
     // ============================================================
+    Route::get('expenses/{expense}/receipt', [ExpenseController::class, 'showReceipt'])->name('expenses.receipt.show');
     Route::post('expenses/{expense}/receipt', [ExpenseController::class, 'uploadReceipt'])->name('expenses.receipt');
     Route::delete('expenses/{expense}/receipt', [ExpenseController::class, 'deleteReceipt'])->name('expenses.receipt-destroy');
 });

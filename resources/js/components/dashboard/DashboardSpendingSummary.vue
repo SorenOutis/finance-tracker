@@ -58,8 +58,8 @@ const sparkOpts = computed(() => ({
         legend: { display: false },
         tooltip: {
             backgroundColor: isDark.value ? '#0c0c0c' : '#18181b',
-            titleColor: '#f8eddc',
-            bodyColor: '#f8eddc',
+            titleColor: '#ffffff',
+            bodyColor: '#ffffff',
             borderColor: isDark.value ? '#262626' : '#dcdcdc',
             borderWidth: 1,
             cornerRadius: 8,

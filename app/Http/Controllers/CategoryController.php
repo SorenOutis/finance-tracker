@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Services\CategorySuggestionService;
 use Database\Seeders\CategorySeeder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -83,5 +85,20 @@ class CategoryController extends Controller
         CategorySeeder::runForUser(auth()->id());
 
         return redirect()->back();
+    }
+
+    public function suggest(Request $request, CategorySuggestionService $service): JsonResponse
+    {
+        $request->validate([
+            'description' => 'required|string|max:500',
+            'type' => 'nullable|in:income,expense',
+        ]);
+
+        $suggestion = $service->suggest(
+            $request->input('description'),
+            $request->input('type')
+        );
+
+        return response()->json(['suggestion' => $suggestion]);
     }
 }

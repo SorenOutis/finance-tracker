@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use App\Services\Branding\LogoService;
 use App\Services\Finance\CurrencyService;
 use Illuminate\Http\Request;
@@ -53,6 +54,7 @@ class HandleInertiaRequests extends Middleware
             ],
             'auth' => [
                 'user' => $request->user(),
+                'subscription' => fn (): ?array => $this->activeSubscriptionPayload($request->user()),
                 'security' => $request->user() ? [
                     'isVerified' => $request->user()->hasVerifiedEmail(),
                     'isOnboarded' => $request->user()->is_onboarded,
@@ -65,6 +67,34 @@ class HandleInertiaRequests extends Middleware
             'flash' => [
                 'onboarding_completed' => fn () => (bool) $request->session()->get('onboarding_completed', false),
             ],
+        ];
+    }
+
+    /**
+     * @return array{planName: string, tier: string, isTrial: bool}|null
+     */
+    private function activeSubscriptionPayload(?User $user): ?array
+    {
+        if (! $user) {
+            return null;
+        }
+
+        $subscription = $user->activeSubscription();
+        if (! $subscription) {
+            return null;
+        }
+
+        $subscription->loadMissing('plan');
+        $planName = $subscription->plan?->name ?? 'Pro';
+        $planSlug = strtolower((string) ($subscription->plan?->slug ?? ''));
+        $tier = str_contains($planSlug, 'enterprise') || str_contains(strtolower($planName), 'enterprise')
+            ? 'enterprise'
+            : 'pro';
+
+        return [
+            'planName' => $planName,
+            'tier' => $tier,
+            'isTrial' => $subscription->status === 'trialing',
         ];
     }
 }

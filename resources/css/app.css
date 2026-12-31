@@ -148,35 +148,35 @@
 
 .dark {
     --background: #000000;
-    --foreground: #f8eddc;
-    --card: #0c0c0c;
-    --card-foreground: #f8eddc;
-    --popover: #0c0c0c;
-    --popover-foreground: #f8eddc;
-    --primary: #e5dfce;
-    --primary-foreground: #1a1f18;
+    --foreground: #ffffff;
+    --card: #0a0a0a;
+    --card-foreground: #ffffff;
+    --popover: #0a0a0a;
+    --popover-foreground: #ffffff;
+    --primary: #ffffff;
+    --primary-foreground: #000000;
     --secondary: #161616;
-    --secondary-foreground: #f8eddc;
-    --muted: #121212;
-    --muted-foreground: #c3c2b1;
-    --accent: #1f1b14;
-    --accent-foreground: #f8eddc;
+    --secondary-foreground: #ffffff;
+    --muted: #141414;
+    --muted-foreground: #a1a1aa;
+    --accent: #18181b;
+    --accent-foreground: #ffffff;
     --destructive: #e26a65;
-    --destructive-foreground: #1b0b0a;
+    --destructive-foreground: #ffffff;
     --border: #262626;
     --input: #262626;
-    --ring: #e5dfce;
+    --ring: #ffffff;
     --sidebar: #000000;
-    --sidebar-foreground: #f8eddc;
-    --sidebar-primary: #e5dfce;
-    --sidebar-primary-foreground: #1a1f18;
-    --sidebar-accent: #1f1b14;
-    --sidebar-accent-foreground: #f8eddc;
+    --sidebar-foreground: #ffffff;
+    --sidebar-primary: #ffffff;
+    --sidebar-primary-foreground: #000000;
+    --sidebar-accent: #18181b;
+    --sidebar-accent-foreground: #ffffff;
     --sidebar-border: #1f1f1f;
-    --sidebar-ring: #e5dfce;
+    --sidebar-ring: #ffffff;
 
     /* Gain/Loss dark mode */
-    --fin-gain: #e5dfce;
+    --fin-gain: #ffffff;
     --fin-loss: #e26a65;
 
     /* Marketing accents (Welcome page only) */

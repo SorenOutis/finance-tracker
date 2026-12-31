@@ -11,8 +11,15 @@ export type User = {
     [key: string]: unknown;
 };
 
+export type SubscriptionSummary = {
+    planName: string;
+    tier: 'pro' | 'enterprise';
+    isTrial: boolean;
+};
+
 export type Auth = {
     user: User;
+    subscription?: SubscriptionSummary | null;
     security: {
         isVerified: boolean;
         isOnboarded: boolean;
